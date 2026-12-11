@@ -1,32 +1,32 @@
 {
- "versionCode": 14,
- "versionName": "2.3",
- "changelog": "فحص التحديث بقى يتجاوز كاش GitHub، فالتطبيق بيشوف النسخة الجديدة فورًا بعد النشر.",
- "sha256": "aba10727729ae2c409704d576000c062f6a98a609e997da7171d91d4cf3be672",
+ "versionCode": 15,
+ "versionName": "2.4",
+ "changelog": "شاشة الموقع بقت تحدد لوحدها أول ما تفتح أو الـGPS يتفتح أو الإذن يتوافق عليه، من غير أي دوس على زرار.",
+ "sha256": "bfb7830a4db60398f879c545b714c39c511e4d7faf86daaff83ba996562bb3fd",
  "parts": [
   {
    "file": "iman-latest-part1.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part1.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part1.bin",
    "bytes": 20971520,
-   "sha256": "177d58d12ef45af85a31c7b0e827b7b9b88029677be8d462eb03fa5d1e0823c3"
+   "sha256": "ac09fe73d13e9d948a52ab8405efdeec71ccce277d1ee0ccc8fc0e6b84cfec76"
   },
   {
    "file": "iman-latest-part2.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part2.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part2.bin",
    "bytes": 20971520,
-   "sha256": "829e79fbf38f583b2b9a373b1d8b03f7d0d23613c62fe0cc01fae84ae0ecb16e"
+   "sha256": "608d6322b9cc18c0970e9048f5fd2864ff0bc233c5c27109f3264fae80da07bd"
   },
   {
    "file": "iman-latest-part3.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part3.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part3.bin",
    "bytes": 20971520,
-   "sha256": "695448fc0d1db302ab9fb5fe3de553eb413f1d59779cb06149052f7d0e0a0006"
+   "sha256": "3934f05a67c856837b0ebbf9e9aaf914afc75f095992b420c1782437de871bbf"
   },
   {
    "file": "iman-latest-part4.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part4.bin",
-   "bytes": 16104955,
-   "sha256": "e5a1ebc16f58adb4ca042942a5196db559ff7894635f2b598c86b9949c049309"
+   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part4.bin",
+   "bytes": 16105791,
+   "sha256": "5604d7bcd882973563302495b26fc63413bd0885eb5ff28db9bea9fdc43c5b2f"
   }
  ]
 }
