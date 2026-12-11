@@ -1,32 +1,32 @@
 {
- "versionCode": 13,
- "versionName": "2.2",
- "changelog": "تنبيه السحور انتقل من الإعدادات إلى شاشة الأذان: تفعيل، ووقت التنبيه قبل الفجر ١٥/٣٠/٤٥/٦٠ دقيقة. وتنبيه الشروق بقى فيه اختيارين: تلاوة مشاري «أشرقت الأرض بنور ربها» أو نغمة افتراضية.",
- "sha256": "84e3670b2f6954bb6fe7faaa328070808ccf04335536370900de5a5e7c4f8553",
+ "versionCode": 14,
+ "versionName": "2.3",
+ "changelog": "فحص التحديث بقى يتجاوز كاش GitHub، فالتطبيق بيشوف النسخة الجديدة فورًا بعد النشر.",
+ "sha256": "aba10727729ae2c409704d576000c062f6a98a609e997da7171d91d4cf3be672",
  "parts": [
   {
    "file": "iman-latest-part1.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v13/iman-latest-part1.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part1.bin",
    "bytes": 20971520,
-   "sha256": "7dc2e9f17f2cdf5e083c6bc9736e44bbeecc03692b3d5d158638cc4bf1b7bc59"
+   "sha256": "177d58d12ef45af85a31c7b0e827b7b9b88029677be8d462eb03fa5d1e0823c3"
   },
   {
    "file": "iman-latest-part2.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v13/iman-latest-part2.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part2.bin",
    "bytes": 20971520,
-   "sha256": "830b4fc36d146d3a152d32c1d1ed14dddd6c7b2218ff133c6eb1dcffd0b77b91"
+   "sha256": "829e79fbf38f583b2b9a373b1d8b03f7d0d23613c62fe0cc01fae84ae0ecb16e"
   },
   {
    "file": "iman-latest-part3.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v13/iman-latest-part3.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part3.bin",
    "bytes": 20971520,
-   "sha256": "e9e5cddc141fde9e8f7e59d16c27b1f040fc8374ef72e39ec6289cbdf5e6ef50"
+   "sha256": "695448fc0d1db302ab9fb5fe3de553eb413f1d59779cb06149052f7d0e0a0006"
   },
   {
    "file": "iman-latest-part4.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v13/iman-latest-part4.bin",
-   "bytes": 16104893,
-   "sha256": "56f3969231d3c36bfe84d414f7b3e52adafd44e9f1af2e25eb9ca6864d38f0a7"
+   "url": "https://github.com/mawazikh/iman/releases/download/v14/iman-latest-part4.bin",
+   "bytes": 16104955,
+   "sha256": "e5a1ebc16f58adb4ca042942a5196db559ff7894635f2b598c86b9949c049309"
   }
  ]
 }
