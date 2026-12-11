@@ -1,32 +1,32 @@
 {
- "versionCode": 15,
- "versionName": "2.4",
- "changelog": "شاشة الموقع بقت تحدد لوحدها أول ما تفتح أو الـGPS يتفتح أو الإذن يتوافق عليه، من غير أي دوس على زرار.",
- "sha256": "bfb7830a4db60398f879c545b714c39c511e4d7faf86daaff83ba996562bb3fd",
+ "versionCode": 16,
+ "versionName": "2.5",
+ "changelog": "الوضع الليلي بقى يتطبّق على الشاشة الرئيسية وكل الشاشات اللي في الخلفية. التقويم بقى يبدأ أسبوعه بالسبت. تنبيه السحور في شاشة الأذان بوقت ١٥/٣٠/٤٥/٦٠، وتنبيه الشروق باختيار تلاوة أو نغمة.",
+ "sha256": "0e1cca582ffb719d0fc4b74dc1514d9761f6a9163bc2d42b7e1900691923eb92",
  "parts": [
   {
    "file": "iman-latest-part1.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part1.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v16/iman-latest-part1.bin",
    "bytes": 20971520,
-   "sha256": "ac09fe73d13e9d948a52ab8405efdeec71ccce277d1ee0ccc8fc0e6b84cfec76"
+   "sha256": "33850151bbd433588a89619d8b47dc1889afc83ffffa7f77c161d5298e9c4440"
   },
   {
    "file": "iman-latest-part2.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part2.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v16/iman-latest-part2.bin",
    "bytes": 20971520,
-   "sha256": "608d6322b9cc18c0970e9048f5fd2864ff0bc233c5c27109f3264fae80da07bd"
+   "sha256": "b4782b6bfd0d0112eb48e68d4d31106a96bcf68cfca8c9742a2c14117cb9c524"
   },
   {
    "file": "iman-latest-part3.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part3.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v16/iman-latest-part3.bin",
    "bytes": 20971520,
-   "sha256": "3934f05a67c856837b0ebbf9e9aaf914afc75f095992b420c1782437de871bbf"
+   "sha256": "8a6c6d531a62de35026d27e8f35f7d868b50e6c85a92845515eb3a2aee503a8d"
   },
   {
    "file": "iman-latest-part4.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v15/iman-latest-part4.bin",
-   "bytes": 16105791,
-   "sha256": "5604d7bcd882973563302495b26fc63413bd0885eb5ff28db9bea9fdc43c5b2f"
+   "url": "https://github.com/mawazikh/iman/releases/download/v16/iman-latest-part4.bin",
+   "bytes": 16106799,
+   "sha256": "3f9aa632d15e7e6f59d41d7ffae0b3d384c2b103c00d55a1ebf38f663727d22a"
   }
  ]
 }
