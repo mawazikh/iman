@@ -1,32 +1,32 @@
 {
- "versionCode": 5,
- "versionName": "1.4",
- "changelog": "شاشة الأذان: زر تشغيل لكل صوت عشان تسمعه قبل ما تختاره، والمسح بقى على طول من غير رسالة تأكيد، وكارت الملاحظات اتشال.",
- "sha256": "2c62e6d67e9202f2c3a074c9d3f2c47ccce7d1efd6b2477686ed7a4c43734f6d",
+ "versionCode": 6,
+ "versionName": "1.5",
+ "changelog": "شاشة أذان جديدة: صف لكل صلاة بمربعي أذان وإقامة، مؤذن لكل صلاة على حدة، وقت الإقامة وصوتها، وقائمة مؤذنين فيها تشغيل ومسح/تنزيل. الإشعارات بقت تحترم اختيار كل صلاة.",
+ "sha256": "98af0115a2750830df9091df17653a8f8e7014e0e76b4c9108c3531da42d71a5",
  "parts": [
   {
    "file": "iman-latest-part1.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v5/iman-latest-part1.bin",
-   "bytes": 19752171,
-   "sha256": "fbcc6375a1b90793576207ff567c8fb9d5e6b72462d1c3b832a2427008327a5e"
+   "url": "https://github.com/mawazikh/iman/releases/download/v6/iman-latest-part1.bin",
+   "bytes": 19753033,
+   "sha256": "c35af8420a1b4c8c3f5baa3b4bce01bd8d21fac5e3574d0e25329c69545e526e"
   },
   {
    "file": "iman-latest-part2.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v5/iman-latest-part2.bin",
-   "bytes": 19752171,
-   "sha256": "66977fdde0808e4dfdb9784f8cd030b5df3c63a1ba6bf9aebcfc901db89794a5"
+   "url": "https://github.com/mawazikh/iman/releases/download/v6/iman-latest-part2.bin",
+   "bytes": 19753033,
+   "sha256": "28f23fe9e5f53787ca51ca621881d6d2a331afa9f09d4ebbe6dc79d4353b1fa9"
   },
   {
    "file": "iman-latest-part3.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v5/iman-latest-part3.bin",
-   "bytes": 19752171,
-   "sha256": "08aecd443b00aa33aaae58db19ad3c1a1cf6f7381c61a75feb3e238c0eedc8b6"
+   "url": "https://github.com/mawazikh/iman/releases/download/v6/iman-latest-part3.bin",
+   "bytes": 19753033,
+   "sha256": "d0d97cfb73f067cf9ac45809ebf7662bee3dc86bb617a4ef043f6a4a8a84dea1"
   },
   {
    "file": "iman-latest-part4.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v5/iman-latest-part4.bin",
-   "bytes": 19752171,
-   "sha256": "14734eeb236acd09beaed29ef3a670609878fa1af4edf41e2cf26dc10b0de9ef"
+   "url": "https://github.com/mawazikh/iman/releases/download/v6/iman-latest-part4.bin",
+   "bytes": 19753036,
+   "sha256": "de00a07b998fa5f3aba73b32cfde3312752fd6b0f9f3843ccf4422400b58df01"
   }
  ]
 }
