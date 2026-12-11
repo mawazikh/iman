@@ -1,0 +1,33 @@
+{
+ "versionCode": 2,
+ "versionName": "1.1",
+ "url": "https://github.com/mawazikh/ommati-data/releases/download/v2/iman-latest.apk",
+ "changelog": "كارت الصلاة الجديد: التاريخ الهجري والميلادي، الموقع، والصلاة القادمة والوقت الباقي عليها. تحكم في مساحة الأصوات: تنزيل ومسح لكل قارئ وأذان مع الحجم على الجهاز، والتحديث بقى بيوصلكم بإشعار.",
+ "sha256": "b37d89cf206eec6f5d54891059a1285c7d68d2d3e6a031738b4f99b56cdfc5b2",
+ "parts": [
+  {
+   "file": "iman-latest-part1.bin",
+   "url": "https://github.com/mawazikh/ommati-data/releases/download/v2/iman-latest-part1.bin",
+   "bytes": 19734520,
+   "sha256": "42db9d0f7a026bcf3d83f2941acd17c237cf601c8c3374d0fe2ed549a9ac2f8d"
+  },
+  {
+   "file": "iman-latest-part2.bin",
+   "url": "https://github.com/mawazikh/ommati-data/releases/download/v2/iman-latest-part2.bin",
+   "bytes": 19734520,
+   "sha256": "f4c6fdff8a9b4fc21bf252e920ca38759650dd5c8cfb7fcddd13abd5b24ae8d6"
+  },
+  {
+   "file": "iman-latest-part3.bin",
+   "url": "https://github.com/mawazikh/ommati-data/releases/download/v2/iman-latest-part3.bin",
+   "bytes": 19734520,
+   "sha256": "338f1303b225ef2e5388b595b758d221ddf850178dd7e7ff90be72f7dd43d831"
+  },
+  {
+   "file": "iman-latest-part4.bin",
+   "url": "https://github.com/mawazikh/ommati-data/releases/download/v2/iman-latest-part4.bin",
+   "bytes": 19734519,
+   "sha256": "be77c79dd6193b9587ae97f62a4c215ac97f72d252891ff3ed00c1daa8ff05f0"
+  }
+ ]
+}
