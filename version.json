@@ -1,32 +1,32 @@
 {
- "versionCode": 18,
- "versionName": "2.7",
- "changelog": "ترس الإعدادات في كارت الرئيسية طلع لفوق في ركن الكارت. وزر إعدادات الموقع بقى يفتح شاشة إعدادات الموقع في الموبايل فورًا، ولو مش موجودة يفتح الإعدادات العامة.",
- "sha256": "2750741af4c16da8f689f7eb6f0829d99462687c592f619d9212e4f002a81acd",
+ "versionCode": 20,
+ "versionName": "2.9",
+ "changelog": "صوت المؤذن المختار وأذان الفجر بتاعه بيتنزّلوا تلقائي بعد التسطيب وعند أي تغيير للمؤذن، والدوس على أي مؤذن بيسمّعه فورًا من النت والتنزيل بيكمل في الخلفية. وأصوات الأذان بقت من GitHub بدل archive.org.",
+ "sha256": "d7506e4b9765ed74e74bd5dee537096a33cd1a2c007dc2664ac36f0917bc4d4c",
  "parts": [
   {
    "file": "iman-latest-part1.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v18/iman-latest-part1.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v20/iman-latest-part1.bin",
    "bytes": 20971520,
-   "sha256": "7da166676007d4298e383e77bcf661b9db6ed70c489680b08ba60d2d9f7c5dd7"
+   "sha256": "c1aa9467b35562d0585b00191301d57046d1aa2321b48b0f575ea04993f06e87"
   },
   {
    "file": "iman-latest-part2.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v18/iman-latest-part2.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v20/iman-latest-part2.bin",
    "bytes": 20971520,
-   "sha256": "5f259180a25675f644d728ceb5bf7e5df71a1bc5a1901c0492b95b5988cf1190"
+   "sha256": "825722d3242156b5603153c05f3bcf4402e91d96bb1ff939f5c076e7af1240da"
   },
   {
    "file": "iman-latest-part3.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v18/iman-latest-part3.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v20/iman-latest-part3.bin",
    "bytes": 20971520,
-   "sha256": "188e5bcd66f0ecac4f1d692c928141f66e978d42c66f2f72bca2811023e088af"
+   "sha256": "e2d3f355824ea1b3d93f4b86f0543ef6c100707783a701ce376baf8b74cb0cd9"
   },
   {
    "file": "iman-latest-part4.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v18/iman-latest-part4.bin",
-   "bytes": 16107180,
-   "sha256": "351a0d85092c536746759fdf0aa4d0a6592b660b4702adda49e546f71aa5c6db"
+   "url": "https://github.com/mawazikh/iman/releases/download/v20/iman-latest-part4.bin",
+   "bytes": 16107781,
+   "sha256": "970073fb865030e0de51a2646ea8d5fdc847e4d169a5b9800e04315b23ebefae"
   }
  ]
 }
