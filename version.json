@@ -1,32 +1,32 @@
 {
- "versionCode": 29,
- "versionName": "3.8",
- "changelog": "شاشة الأذان بقت أبسط: اسم الصلاة (أو الشروق/السحور/الإقامة)، الوقت، «الله أكبر» بخط كبير، وزرار إيقاف — من غير السطور الصغيرة اللي كانت فوق وتحت.",
- "sha256": "a1bf10dcdf39570741d1194b5ed5fbdad8c655fbca439b24e96934aa8163722a",
+ "versionCode": 30,
+ "versionName": "3.9",
+ "changelog": "كارت «الحكم» في صفحة الحديث (صحيح / حسن / مختلف عليه / مش محدد) بدل أسماء المحدّثين، وبيانات أحاديث محدّثة (٣١٬٩٨٩ حديث).",
+ "sha256": "a0ade0c6465d78aac43dc16c5927f98b506b1e2be16a745d686ede4bc3b26da6",
  "parts": [
   {
-   "file": "1-iman38-01of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v29/1-iman38-01of04.bin",
+   "file": "1-iman39-01of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v30/1-iman39-01of04.bin",
    "bytes": 24000000,
-   "sha256": "e7ec9376e3b91d5f8048f979b44fd82c1f1fd2710290504c0716fe918ace7172"
+   "sha256": "92a333de34d4bba15661255f0c3475ccb3200fe2203b7748ef8442cedacf0c91"
   },
   {
-   "file": "2-iman38-02of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v29/2-iman38-02of04.bin",
+   "file": "2-iman39-02of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v30/2-iman39-02of04.bin",
    "bytes": 24000000,
-   "sha256": "5266e2edcde74ac7d2166bd65eb43ea42c5c3ab8d689dd36b2956fe086c24c0a"
+   "sha256": "c408bb230ac89bdd2e18941bf16e07a57e806aec35c71e7cfde9fd30f1e8c7fb"
   },
   {
-   "file": "3-iman38-03of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v29/3-iman38-03of04.bin",
+   "file": "3-iman39-03of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v30/3-iman39-03of04.bin",
    "bytes": 24000000,
-   "sha256": "2bf6b2520c2d8863f2bcd6c25505940c9a3df663a8072f877babed3621f0804a"
+   "sha256": "2bdf0e24e2719c1d6c79b61ad8e997e8e69e78498f61e12c730aed0742478130"
   },
   {
-   "file": "4-iman38-04of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v29/4-iman38-04of04.bin",
-   "bytes": 12304980,
-   "sha256": "34362cbe3f1faf9d6140179f1c9a6c40cc7940f5f8a3382b37245d445dc1bae1"
+   "file": "4-iman39-04of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v30/4-iman39-04of04.bin",
+   "bytes": 14429047,
+   "sha256": "dee224e16b0549bf376ae84adabaa35e8be17a73cae83447bc77967d4fe7d794"
   }
  ]
 }
