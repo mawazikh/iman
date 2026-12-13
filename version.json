@@ -1,39 +1,39 @@
 {
- "versionCode": 32,
- "versionName": "3.11",
- "changelog": "تصليح صوت الإقامة في شاشة الأذان: زرار «استمع» كان بيغيّر شكله من غير ما يشغّل الصوت • نغمة السحور بقت «استمع/إيقاف» زي باقي الأصوات وبتشتغل من غير نت • التحديث بقى بينزّل الفرق بس (مئات الكيلوبايت) بدل الأبلكيشن كامل، ولو حصلت أي مشكلة بينزّل النسخة الكاملة تلقائيًا",
- "sha256": "4c558b74ac5534dda1d73ae7bbf75395eaf5ddcbba6dfccb190e7dea2fd87e62",
+ "versionCode": 33,
+ "versionName": "3.12",
+ "changelog": "أزرار التنقل بين الشهور بقت صح • الرؤية الشرعية بتفضل ثابتة حتى بدون إنترنت",
+ "sha256": "da950c285d3ae1f073a2e90fd7f562142f4dbc5ac98027249772c46a01042377",
  "parts": [
   {
-   "file": "1-iman311-01of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v32/1-iman311-01of04.bin",
+   "file": "1-iman312-01of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v33/1-iman312-01of04.bin",
    "bytes": 24000000,
-   "sha256": "56fdb5d3736342036c4e6f28aa683f8f2b217c66b7212abe5d210354ad694a3d"
+   "sha256": "947c5f16c04e7bfb6646cd3c64afa53e933730cca14b6f735aee56a3e83e989c"
   },
   {
-   "file": "2-iman311-02of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v32/2-iman311-02of04.bin",
+   "file": "2-iman312-02of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v33/2-iman312-02of04.bin",
    "bytes": 24000000,
-   "sha256": "14d49c4f3ffd257a249ca3987f4d9fdc217393ea46ace268675325a44e0ce50b"
+   "sha256": "afa2c2c339bd5ba1081f8fde71a0a35ecc60da9832e9102f1dae84f5fda37a09"
   },
   {
-   "file": "3-iman311-03of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v32/3-iman311-03of04.bin",
+   "file": "3-iman312-03of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v33/3-iman312-03of04.bin",
    "bytes": 24000000,
-   "sha256": "e22e5955b9dd6738d91fd9db1c7e6062b378314594875f76aa861910a4b594d1"
+   "sha256": "7a09cf4fc4ada955b792ecf2245971881b5105b121b0b3419b1fec60767f9e96"
   },
   {
-   "file": "4-iman311-04of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v32/4-iman311-04of04.bin",
-   "bytes": 4684702,
-   "sha256": "726921bc6b121016589ac0b17f8aa04b53fce672ac34bffb6b3ceb0f5f76496c"
+   "file": "4-iman312-04of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v33/4-iman312-04of04.bin",
+   "bytes": 4684988,
+   "sha256": "be7321fdd5ad73f9c168ce1ec40268c0aa2efa76b2610468876ab8efc2bae276"
   }
  ],
  "patch": {
-   "from_versionCode": 31,
-   "url": "https://github.com/mawazikh/iman/releases/download/v32/iman-31-to-32.patch.gz",
-   "sha256": "8839e5e0dd5658eb798cbeebce84a6560238e11fc259e1af0cc0e9e9b0ba3ebb",
-   "size": 167900,
-   "result_sha256": "4c558b74ac5534dda1d73ae7bbf75395eaf5ddcbba6dfccb190e7dea2fd87e62"
+   "from_versionCode": 32,
+   "url": "https://github.com/mawazikh/iman/releases/download/v33/iman-32-to-33.patch.gz",
+   "sha256": "389d88e639bd323e7cc3d6725681ac91582bfb3f8f262fe5dcdd6486a3ada190",
+   "size": 103943,
+   "result_sha256": "da950c285d3ae1f073a2e90fd7f562142f4dbc5ac98027249772c46a01042377"
   }
 }
