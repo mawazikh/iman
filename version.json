@@ -14,6 +14,7 @@
     "from_versionCode": 42,
     "url": "https://github.com/mawazikh/iman/releases/download/v43/iman-42-to-43.patch.gz",
     "sha256": "46b6f6c8c682dabdff4ebb855b694e488aade7b7e4999a8ff0e4812646b5ca5f",
-    "size": 139903
+    "size": 139903,
+    "result_sha256": "f67fb484d8b42a64b701c8b79a047d2558a02371820b56852da3ed890e2be46c"
   }
 }
