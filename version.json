@@ -28,12 +28,5 @@
    "bytes": 4684988,
    "sha256": "be7321fdd5ad73f9c168ce1ec40268c0aa2efa76b2610468876ab8efc2bae276"
   }
- ],
- "patch": {
-   "from_versionCode": 32,
-   "url": "https://github.com/mawazikh/iman/releases/download/v33/iman-32-to-33.patch.gz",
-   "sha256": "389d88e639bd323e7cc3d6725681ac91582bfb3f8f262fe5dcdd6486a3ada190",
-   "size": 103943,
-   "result_sha256": "da950c285d3ae1f073a2e90fd7f562142f4dbc5ac98027249772c46a01042377"
-  }
+ ]
 }
