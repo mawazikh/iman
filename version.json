@@ -1,32 +1,39 @@
 {
- "versionCode": 31,
- "versionName": "3.10",
- "changelog": "تظليل الآية في المصحف اتصلّح بالكامل: كل آية ليها تظليلها الصح على السطر اللي فيه نصها • شاشة الأذان: ٧ خلفيات جديدة وتصميم جديد • أذان الفجر المنفصل اتشال، وكل مؤذن بقى له أذان واحد لكل الصلوات • حكم الحديث رجع يظهر في صفحة الحديث • زرار الاستماع بقى مكتوب عليه «استمع»",
- "sha256": "599c02e2c574adacbf9d5d38f8e6bae42c6410ae6159ede4a82d06500ed82aba",
+ "versionCode": 32,
+ "versionName": "3.11",
+ "changelog": "تصليح صوت الإقامة في شاشة الأذان: زرار «استمع» كان بيغيّر شكله من غير ما يشغّل الصوت • نغمة السحور بقت «استمع/إيقاف» زي باقي الأصوات وبتشتغل من غير نت • التحديث بقى بينزّل الفرق بس (مئات الكيلوبايت) بدل الأبلكيشن كامل، ولو حصلت أي مشكلة بينزّل النسخة الكاملة تلقائيًا",
+ "sha256": "4c558b74ac5534dda1d73ae7bbf75395eaf5ddcbba6dfccb190e7dea2fd87e62",
  "parts": [
   {
-   "file": "1-iman310-01of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v31/1-iman310-01of04.bin",
+   "file": "1-iman311-01of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v32/1-iman311-01of04.bin",
    "bytes": 24000000,
-   "sha256": "6254ebfd49407cbab4bd052c2aaf14f47a1b9041bc5e2e6eaf83bd4c830ce404"
+   "sha256": "56fdb5d3736342036c4e6f28aa683f8f2b217c66b7212abe5d210354ad694a3d"
   },
   {
-   "file": "2-iman310-02of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v31/2-iman310-02of04.bin",
+   "file": "2-iman311-02of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v32/2-iman311-02of04.bin",
    "bytes": 24000000,
-   "sha256": "1c7c3158cffcad929875cac2a0f16faec0b7e03e6bcab34ff99092e0651dd21e"
+   "sha256": "14d49c4f3ffd257a249ca3987f4d9fdc217393ea46ace268675325a44e0ce50b"
   },
   {
-   "file": "3-iman310-03of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v31/3-iman310-03of04.bin",
+   "file": "3-iman311-03of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v32/3-iman311-03of04.bin",
    "bytes": 24000000,
-   "sha256": "ac35050185c0e02779922bf534f69bebb08aab3f09c684324a15bec9bc1598bd"
+   "sha256": "e22e5955b9dd6738d91fd9db1c7e6062b378314594875f76aa861910a4b594d1"
   },
   {
-   "file": "4-iman310-04of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v31/4-iman310-04of04.bin",
-   "bytes": 4662523,
-   "sha256": "6a935fd6e0eca471a42c6767fec9f947ffcb2c06bd3239bdf910bcd6c1ab3c6c"
+   "file": "4-iman311-04of04.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v32/4-iman311-04of04.bin",
+   "bytes": 4684702,
+   "sha256": "726921bc6b121016589ac0b17f8aa04b53fce672ac34bffb6b3ceb0f5f76496c"
   }
- ]
+ ],
+ "patch": {
+   "from_versionCode": 31,
+   "url": "https://github.com/mawazikh/iman/releases/download/v32/iman-31-to-32.patch.gz",
+   "sha256": "8839e5e0dd5658eb798cbeebce84a6560238e11fc259e1af0cc0e9e9b0ba3ebb",
+   "size": 167900,
+   "result_sha256": "4c558b74ac5534dda1d73ae7bbf75395eaf5ddcbba6dfccb190e7dea2fd87e62"
+  }
 }
