@@ -1,0 +1,51 @@
+name: single-apk
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'release tag that holds the parts'
+        required: true
+      prefix:
+        description: 'part name prefix, e.g. iman318'
+        required: true
+      out:
+        description: 'output file name, e.g. iman-3.18.apk'
+        required: true
+      sha256:
+        description: 'expected sha256 of the merged APK'
+        required: true
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: list and download parts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          PREFIX: ${{ inputs.prefix }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+            | grep -E "^[0-9]+-${PREFIX}-[0-9]+of[0-9]+\.bin$" | sort > parts.txt
+          echo "parts:"; cat parts.txt
+          test "$(wc -l < parts.txt)" -gt 0
+          mkdir -p parts
+          while read -r n; do gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$n" -D parts; done < parts.txt
+          ls -l parts
+      - name: merge and verify
+        env:
+          OUT: ${{ inputs.out }}
+          SHA: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          cat parts/*.bin > "$OUT"
+          ls -l "$OUT"
+          echo "$SHA  $OUT" | sha256sum -c -
+      - name: upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          OUT: ${{ inputs.out }}
+        run: gh release upload "$TAG" "$OUT" --clobber --repo "$GITHUB_REPOSITORY"
