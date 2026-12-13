@@ -1,32 +1,38 @@
 {
- "versionCode": 33,
- "versionName": "3.12",
- "changelog": "أزرار التنقل بين الشهور بقت صح • الرؤية الشرعية بتفضل ثابتة حتى بدون إنترنت",
- "sha256": "da950c285d3ae1f073a2e90fd7f562142f4dbc5ac98027249772c46a01042377",
+ "versionCode": 34,
+ "versionName": "3.13",
+ "changelog": "",
+ "sha256": "94b2848f4236e9d426647441f10543c54d4cfc2b6b9c4a49dfbe6f3a0a1ada68",
  "parts": [
   {
-   "file": "1-iman312-01of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v33/1-iman312-01of04.bin",
-   "bytes": 24000000,
-   "sha256": "947c5f16c04e7bfb6646cd3c64afa53e933730cca14b6f735aee56a3e83e989c"
+   "file": "1-iman313-01of05.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v34/1-iman313-01of05.bin",
+   "bytes": 16000000,
+   "sha256": "d6771d54d2af519e524a4f49db452649062d77f8748b1cea2a43d3cf0a501fc7"
   },
   {
-   "file": "2-iman312-02of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v33/2-iman312-02of04.bin",
-   "bytes": 24000000,
-   "sha256": "afa2c2c339bd5ba1081f8fde71a0a35ecc60da9832e9102f1dae84f5fda37a09"
+   "file": "2-iman313-02of05.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v34/2-iman313-02of05.bin",
+   "bytes": 16000000,
+   "sha256": "ad0c767dcb328610bf02f352feacd0d80741a930e688f8bddb4927377f77da3a"
   },
   {
-   "file": "3-iman312-03of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v33/3-iman312-03of04.bin",
-   "bytes": 24000000,
-   "sha256": "7a09cf4fc4ada955b792ecf2245971881b5105b121b0b3419b1fec60767f9e96"
+   "file": "3-iman313-03of05.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v34/3-iman313-03of05.bin",
+   "bytes": 16000000,
+   "sha256": "1ff9417dd1439e69d1627ad7229fe275e4f96bdfa976a1ed339239903f756058"
   },
   {
-   "file": "4-iman312-04of04.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v33/4-iman312-04of04.bin",
-   "bytes": 4684988,
-   "sha256": "be7321fdd5ad73f9c168ce1ec40268c0aa2efa76b2610468876ab8efc2bae276"
+   "file": "4-iman313-04of05.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v34/4-iman313-04of05.bin",
+   "bytes": 16000000,
+   "sha256": "656038fc29c9da98d8b84873f3f8b3da08ba239cdf3e5d5dc3456700ea531402"
+  },
+  {
+   "file": "5-iman313-05of05.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v34/5-iman313-05of05.bin",
+   "bytes": 12686173,
+   "sha256": "78c2b1a1282d86532471dec338c69e419c9170c7b851f6ecadab592099c3ea73"
   }
  ]
 }
