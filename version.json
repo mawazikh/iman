@@ -1,86 +1,86 @@
 {
-  "versionCode": 49,
-  "versionName": "3.28",
-  "changelog": "الجديد في ٣٫٢٨:\n• الأذان والإقامة والشروق والسحور بقوا على مسار واحد: إشعار واحد، صوت واحد، وحجز واحد.\n• إصلاح أذان كان بيتخطى من غير إشعار (حجز كان بيفضل معلّق).\n• زرار واحد في كل إشعارات التنبيه: «إيقاف». الصوت من زراير الموبايل.\n• دوسة مزدوجة على زرار الباور تسكّت الأذان.\n• تكبير صفحة المصحف بقص موحّد، والتظليل على الحروف.",
-  "sha256": "4a2f0b3d5cc709d49a89549582e71ffb63c785a4288611996c63a4cf6d753028",
+  "versionCode": 50,
+  "versionName": "3.29",
+  "changelog": "الجديد في ٣٫٢٩:\n• شاشة تثبيت التحديث بتفتح لوحدها بعد ما التنزيل يخلص والتطبيق قدامك.",
+  "sha256": "028d08961b5238dd094e7d5a10e62d9b4eef0313bd71d308173890656fa9a208",
   "parts": [
     {
-      "file": "1-iman328-01of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/1-iman328-01of13.bin",
+      "file": "1-iman329-01of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/1-iman329-01of13.bin",
       "bytes": 16000000,
-      "sha256": "751096df64e1dcbde0e3928ee1083f692560a2a80e48534cecc8e6a655e0ae31"
+      "sha256": "8b3f46e9f17866b771f608e9ac9fae1ee162e5e07d318c604b980e65a1368221"
     },
     {
-      "file": "2-iman328-02of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/2-iman328-02of13.bin",
+      "file": "2-iman329-02of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/2-iman329-02of13.bin",
       "bytes": 16000000,
-      "sha256": "d200cf09912812edce1ec0237fa34b96fc433fe0a6655784ffaa48eaee894025"
+      "sha256": "b0353a2021eb2243c92f8c0035693812cfe6bca5d7f442463ebf1467a04e7e7b"
     },
     {
-      "file": "3-iman328-03of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/3-iman328-03of13.bin",
+      "file": "3-iman329-03of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/3-iman329-03of13.bin",
       "bytes": 16000000,
-      "sha256": "3001300e1c1ddc2b0d1aeff23a9c17d233360d93cbb99a3ee4c3551854c5d9f8"
+      "sha256": "ef4669200ddcac8d37423d76df2419cc486ce8491c9a1af87b1f8cb42784cfa6"
     },
     {
-      "file": "4-iman328-04of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/4-iman328-04of13.bin",
+      "file": "4-iman329-04of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/4-iman329-04of13.bin",
       "bytes": 16000000,
-      "sha256": "8ec70f12432108fcf0920675e48c8b8f6900580423d1f5f71386472606bde54a"
+      "sha256": "5328eef081c91202df6d75985b090983cbdbf5773034eb6ceeef3386cba14d8f"
     },
     {
-      "file": "5-iman328-05of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/5-iman328-05of13.bin",
+      "file": "5-iman329-05of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/5-iman329-05of13.bin",
       "bytes": 16000000,
-      "sha256": "bb954b5ee02edb0fd891b240b073264dac4188f2004d1e1c7ed21a437a7597ad"
+      "sha256": "4a23a6aa0243a716c8990c9509a12add2786f6bbfeb697d598d5e946c0f3e54f"
     },
     {
-      "file": "6-iman328-06of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/6-iman328-06of13.bin",
+      "file": "6-iman329-06of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/6-iman329-06of13.bin",
       "bytes": 16000000,
-      "sha256": "53c809805dce10dc942be32c81c69c2069461ddace4b4b006418997ed3696a61"
+      "sha256": "f2ca34c32cce404ab4bc977c0bb147c4e6e8bc58a8234e17c3eaa11ed6d531a8"
     },
     {
-      "file": "7-iman328-07of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/7-iman328-07of13.bin",
+      "file": "7-iman329-07of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/7-iman329-07of13.bin",
       "bytes": 16000000,
-      "sha256": "e9602666df0c7dcdbd38702fd573ecd15d328862197d549c62c9e507e8558eba"
+      "sha256": "c1b5c6d3a9ea12cc1866598cf545680c7a14baafdecfe83570f7e3c03c21bec8"
     },
     {
-      "file": "8-iman328-08of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/8-iman328-08of13.bin",
+      "file": "8-iman329-08of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/8-iman329-08of13.bin",
       "bytes": 16000000,
-      "sha256": "46b98d135b5213819ff2336eb77eee68ad4fb9a8d28b8614d412933dee94e57c"
+      "sha256": "a551b5e460df85c5ba5cd7ecda8a9381bc59d3537bb84b09a9a1fc2391ecdb95"
     },
     {
-      "file": "9-iman328-09of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/9-iman328-09of13.bin",
+      "file": "9-iman329-09of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/9-iman329-09of13.bin",
       "bytes": 16000000,
-      "sha256": "adf448b4d91bf1f660025c4827f60d0ba91fd79b32bc917bb5d671b025752ab2"
+      "sha256": "abc3a8ccebde85e64b6557ba8a123c354ac875ed29ca88fb05284987551b5c58"
     },
     {
-      "file": "10-iman328-10of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/10-iman328-10of13.bin",
+      "file": "10-iman329-10of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/10-iman329-10of13.bin",
       "bytes": 16000000,
-      "sha256": "da19dd600323a0074905f9bfd881b90e7fc502c9dbb6798434447ac8e4279bbf"
+      "sha256": "143f4ab410a54afb0bb1ab833363b6db6169219a709db5b945d13e915a019d83"
     },
     {
-      "file": "11-iman328-11of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/11-iman328-11of13.bin",
+      "file": "11-iman329-11of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/11-iman329-11of13.bin",
       "bytes": 16000000,
-      "sha256": "7fbb04d0cb216907f787c64173ee529c9cbc460cd4c377add2d7ad6810949bd9"
+      "sha256": "624535ee03dd7223039763407e62d3de95af46db52d0dc9b84480799a86b92fd"
     },
     {
-      "file": "12-iman328-12of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/12-iman328-12of13.bin",
+      "file": "12-iman329-12of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/12-iman329-12of13.bin",
       "bytes": 16000000,
-      "sha256": "15455d5b7f06a770c0fe315af24e5235bf75d810879cd9e49c375d6b354e6343"
+      "sha256": "97b401f419043d9eb3e729f28dc86effddd8786434a865f95557b2647f29496d"
     },
     {
-      "file": "13-iman328-13of13.bin",
-      "url": "https://github.com/mawazikh/iman/releases/download/v49/13-iman328-13of13.bin",
+      "file": "13-iman329-13of13.bin",
+      "url": "https://github.com/mawazikh/iman/releases/download/v50/13-iman329-13of13.bin",
       "bytes": 13843981,
-      "sha256": "edf9528991977f1cde443ebd3674ef7574435098d5bf51aff11fe6af67576e18"
+      "sha256": "bf307e93a874f7e0e1f48069c90cbf46bbbda040762cd02d9f39280d681a36ec"
     }
   ]
 }
