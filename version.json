@@ -1,87 +1,95 @@
 {
- "versionCode": 66,
- "versionName": "3.45-test",
- "sha256": "a218552e492b6d5a46ac8d56d1ad214ae7fbe27ca51a640c12b00673ab9c128a",
- "changelog": "3.45-test: سجل أحداث مرقّم لكل تنبيه (من الجدولة لحد الصوت) في شاشة سجل المنبه مع زرار مشاركة، مراجعة الجدولة الذاتية كل ٣٠ دقيقة وإصلاح الناقص، منع صوتين مع بعض، نوع الخدمة الأمامية صريح، ومسار إذن شاشة ملء الشاشة على أندرويد ١٤.",
- "parts": [
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-01of13.bin",
-   "bytes": 16000000,
-   "sha256": "326ac96afaaeccc5306530b142d6d13e3f6abceda270c30fa15450e703a3b9e0",
-   "file": "iman345-01of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-02of13.bin",
-   "bytes": 16000000,
-   "sha256": "c7de34696c140cdeac7b04c5ac672e50ebc0be49bc9cadac19ef1221ed3643ea",
-   "file": "iman345-02of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-03of13.bin",
-   "bytes": 16000000,
-   "sha256": "900c5cad9e804a8b644ca2ad889b5e96b99c8c99b363b5141663be9409340056",
-   "file": "iman345-03of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-04of13.bin",
-   "bytes": 16000000,
-   "sha256": "4f85e073552b7b4681c848e5985b3604feee942be8f6de72b9f94c859d667b53",
-   "file": "iman345-04of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-05of13.bin",
-   "bytes": 16000000,
-   "sha256": "96515f90a8b6a459f6e65506c26a2e467f0ecea4d8f140dff0553856f3e2993c",
-   "file": "iman345-05of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-06of13.bin",
-   "bytes": 16000000,
-   "sha256": "87610497545f24997b06bd2677492b5be361b3479c446b6fbd1ffffb6d2762be",
-   "file": "iman345-06of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-07of13.bin",
-   "bytes": 16000000,
-   "sha256": "b758de236bd873ea61d91d026b1b680e589130dae19c776bb19bf5666d3abbbd",
-   "file": "iman345-07of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-08of13.bin",
-   "bytes": 16000000,
-   "sha256": "05243efda3d04abf90971dd89c82885f2f4c68a36981a9abb7ef9edbde4e931d",
-   "file": "iman345-08of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-09of13.bin",
-   "bytes": 16000000,
-   "sha256": "3d35fcf2b619be4c0ce44fb1b0c07e514177eb4250d7fe0eb181757bb306c76c",
-   "file": "iman345-09of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-10of13.bin",
-   "bytes": 16000000,
-   "sha256": "9ddb09086839fffee4b27312980df3be3a77c264243c75fae5988c27ba64c558",
-   "file": "iman345-10of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-11of13.bin",
-   "bytes": 16000000,
-   "sha256": "2da9045b7faa159fc1896a8c344d103deb9697bc2e49326feda2e87adf3c34a8",
-   "file": "iman345-11of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-12of13.bin",
-   "bytes": 16000000,
-   "sha256": "9194a853868a8997e7c7d199b8961b5c4ab738efb5998e881bd83ca7af9cf2fb",
-   "file": "iman345-12of13.bin"
-  },
-  {
-   "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-13of13.bin",
-   "bytes": 13876741,
-   "sha256": "d8334e3aa6cfcb760451e5967e798279bebf3b38bf95a7563960120931e97f3e",
-   "file": "iman345-13of13.bin"
-  }
- ],
- "patches": []
+  "versionCode": 66,
+  "versionName": "3.45-test",
+  "sha256": "a218552e492b6d5a46ac8d56d1ad214ae7fbe27ca51a640c12b00673ab9c128a",
+  "changelog": "3.45-test: سجل أحداث مرقّم لكل تنبيه (من الجدولة لحد الصوت) في شاشة سجل المنبه مع زرار مشاركة، مراجعة الجدولة الذاتية كل ٣٠ دقيقة وإصلاح الناقص، منع صوتين مع بعض، نوع الخدمة الأمامية صريح، ومسار إذن شاشة ملء الشاشة على أندرويد ١٤.",
+  "parts": [
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-01of13.bin",
+      "bytes": 16000000,
+      "sha256": "326ac96afaaeccc5306530b142d6d13e3f6abceda270c30fa15450e703a3b9e0",
+      "file": "iman345-01of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-02of13.bin",
+      "bytes": 16000000,
+      "sha256": "c7de34696c140cdeac7b04c5ac672e50ebc0be49bc9cadac19ef1221ed3643ea",
+      "file": "iman345-02of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-03of13.bin",
+      "bytes": 16000000,
+      "sha256": "900c5cad9e804a8b644ca2ad889b5e96b99c8c99b363b5141663be9409340056",
+      "file": "iman345-03of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-04of13.bin",
+      "bytes": 16000000,
+      "sha256": "4f85e073552b7b4681c848e5985b3604feee942be8f6de72b9f94c859d667b53",
+      "file": "iman345-04of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-05of13.bin",
+      "bytes": 16000000,
+      "sha256": "96515f90a8b6a459f6e65506c26a2e467f0ecea4d8f140dff0553856f3e2993c",
+      "file": "iman345-05of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-06of13.bin",
+      "bytes": 16000000,
+      "sha256": "87610497545f24997b06bd2677492b5be361b3479c446b6fbd1ffffb6d2762be",
+      "file": "iman345-06of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-07of13.bin",
+      "bytes": 16000000,
+      "sha256": "b758de236bd873ea61d91d026b1b680e589130dae19c776bb19bf5666d3abbbd",
+      "file": "iman345-07of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-08of13.bin",
+      "bytes": 16000000,
+      "sha256": "05243efda3d04abf90971dd89c82885f2f4c68a36981a9abb7ef9edbde4e931d",
+      "file": "iman345-08of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-09of13.bin",
+      "bytes": 16000000,
+      "sha256": "3d35fcf2b619be4c0ce44fb1b0c07e514177eb4250d7fe0eb181757bb306c76c",
+      "file": "iman345-09of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-10of13.bin",
+      "bytes": 16000000,
+      "sha256": "9ddb09086839fffee4b27312980df3be3a77c264243c75fae5988c27ba64c558",
+      "file": "iman345-10of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-11of13.bin",
+      "bytes": 16000000,
+      "sha256": "2da9045b7faa159fc1896a8c344d103deb9697bc2e49326feda2e87adf3c34a8",
+      "file": "iman345-11of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-12of13.bin",
+      "bytes": 16000000,
+      "sha256": "9194a853868a8997e7c7d199b8961b5c4ab738efb5998e881bd83ca7af9cf2fb",
+      "file": "iman345-12of13.bin"
+    },
+    {
+      "url": "https://github.com/mawazikh/iman/releases/download/v66/iman345-13of13.bin",
+      "bytes": 13876741,
+      "sha256": "d8334e3aa6cfcb760451e5967e798279bebf3b38bf95a7563960120931e97f3e",
+      "file": "iman345-13of13.bin"
+    }
+  ],
+  "patches": [
+    {
+      "from_versionCode": 63,
+      "url": "https://github.com/mawazikh/iman/releases/download/patches-66/iman-patch-63-to-66.gz",
+      "sha256": "6de1bcadbbb4ae3db4235ed8712d6c30f34f5c85aa15841641869f2749b4b847",
+      "size": 499758,
+      "result_sha256": "a218552e492b6d5a46ac8d56d1ad214ae7fbe27ca51a640c12b00673ab9c128a"
+    }
+  ]
 }
