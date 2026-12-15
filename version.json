@@ -85,10 +85,17 @@
  ],
  "patches": [
   {
-   "from_versionCode": 57,
-   "url": "https://github.com/mawazikh/iman/releases/download/v59/1-iman-patch-57-to-59.gz",
-   "sha256": "4244aea0964604d03940ecd8767520ffac875f3c4961599561f40740a30f89b3",
-   "size": 492645,
+   "from_versionCode": 53,
+   "url": "https://github.com/mawazikh/iman/releases/download/patches-59/1-iman-patch-53-to-59.gz",
+   "sha256": "55f53e57e53000440ccf8652bc08d66a62a20e0db1d837119b7bf4c1f5da0bee",
+   "size": 493273,
+   "result_sha256": "471865cb3d076c2db9b9dfc202fbd59a7c2b2274bca6ff498b0bf66a404d65d2"
+  },
+  {
+   "from_versionCode": 54,
+   "url": "https://github.com/mawazikh/iman/releases/download/v59/3-iman-patch-54-to-59.gz",
+   "sha256": "e6c54fac1ff282f64fa2dfa48c39151a99a27d6629be6078509019dbab31d618",
+   "size": 492917,
    "result_sha256": "471865cb3d076c2db9b9dfc202fbd59a7c2b2274bca6ff498b0bf66a404d65d2"
   },
   {
@@ -99,10 +106,24 @@
    "result_sha256": "471865cb3d076c2db9b9dfc202fbd59a7c2b2274bca6ff498b0bf66a404d65d2"
   },
   {
-   "from_versionCode": 54,
-   "url": "https://github.com/mawazikh/iman/releases/download/v59/3-iman-patch-54-to-59.gz",
-   "sha256": "e6c54fac1ff282f64fa2dfa48c39151a99a27d6629be6078509019dbab31d618",
-   "size": 492917,
+   "from_versionCode": 56,
+   "url": "https://github.com/mawazikh/iman/releases/download/patches-59/2-iman-patch-56-to-59.gz",
+   "sha256": "aab2964e12ccf44dd57cc21c9b970255f8354ac642e59ecbb49d2545d7908e8b",
+   "size": 484048,
+   "result_sha256": "471865cb3d076c2db9b9dfc202fbd59a7c2b2274bca6ff498b0bf66a404d65d2"
+  },
+  {
+   "from_versionCode": 57,
+   "url": "https://github.com/mawazikh/iman/releases/download/v59/1-iman-patch-57-to-59.gz",
+   "sha256": "4244aea0964604d03940ecd8767520ffac875f3c4961599561f40740a30f89b3",
+   "size": 492645,
+   "result_sha256": "471865cb3d076c2db9b9dfc202fbd59a7c2b2274bca6ff498b0bf66a404d65d2"
+  },
+  {
+   "from_versionCode": 58,
+   "url": "https://github.com/mawazikh/iman/releases/download/patches-59/3-iman-patch-58-to-59.gz",
+   "sha256": "2fa722931b56e145eee368ada37b22728bd84f16acb6e97fb15372d1046dd295",
+   "size": 495858,
    "result_sha256": "471865cb3d076c2db9b9dfc202fbd59a7c2b2274bca6ff498b0bf66a404d65d2"
   }
  ]
