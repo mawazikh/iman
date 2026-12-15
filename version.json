@@ -104,6 +104,13 @@
       "sha256": "4c6528d75a73c500189cd7785e45a1f829d7d37f3cd5c70364cd470d42a3f147",
       "size": 471486,
       "result_sha256": "a218552e492b6d5a46ac8d56d1ad214ae7fbe27ca51a640c12b00673ab9c128a"
+    },
+    {
+      "from_versionCode": 59,
+      "url": "https://github.com/mawazikh/iman/releases/download/patches-66/iman-patch-59-to-66.gz",
+      "sha256": "43185f3079069b8b0f149c8d9394c2ba3b257e9a0d6862e29867057a2215b86b",
+      "size": 497242,
+      "result_sha256": "a218552e492b6d5a46ac8d56d1ad214ae7fbe27ca51a640c12b00673ab9c128a"
     }
   ]
 }
