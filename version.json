@@ -2,7 +2,7 @@
  "versionCode": 53,
  "versionName": "3.32-test",
  "changelog": "الجديد في ٣٫٣٢-test:\n• اختيار قارئ المصحف بقى مستقل عن قارئ الاستماع: قايمة «قراءة» بتحفظ قارئها لوحدها.\n• الصوت والتظليل بيقفوا بالظبط عند آخر آية في الصفحة (كان بيكمّل لآخر السورة).\n• إصلاح وقوف الصوت والتظليل لما ملف آية يتأخر أو يفشل.\n• تصحيح ٥٠ سطر في تخطيط الصفحات كانت الآية اللي على الحد متسجلة في الصفحة الغلط.",
- "sha256": "0bdff07c1d31d51d72170b1cd7e2279f7438e6b7f172fe5c6e641a039163f86d",
+ "sha256": "8fb65fa7ed6670a2b1666ec4872f7bbe24110045f61303ad3b88f8d3706f52f7",
  "parts": [
   {
    "file": "1-iman332-01of13.bin",
@@ -77,10 +77,10 @@
    "sha256": "e417aa58846cf8ecf947e165d4a02b75987626bd9b06d9751bfe8bd0b09be155"
   },
   {
-   "file": "11-13-iman332-13of13.bin",
-   "url": "https://github.com/mawazikh/iman/releases/download/v53/11-13-iman332-13of13.bin",
-   "bytes": 13864461,
-   "sha256": "f15b82d3b12860ce96724666851de78ea52fbfdd98557a7d5156c2d16a225844"
+   "file": "1-13-iman332-13of13.bin",
+   "url": "https://github.com/mawazikh/iman/releases/download/v53/1-13-iman332-13of13.bin",
+   "bytes": 13872645,
+   "sha256": "35f482c0521510cc6c99336032c2cbb5fa2e74a9887eaac5dd43300c7730510c"
   }
  ]
 }
