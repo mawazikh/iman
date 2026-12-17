@@ -1,64 +1,70 @@
 {
- "versionCode": 116,
- "versionName": "3.94",
- "sha256": "ae694169c43de640494109cce87e11dc30c72bda03cb808fa0e779821610bea8",
+ "versionCode": 117,
+ "versionName": "3.95",
+ "sha256": "4fed9cf065b86548a4c495a8a636a22a07b03169c2bf5c048910f239355fa403",
  "parts": [
   {
-   "file": "iman-v116-part0.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part0.apk",
+   "file": "iman-v117-part0.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part0.apk",
    "bytes": 24000000,
-   "sha256": "27f213669637d81735cb6c2af11e6c1c9b4f5eee2f7da49606a20ff678701721"
+   "sha256": "39f787c8737e90032e75944c4bb03335da51e76721f55e7d47fc155bb45d8bd3"
   },
   {
-   "file": "iman-v116-part1.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part1.apk",
+   "file": "iman-v117-part1.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part1.apk",
    "bytes": 24000000,
-   "sha256": "e5f08ce1fe8d40f4cddea86983ff3b498bd4789a2deca6b207ac36be331d84c7"
+   "sha256": "7df24d179325e9c335cea3b103fca98ee3f390674b35ff967aeb3c0414ea42da"
   },
   {
-   "file": "iman-v116-part2.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part2.apk",
+   "file": "iman-v117-part2.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part2.apk",
    "bytes": 24000000,
-   "sha256": "e73e04c3a5b5275ede1430dd969dfdbbcc7f208a34f30611a280ebf34a4f321c"
+   "sha256": "c7e2a8d22fc119303112612d33df9814379603b81c1e62eee7aac0d4b64daa51"
   },
   {
-   "file": "iman-v116-part3.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part3.apk",
+   "file": "iman-v117-part3.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part3.apk",
    "bytes": 24000000,
-   "sha256": "354348e7722013ff266ed9bfaadf0e0a1dd619ebbabf91e97bef837c7ffa84d5"
+   "sha256": "096fd8c8bf9c69cecf8d1695e82d31028ff0e52616803a172818a72bb1d7362f"
   },
   {
-   "file": "iman-v116-part4.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part4.apk",
+   "file": "iman-v117-part4.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part4.apk",
    "bytes": 24000000,
-   "sha256": "bd38063b46195e60228e9a5dce68c5ce1ec321645c4ba2b2ae0cf8d8d125c9c7"
+   "sha256": "dc6b138328e8ef80618b6d4e4ce1895684c23a5cba8dbbd1247ef109f0aebd51"
   },
   {
-   "file": "iman-v116-part5.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part5.apk",
+   "file": "iman-v117-part5.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part5.apk",
    "bytes": 24000000,
-   "sha256": "b310c1ff47f60fd77976f0c08ff8c5dbc5291428afe7ec70d13c1aae6a6e785c"
+   "sha256": "1cf86fbea0695bda993024575bb7e7bdf51162560518713ecdab98d191c6e82c"
   },
   {
-   "file": "iman-v116-part6.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part6.apk",
+   "file": "iman-v117-part6.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part6.apk",
    "bytes": 24000000,
-   "sha256": "7fe35e8a69a460d81cb2bda1f1d0e7b63495f2b8e64bcb7de5ce1d7630ec08b7"
+   "sha256": "aa7f01a519ece5f6a5ff22fe8dfc89e4c6dd32693f67ba3f69bc013e015120be"
   },
   {
-   "file": "iman-v116-part7.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part7.apk",
+   "file": "iman-v117-part7.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part7.apk",
    "bytes": 24000000,
-   "sha256": "0432684f8cf3dc09e1563b298501e4cb985c770e446a7b3c9cbb319fe4e8970e"
+   "sha256": "1454e8e4bee216a6a65c7efe5ce64784f1b6c796248be58cd83e64a5b86d9f66"
   },
   {
-   "file": "iman-v116-part8.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v116/iman-v116-part8.apk",
+   "file": "iman-v117-part8.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/iman-v117-part8.apk",
    "bytes": 16104826,
-   "sha256": "2d645a9d5286b17954d08bc3c0f207ee90ae079f34e18ed7c0a1ed0ecefb2be3"
+   "sha256": "6ce8bd6b6dc2e782eb2ca2b3a180994e5d735727dd45b27144f2d41853cc6631"
   }
  ],
  "patches": [
+  {
+   "from_versionCode": 116,
+   "url": "https://github.com/mawazikh/iman/releases/download/v117/patch-116-to-117.gz",
+   "sha256": "5ab78d84a39c8cfa0aecc1816b2f645477acf9be8adc6a452b6ac3e2f0b7535d",
+   "size": 285141
+  },
   {
    "from_versionCode": 112,
    "url": "https://github.com/mawazikh/iman/releases/download/v116/patch-112-to-116.gz",
