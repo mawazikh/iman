@@ -1,0 +1,79 @@
+name: patch-tune
+on:
+  push:
+    branches:
+      - patch/tune
+permissions:
+  contents: read
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download old parts and merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release view v66 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+            | grep -E "^iman345-[0-9]+of[0-9]+\.bin$" | sort > parts.txt
+          mkdir -p parts
+          while read -r n; do gh release download v66 --repo "$GITHUB_REPOSITORY" -p "$n" -D parts; done < parts.txt
+          : > old.apk
+          while read -r n; do cat "parts/$n" >> old.apk; done < parts.txt
+          echo "a218552e492b6d5a46ac8d56d1ad214ae7fbe27ca51a640c12b00673ab9c128a  old.apk" | sha256sum -c -
+
+      - name: download new apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download v107 --repo "$GITHUB_REPOSITORY" -p "iman-3.86-test.apk" -O new.apk
+          echo "f7c396117dd0ec805100e14b1c74c6cc41f86667823cfa5a10ffe846ec6aa0ea  new.apk" | sha256sum -c -
+
+      - name: matrix
+        run: |
+          set -uo pipefail
+          JAR=tools/archive-patcher-tools-1.0.jar
+          gen() {
+            label="$1"; oldf="$2"; newf="$3"; shift 3
+            out="p_${label}.gz"
+            echo "=== $label   extra: $*"
+            s=$(date +%s)
+            java -Xmx6g -cp "$JAR" com.google.archivepatcher.tools.FileByFileTool \
+              --generate --old "$oldf" --new "$newf" --patch "$out" "$@" 2>&1 | tail -3
+            e=$(date +%s)
+            if [ -f "$out" ]; then echo "SIZE $label $(stat -c%s "$out") bytes in $((e-s))s"; else echo "SIZE $label FAILED"; fi
+          }
+          gen self      old.apk old.apk
+          gen dflt      old.apk new.apk
+          gen dfobsl0   old.apk new.apk --dfobsl 0
+          gen trl0      old.apk new.apk --trl 0
+          gen bigboth   old.apk new.apk --dfobsl 2000000000 --trl 2000000000
+          gen trlbig    old.apk new.apk --trl 2000000000
+          echo "===== SUMMARY ====="
+          ls -l p_*.gz | awk '{print $5, $9}'
+
+      - name: apply smallest and verify
+        run: |
+          set -euo pipefail
+          JAR=tools/archive-patcher-tools-1.0.jar
+          best=$(ls -S -r p_*.gz | head -1)
+          echo "best patch: $best $(stat -c%s "$best")"
+          java -Xmx6g -cp "$JAR" com.google.archivepatcher.tools.FileByFileTool \
+            --apply --old old.apk --patch "$best" --new rebuilt.apk
+          sha256sum rebuilt.apk
+          echo "f7c396117dd0ec805100e14b1c74c6cc41f86667823cfa5a10ffe846ec6aa0ea  rebuilt.apk" | sha256sum -c -
+          echo "$best" > best.txt
+
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: tune-result
+          path: |
+            p_*.gz
+            best.txt
+          if-no-files-found: error
+          retention-days: 3
