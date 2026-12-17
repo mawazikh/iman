@@ -1,0 +1,58 @@
+name: patch-116-to-117
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - patch/v107-v112
+permissions:
+  contents: write
+jobs:
+  from-v116:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download old apk and new parts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p old new
+          gh release download v116 --repo "$GITHUB_REPOSITORY" -p "*.apk" -D old
+          gh release download v117 --repo "$GITHUB_REPOSITORY" -p "*.apk" -D new
+          ls old new
+          for f in $(ls old | sort -V); do cat "old/$f" >> old.apk; done
+          for f in $(ls new | sort -V); do cat "new/$f" >> new.apk; done
+          ls -l old.apk new.apk
+          echo "ae694169c43de640494109cce87e11dc30c72bda03cb808fa0e779821610bea8  old.apk" | sha256sum -c -
+          echo "4fed9cf065b86548a4c495a8a636a22a07b03169c2bf5c048910f239355fa403  new.apk" | sha256sum -c -
+
+      - name: generate patch
+        run: |
+          set -euo pipefail
+          time java -Xmx6g -cp tools/archive-patcher-tools-1.0.jar \
+            com.google.archivepatcher.tools.FileByFileTool \
+            --generate --old old.apk --new new.apk --patch patch.raw
+          ls -l patch.raw
+          gzip -9 -n -c patch.raw > patch-116-to-117.gz
+          ls -l patch-116-to-117.gz
+          sha256sum patch-116-to-117.gz
+
+      - name: verify by applying
+        run: |
+          set -euo pipefail
+          gunzip -c patch-116-to-117.gz > patch.raw
+          java -Xmx6g -cp tools/archive-patcher-tools-1.0.jar \
+            com.google.archivepatcher.tools.FileByFileTool \
+            --apply --old old.apk --patch patch.raw --new rebuilt.apk
+          sha256sum rebuilt.apk
+          echo "4fed9cf065b86548a4c495a8a636a22a07b03169c2bf5c048910f239355fa403  rebuilt.apk" | sha256sum -c -
+
+      - name: publish patch as release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload v117 patch-116-to-117.gz --clobber --repo "$GITHUB_REPOSITORY"
+          echo "uploaded patch-116-to-117.gz"
