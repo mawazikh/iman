@@ -1,0 +1,108 @@
+name: patch
+on:
+  workflow_dispatch:
+    inputs:
+      old_tag:
+        description: 'release tag of the old APK parts (e.g. v66)'
+        required: true
+        default: 'v66'
+      old_prefix:
+        description: 'old parts prefix (e.g. iman345)'
+        required: true
+        default: 'iman345'
+      old_sha256:
+        description: 'expected sha256 of the merged old APK'
+        required: true
+        default: 'a218552e492b6d5a46ac8d56d1ad214ae7fbe27ca51a640c12b00673ab9c128a'
+      new_tag:
+        description: 'release tag holding the new APK'
+        required: true
+        default: 'v107'
+      new_asset:
+        description: 'asset name of the new APK'
+        required: true
+        default: 'iman-3.86-test.apk'
+      new_sha256:
+        description: 'expected sha256 of the new APK'
+        required: true
+        default: 'f7c396117dd0ec805100e14b1c74c6cc41f86667823cfa5a10ffe846ec6aa0ea'
+permissions:
+  contents: read
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: check java
+        run: java -version
+
+      - name: download old parts and merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.old_tag }}
+          PREFIX: ${{ inputs.old_prefix }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+            | grep -E "^${PREFIX}-[0-9]+of[0-9]+\.bin$" | sort > parts.txt
+          echo "parts:"; cat parts.txt
+          test "$(wc -l < parts.txt)" -gt 0
+          mkdir -p parts
+          while read -r n; do gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$n" -D parts; done < parts.txt
+          : > old.apk
+          while read -r n; do cat "parts/$n" >> old.apk; done < parts.txt
+          ls -l old.apk
+
+      - name: download new apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.new_tag }}
+          ASSET: ${{ inputs.new_asset }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$ASSET" -O new.apk
+          ls -l new.apk
+
+      - name: verify inputs
+        env:
+          OLD_SHA: ${{ inputs.old_sha256 }}
+          NEW_SHA: ${{ inputs.new_sha256 }}
+        run: |
+          set -euo pipefail
+          echo "old: $(sha256sum old.apk)"
+          echo "new: $(sha256sum new.apk)"
+          echo "$OLD_SHA  old.apk" | sha256sum -c -
+          echo "$NEW_SHA  new.apk" | sha256sum -c -
+
+      - name: generate patch
+        run: |
+          set -euo pipefail
+          time java -Xmx6g -cp tools/archive-patcher-tools-1.0.jar \
+            com.google.archivepatcher.tools.FileByFileTool \
+            --generate --old old.apk --new new.apk --patch patch.gz
+          ls -l patch.gz
+          sha256sum patch.gz | tee patch.sha256
+
+      - name: verify patch by applying it
+        env:
+          NEW_SHA: ${{ inputs.new_sha256 }}
+        run: |
+          set -euo pipefail
+          time java -Xmx6g -cp tools/archive-patcher-tools-1.0.jar \
+            com.google.archivepatcher.tools.FileByFileTool \
+            --apply --old old.apk --patch patch.gz --new rebuilt.apk
+          ls -l rebuilt.apk
+          echo "rebuilt: $(sha256sum rebuilt.apk)"
+          echo "$NEW_SHA  rebuilt.apk" | sha256sum -c -
+
+      - name: upload patch
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-${{ inputs.old_tag }}-to-${{ inputs.new_tag }}
+          path: |
+            patch.gz
+            patch.sha256
+          if-no-files-found: error
+          retention-days: 7
