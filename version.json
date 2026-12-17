@@ -10,5 +10,13 @@
    "bytes": 208010356,
    "sha256": "70ac843023820a2b80847606337440ce810ece4129c1d2aba89daa16fb13f34a"
   }
+ ],
+ "patches": [
+  {
+   "from_versionCode": 107,
+   "url": "https://github.com/mawazikh/iman/releases/download/v112/patch-107-to-112.gz",
+   "sha256": "f6f03dd8a5f480d44466749a7cb408fc1ad4fa6f4b5e40664f479a80e4c45838",
+   "size": 320832
+  }
  ]
 }
