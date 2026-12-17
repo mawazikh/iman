@@ -1,0 +1,55 @@
+name: patch-v107-v112
+on:
+  push:
+    branches:
+      - patch/v107-v112
+permissions:
+  contents: read
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download old and new apks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download v107 --repo "$GITHUB_REPOSITORY" -p "iman-3.86-test.apk" -O old.apk
+          gh release download v112 --repo "$GITHUB_REPOSITORY" -p "iman-3.90-test.apk" -O new.apk
+          echo "f7c396117dd0ec805100e14b1c74c6cc41f86667823cfa5a10ffe846ec6aa0ea  old.apk" | sha256sum -c -
+          echo "70ac843023820a2b80847606337440ce810ece4129c1d2aba89daa16fb13f34a  new.apk" | sha256sum -c -
+          ls -l old.apk new.apk
+
+      - name: generate patch
+        run: |
+          set -euo pipefail
+          time java -Xmx6g -cp tools/archive-patcher-tools-1.0.jar \
+            com.google.archivepatcher.tools.FileByFileTool \
+            --generate --old old.apk --new new.apk --patch patch.raw
+          ls -l patch.raw
+          gzip -9 -n -c patch.raw > patch.gz
+          ls -l patch.gz
+          sha256sum patch.raw patch.gz
+
+      - name: verify by applying
+        run: |
+          set -euo pipefail
+          java -Xmx6g -cp tools/archive-patcher-tools-1.0.jar \
+            com.google.archivepatcher.tools.FileByFileTool \
+            --apply --old old.apk --patch patch.raw --new rebuilt.apk
+          sha256sum rebuilt.apk
+          echo "70ac843023820a2b80847606337440ce810ece4129c1d2aba89daa16fb13f34a  rebuilt.apk" | sha256sum -c -
+          gunzip -c patch.gz > fromgz.raw
+          cmp patch.raw fromgz.raw && echo "gz roundtrip identical"
+
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-v107-to-v112
+          path: |
+            patch.gz
+            patch.raw
+          retention-days: 3
