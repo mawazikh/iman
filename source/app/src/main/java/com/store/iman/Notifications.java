@@ -664,6 +664,32 @@ public class Notifications {
         }
     }
 
+    /** قنوات التطبيق اللي بنتبّعها في فحص الحالة: أي واحدة مقفولة = الإشعار مش هيبان. */
+    private static final String[] TRACKED_CHANNELS = {
+            CHANNEL_ADHKAR, CHANNEL_ALERT_V6, CHANNEL_DEFAULT_ADHAN, CHANNEL_IQAMA,
+            CHANNEL_SUHOOR, CHANNEL_SUNRISE, CHANNEL_DAILY, CHANNEL_FASTING, CHANNEL_PLAYBACK
+    };
+
+    /** الإشعارات شغالة فعلاً من ناحية النظام: إذن ممنوح ومفيش قناة مقفولة. */
+    public static boolean systemAllows(Context context) {
+        if (!canPost(context)) return false;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationManager nm = (NotificationManager)
+                        context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null) return false;
+                for (String id : TRACKED_CHANNELS) {
+                    NotificationChannel ch = nm.getNotificationChannel(id);
+                    if (ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE) {
+                        return false;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return true;
+    }
+
     /** السبب بالعربي اللي بيتكتب في سجل المنبهات لما الإشعار مينزلش. */
     public static String blockedReason(Context context) {
         try {
@@ -698,6 +724,16 @@ public class Notifications {
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) {
             AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): خدمة الإشعارات مش متاحة");
+            return;
+        }
+        // المفتاح اللي في الإعدادات: مقفول = مفيش نشر خالص، وده قرار المستخدم نفسه.
+        boolean userOn = true;
+        try {
+            userOn = new Prefs(context).notificationsOn();
+        } catch (Throwable ignored) {
+        }
+        if (!userOn) {
+            AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): الإشعارات مقفولة من إعدادات التطبيق");
             return;
         }
         // الفحص مش بيمنع النشر (النظام بيرمي الإشعار بنفسه لو الإذن مرفوض) — الفحص

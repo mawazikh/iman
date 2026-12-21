@@ -31,6 +31,8 @@ public class SettingsActivity extends BaseActivity {
     private int govIndex;
 
     private Button gpsBtn;
+    /** صف «الإشعارات»: حالته بتعكس الواقع (مفتاح المستخدم + حالة النظام) مش المفتاح بس. */
+    private CheckBox notifBox;
     private boolean locating;
     private boolean receiverOn;
     private final android.content.BroadcastReceiver gpsWatcher = new android.content.BroadcastReceiver() {
@@ -104,6 +106,11 @@ public class SettingsActivity extends BaseActivity {
             }
         }
         askGps();
+        // الرجوع من إعدادات النظام: الصف لازم يعكس الواقع الجديد مش الحالة القديمة.
+        if (notifBox != null) {
+            boolean on = notificationsReallyOn();
+            if (notifBox.isChecked() != on) notifBox.setChecked(on);
+        }
     }
 
     @Override
@@ -289,6 +296,24 @@ public class SettingsActivity extends BaseActivity {
         LinearLayout card = Ui.card(this);
         card.addView(Ui.heading(this, "عام"));
 
+        notifBox = check("الإشعارات", notificationsReallyOn());
+        notifBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                if (!checked) {
+                    prefs.setNotificationsOn(false);
+                    AlarmLog.note(SettingsActivity.this, "الإشعارات: المستخدم قفلها من الإعدادات");
+                    return;
+                }
+                prefs.setNotificationsOn(true);
+                // مفتوح في التطبيق بس النظام مانع (إذن أو قناة): نوديه يصلّحها بنفسه.
+                if (!Notifications.systemAllows(SettingsActivity.this)) {
+                    openNotificationSettings();
+                }
+            }
+        });
+        card.addView(notifBox);
+
         CheckBox dark = check("الوضع الليلي", prefs.isDarkMode());
         dark.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -417,6 +442,32 @@ public class SettingsActivity extends BaseActivity {
         c.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return c;
+    }
+
+    /** الإشعارات شغالة دلوقتي فعلاً؟ (مفتاح المستخدم + إذن النظام + القنوات) */
+    private boolean notificationsReallyOn() {
+        try {
+            return prefs.notificationsOn() && Notifications.systemAllows(this);
+        } catch (Throwable t) {
+            return prefs.notificationsOn();
+        }
+    }
+
+    /** شاشة إشعارات التطبيق في إعدادات النظام. */
+    private void openNotificationSettings() {
+        try {
+            android.content.Intent i = new android.content.Intent(
+                    android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+            startActivity(i);
+        } catch (Throwable t) {
+            try {
+                startActivity(new android.content.Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:" + getPackageName())));
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     private void afterChange() {

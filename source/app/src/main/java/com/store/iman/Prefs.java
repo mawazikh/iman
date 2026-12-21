@@ -36,6 +36,15 @@ public class Prefs {
         sp.edit().putBoolean("notifications_blocked", v).apply();
     }
 
+    /** مفتاح «الإشعارات» في الإعدادات: مقفول = مفيش أي إشعار بيتنشر خالص. */
+    public boolean notificationsOn() {
+        return sp.getBoolean("notifications_on", true);
+    }
+
+    public void setNotificationsOn(boolean v) {
+        sp.edit().putBoolean("notifications_on", v).apply();
+    }
+
     /** اتطلب إذن الإشعارات مرة قبل كده؟ (مانسألش كل مرة) */
     public boolean notificationsAsked() {
         return sp.getBoolean("notifications_asked", false);
