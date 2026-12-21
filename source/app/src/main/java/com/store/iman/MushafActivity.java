@@ -101,10 +101,9 @@ public class MushafActivity extends Activity {
     protected void onCreate(Bundle b) {
         prefs = new Prefs(this);
         HijriDate.init(this);
-        Ui.init(prefs.isDarkMode());
-        setTheme(prefs.isDarkMode()
-                ? android.R.style.Theme_Material_NoActionBar
-                : android.R.style.Theme_Material_Light_NoActionBar);
+        // الشاشة غامقة زي باقي التطبيق، لكن الصفحة المطبوعة نفسها بتفضل فاتحة زي ما هي.
+        Ui.init(true);
+        setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(b);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
@@ -195,7 +194,7 @@ public class MushafActivity extends Activity {
     void toggleChrome() {
         chromeHidden = !chromeHidden;
         if (pageAreaView != null) {
-            pageAreaView.setBackgroundColor(prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE);
+            pageAreaView.setBackgroundColor(0xFFF6F4EE);
         }
         tintCache.evictAll();
         int vis = chromeHidden ? View.GONE : View.VISIBLE;
@@ -271,7 +270,7 @@ public class MushafActivity extends Activity {
     private View pageArea() {
         FrameLayout outer = new FrameLayout(this);
         pageAreaView = outer;
-        int bg = prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE;
+        int bg = 0xFFF6F4EE;
         outer.setBackgroundColor(bg);
 
         // شريط ضيق على الشمال لعلامة الجزء/الحزب: الصفحة نفسها بتتقص على إطار النص
@@ -315,7 +314,7 @@ public class MushafActivity extends Activity {
                 // alpha عادي كان بيبهت الحروف ويلوّنها مع الورق.
                 paint.setStyle(Paint.Style.FILL);
                 paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
-                paint.setColor(prefs.isDarkMode() ? 0xFF3E4C3A : 0xFFE6EFDA);
+                paint.setColor(0xFFE6EFDA);
                 int w = getWidth(), h = getHeight();
                 if (hlRects.length > 0) {
                     for (float[] r : hlRects) {
@@ -336,7 +335,7 @@ public class MushafActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         int pad = dp(18);
-        pageNo = Ui.text(this, "", 12f, prefs.isDarkMode() ? 0xFFC9A45C : 0xFF8A7343, true);
+        pageNo = Ui.text(this, "", 12f, 0xFF8A7343, true);
         pageNo.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams pn = new FrameLayout.LayoutParams(
                 dp(34), dp(34), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -623,7 +622,7 @@ public class MushafActivity extends Activity {
             int W = out.getWidth(), H = out.getHeight();
             int x0 = Math.max(0, (int) (bounds[0] * W)), x1 = Math.min(W - 1, (int) (bounds[2] * W));
             int y0 = Math.max(0, (int) (bounds[1] * H)), y1 = Math.min(H - 1, (int) (bounds[3] * H));
-            int bg = prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE;
+            int bg = 0xFFF6F4EE;
             int[] px = new int[W * H];
             out.getPixels(px, 0, W, 0, 0, W, H);
             // الورق الأبيض بيتحوّل للكريمي (نفس لون خلفية التطبيق) — الحبر والزخرفة
@@ -650,7 +649,7 @@ public class MushafActivity extends Activity {
             try {
                 Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
                 int W = out.getWidth(), H = out.getHeight();
-                int bg = prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE;
+                int bg = 0xFFF6F4EE;
                 int[] px = new int[W * H];
                 out.getPixels(px, 0, W, 0, 0, W, H);
                 for (int i = 0; i < px.length; i++) {
@@ -1548,7 +1547,7 @@ public class MushafActivity extends Activity {
 
     private void show(boolean animated) {
         final int p = page;
-        img.setColorFilterOf(prefs.isDarkMode() ? nightFilter() : null);
+        img.setColorFilterOf(null);   // مفيش فلتر ليلي على الصفحة المطبوعة
         // الصفحة المعروضة بتتجهّز مرة واحدة: التلوين والقياسات في الخلفية، والـmain thread
         // بيعمل حاجة واحدة بس — يحط الصورة ويطبّق القص. قبل كده كان بياخد ~١٠٠ مللي
         // و٤٫٧ مليون بكسل على الـmain thread مع كل تقليبة، ومرتين في مسار التحميل.

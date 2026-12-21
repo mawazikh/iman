@@ -314,15 +314,6 @@ public class SettingsActivity extends BaseActivity {
         });
         card.addView(notifBox);
 
-        CheckBox dark = check("الوضع الليلي", prefs.isDarkMode());
-        dark.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton b, boolean checked) {
-                prefs.setDarkMode(checked);
-                recreate();
-            }
-        });
-        card.addView(dark);
 
         android.widget.Button about = Ui.button(this, "عن التطبيق");
         about.setOnClickListener(new View.OnClickListener() {

@@ -82,7 +82,7 @@ public class QasasShotsTest {
     public void darkModeChapterPage() throws Exception {
         QasasData.resetForTests();
         QasasData.load(RuntimeEnvironment.getApplication());
-        new Prefs(RuntimeEnvironment.getApplication()).setDarkMode(true);
+        // التطبيق بقى غامق على طول — مفيش وضع ليلي يتفعّل.
         Intent in = new Intent(RuntimeEnvironment.getApplication(), QasasChapterActivity.class);
         in.putExtra(QasasChapterActivity.EXTRA_NODE, "nasab_mawlid");
         QasasChapterActivity ch = Robolectric.buildActivity(QasasChapterActivity.class, in).setup().get();
@@ -93,6 +93,5 @@ public class QasasShotsTest {
         assertTrue("فيه صفحات", ch.pagesForTest().size() > 0);
         idle(200);
         save(ch.getWindow().getDecorView(), "qasas-chapter-dark.png");
-        new Prefs(RuntimeEnvironment.getApplication()).setDarkMode(false);
     }
 }

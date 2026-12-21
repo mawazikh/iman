@@ -78,11 +78,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         prefs = new Prefs(this);
         HijriDate.init(this);
-        Ui.init(prefs.isDarkMode());
-        builtDark = prefs.isDarkMode();
-        setTheme(prefs.isDarkMode()
-                ? android.R.style.Theme_Material_NoActionBar
-                : android.R.style.Theme_Material_Light_NoActionBar);
+        Ui.init(true);
+        setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(savedInstanceState);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
@@ -374,10 +371,6 @@ public class MainActivity extends Activity {
                 }
             }
         } catch (Throwable ignored) {
-        }
-        // بنقارن بالوضع اللي الشاشة اتبنت بيه، مش بالوضع العام (اللي بيتغيّر من شاشة الإعدادات)
-        if (prefs.isDarkMode() != builtDark) {
-            recreate();
         }
         if (pausedOnce) {
             // رجوع من شاشة صلاحيات أو من الخلفية: الإذن أو الوقت ممكن يكونوا اتغيروا.

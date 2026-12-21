@@ -1768,7 +1768,7 @@ public class AdhkarSectionActivity extends BaseActivity {
         page.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         page.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        if (prefs.isDarkMode()) page.setColorFilter(nightFilter());
+        // صفحة المصحف المطبوعة بتفضل زي ما هي — مفيش فلتر ليلي عليها.
 
         // إطار ذهبي حوالين الصفحة المقصوصة (القصّ بيشيل حد الإطار اللي فوق)
         LinearLayout wrap = new LinearLayout(this);

@@ -456,9 +456,20 @@ public class Prefs {
         sp.edit().putInt("suhoor_min", v).apply();
     }
 
-    /** صوت المسحراتي المختار لتنبيه السحور. */
+    /**
+     * صوت المسحراتي المختار لتنبيه السحور.
+     * الافتراضي بقى تسجيل المسحراتي المضمّن نفسه (مش نغمة عامة) — ولو المستخدم
+     * اختار النغمة الافتراضية بنفسه، اختياره بيفضل زي ما هو.
+     */
     public String getSuhoorSound() {
-        return sp.getString("suhoor_sound", "default");
+        if (!sp.contains("suhoor_sound")) {
+            java.util.List<SuhoorCatalog.Sound> all = SuhoorCatalog.all(ctx);
+            for (SuhoorCatalog.Sound s : all) {
+                if (!SuhoorCatalog.DEFAULT_ID.equals(s.id)) return s.id;
+            }
+            return SuhoorCatalog.DEFAULT_ID;
+        }
+        return sp.getString("suhoor_sound", SuhoorCatalog.DEFAULT_ID);
     }
 
     public void setSuhoorSound(String id) {
@@ -574,14 +585,6 @@ public class Prefs {
     }
 
     // ---------------- عام ----------------
-
-    public boolean isDarkMode() {
-        return sp.getBoolean("dark_mode", false);
-    }
-
-    public void setDarkMode(boolean v) {
-        sp.edit().putBoolean("dark_mode", v).apply();
-    }
 
     public boolean isDailyReminderEnabled() {
         return sp.getBoolean("daily_reminder", false);

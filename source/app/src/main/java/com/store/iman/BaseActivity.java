@@ -41,11 +41,9 @@ public abstract class BaseActivity extends Activity {
         if (prefs.isHijriOnline() && !HijriDate.todayKey().equals(prefs.getHijriSyncDate())) {
             HijriSync.refresh(this, null);
         }
-        Ui.init(prefs.isDarkMode());
-        builtDark = prefs.isDarkMode();
-        setTheme(prefs.isDarkMode()
-                ? android.R.style.Theme_Material_NoActionBar
-                : android.R.style.Theme_Material_Light_NoActionBar);
+        // التطبيق غامق على طول — مفيش مفتاح وضع ليلي خلاص.
+        Ui.init(true);
+        setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(savedInstanceState);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
@@ -85,8 +83,6 @@ public abstract class BaseActivity extends Activity {
 
     protected void onResume() {
         super.onResume();
-        // لو المستخدم غيّر الوضع الليلي من شاشة تانية، الشاشة دي تتبني تاني بالوضع الجديد
-        if (prefs != null && prefs.isDarkMode() != builtDark) recreate();
     }
 
     /** الشريط العلوي — الشاشات الجديدة بتعمل override لترويسة بزخرفة ذهبية. */
