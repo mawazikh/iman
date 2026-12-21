@@ -1203,13 +1203,15 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dpx(154));
         card.setLayoutParams(clp);
 
-        // العنوان لوحده في نص الكارت أفقيًا ورأسيًا، والأيقونة على اليمين زي ما هي.
+        // العنوان في نص المساحة الفاضية على شمال الرسمة (مش نص الكارت كله).
         TextView title = Ui.text(this, "القرآن الكريم", sp(27), 0xFFFAFFFF, true);
         plex(title, 600);
         title.setGravity(android.view.Gravity.CENTER);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.CENTER);
+                android.view.Gravity.LEFT | android.view.Gravity.CENTER_VERTICAL);
+        // عرض الرسمة + هامشها اليمين، فاللي فاضل هو المساحة اللي العنوان بيتوسّط فيها.
+        tlp.rightMargin = dpx(22) + dpx(126);
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.hm_quran);
