@@ -53,6 +53,22 @@ public class SetupActivity extends Activity {
         scroll.addView(body);
         setContentView(scroll);
         render();
+        // أول تشغيل: إذن الإشعارات بيتطلب لوحده — مش مستني إن المستخدم يلاقي الزرار ويضغطه.
+        askNotificationsOnOpen();
+    }
+
+    /** طلب إذن الإشعارات مرة واحدة أول ما شاشة الإعداد تفتح (أندرويد ١٣+). */
+    private void askNotificationsOnOpen() {
+        try {
+            if (Build.VERSION.SDK_INT < 33) return;
+            if (prefs.notificationsAsked()) return;
+            if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+            prefs.setNotificationsAsked(true);
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFICATIONS);
+        } catch (Throwable t) {
+            AlarmLog.note(this, "طلب إذن الإشعارات فشل: " + t.getClass().getSimpleName());
+        }
     }
 
     @Override

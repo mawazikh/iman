@@ -581,9 +581,8 @@ public class Notifications {
 
     public static void post(Context context, String kind, int prayer, long timeMillis,
                             String adhanId, boolean silent, boolean fullScreen) {
-        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        nm.notify(idFor(kind), build(context, kind, prayer, timeMillis, adhanId, silent, fullScreen));
+        deliver(context, idFor(kind),
+                build(context, kind, prayer, timeMillis, adhanId, silent, fullScreen));
     }
 
     // ------------------------------------------------------------------
@@ -621,9 +620,64 @@ public class Notifications {
 
     private static Notification.Builder builder(Context context, String channelId) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            warnIfChannelOff(context, channelId);
             return new Notification.Builder(context, channelId);
         }
         return new Notification.Builder(context);
+    }
+
+    /** القناة ممكن تكون مقفولة من إعدادات النظام: بنسجّلها بدل ما الإشعار يختفي في صمت. */
+    private static void warnIfChannelOff(Context context, String channelId) {
+        try {
+            if (channelId == null) return;
+            NotificationManager nm = (NotificationManager)
+                    context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            NotificationChannel ch = nm.getNotificationChannel(channelId);
+            if (ch == null) {
+                AlarmLog.note(context, "قناة الإشعارات مش موجودة: " + channelId);
+                return;
+            }
+            if (ch.getImportance() == NotificationManager.IMPORTANCE_NONE) {
+                AlarmLog.note(context, "قناة الإشعارات مقفولة: " + channelId
+                        + " — الإشعار مش هيبان ومش هيسمع");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** هل النظام هيقبل إشعار من التطبيق دلوقتي؟ (إذن أندرويد ١٣ + مفتاح الإشعارات العام) */
+    public static boolean canPost(Context context) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && context.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+            NotificationManager nm = (NotificationManager)
+                    context.getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm != null && nm.areNotificationsEnabled();
+        } catch (Throwable t) {
+            // الفحص نفسه فشل: مانمنعش الإشعار بسبب فحص.
+            return true;
+        }
+    }
+
+    /** السبب بالعربي اللي بيتكتب في سجل المنبهات لما الإشعار مينزلش. */
+    public static String blockedReason(Context context) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && context.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                return "إذن الإشعارات مرفوض للتطبيق";
+            }
+            NotificationManager nm = (NotificationManager)
+                    context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return "خدمة الإشعارات مش متاحة";
+            if (!nm.areNotificationsEnabled()) return "الإشعارات مقفولة للتطبيق من إعدادات الجهاز";
+        } catch (Throwable ignored) {
+        }
+        return "الإشعارات مقفولة";
     }
 
     private static void applyPreO(Context context, Notification.Builder b, Uri sound) {
@@ -635,9 +689,34 @@ public class Notifications {
     }
 
     private static void notify(Context context, int id, Notification.Builder b) {
+        deliver(context, id, b.build());
+    }
+
+    /** النشر الفعلي مع الفحص: مفيش إشعار بيسقط في صمت. */
+    private static void deliver(Context context, int id, Notification n) {
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        nm.notify(id, b.build());
+        if (nm == null) {
+            AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): خدمة الإشعارات مش متاحة");
+            return;
+        }
+        if (!canPost(context)) {
+            // ممنوع يختفي في صمت: بنسجّل السبب وبنسيبه ظاهر للمستخدم كتحذير.
+            try {
+                new Prefs(context).setNotificationsBlocked(true);
+            } catch (Throwable ignored) {
+            }
+            AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): " + blockedReason(context));
+            return;
+        }
+        try {
+            nm.notify(id, n);
+            try {
+                new Prefs(context).setNotificationsBlocked(false);
+            } catch (Throwable ignored) {
+            }
+        } catch (Throwable t) {
+            AlarmLog.note(context, "الإشعار فشل (" + id + "): " + t.getClass().getSimpleName());
+        }
     }
 
     /** ضغطة الإشعار بتفتح الشاشة المطلوبة على طول (مش الرئيسية). */

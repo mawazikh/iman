@@ -25,6 +25,26 @@ public class Prefs {
         sp.edit().putInt("tasbih_" + dayKey, v).apply();
     }
 
+    // ---------------- الإشعارات ----------------
+
+    /** آخر محاولة نشر إشعار لقيت الإشعارات مقفولة — التحذير بيفضل ظاهر للمستخدم. */
+    public boolean notificationsBlocked() {
+        return sp.getBoolean("notifications_blocked", false);
+    }
+
+    public void setNotificationsBlocked(boolean v) {
+        sp.edit().putBoolean("notifications_blocked", v).apply();
+    }
+
+    /** اتطلب إذن الإشعارات مرة قبل كده؟ (مانسألش كل مرة) */
+    public boolean notificationsAsked() {
+        return sp.getBoolean("notifications_asked", false);
+    }
+
+    public void setNotificationsAsked(boolean v) {
+        sp.edit().putBoolean("notifications_asked", v).apply();
+    }
+
     // ---------------- أول تشغيل ----------------
 
     public boolean isSetupDone() {
