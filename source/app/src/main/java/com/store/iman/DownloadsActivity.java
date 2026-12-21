@@ -73,7 +73,7 @@ public class DownloadsActivity extends BaseActivity {
             col.addView(Ui.text(this, r.name, 15f, Ui.TEXT, true));
             col.addView(Ui.text(this, sizeLabel(size), 12f, Ui.MUTED, false));
             row.addView(col);
-            TextView del = Ui.text(this, "مسح", 13f, 0xFFB00020, true);
+            TextView del = Ui.text(this, "مسح", 13f, Ui.PRIMARY, true);
             del.setPadding(dp(10), dp(6), dp(10), dp(6));
             del.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -124,7 +124,7 @@ public class DownloadsActivity extends BaseActivity {
             col.addView(Ui.text(this, a.muezzin, 15f, Ui.TEXT, true));
             col.addView(Ui.text(this, a.mosque + " — " + sizeLabel(size), 12f, Ui.MUTED, false));
             row.addView(col);
-            TextView del = Ui.text(this, "مسح", 13f, 0xFFB00020, true);
+            TextView del = Ui.text(this, "مسح", 13f, Ui.PRIMARY, true);
             del.setPadding(dp(10), dp(6), dp(10), dp(6));
             del.setOnClickListener(new View.OnClickListener() {
                 @Override

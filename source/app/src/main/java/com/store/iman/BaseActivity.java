@@ -93,11 +93,12 @@ public abstract class BaseActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(Ui.PRIMARY);
+        // شريط الأدوات بخلفية الكارت الغامقة والعنوان ذهبي — مفيش خلفية ذهبية كبيرة.
+        bar.setBackgroundColor(Ui.CARD);
         int p = Ui.dp(this, 12);
         bar.setPadding(p, p, p, p);
 
-        TextView back = Ui.text(this, "\u2192", 22f, 0xFFFFFFFF, true);
+        TextView back = Ui.text(this, "\u2192", 22f, Ui.PRIMARY, true);
         back.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 16), 0);
         back.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -106,7 +107,7 @@ public abstract class BaseActivity extends Activity {
             }
         });
 
-        TextView title = Ui.text(this, screenTitle(), 18f, 0xFFFFFFFF, true);
+        TextView title = Ui.text(this, screenTitle(), 18f, Ui.PRIMARY, true);
         title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         bar.addView(back);

@@ -27,21 +27,26 @@ public class Ui {
     public static boolean dark;
     public static int BG, CARD, TEXT, MUTED, PRIMARY, ACCENT, DIVIDER;
 
+    /**
+     * بلاطات الرئيسية بدرجات التطبيق نفسها (أخضر غامق) — مفيش بنفسجي ولا أزرق ولا برتقالي،
+     * عشان الشاشة تبقى من نفس عائلة ألوان شاشتي الصلاة والأذان.
+     */
     public static final int[] TILE_COLORS = {
-            0xFF17544D, 0xFF1F6F8B, 0xFF7A4E9C, 0xFFB4622A,
-            0xFF2E7D5B, 0xFF8B5E34, 0xFF3F5A8B, 0xFF6B7B3A
+            0xFF12352E, 0xFF17544D, 0xFF1B4A3F, 0xFF14403A,
+            0xFF1E5245, 0xFF0F3029, 0xFF20493C, 0xFF164A44
     };
 
     public static void init(boolean isDark) {
         dark = isDark;
         if (isDark) {
-            BG = 0xFF0D2525;
-            CARD = 0xFF0E2626;
-            TEXT = 0xFFECEFEC;
-            MUTED = 0xFF9AA5A0;
-            PRIMARY = 0xFF2E8C7E;
-            ACCENT = 0xFFC9A45C;
-            DIVIDER = 0xFF2A3330;
+            // نفس قيم التصميم المعتمد لشاشتي الصلاة والأذان بالحرف.
+            BG = 0xFF0E2B26;
+            CARD = 0xFF12352E;
+            TEXT = 0xFFE5DFB6;
+            MUTED = 0x99E5DFB6;
+            PRIMARY = 0xFFD9BA74;
+            ACCENT = 0xFFD9BA74;
+            DIVIDER = 0x33D9BA74;
         } else {
             BG = 0xFFF6F4EE;
             CARD = 0xFFFFFFFF;
@@ -173,8 +178,9 @@ public class Ui {
         Button b = new Button(c);
         b.setText(s);
         b.setTextSize(15f);
-        b.setTextColor(0xFFFFFFFF);
-        b.setBackground(bg(PRIMARY, 10f, c));
+        // زرار بسطح الكارت وحدود ونص ذهبي — من نفس لغة الكروت، مش بلوك ذهبي كبير.
+        b.setTextColor(PRIMARY);
+        b.setBackground(bgStroke(CARD, 0x40D9BA74, 10f, c));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(c, 8);

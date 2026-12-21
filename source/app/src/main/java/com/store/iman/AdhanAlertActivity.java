@@ -415,10 +415,10 @@ public class AdhanAlertActivity extends Activity {
     }
 
     private int accent() {
-        if (Notifications.KIND_IQAMA.equals(kind)) return 0xFF1E5AA8;
-        if (Notifications.KIND_SUNRISE.equals(kind)) return 0xFFB4691F;
-        if (Notifications.KIND_SUHOOR.equals(kind)) return 0xFF6A3FA0;
-        return 0xFF0E7C66;
+        if (Notifications.KIND_IQAMA.equals(kind)) return Ui.PRIMARY;
+        if (Notifications.KIND_SUNRISE.equals(kind)) return Ui.MUTED;
+        if (Notifications.KIND_SUHOOR.equals(kind)) return Ui.TEXT;
+        return Ui.PRIMARY;
     }
 
     /** يوقف الصوت ويمسح الإشعار، وبعدها الشاشة تتقفل. */

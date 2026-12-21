@@ -18,10 +18,10 @@ import android.view.View;
 /** بوصلة القبلة: قرص يدور مع اتجاه الجهاز، وسهم ثابت نحو الكعبة. */
 public class QiblaCompassView extends View implements SensorEventListener {
 
-    private static final int COLOR_PRIMARY = 0xFF17544D;
-    private static final int COLOR_ACCENT = 0xFFC9A227;
-    private static final int COLOR_MUTED = 0xFF6B7370;
-    private static final int COLOR_DIAL = 0xFFE3E0D6;
+    private static final int COLOR_PRIMARY = Ui.TEXT;
+    private static final int COLOR_ACCENT = Ui.PRIMARY;
+    private static final int COLOR_MUTED = Ui.MUTED;
+    private static final int COLOR_DIAL = Ui.TEXT;
 
     private final Paint dialPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
