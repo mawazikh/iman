@@ -194,16 +194,57 @@ public class Prefs {
         sp.edit().putString("times_fingerprint", v == null ? "" : v).apply();
     }
 
+    /**
+     * المؤذن بقى إعداد واحد لكل الصلوات (شاشة الأذان المشتركة).
+     * القيمة القديمة كانت لكل صلاة — بناخد قيمة الفجر مرة واحدة ونرحّل، وبعد كده
+     * المصدر الوحيد هو المفتاح المشترك، ومفيش قراءة لقيم الصلوات تاني.
+     */
+    private void migrateSharedAdhanOnce() {
+        if (sp.getBoolean("shared_adhan_migrated", false)) return;
+        SharedPreferences.Editor e = sp.edit().putBoolean("shared_adhan_migrated", true);
+        String fajr = sp.getString("adhan_id_" + PrayerTimes.FAJR, null);
+        if (fajr != null && !fajr.isEmpty()) e.putString("adhan_id_shared", fajr);
+        int fajrMin = sp.getInt("iqama_min_" + PrayerTimes.FAJR, 20);
+        e.putInt("iqama_min_shared", fajrMin);
+        e.commit();
+    }
+
+    public String getAdhanIdShared() {
+        migrateSharedAdhanOnce();
+        String v = sp.getString("adhan_id_shared", null);
+        if (v == null || v.isEmpty()) {
+            // أول تشغيل خالص: نفس الافتراضي القديم.
+            v = sp.getString("adhan_id_" + PrayerTimes.FAJR, AdhanCatalog.DEFAULT_ID);
+        }
+        return v;
+    }
+
+    public void setAdhanIdShared(String id) {
+        migrateSharedAdhanOnce();
+        sp.edit().putString("adhan_id_shared", id == null ? AdhanCatalog.DEFAULT_ID : id).apply();
+    }
+
+    public int getIqamaMinutesShared() {
+        migrateSharedAdhanOnce();
+        return sp.getInt("iqama_min_shared", sp.getInt("iqama_min_" + PrayerTimes.FAJR, 20));
+    }
+
+    public void setIqamaMinutesShared(int v) {
+        migrateSharedAdhanOnce();
+        sp.edit().putInt("iqama_min_shared", v).apply();
+    }
+
+    /** أي صلاة بترجع نفس المؤذن المشترك — النداءات القديمة بتفضل شغالة زي ما هي. */
     public String getAdhanId(int prayer) {
-        return sp.getString("adhan_id_" + prayer, AdhanCatalog.DEFAULT_ID);
+        return getAdhanIdShared();
     }
 
     public boolean hasAdhanId(int prayer) {
-        return sp.contains("adhan_id_" + prayer);
+        return sp.contains("adhan_id_shared") || sp.contains("adhan_id_" + prayer);
     }
 
     public void setAdhanId(int prayer, String id) {
-        sp.edit().putString("adhan_id_" + prayer, id).apply();
+        setAdhanIdShared(id);
     }
 
     public boolean isAdhanEnabled(int prayer) {
@@ -671,14 +712,13 @@ public class Prefs {
         sp.edit().putBoolean("iqama_on_" + prayer, v).apply();
     }
 
+    /** دقايق الإقامة بقت إعداد واحد لكل الصلوات — نفس منطق المؤذن المشترك. */
     public int getIqamaMinutes(int prayer) {
-        migrateIqamaOnce();
-        return sp.getInt("iqama_min_" + prayer, 20);
+        return getIqamaMinutesShared();
     }
 
     public void setIqamaMinutes(int prayer, int v) {
-        migrateIqamaOnce();
-        sp.edit().putInt("iqama_min_" + prayer, v).apply();
+        setIqamaMinutesShared(v);
     }
 
     public String getQuranBrowse() {

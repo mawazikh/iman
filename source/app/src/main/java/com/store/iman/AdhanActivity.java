@@ -28,11 +28,99 @@ public class AdhanActivity extends BaseActivity {
         return "الأذان";
     }
 
+    private static final int GOLD = 0xFFD9BA74;
+    private static final int SOFT = 0xFFE5DFB6;
+    private static final int MUTED_TXT = 0x99E5DFB6;
+    private static final int BORDER = 0x40D9BA74;
+    private static final int CARD_BG = 0xFF12352E;
+
     @Override
     protected void build(LinearLayout body) {
-        body.addView(prayersCard());
-        body.addView(sunriseCard());
-        body.addView(suhoorCard());
+        // نفس هوية شاشة الصلاة المعتمدة: خلفية غامقة بالقيم المعتمدة، والعنوان في الوسط
+        // من غير شريط أدوات ولا سهم رجوع.
+        View content = findViewById(android.R.id.content);
+        if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
+            View rootView = ((ViewGroup) content).getChildAt(0);
+            rootView.setBackgroundColor(0xFF0E2B26);
+            if (rootView instanceof LinearLayout && ((LinearLayout) rootView).getChildCount() > 0) {
+                LinearLayout rootBox = (LinearLayout) rootView;
+                View bar = rootBox.getChildAt(0);
+                bar.setVisibility(View.GONE);
+                bar.setLayoutParams(new LinearLayout.LayoutParams(0, 0));
+            }
+        }
+        if (scroll != null) scroll.setBackgroundColor(0xFF0E2B26);
+        body.setBackgroundColor(0xFF0E2B26);
+        body.setPadding(dp(18), dp(22), dp(18), dp(22));
+
+        TextView title = Ui.text(this, "الأذان", 27f, GOLD, true);
+        title.setGravity(android.view.Gravity.CENTER);
+        body.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // نفس مسافات التصميم المعتمد: أول كارت ملزوق في العنوان، والباقي ١٢dp بينهم.
+        body.addView(sharedCard());
+        body.addView(prayersCard(), spaced(12));
+        body.addView(sunriseCard(), spaced(12));
+        body.addView(suhoorCard(), spaced(12));
+    }
+
+    /** هامش علوي ثابت لكارت في الشاشة. */
+    private LinearLayout.LayoutParams spaced(int topDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(topDp);
+        return lp;
+    }
+
+    /** كارت بالقيم المعتمدة (مش ألوان الثيم). */
+    private LinearLayout darkCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        card.setBackground(Ui.bgStroke(CARD_BG, BORDER, 18f, this));
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        return card;
+    }
+
+    private TextView darkHeading(String text) {
+        TextView t = Ui.text(this, text, 18f, GOLD, true);
+        t.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.RIGHT);
+        return t;
+    }
+
+    private CheckBox darkCheck(String label, boolean on) {
+        CheckBox c = new CheckBox(this);
+        c.setText(label);
+        c.setTextSize(13f);
+        c.setTextColor(SOFT);
+        c.setChecked(on);
+        c.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        c.setPadding(0, 0, dp(4), 0);
+        return c;
+    }
+
+    /** صف قيمة: تسمية صغيرة + القيمة + سهم (أو ▶). */
+    private LinearLayout darkValueRow(String label, TextView value, boolean preview) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(12), dp(9), dp(12), dp(9));
+        row.setBackground(Ui.bgStroke(0x14D9BA74, BORDER, 12f, this));
+
+        TextView l = Ui.text(this, label, 12f, MUTED_TXT, false);
+        row.addView(l, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        value.setTextSize(14f);
+        value.setTextColor(0xFFFFFFFF);
+        value.setTypeface(value.getTypeface(), android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        vlp.rightMargin = dp(10);
+        row.addView(value, vlp);
+        return row;
     }
 
     /** نص زرار السماع في ليستة المؤذنين حسب اللي شغّال دلوقتي. */
@@ -168,14 +256,124 @@ public class AdhanActivity extends BaseActivity {
     private static final int[] PRAYERS = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
             PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
 
-    /** صف لكل صلاة: مربع أذان ومربع إقامة، وتحتهما المؤذن ووقت الإقامة وصوتها. */
+    /** كارت الصلوات: صف لكل صلاة، اسم + مربع أذان + مربع إقامة، وبس. */
     private View prayersCard() {
         ensureAdhanDefaults();
-        LinearLayout card = Ui.card(this);
+        LinearLayout card = darkCard();
+        card.setPadding(dp(14), dp(10), dp(14), dp(10));
         for (int k = 0; k < PRAYERS.length; k++) {
-            card.addView(prayerBlock(PRAYERS[k]));
-            if (k < PRAYERS.length - 1) card.addView(Ui.divider(this));
+            // ارتفاع ثابت ١٧٤px للصف = نفس صف التصميم المعتمد (٥ صفوف + الفواصل = ٩٤٠px)
+            card.addView(prayerToggleRow(PRAYERS[k]), new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(58)));
+            if (k < PRAYERS.length - 1) card.addView(darkDivider());
         }
+        return card;
+    }
+
+    private View darkDivider() {
+        View div = new View(this);
+        div.setBackgroundColor(0x1FD9BA74);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.6f)));
+        div.setLayoutParams(lp);
+        return div;
+    }
+
+    private View prayerToggleRow(final int prayer) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(4), dp(4), dp(4));   // ارتفاع الصف = ١٨٨px زي التصميم المعتمد
+
+        TextView name = Ui.text(this, PrayerTimes.NAMES[prayer], 18f, GOLD, true);
+        row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        final CheckBox adhanOn = darkCheck("أذان", prefs.isAdhanEnabled(prayer));
+        adhanOn.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                prefs.setAdhanEnabled(prayer, checked);
+                PrayerScheduler.rescheduleAll(AdhanActivity.this);
+            }
+        });
+        row.addView(adhanOn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final CheckBox iqamaOn = darkCheck("إقامة", prefs.isIqamaEnabled(prayer));
+        iqamaOn.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                prefs.setIqamaEnabled(prayer, checked);
+                PrayerScheduler.rescheduleAll(AdhanActivity.this);
+            }
+        });
+        row.addView(iqamaOn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    /** الكارت العلوي: إعدادات مشتركة لكل الصلوات — المؤذن، دقايق الإقامة، صوت الإقامة. */
+    private View sharedCard() {
+        ensureAdhanDefaults();
+        LinearLayout card = darkCard();
+
+        final TextView muezzinValue = Ui.text(this, muezzinLabel(prefs.getAdhanIdShared()), 14f, 0xFFFFFFFF, true);
+        LinearLayout muezzinRow = darkValueRow("المؤذن", muezzinValue, true);
+
+        // ▶ معاينة سريعة للمؤذن المختار من غير فتح الليستة.
+        final TextView previewBtn = Ui.text(this, "▶", 14f, GOLD, true);
+        previewBtn.setGravity(android.view.Gravity.CENTER);
+        previewBtn.setPadding(dp(8), dp(2), dp(8), dp(2));
+        previewButtons.add(previewBtn);
+        previewBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AdhanCatalog.Adhan cur = AdhanCatalog.find(AdhanActivity.this, prefs.getAdhanIdShared());
+                if (cur == null) {
+                    android.widget.Toast.makeText(AdhanActivity.this, "اختار مؤذن الأول",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                togglePreview(cur);
+                refreshPreviewButtons();
+            }
+        });
+        muezzinRow.addView(previewBtn);
+        muezzinRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickMuezzin(muezzinValue);
+            }
+        });
+        card.addView(muezzinRow, spaced(4));
+
+        final TextView minutesValue = Ui.text(this,
+                "بعد الأذان بـ " + durationLabel(prefs.getIqamaMinutesShared()), 14f, 0xFFFFFFFF, true);
+        LinearLayout minutesRow = darkValueRow("الإقامة", minutesValue, false);
+        TextView arrow2 = Ui.text(this, "▾", 13f, GOLD, false);
+        arrow2.setPadding(dp(6), 0, dp(6), 0);
+        minutesRow.addView(arrow2);
+        minutesRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickIqamaMinutes(minutesValue);
+            }
+        });
+        card.addView(minutesRow, spaced(4));
+
+        final TextView soundValue = Ui.text(this, IqamaCatalog.label(this, prefs.getIqamaSoundId()), 14f, 0xFFFFFFFF, true);
+        LinearLayout soundRow = darkValueRow("صوت الإقامة", soundValue, false);
+        TextView arrow3 = Ui.text(this, "▾", 13f, GOLD, false);
+        arrow3.setPadding(dp(6), 0, dp(6), 0);
+        soundRow.addView(arrow3);
+        soundRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickIqamaSound(soundValue);
+            }
+        });
+        card.addView(soundRow, spaced(4));
         return card;
     }
 
@@ -188,101 +386,10 @@ public class AdhanActivity extends BaseActivity {
         }
         if (bundled.isEmpty()) return;
         String def = bundled.get(0).id;
-        for (int k = 0; k < PRAYERS.length; k++) {
-            if (!prefs.hasAdhanId(PRAYERS[k]) || AdhanCatalog.DEFAULT_ID.equals(prefs.getAdhanId(PRAYERS[k]))) {
-                prefs.setAdhanId(PRAYERS[k], def);
-            }
+        String cur = prefs.getAdhanIdShared();
+        if (cur == null || cur.isEmpty() || AdhanCatalog.DEFAULT_ID.equals(cur)) {
+            prefs.setAdhanIdShared(def);
         }
-    }
-
-    private View prayerBlock(final int prayer) {
-        LinearLayout col = Ui.column(this);
-        col.setPadding(0, dp(10), 0, dp(10));
-
-        LinearLayout top = Ui.row(this);
-        TextView name = Ui.text(this, PrayerTimes.NAMES[prayer], 16f, Ui.TEXT, true);
-        name.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        top.addView(name);
-
-        final CheckBox adhanOn = new CheckBox(this);
-        adhanOn.setText("أذان");
-        adhanOn.setTextSize(14f);
-        adhanOn.setTextColor(Ui.TEXT);
-        adhanOn.setPadding(0, 0, dp(6), 0);
-        adhanOn.setChecked(prefs.isAdhanEnabled(prayer));
-        adhanOn.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton b, boolean checked) {
-                prefs.setAdhanEnabled(prayer, checked);
-                PrayerScheduler.rescheduleAll(AdhanActivity.this);
-            }
-        });
-        top.addView(adhanOn);
-
-        final CheckBox iqamaOn = new CheckBox(this);
-        iqamaOn.setText("إقامة");
-        iqamaOn.setTextSize(14f);
-        iqamaOn.setTextColor(Ui.TEXT);
-        iqamaOn.setPadding(0, 0, 0, 0);
-        iqamaOn.setChecked(prefs.isIqamaEnabled(prayer));
-        iqamaOn.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton b, boolean checked) {
-                prefs.setIqamaEnabled(prayer, checked);
-                PrayerScheduler.rescheduleAll(AdhanActivity.this);
-            }
-        });
-        top.addView(iqamaOn);
-        col.addView(top);
-
-        final TextView muezzinValue = Ui.text(this, muezzinLabel(prefs.getAdhanId(prayer)),
-                13.5f, Ui.PRIMARY, true);
-
-        // ▶ صغير جنب المؤذن المختار: يسمّعه من غير ما يفتح الليستة.
-        final TextView previewBtn = Ui.text(this, "▶", 15f, Ui.PRIMARY, true);
-        previewBtn.setGravity(android.view.Gravity.CENTER);
-        previewBtn.setPadding(dp(8), dp(2), dp(8), dp(2));
-        previewBtn.setTag(Integer.valueOf(prayer));
-        previewButtons.add(previewBtn);
-        previewBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                AdhanCatalog.Adhan cur = AdhanCatalog.find(AdhanActivity.this, prefs.getAdhanId(prayer));
-                if (cur == null) {
-                    android.widget.Toast.makeText(AdhanActivity.this, "اختار مؤذن الأول",
-                            android.widget.Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                togglePreview(cur);
-                refreshPreviewButtons();
-            }
-        });
-
-        col.addView(pickerRow("المؤذن", muezzinValue, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                pickMuezzin(prayer, muezzinValue);
-            }
-        }, previewBtn));
-
-        final TextView durValue = Ui.text(this, durationLabel(prefs.getIqamaMinutes(prayer)),
-                13.5f, Ui.PRIMARY, true);
-        col.addView(pickerRow("الإقامة", durValue, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                pickIqamaMinutes(prayer, durValue);
-            }
-        }));
-
-        final TextView soundValue = Ui.text(this, IqamaCatalog.label(this, prefs.getIqamaSoundId()),
-                13.5f, Ui.PRIMARY, true);
-        col.addView(pickerRow("صوت الإقامة", soundValue, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                pickIqamaSound(soundValue);
-            }
-        }));
-        return col;
     }
 
     /** ليستة أصوات الإقامة: اختيار + ▶ معاينة لكل واحد. */
@@ -432,6 +539,11 @@ public class AdhanActivity extends BaseActivity {
         return row;
     }
 
+    /** دقايق الإقامة بالأرقام العربية زي باقي الشاشة. */
+    private String durationLabel(int minutes) {
+        return Text.num(minutes) + " دقيقة";
+    }
+
     private String muezzinLabel(String id) {
         for (AdhanCatalog.Adhan a : AdhanCatalog.all(this)) {
             if (a.id.equals(id)) return a.label;
@@ -440,7 +552,7 @@ public class AdhanActivity extends BaseActivity {
     }
 
     /** قائمة المؤذنين: اختيار + تشغيل ▶ + مسح/تنزيل لكل واحد. */
-    private void pickMuezzin(final int prayer, final TextView value) {
+    private void pickMuezzin(final TextView value) {
         final List<AdhanCatalog.Adhan> list = AdhanCatalog.all(this);
         final LinearLayout box = Ui.column(this);
         box.setPadding(dp(6), dp(6), dp(6), dp(6));
@@ -456,7 +568,7 @@ public class AdhanActivity extends BaseActivity {
                 for (final AdhanCatalog.Adhan a : list) {
                     if (AdhanCatalog.DEFAULT_ID.equals(a.id)) continue;
                     final int state = AdhanCatalog.stateOf(AdhanActivity.this, a);
-                    boolean selected = a.id.equals(prefs.getAdhanId(prayer));
+                    boolean selected = a.id.equals(prefs.getAdhanIdShared());
 
                     LinearLayout row = Ui.row(AdhanActivity.this);
                     row.setPadding(0, dp(9), 0, dp(9));
@@ -508,7 +620,7 @@ public class AdhanActivity extends BaseActivity {
                     row.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
-                            prefs.setAdhanId(prayer, a.id);
+                            prefs.setAdhanIdShared(a.id);
                             value.setText(muezzinLabel(a.id));
                             PrayerScheduler.rescheduleAll(AdhanActivity.this);
                             // التنزيل يبدأ فورًا بعد الاختيار، مش لما يفتح الرئيسية تاني.
@@ -528,7 +640,7 @@ public class AdhanActivity extends BaseActivity {
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
         holder[0] = new AlertDialog.Builder(this)
-                .setTitle("مؤذن " + PrayerTimes.NAMES[prayer])
+                .setTitle("المؤذن")
                 .setView(sv)
                 .setNegativeButton("إغلاق", null)
                 .create();
@@ -550,22 +662,22 @@ public class AdhanActivity extends BaseActivity {
         if (f != null) f.delete();
     }
 
-    private void pickIqamaMinutes(final int prayer, final TextView value) {
+    private void pickIqamaMinutes(final TextView value) {
         final int[] options = new int[12];
         String[] labels = new String[12];
         for (int i = 0; i < 12; i++) {
             options[i] = 5 * (i + 1);
             labels[i] = Text.num(options[i]) + " دقيقة";
         }
-        int selected = Math.max(0, Math.min(11, prefs.getIqamaMinutes(prayer) / 5 - 1));
+        int selected = Math.max(0, Math.min(11, prefs.getIqamaMinutesShared() / 5 - 1));
         new AlertDialog.Builder(this)
-                .setTitle("الإقامة بعد أذان " + PrayerTimes.NAMES[prayer])
+                .setTitle("الإقامة بعد الأذان")
                 .setSingleChoiceItems(labels, selected, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
-                        prefs.setIqamaMinutes(prayer, options[which]);
-                        value.setText(durationLabel(options[which]));
+                        prefs.setIqamaMinutesShared(options[which]);
+                        value.setText("بعد الأذان بـ " + durationLabel(options[which]));
                         PrayerScheduler.rescheduleAll(AdhanActivity.this);
                     }
                 })
@@ -573,16 +685,14 @@ public class AdhanActivity extends BaseActivity {
     }
 
     private View sunriseCard() {
-        LinearLayout card = Ui.card(this);
-        card.addView(Ui.heading(this, "تنبيه الشروق"));
-        CheckBox sunrise = new CheckBox(this);
-        sunrise.setText("تنبيه عند شروق الشمس");
-        sunrise.setTextSize(15f);
-        sunrise.setTextColor(Ui.TEXT);
-        sunrise.setChecked(prefs.isSunriseAlertEnabled());
-        sunrise.setPadding(0, dp(4), 0, dp(4));
-        sunrise.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout card = darkCard();
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        head.addView(darkHeading("تنبيه الشروق"),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        CheckBox sunrise = darkCheck("تنبيه عند شروق الشمس", prefs.isSunriseAlertEnabled());
         sunrise.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -590,17 +700,24 @@ public class AdhanActivity extends BaseActivity {
                 PrayerScheduler.rescheduleAll(AdhanActivity.this);
             }
         });
-        card.addView(sunrise);
+        head.addView(sunrise, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.addView(head);
 
         final TextView soundValue = Ui.text(this,
                 prefs.isSunriseTone() ? "نغمة افتراضية" : "تلاوة مشاري: أشرقت الأرض بنور ربها",
-                13.5f, Ui.PRIMARY, true);
-        card.addView(pickerRow("صوت التنبيه", soundValue, new View.OnClickListener() {
+                14f, 0xFFFFFFFF, true);
+        LinearLayout soundRow = darkValueRow("صوت التنبيه", soundValue, false);
+        TextView arrow = Ui.text(this, "▾", 13f, GOLD, false);
+        arrow.setPadding(dp(6), 0, dp(6), 0);
+        soundRow.addView(arrow);
+        soundRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 pickSunriseSound(soundValue);
             }
-        }));
+        });
+        card.addView(soundRow, spaced(6));
         return card;
     }
 
@@ -691,17 +808,14 @@ public class AdhanActivity extends BaseActivity {
 
     /** تنبيه السحور: التفعيل، الوقت قبل الفجر، وصوت المسحراتي. */
     private View suhoorCard() {
-        LinearLayout card = Ui.card(this);
-        card.addView(Ui.heading(this, "السحور"));
-
-        CheckBox on = new CheckBox(this);
-        on.setText("تنبيه السحور قبل الفجر");
-        on.setTextSize(15f);
-        on.setTextColor(Ui.TEXT);
-        on.setChecked(prefs.isSuhoorEnabled());
-        on.setPadding(0, dp(4), 0, dp(4));
-        on.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout card = darkCard();
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        head.addView(darkHeading("السحور"),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        CheckBox on = darkCheck("تنبيه السحور قبل الفجر", prefs.isSuhoorEnabled());
         on.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -709,11 +823,17 @@ public class AdhanActivity extends BaseActivity {
                 PrayerScheduler.rescheduleAll(AdhanActivity.this);
             }
         });
-        card.addView(on);
+        head.addView(on, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.addView(head);
 
         final int[] mins = {15, 30, 45, 60};
-        final TextView value = Ui.text(this, suhoorLabel(prefs.getSuhoorMinutes()), 13.5f, Ui.PRIMARY, true);
-        card.addView(pickerRow("وقت التنبيه قبل الفجر", value, new View.OnClickListener() {
+        final TextView value = Ui.text(this, suhoorLabel(prefs.getSuhoorMinutes()), 14f, 0xFFFFFFFF, true);
+        LinearLayout minutesRow = darkValueRow("وقت التنبيه قبل الفجر", value, false);
+        TextView minutesArrow = Ui.text(this, "▾", 13f, GOLD, false);
+        minutesArrow.setPadding(dp(6), 0, dp(6), 0);
+        minutesRow.addView(minutesArrow);
+        minutesRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 String[] labels = new String[mins.length];
@@ -735,11 +855,16 @@ public class AdhanActivity extends BaseActivity {
                         })
                         .show();
             }
-        }));
+        });
+        card.addView(minutesRow, spaced(6));
 
         if (SuhoorCatalog.hasSounds(this)) {
-        final TextView sound = Ui.text(this, SuhoorCatalog.label(this, prefs.getSuhoorSound()), 13.5f, Ui.PRIMARY, true);
-        card.addView(pickerRow("صوت المسحراتي", sound, new View.OnClickListener() {
+        final TextView sound = Ui.text(this, SuhoorCatalog.label(this, prefs.getSuhoorSound()), 14f, 0xFFFFFFFF, true);
+        LinearLayout soundRow = darkValueRow("صوت المسحراتي", sound, false);
+        TextView soundArrow = Ui.text(this, "▾", 13f, GOLD, false);
+        soundArrow.setPadding(dp(6), 0, dp(6), 0);
+        soundRow.addView(soundArrow);
+        soundRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 SuhoorCatalog.pick(AdhanActivity.this, sound, new Runnable() {
@@ -750,91 +875,15 @@ public class AdhanActivity extends BaseActivity {
                     }
                 });
             }
-        }));
+        });
+        card.addView(soundRow, spaced(4));
         }
         return card;
     }
 
     private String suhoorLabel(int minutes) {
-        return "قبل الفجر بـ " + minutes + " دقيقة";
+        return "قبل الفجر بـ " + Text.num(minutes) + " دقيقة";
     }
 
 
-    private View iqamaCard() {
-        LinearLayout card = Ui.card(this);
-        card.addView(Ui.heading(this, "إشعار الإقامة"));
-        final int[] prayers = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
-                PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
-        for (int k = 0; k < prayers.length; k++) {
-            card.addView(prayerRow(prayers[k]));
-            if (k < prayers.length - 1) card.addView(Ui.divider(this));
-        }
-        return card;
-    }
-
-    private View prayerRow(final int prayer) {
-        LinearLayout col = Ui.column(this);
-        col.setPadding(0, dp(8), 0, dp(8));
-
-        LinearLayout top = Ui.row(this);
-        TextView name = Ui.text(this, PrayerTimes.NAMES[prayer], 16f, Ui.TEXT, true);
-        name.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        final CheckBox on = new CheckBox(this);
-        on.setChecked(prefs.isIqamaEnabled(prayer));
-        on.setPadding(0, 0, 0, 0);
-        on.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton b, boolean checked) {
-                prefs.setIqamaEnabled(prayer, checked);
-                PrayerScheduler.rescheduleAll(AdhanActivity.this);
-            }
-        });
-        top.addView(name);
-        top.addView(on);
-        col.addView(top);
-
-        final TextView value = Ui.text(this, durationLabel(prefs.getIqamaMinutes(prayer)), 13.5f, Ui.PRIMARY, true);
-        LinearLayout durRow = Ui.row(this);
-        durRow.setPadding(0, dp(2), 0, 0);
-        TextView arrow = Ui.text(this, "▾", 14f, Ui.PRIMARY, false);
-        arrow.setPadding(dp(5), 0, dp(5), 0);
-        durRow.addView(value);
-        durRow.addView(arrow);
-        durRow.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                final int[] options = new int[12];
-                String[] labels = new String[12];
-                for (int i = 0; i < 12; i++) {
-                    options[i] = 5 * (i + 1);
-                    labels[i] = Text.num(options[i]) + " دقيقة";
-                }
-                int selected = Math.max(0, Math.min(11, prefs.getIqamaMinutes(prayer) / 5 - 1));
-                new AlertDialog.Builder(AdhanActivity.this)
-                        .setTitle("الإقامة بعد أذان " + PrayerTimes.NAMES[prayer])
-                        .setSingleChoiceItems(labels, selected, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                dialog.dismiss();
-                                prefs.setIqamaMinutes(prayer, options[which]);
-                                value.setText(durationLabel(options[which]));
-                                PrayerScheduler.rescheduleAll(AdhanActivity.this);
-                            }
-                        })
-                        .show();
-            }
-        });
-        col.addView(durRow);
-        return col;
-    }
-
-    private String durationLabel(int minutes) {
-        return "بعد الأذان بـ " + Text.num(minutes) + " دقيقة";
-    }
-
-    @Override
-    protected void onDestroy() {
-        stopPreview();
-        super.onDestroy();
-    }
 }
