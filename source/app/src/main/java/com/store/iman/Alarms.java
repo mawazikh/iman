@@ -41,6 +41,17 @@ public final class Alarms {
         if (report == null || report.lateMissed == null) return;
         for (com.store.iman.sched.AlarmRequest r : report.lateMissed) {
             com.store.iman.sched.AlarmKind k = r.key().kind();
+            if (k == com.store.iman.sched.AlarmKind.ADHKAR) {
+                // تذكير الأذكار اللي ضاع في ريستارت: بيتعرض متأخر بدل ما يختفي.
+                try {
+                    int prayer = r.key().prayer();
+                    AlarmLog.note(app, "تذكير فات وما وصلش: " + r.key().id() + " — بيتعرض متأخر");
+                    Notifications.showAdhkar(app, prayer, r.atMillis());
+                } catch (Throwable t) {
+                    AlarmLog.note(app, "تذكير الأذكار المتأخر فشل: " + t.getClass().getSimpleName());
+                }
+                continue;
+            }
             if (k != com.store.iman.sched.AlarmKind.ADHAN && k != com.store.iman.sched.AlarmKind.IQAMA
                     && k != com.store.iman.sched.AlarmKind.SUNRISE && k != com.store.iman.sched.AlarmKind.SUHOOR) continue;
             try {
@@ -93,6 +104,18 @@ public final class Alarms {
     static final long LATE_AUDIBLE_MS = com.store.iman.sched.AlarmPolicy.AUDIBLE_GRACE_MS;
 
     public static boolean accept(Context context, Intent intent, AlarmKind kind) {
+        return accept(context, intent, kind, false);
+    }
+
+    /**
+     * بوابة التذكيرات الصامتة (الأذكار وآية اليوم): نفس الحسم، بس التأخير ما بيلغيهاش —
+     * التذكير اللي فاته وقته بيتنفّذ متأخر لحد نافذة AlarmPolicy.REMINDER_GRACE_MS.
+     */
+    public static boolean acceptReminder(Context context, Intent intent, AlarmKind kind) {
+        return accept(context, intent, kind, true);
+    }
+
+    private static boolean accept(Context context, Intent intent, AlarmKind kind, boolean reminder) {
         Context app = context.getApplicationContext();
         long now = System.currentTimeMillis();
         int prayer = intent == null ? PrayerTimes.FAJR
@@ -122,6 +145,21 @@ public final class Alarms {
                         AlarmLog.ST_RECEIVED, "الحدث " + key.id() + " — تأخير " + delay + "ث");
                 return true;
             case MISSED:
+                if (reminder) {
+                    // تذكير صامت: التأخير ما بيلغيهوش، بيمدّد تنفيذه بس.
+                    if (now - at <= com.store.iman.sched.AlarmPolicy.REMINDER_GRACE_MS) {
+                        AlarmLog.note(app, "تذكير متأخر: " + key.id() + " — تأخير " + delay
+                                + "ث، بيتنفّذ متأخر");
+                        AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
+                                AlarmLog.ST_RECEIVED, "تأخير " + delay + "ث — تنفّذ متأخر");
+                        return true;
+                    }
+                    AlarmLog.note(app, "تذكير فات بكتير: " + key.id() + " — تأخير " + delay
+                            + "ث، مسجّل بس من غير إشعار");
+                    AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
+                            AlarmLog.ST_MISSED, "تأخير " + delay + "ث — أكتر من نافذة التذكير");
+                    return false;
+                }
                 AlarmLog.note(app, "فات: " + key.id() + " — تأخير " + delay
                         + "ث أكتر من ٦٠ ثانية، فمفيش تشغيل");
                 AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),

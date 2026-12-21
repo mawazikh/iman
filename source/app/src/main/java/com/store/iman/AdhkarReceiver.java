@@ -15,7 +15,7 @@ public class AdhkarReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context context, final Intent intent) {
         final Context app = context.getApplicationContext();
-        if (intent == null || !Alarms.accept(app, intent, AlarmKind.ADHKAR)) return;
+        if (intent == null || !Alarms.acceptReminder(app, intent, AlarmKind.ADHKAR)) return;
         final PendingResult pending;
         try {
             pending = goAsync();

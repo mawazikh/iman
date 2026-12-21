@@ -23,6 +23,13 @@ public final class AlarmPolicy {
      */
     public static final long EARLY_TOLERANCE_MS = 5L * 60_000L;
 
+    /**
+     * نافذة التذكيرات الصامتة (أذكار الصباح والمساء، آية اليوم، أذكار الصلاة):
+     * دي مش أذان — التأخير ما بيلغيهاش. التذكير بيتنفّذ متأخر لحد ساعتين،
+     * وبعد كده بيتسجل في السجل بس من غير إشعار.
+     */
+    public static final long REMINDER_GRACE_MS = 2L * 60L * 60L * 1000L;
+
     public enum Decision {
         /** يضرب. */
         FIRE,

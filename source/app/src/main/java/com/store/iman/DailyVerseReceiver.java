@@ -14,7 +14,7 @@ public class DailyVerseReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(final Context context, Intent intent) {
-        if (!Alarms.accept(context, intent, AlarmKind.DAILY)) return;
+        if (!Alarms.acceptReminder(context, intent, AlarmKind.DAILY)) return;
         final Context app = context.getApplicationContext();
         final PendingResult pending;
         try {
