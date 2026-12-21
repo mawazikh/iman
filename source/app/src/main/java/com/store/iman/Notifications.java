@@ -700,21 +700,19 @@ public class Notifications {
             AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): خدمة الإشعارات مش متاحة");
             return;
         }
-        if (!canPost(context)) {
-            // ممنوع يختفي في صمت: بنسجّل السبب وبنسيبه ظاهر للمستخدم كتحذير.
-            try {
+        // الفحص مش بيمنع النشر (النظام بيرمي الإشعار بنفسه لو الإذن مرفوض) — الفحص
+        // وظيفته إن السقوط ما يبقاش في صمت: سبب واضح في السجل + علم ظاهر للمستخدم.
+        try {
+            if (canPost(context)) {
+                new Prefs(context).setNotificationsBlocked(false);
+            } else {
                 new Prefs(context).setNotificationsBlocked(true);
-            } catch (Throwable ignored) {
+                AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): " + blockedReason(context));
             }
-            AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): " + blockedReason(context));
-            return;
+        } catch (Throwable ignored) {
         }
         try {
             nm.notify(id, n);
-            try {
-                new Prefs(context).setNotificationsBlocked(false);
-            } catch (Throwable ignored) {
-            }
         } catch (Throwable t) {
             AlarmLog.note(context, "الإشعار فشل (" + id + "): " + t.getClass().getSimpleName());
         }
