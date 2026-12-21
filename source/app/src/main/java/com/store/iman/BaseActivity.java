@@ -55,6 +55,9 @@ public abstract class BaseActivity extends Activity {
 
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        // مفيش شريط تمرير مرسوم: التصميم المعتمد مفيهوش، وكان بيبان كخط رمادي على الحرف.
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setHorizontalScrollBarEnabled(false);
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(this, 14);

@@ -429,6 +429,8 @@ public class SettingsActivity extends BaseActivity {
         c.setTextSize(15f);
         c.setTextColor(Ui.TEXT);
         c.setChecked(value);
+        // نفس ذهبي شاشتي الصلاة والأذان المعتمدتين — مش ألوان الثيم.
+        c.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFD9BA74));
         c.setPadding(0, dp(4), 0, dp(4));
         c.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
