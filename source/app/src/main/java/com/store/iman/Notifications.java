@@ -65,6 +65,7 @@ public class Notifications {
     public static final String KIND_SUNRISE = "sunrise";
     public static final String KIND_SUHOOR = "suhoor";
     public static final String KIND_ADHKAR = "adhkar";
+    public static final String KIND_PRAYER_ADHKAR = "prayer_adhkar";
 
     /** السطر اللي بيتقال في الإقامة. */
     public static final String IQAMA_LINE = "قد قامت الصلاة";
@@ -798,6 +799,7 @@ public class Notifications {
     }
 
     /** معرّفات ثابتة: إشعار واحد لكل فترة في اليوم، مش بيتكدس. */
+    private static final int ID_PRAYER_ADHKAR = 7410;
     private static final int ID_ADHKAR_MORNING = 7401;
     private static final int ID_ADHKAR_EVENING = 7402;
 
@@ -818,6 +820,20 @@ public class Notifications {
                         : AdhkarSections.TAB_EVENING));
         applyPreO(context, b, notificationSound());
         notify(context, morning ? ID_ADHKAR_MORNING : ID_ADHKAR_EVENING, b);
+    }
+
+    /** تذكير أذكار بعد الصلاة — لكل صلاة إشعارها، وبيفتح تبويب أذكار الصلاة. */
+    public static void showPrayerAdhkar(Context context, int prayer, long atMillis) {
+        ensureChannels(context, AdhanCatalog.DEFAULT_ID);
+        Notification.Builder b = builder(context, CHANNEL_ADHKAR);
+        String name = prayer >= 0 && prayer < PrayerTimes.NAMES.length ? PrayerTimes.NAMES[prayer] : "";
+        b.setSmallIcon(android.R.drawable.ic_menu_agenda)
+                .setContentTitle("أذكار بعد الصلاة")
+                .setContentText("خلصت صلاة " + name + "؟ خد دقيقتين أذكار.")
+                .setAutoCancel(true)
+                .setContentIntent(adhkarIntent(context, AdhkarSections.TAB_PRAYER));
+        applyPreO(context, b, notificationSound());
+        notify(context, ID_PRAYER_ADHKAR + Math.max(0, Math.min(5, prayer)), b);
     }
 
     private static PendingIntent adhkarIntent(Context context, int tab) {

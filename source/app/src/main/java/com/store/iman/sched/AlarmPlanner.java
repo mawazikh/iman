@@ -16,6 +16,11 @@ public final class AlarmPlanner implements AlarmSync.Planner {
     /** قدّام كام يوم بنسجّل: أسبوع كامل قدام — السجل دايمًا فيه الأسبوع الجاي. */
     public static final int HORIZON_DAYS = 7;
 
+    /** أذكار الصلاة بعد الإقامة بكام دقيقة. */
+    public static final int PRAYER_ADHKAR_AFTER_IQAMA_MIN = 10;
+    /** أذكار الصلاة بعد الأذان بكام دقيقة لو تنبيه الإقامة مقفول للصلاة دي. */
+    public static final int PRAYER_ADHKAR_AFTER_ADHAN_MIN = 30;
+
     private final DayProvider days;
     private final AlarmPrefs prefs;
     /** أقدم وقت يتحط في الخطة: الفايت بأكتر من نافذة «متأخر بس مسموع» مالوش لزمة. */
@@ -88,6 +93,19 @@ public final class AlarmPlanner implements AlarmSync.Planner {
                 add(out, AlarmKind.ADHKAR, PrayerTimes.ASR, day,
                         asr + prefs.adhkarMinutes() * 60_000L, 0L, until);
             }
+        }
+        // أذكار بعد كل صلاة: الإقامة + ١٠ دقايق لو تنبيه الإقامة شغال، وإلا الأذان + ٣٠ دقيقة.
+        for (int p = 0; p < 6; p++) {
+            if (p == PrayerTimes.SUNRISE) continue;
+            long at = times.at(p);
+            if (at <= 0L) continue;
+            long when;
+            if (prefs.iqamaEnabled(p)) {
+                when = at + prefs.iqamaMinutes(p) * 60_000L + PRAYER_ADHKAR_AFTER_IQAMA_MIN * 60_000L;
+            } else {
+                when = at + PRAYER_ADHKAR_AFTER_ADHAN_MIN * 60_000L;
+            }
+            add(out, AlarmKind.PRAYER_ADHKAR, p, day, when, 0L, until);
         }
         if (prefs.dailyEnabled()) {
             add(out, AlarmKind.DAILY, AlarmKey.PRAYER_NONE, day,

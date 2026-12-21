@@ -91,9 +91,24 @@ public final class Alarms {
         }
         AlarmLog.event(app, null, AlarmLog.ST_SYSTEM, report.summary());
         if (migrated) AlarmLog.note(app, "ترحيل v122: إعادة بناء الجدولة خلصت");
+        logPrayerAdhkar(app);
         PrayerScheduler.afterRebuild(app, new Prefs(app), report);
         notifyLateMissed(app, report);
         return report;
+    }
+
+    /** سطر في السجل بعدد تنبيهات أذكار الصلاة اللي مجدولة فعلاً على الجهاز. */
+    private static void logPrayerAdhkar(Context app) {
+        try {
+            int n = 0;
+            for (AlarmEntry e : sync(app).ledger().entries()) {
+                if (e.key().kind() == AlarmKind.PRAYER_ADHKAR
+                        && e.state() == AlarmState.SCHEDULED) n++;
+            }
+            AlarmLog.note(app, "أذكار الصلاة: " + n + " تنبيه في الجدولة");
+        } catch (Throwable t) {
+            AlarmLog.note(app, "عدّ تنبيهات أذكار الصلاة فشل: " + t.getClass().getSimpleName());
+        }
     }
 
     /**
@@ -226,6 +241,7 @@ public final class Alarms {
         if (kind == AlarmKind.SUNRISE) return Notifications.KIND_SUNRISE;
         if (kind == AlarmKind.SUHOOR) return Notifications.KIND_SUHOOR;
         if (kind == AlarmKind.ADHKAR) return Notifications.KIND_ADHKAR;
+        if (kind == AlarmKind.PRAYER_ADHKAR) return Notifications.KIND_PRAYER_ADHKAR;
         return kind.code();
     }
 }

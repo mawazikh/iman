@@ -27,6 +27,7 @@ public class PrayerScheduler {
     public static final String ACTION_REFRESH = "com.store.iman.REFRESH";
     public static final String ACTION_FASTING = "com.store.iman.FASTING";
     public static final String ACTION_ADHKAR = "com.store.iman.ADHKAR";
+    public static final String ACTION_PRAYER_ADHKAR = "com.store.iman.PRAYER_ADHKAR";
     /** بعد الأذان بكام دقيقة يطلع تذكير الأذكار. */
     public static final int ADHKAR_MINUTES = 20;
     /** منتصف الليل: بداية يوم جديد — إعادة بناء اليوم كله من السجل. */

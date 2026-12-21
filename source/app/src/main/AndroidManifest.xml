@@ -179,6 +179,14 @@
         </receiver>
 
         <receiver
+            android:name=".PrayerAdhkarReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.store.iman.PRAYER_ADHKAR" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".DailyVerseReceiver"
             android:exported="false">
             <intent-filter>

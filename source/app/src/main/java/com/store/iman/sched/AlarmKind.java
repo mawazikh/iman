@@ -9,7 +9,9 @@ public enum AlarmKind {
     FASTING("fasting"),
     DAILY("daily"),
     /** أذكار الصباح والمساء — مربوطين بمواقيت الصلاة. */
-    ADHKAR("adhkar");
+    ADHKAR("adhkar"),
+    /** أذكار بعد كل صلاة: بعد الإقامة ١٠ دقايق، أو بعد الأذان ٣٠ دقيقة لو مفيش إقامة. */
+    PRAYER_ADHKAR("prayer_adhkar");
 
     private final String code;
 

@@ -154,6 +154,7 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         // وليهم ريسيفراتهم — لو وجهناهم هنا كان الـAlertReceiver بيرمي الأكشنز دي
         // (kindOf مش بيعرفها) والإشعار يختفي من غير أثر.
         if (kind == AlarmKind.ADHKAR) return AdhkarReceiver.class;
+        if (kind == AlarmKind.PRAYER_ADHKAR) return PrayerAdhkarReceiver.class;
         if (kind == AlarmKind.DAILY) return DailyVerseReceiver.class;
         return AlertReceiver.class;
     }
@@ -164,6 +165,7 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         if (kind == AlarmKind.FASTING) return PrayerScheduler.ACTION_FASTING;
         if (kind == AlarmKind.DAILY) return DailyAlarm.ACTION_DAILY;
         if (kind == AlarmKind.ADHKAR) return PrayerScheduler.ACTION_ADHKAR;
+        if (kind == AlarmKind.PRAYER_ADHKAR) return PrayerScheduler.ACTION_PRAYER_ADHKAR;
         if (kind == AlarmKind.SUHOOR) return PrayerScheduler.ACTION_SUHOOR;
         return PrayerScheduler.ACTION_IQAMA;
     }

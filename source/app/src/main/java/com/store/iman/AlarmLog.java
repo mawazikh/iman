@@ -171,7 +171,9 @@ public class AlarmLog {
                 String kind = parts[1];
                 int prayer = Integer.parseInt(parts[2]);
                 String name;
-                if (Notifications.KIND_ADHKAR.equals(kind)) {
+                if (Notifications.KIND_PRAYER_ADHKAR.equals(kind)) {
+                    name = "أذكار بعد " + prayerName(prayer);
+                } else if (Notifications.KIND_ADHKAR.equals(kind)) {
                     name = prayer == PrayerTimes.ASR ? "أذكار المساء" : "أذكار الصباح";
                 } else if (Notifications.KIND_IQAMA.equals(kind)) name = "إقامة " + prayerName(prayer);
                 else if (Notifications.KIND_SUNRISE.equals(kind)) name = "الشروق";
