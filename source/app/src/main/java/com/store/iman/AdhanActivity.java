@@ -815,11 +815,12 @@ public class AdhanActivity extends BaseActivity {
         head.setGravity(android.view.Gravity.CENTER_VERTICAL);
         head.addView(darkHeading("السحور"),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        CheckBox on = darkCheck("تنبيه السحور قبل الفجر", prefs.isSuhoorEnabled());
+        // الحالة الفعلية مش المفتاح المخزّن: في رمضان التنبيه شغّال تلقائيًا فلازم المربع يبان متعلّم.
+        CheckBox on = darkCheck("تنبيه السحور قبل الفجر", prefs.suhoorEffective());
         on.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean checked) {
-                prefs.setSuhoorEnabled(checked);
+                prefs.setSuhoorEffective(checked);
                 PrayerScheduler.rescheduleAll(AdhanActivity.this);
             }
         });

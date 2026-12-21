@@ -394,6 +394,20 @@ public class Prefs {
         return sp.getBoolean("suhoor_on", false);
     }
 
+    /**
+     * ضبط تنبيه السحور من المفتاح: في رمضان بيتسجّل كقرار صريح للمستخدم
+     * (قافل يفضل قافل لآخر رمضان، ومش بيتفتح لوحده تاني)، وبره رمضان بيتسجّل عادي.
+     */
+    public void setSuhoorEffective(boolean on) {
+        if (hijriMonth() == 9) {
+            sp.edit().putBoolean("suhoor_on", on)
+                    .putBoolean("suhoor_manual_in_ramadan", true)
+                    .putBoolean("suhoor_in_ramadan", true).apply();
+        } else {
+            sp.edit().putBoolean("suhoor_on", on).apply();
+        }
+    }
+
     public void setSuhoorEnabled(boolean v) {
         SharedPreferences.Editor e = sp.edit().putBoolean("suhoor_on", v);
         // لو المستخدم لمس المفتاح وهو في رمضان: نسجّل إن دي رغبته هو، مش تفعيل تلقائي.
@@ -401,8 +415,12 @@ public class Prefs {
         e.apply();
     }
 
+    /** شهر ثابت للاختبارات بس — بيفضل null في التطبيق. */
+    static Integer hijriMonthForTests;
+
     /** الشهر الهجري الحالي، أو -1 لو مش معروف. */
     public int hijriMonth() {
+        if (hijriMonthForTests != null) return hijriMonthForTests;
         try {
             return HijriDate.parts(System.currentTimeMillis())[1];
         } catch (Throwable t) {
@@ -427,11 +445,11 @@ public class Prefs {
             return true;
         }
         if (!inRamadan && wasInRamadan) {
-            boolean pre = sp.getBoolean("suhoor_pre_ramadan", false);
-            sp.edit().putBoolean("suhoor_on", pre)
+            // قراره: أول ما رمضان يخلص، تنبيه السحور يقف والمفتاح يرجع مقفول.
+            sp.edit().putBoolean("suhoor_on", false)
                     .putBoolean("suhoor_manual_in_ramadan", false)
-                    .putBoolean("suhoor_in_ramadan", false).commit();
-            return pre;
+                    .putBoolean("suhoor_in_ramadan", false).apply();
+            return false;
         }
         if (inRamadan) {
             return sp.getBoolean("suhoor_manual_in_ramadan", false) ? user : true;
