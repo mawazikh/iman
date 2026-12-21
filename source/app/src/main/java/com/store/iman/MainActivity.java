@@ -1194,7 +1194,7 @@ public class MainActivity extends Activity {
         return tile("السبحة", R.drawable.hm_tasbih, TasbihActivity.class, null, null, 60, 57, 20, dpx(76), false);
     }
 
-    /** كارت القرآن: إطار التصميم + العنوان + الجزء والنسبة + شريط تقدم RTL + أيقونة المصحف. */
+    /** كارت القرآن: إطار التصميم + العنوان في النص + أيقونة المصحف (من غير جزء ولا نسبة ولا شريط تقدم). */
     private View quranCard() {
         FrameLayout card = new FrameLayout(this);
         card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -1203,24 +1203,13 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dpx(154));
         card.setLayoutParams(clp);
 
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        // العنوان لوحده في نص الكارت أفقيًا ورأسيًا، والأيقونة على اليمين زي ما هي.
         TextView title = Ui.text(this, "القرآن الكريم", sp(27), 0xFFFAFFFF, true);
         plex(title, 600);
         title.setGravity(android.view.Gravity.CENTER);
-        TextView sub = Ui.text(this, "الجزء ٢٥ • ٧٥٪", sp(19), 0xFFF9FFFF, true);
-        plex(sub, 500);
-        sub.setGravity(android.view.Gravity.CENTER);
-        sub.setPadding(0, dpx(4), 0, 0);
-        texts.addView(title);
-        texts.addView(sub);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.TOP);
-        tlp.topMargin = dpx(16);
-        tlp.rightMargin = dpx(136);
-        tlp.leftMargin = dpx(20);
+                android.view.Gravity.CENTER);
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.hm_quran);
@@ -1231,26 +1220,7 @@ public class MainActivity extends Activity {
         ip.topMargin = dpx(20);
         card.addView(icon, ip);
 
-        View track = new View(this);
-        track.setBackground(Ui.bg(0xFF2E584F, 5f, this));
-        FrameLayout.LayoutParams trp = new FrameLayout.LayoutParams(dpx(347), dpx(10),
-                android.view.Gravity.LEFT | android.view.Gravity.TOP);
-        trp.leftMargin = dpx(50);
-        trp.topMargin = dpx(118);
-        card.addView(track, trp);
-
-        View fill = new View(this);
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.RIGHT_LEFT,
-                new int[]{0xFFF3D88F, 0xFFB1965A});
-        g.setCornerRadius(dpx(5));
-        fill.setBackground(g);
-        FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(dpx(258), dpx(10),
-                android.view.Gravity.LEFT | android.view.Gravity.TOP);
-        fp.leftMargin = dpx(139);
-        fp.topMargin = dpx(118);
-        card.addView(fill, fp);
-        card.addView(texts, tlp);
+        card.addView(title, tlp);
 
         card.setOnClickListener(new View.OnClickListener() {
             @Override
