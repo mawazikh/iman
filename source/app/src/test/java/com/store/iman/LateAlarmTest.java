@@ -35,6 +35,10 @@ public class LateAlarmTest {
     public void setUp() {
         AlertReceiver.SYNC_FOR_TESTS = true;
         ctx = RuntimeEnvironment.getApplication();
+        // إذن الإشعارات ممنوح: من غيره مفيش إشعار بيتنشر أصلاً (وده اللي بنختبره في NotificationFixTest).
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
+
         Prefs p = new Prefs(ctx);
         p.setGeo("EG", "الجيزة", 30.0131, 31.2089);
         p.clearAlert("fallback_" + Alerts.dayKey() + "_" + Notifications.KIND_ADHAN + "_" + PrayerTimes.ASR);

@@ -41,6 +41,10 @@ public class AdhkarAlarmTest {
     @Before
     public void setUp() {
         ctx = RuntimeEnvironment.getApplication();
+        // إذن الإشعارات ممنوح: من غيره مفيش إشعار بيتنشر أصلاً (وده اللي بنختبره في NotificationFixTest).
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
+
         Prefs p = new Prefs(ctx);
         p.setGeo("EG", "الجيزة", LAT, LON);
     }

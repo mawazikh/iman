@@ -28,6 +28,12 @@ import java.util.List;
 @Config(sdk = 33, qualifiers = "w360dp-h640dp-xxhdpi")
 public class DailyAlarmTest {
 
+    @org.junit.Before
+    public void grantNotifications() {
+        Shadows.shadowOf((android.app.Application) RuntimeEnvironment.getApplication())
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
+    }
+
     private static long at(int hour, int minute) {
         Calendar c = Calendar.getInstance();
         c.set(Calendar.HOUR_OF_DAY, hour);
