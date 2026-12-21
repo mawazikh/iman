@@ -103,7 +103,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         content.addView(header(), heroLp);
-        if (!Notifications.canPost(this)) content.addView(notifBanner());
         content.addView(radioBar());
         content.addView(grid());
 
@@ -149,34 +148,6 @@ public class MainActivity extends Activity {
         AlarmKeeperService.ensure(this);
         checkDistance();
         clockHandler.post(clockTick);
-    }
-
-    /** شريط واضح لما إشعارات التطبيق تبقى مقفولة: الأذان مش هيبان ولا هيسمع. */
-    private View notifBanner() {
-        LinearLayout card = Ui.card(this);
-        card.addView(Ui.heading(this, "الإشعارات مقفولة"));
-        card.addView(Ui.note(this, "طالما إشعارات إيمان مقفولة، الأذان والتذكيرات مش هتبان. "
-                + "افتح إعدادات الجهاز ← التطبيقات ← إيمان ← الإشعارات وفعّلها."));
-        android.widget.Button b = Ui.button(this, "افتح إعدادات الإشعارات");
-        b.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                try {
-                    Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                    i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
-                    startActivity(i);
-                } catch (Throwable t) {
-                    try {
-                        startActivity(new Intent(
-                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.parse("package:" + getPackageName())));
-                    } catch (Throwable ignored) {
-                    }
-                }
-            }
-        });
-        card.addView(b);
-        return card;
     }
 
     /** كارت الموقع: المدينة اللي المواقيت محسوبة عليها + زرار تحديث + تحذير لو بعيد. */
