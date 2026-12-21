@@ -33,7 +33,7 @@ import java.io.FileOutputStream;
 public class AdhanPreviewShotTest {
 
     private static final String DIR = "/downloads/adhan-preview/";
-    private static final int W = 1080, H = 1920;
+    private static final int W = 1080, H = 2400;
 
     private static final int BG = 0xFF0E2B26;
     private static final int CARD = 0xFF12352E;
@@ -214,9 +214,8 @@ public class AdhanPreviewShotTest {
         chip.setBackground(box(0x14D9BA74, BORDER, 10f, c));
         chip.setPadding(dp(c, 8), dp(c, 5), dp(c, 8), dp(c, 5));
         TextView v = txt(c, value, 11f, WHITE, true);
-        v.setSingleLine(true);
-        chip.addView(v, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        chip.addView(v, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (play) {
             ImageView p = new ImageView(c);
             p.setImageResource(R.drawable.ic_media_play);
@@ -250,6 +249,37 @@ public class AdhanPreviewShotTest {
         return card;
     }
 
+
+    /** كارت تنبيه السحور — نفس معاملة كارت الشروق، وبنفس عناصر الشاشة الحقيقية. */
+    private static View suhoorCard(Context c) {
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(box(CARD, BORDER, 18f, c));
+        card.setPadding(dp(c, 16), dp(c, 12), dp(c, 16), dp(c, 12));
+
+        LinearLayout head = new LinearLayout(c);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = txt(c, "السحور", 18f, GOLD, true);
+        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(check(c, "تنبيه السحور قبل الفجر", false),
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.addView(head);
+
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp1.topMargin = dp(c, 6);
+        card.addView(valueRow(c, "وقت التنبيه قبل الفجر", "قبل الفجر بـ ٣٠ دقيقة", false, true), lp1);
+
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp2.topMargin = dp(c, 4);
+        card.addView(valueRow(c, "صوت المسحراتي", "صوت المسحراتي", true, true), lp2);
+        return card;
+    }
+
     private static LinearLayout root(Context c) {
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -280,19 +310,23 @@ public class AdhanPreviewShotTest {
                 div.setBackgroundColor(0x1FD9BA74);
                 LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(c, 0.6f)));
-                dlp.topMargin = dp(c, 10);
-                dlp.bottomMargin = dp(c, 6);
+                dlp.topMargin = dp(c, 8);
+                dlp.bottomMargin = dp(c, 4);
                 card.addView(div, dlp);
             }
         }
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         root.addView(card, clp);
 
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(c, 12);
         root.addView(shuruqCard(c), slp);
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ulp.topMargin = dp(c, 12);
+        root.addView(suhoorCard(c), ulp);
         return root;
     }
 
@@ -322,6 +356,10 @@ public class AdhanPreviewShotTest {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(c, 10);
         root.addView(shuruqCard(c), slp);
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ulp.topMargin = dp(c, 8);
+        root.addView(suhoorCard(c), ulp);
         return root;
     }
 
@@ -363,14 +401,28 @@ public class AdhanPreviewShotTest {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(c, 12);
         root.addView(shuruqCard(c), slp);
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ulp.topMargin = dp(c, 12);
+        root.addView(suhoorCard(c), ulp);
         return root;
     }
 
     private static void shot(View root, String name) throws Exception {
-        root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, W, H);
-        Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        shot(root, name, H);
+    }
+
+    private static void shot(View root, String name, int h) throws Exception {
+        if (h <= 0) {
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(8000, View.MeasureSpec.AT_MOST));
+            h = root.getMeasuredHeight();
+        } else {
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        }
+        root.layout(0, 0, W, h);
+        Bitmap bmp = Bitmap.createBitmap(W, h, Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(bmp));
         File f = new File(DIR + name);
         File d = f.getParentFile();
@@ -384,8 +436,8 @@ public class AdhanPreviewShotTest {
     @Test
     public void threeVariants() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
-        shot(variantA(c), "adhan-A.png");
-        shot(variantB(c), "adhan-B.png");
-        shot(variantC(c), "adhan-C.png");
+        shot(variantA(c), "adhan-A.png", 0);
+        shot(variantB(c), "adhan-B.png", 2520);
+        shot(variantC(c), "adhan-C.png", 2520);
     }
 }
