@@ -1,0 +1,1824 @@
+package com.store.iman;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.ColorMatrix;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.LruCache;
+import android.view.GestureDetector;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.InputStream;
+import java.util.Locale;
+
+/** المصحف: ٦٠٤ صفحة جاهزة (مصحف المدينة) جوّه إطار زخرفي، مع وضع نهاري وليلي. */
+public class MushafActivity extends Activity {
+
+    public static final String EXTRA_PAGE = "page";
+    /** آية مفتوحة من البحث: تتظلل في صفحتها لحد ما المستخدم يقلّب الصفحة. */
+    public static final String EXTRA_AYAH_S = "ayah_s";
+    public static final String EXTRA_AYAH_A = "ayah_a";
+    /** نص البحث اللي اتفتحت الآية منه: بنظلل الكلمة دي بس. */
+    public static final String EXTRA_SEARCH_TERM = "search_term";
+    /** نص الآية نفسه، عشان نعرف مكان الكلمة جوه السطر من غير ما نقرا المصحف كله. */
+    public static final String EXTRA_SEARCH_TEXT = "search_text";
+    public static final int PAGES = 604;
+    /** حدود كتلة النص في طبعة المدينة الممتاز، نسب من ارتفاع الصفحة (مقاسة على الرندر 300dpi). */
+    private static final float TOP_FRAC = 0.1642f;
+    private static final float BOT_FRAC = 0.8874f;    static float topFrac() {
+        return TOP_FRAC;
+    }
+
+    static float botFrac() {
+        return BOT_FRAC;
+    }
+
+    private static final float LEFT_FRAC = 0.145f;
+    private static final float RIGHT_FRAC = 0.855f;
+
+    private Prefs prefs;
+    private int page = 1;
+
+    private String[] juzName = new String[PAGES + 1];
+    private String[] surahName = new String[PAGES + 1];
+
+    private PageView img;
+    private TextView pageNo;
+    private View overlay;
+    /** مستطيلات الآية من إحداثيات علامات الآيات (نِسَب من الصفحة)، ولو فاضية بنرجع لمستطيلات السطور. */
+    private float[][] hlRects = new float[0][];
+    private static org.json.JSONObject ayahRects;
+    private int[] hlLines = new int[0];
+    /** آية البحث اللي اتفتحت الصفحة عليها (٠ = مفيش). */
+    private int markS, markA;
+    /** كلمة البحث: بنظللها لوحدها بدل الآية كلها. null = مفيش بحث. */
+    private String searchTerm;
+    /** إحداثيات كلمات كل صفحة (تتحمّل مرة واحدة لكل صفحة). */
+    private final java.util.HashMap<Integer, org.json.JSONObject> wordPages =
+            new java.util.HashMap<Integer, org.json.JSONObject>();
+    private String searchAyahText;
+    private float[] searchWordRect;
+    /** آخر مرة المستخدم قلّب بنفسه — بعدها ممنوع المشغّل يرجّع الصفحة. */
+    private long manualFlipAt;
+    private static JSONObject layoutPages;
+    private TextView playBtn, playSurah, playReciter;
+    private TextView indicator;
+
+    // الصفحة الواحدة عند 1816×2609 بـRGB_565 ≈ 9.5 ميجا، فالكاش 3 صفحات ≈ 28 ميجا — مش 6.
+    private final LruCache<Integer, Bitmap> cache = new LruCache<Integer, Bitmap>(28 * 1024 * 1024) {
+        @Override
+        protected int sizeOf(Integer key, Bitmap b) {
+            return b.getByteCount();
+        }
+    };
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    @Override
+    protected void onCreate(Bundle b) {
+        prefs = new Prefs(this);
+        HijriDate.init(this);
+        Ui.init(prefs.isDarkMode());
+        setTheme(prefs.isDarkMode()
+                ? android.R.style.Theme_Material_NoActionBar
+                : android.R.style.Theme_Material_Light_NoActionBar);
+        super.onCreate(b);
+        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        page = getIntent().getIntExtra(EXTRA_PAGE, prefs.getMushafPage());
+        if (page < 1) page = 1;
+        if (page > PAGES) page = PAGES;
+        markS = getIntent().getIntExtra(EXTRA_AYAH_S, 0);
+        markA = getIntent().getIntExtra(EXTRA_AYAH_A, 0);
+        searchTerm = getIntent().getStringExtra(EXTRA_SEARCH_TERM);
+        searchAyahText = getIntent().getStringExtra(EXTRA_SEARCH_TEXT);
+        if (searchTerm != null && searchTerm.trim().length() < 2) searchTerm = null;
+
+        loadMeta();
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Ui.BG);
+        topBarView = topBar();
+        root.addView(topBarView);
+        root.addView(pageArea(), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        playerBarView = playerBar();
+        root.addView(playerBarView);
+        bottomBarView = bottomBar();
+        root.addView(bottomBarView);
+        setContentView(root);
+
+        show(false);
+        refreshPlayer();
+        ptick.post(new Runnable() {
+            @Override
+            public void run() {
+                placePageNumber();
+            }
+        });
+        ptick.post(prun);
+    }
+
+    private View topBar() {
+        LinearLayout bar = Ui.row(this);
+        bar.setBackgroundColor(Ui.BG);
+        bar.setPadding(dp(12), dp(10), dp(12), dp(10));
+
+        TextView back = Ui.text(this, "‹ رجوع", 15f, Ui.PRIMARY, true);
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        bar.addView(back);
+
+        TextView title = Ui.text(this, "المصحف", 16f, Ui.TEXT, true);
+        title.setGravity(Gravity.CENTER);
+        title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        bar.addView(title);
+
+        // زرار الشاشة الكاملة: أيقونة ظاهرة بدل الإيماءة بس.
+        android.widget.ImageView full = new android.widget.ImageView(this);
+        full.setImageResource(R.drawable.ic_fullscreen);
+        full.setColorFilter(Ui.PRIMARY);
+        int fp = dp(6);
+        full.setPadding(fp, fp, fp, fp);
+        full.setContentDescription("شاشة كاملة");
+        full.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleChrome();
+            }
+        });
+        bar.addView(full);
+
+        LinearLayout wrap = Ui.column(this);
+        wrap.addView(bar);
+        wrap.addView(Ui.divider(this));
+        return wrap;
+    }
+
+    private FrameLayout pageAreaView;
+    /** الأشرطة اللي بتختفي في وضع الشاشة الكاملة. */
+    private View topBarView, playerBarView, bottomBarView;
+    private boolean chromeHidden;
+
+    /**
+     * ضغطة على الصفحة = شاشة كاملة (تخفي شريط فوق وشريطين تحت) وضغطة تانية ترجّعهم.
+     * مقاس الخط ما بيتغيّرش: تكبير الصفحة معتمد على العرض بس، والعرض ثابت.
+     */
+    void toggleChrome() {
+        chromeHidden = !chromeHidden;
+        if (pageAreaView != null) {
+            pageAreaView.setBackgroundColor(prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE);
+        }
+        tintCache.evictAll();
+        int vis = chromeHidden ? View.GONE : View.VISIBLE;
+        if (topBarView != null) topBarView.setVisibility(vis);
+        if (playerBarView != null) playerBarView.setVisibility(vis);
+        if (bottomBarView != null) bottomBarView.setVisibility(vis);
+        if (pageAreaView != null) pageAreaView.post(new Runnable() {
+            @Override
+            public void run() {
+                show(false);
+                applyPageCrop();
+                placePageNumber();
+            }
+        });
+    }
+    /** الطبقة اللي فيها صورة الصفحة + طبقة التظليل — بنكبّرها مع بعض عشان الإحداثيات تفضل صح. */
+    private FrameLayout pageLayer;
+    /** حدود القص الموحّدة لكل الصفحات: بيضاء بس، والعلامات برّاها بتفضل ظاهرة. */
+    private static final float CROP_L = 0.045f, CROP_R = 0.955f, CROP_T = 0.045f, CROP_B = 0.943f;
+    /** أعلى حد للقص: فوق الشريط المطبوع (الجزء/السورة) عشان يبان كامل. */
+    private static final float HEADER_TOP = 0.042f;
+    /** أول الصفحة من الشمال: بيدخل فيها هامش علامة الجزء/الحزب المطبوعة. */
+    private static final float LEFT_MARGIN = 0.0f;
+    /** مقاس صورة الصفحة الطبيعي (كل صفحات المصحف بنفس المقاس). */
+    private static final float PAGE_W = 1816f, PAGE_H = 2609f;
+    /** أقل حد سفلي للقص: آخر ٣٪ من الصفحة تفضل ظاهرة (رقم الصفحة المطبوع). */
+    private static final float PAGE_BOTTOM_FLOOR = 0.97f;
+    /** أمان سفلي نسبي بعد آخر حبر (٢٪ من الصفحة) — عشان الرقم ما يبقاش ملزوق في الحافة. */
+    private static final float BOTTOM_SAFETY = 0.02f;
+    /** هامش الشاشة الكاملة فوق وتحت (بالبكسل). */
+    private static final int MTB = 20;
+    /** هامش جانبي في الشاشة الكاملة (بالبكسل) — الصفحة في النص ومفيش حبر عند الحد. */
+    private static final int SIDE = 29;
+    /** عرض فن أوسع صفحة (بالبكسل من الصورة) — نسبة التحويل واحدة لكل الصفحات. */
+    private static final float REF_INK_W = 1652f;   // أعرض صفحة + هامش أمان ٦ بكسل من كل ناحية
+    /** ارتفاع حبر الصفحة المرجعية — بيه بتتحسب نسبة التمدد العمودي. */
+    private static final float REF_INK_H = 2312f;
+    /** حدود الإطار المطبوع للصفحة المعروضة (من الصورة نفسها)، أو null = الافتراضي. */
+    private float[] inkBox;
+    /** نسخة الصفحة بعد تلوين الهامش الأبيض بلون خلفية التطبيق (نسخة لكل صفحة). */
+    // صور الصفحات الملوّنة كبيرة (١٩ ميجا للصفحة ARGB_8888)، فالكاش لازم يكون محدود
+    // وإلا الذاكرة تكبر مع كل صفحة تتفتح. حد ٤٠ ميجا = صفحتين تقريبًا.
+    private final LruCache<Integer, Bitmap> tintCache = new LruCache<Integer, Bitmap>(40 * 1024 * 1024) {
+        @Override
+        protected int sizeOf(Integer key, Bitmap b) {
+            return b == null ? 0 : b.getByteCount();
+        }
+    };
+    /** أعلى صف فيه حبر في الشريط المطبوع (نسبة من ارتفاع الصورة)، مقيس من الصورة نفسها. */
+    private float headerTop = 0f;
+    /** آخر صف فيه حبر تحت الإطار (رقم الصفحة المطبوع)، مقيس من الصورة. */
+    private float footerBottom = 0f;
+    /** حدود الحبر الفعلية في الصفحة (يسار/فوق/يمين/تحت) كنسب من الصورة. */
+    private float[] inkBounds;
+    /** حرفي الإطار المزخرف (يسار/يمين) كنسب من العرض — بيتقاسوا من الصورة نفسها. */
+    private float[] frameSides;
+    private final java.util.HashMap<Integer, float[]> frameSideCache = new java.util.HashMap<Integer, float[]>();
+    /** إزاحة الصورة جوه الحاوية (قبل التكبير) ومقاس الحاوية — لتحويل اللمس. */
+    private float cropOffX, cropOffY;
+    private int cropW, cropH;
+    /** الصفحة اللي اتقاست منها inkBounds — لو اختلفت عن المعروضة بنعيد القياس. */
+    private int inkBoundsPage = -1;
+    /** مقاس الصندوق المعروض فعلاً (بالبكسل) — بيتقرأ في اختبارات القياس. */
+    private int shownBoxW, shownBoxH;
+    /** شريط علامة الجزء/الحزب في الهامش. */
+    private ImageView marginImg;
+    /** صورة العلامة لكل صفحة (قصاصة صغيرة من الصفحة نفسها). */
+    private final java.util.HashMap<Integer, Bitmap> marginBits = new java.util.HashMap<Integer, Bitmap>();
+    /** كل صفحة قيست مرة واحدة. */
+    private final java.util.HashMap<Integer, float[]> inkBoxes = new java.util.HashMap<Integer, float[]>();
+    private boolean keepPlayingOnLeave = false;
+
+    private View pageArea() {
+        FrameLayout outer = new FrameLayout(this);
+        pageAreaView = outer;
+        int bg = prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE;
+        outer.setBackgroundColor(bg);
+
+        // شريط ضيق على الشمال لعلامة الجزء/الحزب: الصفحة نفسها بتتقص على إطار النص
+        // (عشان الخط يبقى كبير وموحّد)، والعلامة بتتعرض هنا من نفس الصورة.
+        marginImg = new ImageView(this);
+        marginImg.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        marginImg.setPadding(dp(3), dp(6), dp(3), dp(6));
+        marginImg.setVisibility(View.GONE);
+        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(
+                dp(58), ViewGroup.LayoutParams.MATCH_PARENT);
+        mlp.topMargin = dp(26);
+        mlp.bottomMargin = dp(26);
+        mlp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
+        outer.addView(marginImg, mlp);
+
+        pageLayer = new FrameLayout(this);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        plp.leftMargin = 0;         // علامة الجزء/الحزب بقت جوه الصفحة نفسها
+        plp.topMargin = 0;
+        plp.bottomMargin = 0;
+        outer.addView(pageLayer, plp);
+        outer.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                applyPageCrop();
+            }
+        });
+
+        img = new PageView(this);
+        pageLayer.addView(img, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        overlay = new View(this) {
+            private final Paint paint = new Paint();
+
+            @Override
+            protected void onDraw(Canvas c) {
+                if (hlLines.length == 0 && hlRects.length == 0) return;
+                // multiply: الورق الأبيض ياخد لون التظليل والحبر الغامق يفضل غامق.
+                // alpha عادي كان بيبهت الحروف ويلوّنها مع الورق.
+                paint.setStyle(Paint.Style.FILL);
+                paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
+                paint.setColor(prefs.isDarkMode() ? 0xFF3E4C3A : 0xFFE6EFDA);
+                int w = getWidth(), h = getHeight();
+                if (hlRects.length > 0) {
+                    for (float[] r : hlRects) {
+                        c.drawRect(r[0] * w, r[1] * h, r[2] * w, r[3] * h, paint);
+                    }
+                    return;
+                }
+                // احتياطي أخير لو الآية ملهاش مستطيلات: شريط السطر من شبكة الـ15 سطر.
+                float top0 = TOP_FRAC * h, span = (BOT_FRAC - TOP_FRAC) * h / 15f;
+                for (int ln : hlLines) {
+                    float t = top0 + ln * span, b = t + span;
+                    c.drawRect(w * LEFT_FRAC, t + span * 0.06f, w * RIGHT_FRAC, b - span * 0.02f, paint);
+                }
+            }
+        };
+        overlay.setClickable(false);
+        pageLayer.addView(overlay, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        int pad = dp(18);
+        pageNo = Ui.text(this, "", 12f, prefs.isDarkMode() ? 0xFFC9A45C : 0xFF8A7343, true);
+        pageNo.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams pn = new FrameLayout.LayoutParams(
+                dp(34), dp(34), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        pn.setMargins(0, 0, 0, dp(2));
+        outer.addView(pageNo, pn);
+
+        final GestureDetector gd = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent e) {
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapUp(MotionEvent e) {
+                // دوس على آية = شغّل منها هي بالظبط.
+                // الدوس بيحصل على الشاشة المقصوصة، فبنرجّعه لإحداثيات الصفحة الأصلية.
+                float lx = (e.getX() - pageLayer.getLeft()) - cropOffX;
+                float ly = (e.getY() - pageLayer.getTop()) - cropOffY;
+                float x = lx / Math.max(1, cropW);
+                float y = ly / Math.max(1, cropH);
+                int[] hit = ayahAt(x, y);
+                if (hit == null) {
+                    // مفيش آية تحت الإصبع: ضغطة = شاشة كاملة / رجوع.
+                    toggleChrome();
+                    return true;
+                }
+                playFrom(hit[0], hit[1]);
+                return true;
+            }
+
+            @Override
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                if (e1 == null || e2 == null) return false;
+                float dx = e2.getX() - e1.getX();
+                float dy = e2.getY() - e1.getY();
+                if (Math.abs(dx) < dp(40) || Math.abs(dx) < Math.abs(dy)) return false;
+                if (dx > 0) next(); else prev();
+                return true;
+            }
+        });
+        outer.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                gd.onTouchEvent(e);
+                return true;
+            }
+        });
+        return outer;
+    }
+
+    private View playerBar() {
+        LinearLayout wrap = Ui.column(this);
+        wrap.setBackgroundColor(Ui.BG);
+        wrap.addView(Ui.divider(this));
+
+        LinearLayout bar = Ui.row(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(12), dp(8), dp(12), dp(8));
+
+        LinearLayout col = Ui.column(this);
+        col.setPadding(dp(10), 0, dp(10), 0);
+        col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        playSurah = Ui.text(this, "", 13f, Ui.TEXT, true);
+        playReciter = Ui.text(this, "", 12f, Ui.PRIMARY, true);
+        col.addView(playSurah);
+        col.addView(playReciter);
+        // القارئ بيتغيّر من هنا: القائمة مفلترة على اللي عندهم المصحف كامل آية بآية
+        col.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                keepPlayingOnLeave = true;
+                Intent i = new Intent(MushafActivity.this, RecitersActivity.class);
+                i.putExtra(RecitersActivity.EXTRA_ONLY_FULL, true);
+                startActivity(i);
+            }
+        });
+        bar.addView(col);
+
+        // زرار التحكم الوحيد في الشريط: «▶» وهو واقف، «❚❚» وهو شغّال.
+        // دوسة توقف مؤقت (بيفضل على نفس الآية)، ودوسة تكمّل من نفس الآية.
+        playBtn = Ui.text(this, "▶", 18f, Ui.PRIMARY, true);
+        playBtn.setGravity(Gravity.CENTER);
+        playBtn.setPadding(dp(14), dp(6), dp(10), dp(6));
+        playBtn.setContentDescription("تشغيل أو إيقاف التلاوة");
+        playBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (QuranPlaybackService.active) {
+                    QuranPlaybackService.toggle(MushafActivity.this);
+                } else {
+                    // البداية من الآية اللي واقف عليها في الصفحة (أو أول آية فيها)،
+                    // مش من أول السورة وليس من الفاتحة.
+                    int[] a = ayahOnPageToStart();
+                    playFrom(a[0], a[1]);
+                }
+                refreshPlayer();
+            }
+        });
+        bar.addView(playBtn);
+
+
+        wrap.addView(bar);
+        return wrap;
+    }
+
+    /**
+     * صفحة المصحف بترسم بمصفوفة على Canvas: مفيش layout params ولا هوامش سالبة ولا
+     * أب بيقصّ عرض الابن. التحويل من بكسلات الصورة لإحداثيات الشاشة بيتم هنا وبس،
+     * فحدود الحبر بتوصل لحد الشاشة بالظبط ومفيش أي حبر بيتقص.
+     */
+    static class PageView extends View {
+        private Bitmap page;
+        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private final Matrix matrix = new Matrix();
+        private float sx = 1f, sy = 1f, tx = 0f, ty = 0f;
+
+        PageView(Context c) { super(c); }
+
+        void setPage(Bitmap b) { page = b; invalidate(); }
+
+        Bitmap getPage() { return page; }
+
+        void setColorFilterOf(ColorFilter cf) { paint.setColorFilter(cf); invalidate(); }
+
+        void setTransform(float sx, float sy, float tx, float ty) {
+            this.sx = sx; this.sy = sy; this.tx = tx; this.ty = ty;
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            if (page == null) return;
+            matrix.setScale(sx, sy);
+            matrix.postTranslate(tx, ty);
+            c.drawBitmap(page, matrix, paint);
+        }
+    }
+
+    /**
+     * عرض الصفحة كاملة (الهامش وعلامة الجزء/الحزب باينة) بمقاس واحد على كل الصفحات.
+     * كل صور المصحف بنفس الأبعاد (1816×2609)، فتكبير واحد للعرض معناه إن حجم الخط واحد
+     * على كل صفحة، وإن الصفحات اللي فيها كارتوش بيبان هامشها أوسع شوية — وده مقبول.
+     * من غير أي قص على إطار النص، عشان العلامات ما تتقصّش.
+     */
+    private void applyPageCrop() {
+        if (pageLayer == null || pageAreaView == null) return;
+        int w = pageAreaView.getWidth(), h = pageAreaView.getHeight();
+        if (w <= 0 || h <= 0) return;
+        // حدود الحبر لازم تكون مقاسة من نفس الصورة اللي بتترسم. لو اتقاست من صفحة
+        // تانية (تحميل مسبق/تنقّل) القص بيطلع مزحوزف: حبر بيتقص من ناحية وفاضي من التانية.
+        if (inkBoundsPage != page) {
+            Bitmap cur = tintCache.get(page);
+            if (cur == null) cur = cache.get(page);
+            if (cur != null) {
+                inkBounds = measureInkBounds(cur);
+                inkBoundsPage = page;
+            }
+        }
+        // مفيش قص أفقي خالص: عرض الصورة كامل زي ما هو، فمستحيل يتقطع أي حاجة
+        // من الشمال أو اليمين (الشريط المطبوع وعلامة الجزء/الحزب بيبانوا كاملين).
+        // حدود القص = آخر بكسل حبر في كل اتجاه + هامش ٣ بكسل بس (مفيش هامش زيادة
+        // حوالين الشريط المطبوع ولا علامة الجزء/الحزب ولا رقم الصفحة).
+        final float padInk = 3f;
+        float l = 0f, r = 1f, t = CROP_T, b = Math.min(1f, CROP_B + 0.02f);
+        if (inkBounds != null) {
+            l = Math.max(0f, inkBounds[0] - padInk / PAGE_W);
+            t = Math.max(0f, inkBounds[1] - padInk / PAGE_H);
+            r = Math.min(1f, inkBounds[2] + padInk / PAGE_W);
+            b = Math.min(1f, inkBounds[3] + padInk / PAGE_H);
+        } else if (inkBox != null) {
+            // القص على حد الإطار المزخرف الخارجي (يمين وتحت)، والشمال بيدخل فيه
+            // هامش علامة الجزء/الحزب، وفوق بيدخل الشريط المطبوع.
+            r = Math.min(1f, inkBox[2] + 0.004f);
+            t = inkBox[1];
+            b = Math.min(1f, inkBox[3] + 0.004f);
+            if (inkBounds == null && footerBottom > b) b = Math.min(1f, footerBottom);
+        }
+        // حد القص الأعلى: بنقيس أعلى صف فيه حبر في الشريط المطبوع كله (شمال ويمين)
+        // من الصورة نفسها، ونبدأ قبله بـ١٤ بكسل — مش بنفترض رقم ثابت.
+        // أمان بس: لو الشريط المطبوع فوق حدود الحبر (يعني القياس فوّته)، نبدأ من فوقه بـ٣ بكسل.
+        if (headerTop > 0f) {
+            float headerInkTop = headerTop + 14f / PAGE_H;   // أعلى بكسل حبر في الشريط
+            if (headerInkTop < t) t = Math.max(0f, headerInkTop - padInk / PAGE_H);
+        }
+        if (footerBottom > 0f) {
+            float footerInkBottom = footerBottom - 110f / PAGE_H;   // آخر بكسل حبر تحت
+            if (footerInkBottom > b) b = Math.min(1f, footerInkBottom + padInk / PAGE_H);
+        }
+        if (inkBounds == null) t = Math.min(t, HEADER_TOP);
+        // الشاشة الكاملة: القص = حدود الحبر بالظبط (من غير أي هامش زيادة)، والصفحة
+        // بتتمدد على عرض الشاشة كله، والطول ناقص MTB فوق وتحت. النتيجة: bbox
+        // المحتوى x من 0 لـ(w-1) وy من MTB لـ(h-MTB-1) بالظبط، ومن غير أي قص للحبر.
+        if (chromeHidden && inkBounds != null) {
+            // هامش أمان ٦ بكسل من كل ناحية: أي خط إطار باهت أو رفيع يفضل جوه القص.
+            final float SAFE = 6f;
+            l = Math.max(0f, inkBounds[0] - SAFE / PAGE_W);
+            t = Math.max(0f, inkBounds[1] - SAFE / PAGE_H);
+            r = Math.min(1f, inkBounds[2] + SAFE / PAGE_W);
+            b = Math.min(1f, inkBounds[3] + SAFE / PAGE_H);
+        }
+        // رقم الصفحة المطبوع تحت الإطار صغير وباهت (سطر واحد وسط الصفحة)، فعتبة الحبر
+        // ممكن توقّف عنده بالظبط أو قبله فيطلع مقطوع. بنضمن إن آخر ٣٪ من الصفحة
+        // داخلين في القص دايماً — أمان سفلي ثابت مش معتمد على الحبر بس.
+        float inkB = b;
+        b = Math.max(b, Math.min(1f, Math.max(inkB + BOTTOM_SAFETY, PAGE_BOTTOM_FLOOR)));
+        int pad = chromeHidden ? 0 : dp(8);
+        // الوضع العادي: هامش فوق وتحت ١٠dp بس — الصفحة تاخد أكبر حجم ممكن من غير ما
+        // تعدّي عرض الشاشة، والفراغ الزيادة يتشال بدل ما يتحط فوق وتحت.
+        int padV = chromeHidden ? MTB : dp(8);
+        // تحجيم موحّد على العرض (مفيش قص خالص). في الشاشة الكاملة بنمدّد الصورة
+        // عموديًا لحد ما يفضل هامش MTB بكسل فوق وتحت — النسبة بتتحسب من مقاس الشاشة.
+        float s = Math.min((w - 2 * pad) / Math.max(0.05f, (r - l) * PAGE_W),
+                           (h - 2 * pad) / Math.max(0.05f, (b - t) * PAGE_H));
+        // الشاشة الكاملة: الصفحة بتتحط في النص بهامش جانبي SIDE بكسل من كل ناحية
+        // (مفيش أي حبر عند حد الشاشة).
+        // نسبة تحويل واحدة لكل الـ٦٠٤ صفحة، متحددة من أعرض صفحة (REF_INK_W) — حجم الخط
+        // ثابت على كل الصفحات. الصفحات الأضيق بتطلع أضيق من الشاشة والفراغ حوالينها كريمي.
+        int fullH = h - 2 * padV;
+        if (chromeHidden) {
+            s = w / REF_INK_W;
+        } else {
+            // أكبر تحجيم بيسمح بالعرض وبالارتفاع مع بعض، من غير ما نضغط الصفحة رأسيًا.
+            float sW = w / REF_INK_W;
+            float sH = fullH / Math.max(1f, (b - t) * PAGE_H);
+            s = Math.min(sW, sH);
+        }
+        int boxW = Math.round((r - l) * PAGE_W * s);
+        int boxH = Math.round((b - t) * PAGE_H * s);
+        float stretch = 1f;
+        // الصفحة بتاخد الارتفاع المتاح كله (من غير ما تنضغط): لو ارتفاعها الطبيعي أقل
+        // من المتاح بنمدّدها، ولو أكبر بنصغّر التحجيم بدل ما نضغطها.
+        boxH = fullH;
+        stretch = Math.max(1f, fullH / Math.max(1f, (b - t) * PAGE_H * s));
+        float winL = l * PAGE_W;
+        int imgW = Math.round(PAGE_W * s), imgH = Math.round(PAGE_H * s * stretch);
+        int offX = -Math.round(winL * s), offY = -Math.round(t * PAGE_H * s * stretch);
+        // الحاوية بتاخد المساحة كلها؛ الصورة بتتحط بمقاسها الكامل وبإزاحة،
+        // والمناطق اللي برّه الإطار بتلوّن بلون الخلفية فمفيش مستطيل أبيض.
+        int mL = Math.max(0, (w - boxW) / 2);
+        int mT = padV + Math.max(0, (fullH - boxH) / 2);
+        // الطبقة بتبقى بمقاس منطقة القص بالظبط، والصورة جواها بإزاحة سالبة — فالصورة
+        // بتتقص على حدود الطبقة، ومستحيل يبان أي حبر برّه الصندوق.
+        if (img != null) img.setTransform(s, s * stretch, offX, offY);
+        applyChildFrame(overlay, imgW, imgH, offX, offY);
+        cropOffX = offX;
+        cropOffY = offY;
+        cropW = imgW;
+        cropH = imgH;
+        shownBoxW = boxW;
+        shownBoxH = boxH;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) pageLayer.getLayoutParams();
+        if (lp.width != boxW || lp.height != boxH || lp.leftMargin != mL || lp.topMargin != mT) {
+            lp.width = boxW;
+            lp.height = boxH;
+            lp.leftMargin = mL;
+            lp.topMargin = mT;
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+            pageLayer.setLayoutParams(lp);
+        }
+        pageLayer.setClipChildren(true);
+        pageLayer.setClipToPadding(true);
+        pageLayer.setScaleX(1f);
+        pageLayer.setScaleY(1f);
+        pageLayer.setTranslationX(0f);
+        pageLayer.setTranslationY(0f);
+    }
+
+
+
+    /**
+     * الهامش الأبيض اللي برّه الإطار بيتلوّن بلون خلفية التطبيق، فالصفحة بتبان
+     * ملزوقة في الشاشة مش مربع أبيض. اللي جوه الإطار (ورق الصفحة) بيفضل أبيض.
+     */
+    private Bitmap tintFor(int page, Bitmap src, float[] box) {
+        if (src == null) return null;
+        Bitmap cached = tintCache.get(page);
+        if (cached != null && !cached.isRecycled()) return cached;
+        // مفيش بوکس مقاس؟ بنلوّن الصفحة كلها برضه: الحدود بتتحدد من الصورة نفسها
+        // في الـloop، والبوکس بيتحدد بعدين من نفس الصورة. قبل كده كان بيرجع الصورة
+        // الخام (ورق أبيض) لو البوکس مش جاهز — وده اللي كان بيخلي خلفية الصفحة بيضا.
+        final float[] bounds = box == null ? new float[]{0f, 0f, 1f, 1f} : box;
+        try {
+            Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+            int W = out.getWidth(), H = out.getHeight();
+            int x0 = Math.max(0, (int) (bounds[0] * W)), x1 = Math.min(W - 1, (int) (bounds[2] * W));
+            int y0 = Math.max(0, (int) (bounds[1] * H)), y1 = Math.min(H - 1, (int) (bounds[3] * H));
+            int bg = prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE;
+            int[] px = new int[W * H];
+            out.getPixels(px, 0, W, 0, 0, W, H);
+            // الورق الأبيض بيتحوّل للكريمي (نفس لون خلفية التطبيق) — الحبر والزخرفة
+            // مالهمش دعوة، بنغيّر البكسلات الفاتحة جدًا بس.
+            for (int y = 0; y < H; y++) {
+                for (int x = 0; x < W; x++) {
+                    int c = px[y * W + x];
+                    int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+                    int lum = (r * 30 + g * 59 + b * 11) / 100;
+                    int mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b));
+                    // ورق أبيض محايد بس هو اللي بيتحوّل لكريمي — الخطوط الزخرفية الباهتة
+                    // (ذهبي/أخضر فاتح) بتفضل زي ما هي عشان ما تختفيش.
+                    // الورق الأبيض (255) وأرضية لوحة الكارتوش الباهتة (236 بفرق قنوات صغير)
+                    // الاتنين بيتحوّلوا كريمي، وأي لون زخرفي (ذهبي/أخضر/أحمر) بيفضل زي ما هو.
+                    if (lum >= 230 && mx - mn <= 12) px[y * W + x] = bg;
+                }
+            }
+            out.setPixels(px, 0, W, 0, 0, W, H);
+            tintCache.put(page, out);
+            return out;
+        } catch (Throwable t) {
+            // أي استثناء = مفيش صفحة بيضا: بنلوّن الصفحة كلها من غير حدود،
+            // ولو ده فشل برضه بنرسم فوق الصفحة لون الخلفية بدل الورق الأبيض.
+            try {
+                Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+                int W = out.getWidth(), H = out.getHeight();
+                int bg = prefs.isDarkMode() ? 0xFF091413 : 0xFFF6F4EE;
+                int[] px = new int[W * H];
+                out.getPixels(px, 0, W, 0, 0, W, H);
+                for (int i = 0; i < px.length; i++) {
+                    int c = px[i];
+                    int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+                    int lum = (r * 30 + g * 59 + b * 11) / 100;
+                    int mx = Math.max(r, Math.max(g, b)), mn = Math.min(r, Math.min(g, b));
+                    if (lum >= 230 && mx - mn <= 12) px[i] = bg;
+                }
+                out.setPixels(px, 0, W, 0, 0, W, H);
+                tintCache.put(page, out);
+                return out;
+            } catch (Throwable ignored) {
+                return src;
+            }
+        }
+    }
+
+    /**
+     * حرفي الإطار المزخرف: أول عمود وآخر عمود فيهم حبر على طول الصفحة تقريبًا.
+     * بيرجّع {يسار، يمين} كنسب من العرض، أو null لو الشكل مش واضح.
+     */
+    private float[] measureFrameSides(int p, Bitmap b) {
+        float[] hit = frameSideCache.get(p);
+        if (hit != null) return hit;
+        if (b == null) return null;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            int sw = 240;
+            int sh = Math.max(24, Math.round(H * (sw / (float) W)));
+            Bitmap small = Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int[] colInk = new int[sw];
+            for (int x = 0; x < sw; x++) {
+                int ink = 0;
+                for (int y = 0; y < sh; y++) {
+                    int c = px[y * sw + x];
+                    int lum = (((c >> 16) & 0xFF) * 30 + ((c >> 8) & 0xFF) * 59 + (c & 0xFF) * 11) / 100;
+                    if (lum < 220) ink++;
+                }
+                colInk[x] = ink;
+            }
+            for (float th : new float[]{0.45f, 0.60f, 0.75f}) {
+                int need = Math.max(2, Math.round(sh * th));
+                int first = -1, last = -1;
+                for (int x = 0; x < sw; x++) {
+                    if (colInk[x] >= need) {
+                        if (first < 0) first = x;
+                        last = x;
+                    }
+                }
+                if (first < 0 || last <= first) continue;
+                if ((last - first) < sw * 0.4f) continue;   // مش إطار، جرّب حد أعلى
+                float[] res = new float[]{first / (float) sw, (last + 1) / (float) sw};
+                frameSideCache.put(p, res);
+                return res;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /** حدود الحبر في الصفحة — كنسب من العرض والارتفاع. */
+    private float[] measureInkBounds(Bitmap b) {
+        if (b == null) return null;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            if (W < 8 || H < 8) return null;
+            // القياس على الدقة الكاملة بخطوة صغيرة، مش على صورة مصغّرة: التصغير
+            // كان بيبلع الخطوط الرفيعة، فحدود الحبر كانت تطلع بعيدة عن فن الصفحة
+            // بعشرات البكسلات، وده سبب الهامش الفاضي على اليمين.
+            int yStep = 1;   // الدقة الكاملة عمود بعمود — أي خط رفيع أو باهت لازم يتحسب
+            // العتبة: الحبر الحقيقي (الإطار الملوّن، الشريط، الكارتوش، الحروف) لونه غامق
+            // بما يكفي. ٢٤٥ كانت بتعدّي ضوضاء الورق ونقط الماسح الباهتة، فالقياس كان
+            // بيرجع حدود الصورة كلها (ورق أبيض) والقص ما كانش بيعمل حاجة — وده كان
+            // سبب الهامش الفاضي على الأربع جوانب.
+            final int INK_LUM = 210;
+            int needCol = Math.max(8, H / 50);   // عمود بيتحسب حبر لو ≥٢٪ من ارتفاع الصفحة غامق
+            int needRow = Math.max(8, W / 50);   // صف بيتحسب حبر لو ≥٢٪ من عرض الصفحة غامق
+            int[] colInk = new int[W];
+            int[] rowInk = new int[H];
+            int[] row = new int[W];
+            for (int y = 0; y < H; y += yStep) {
+                b.getPixels(row, 0, W, 0, y, W, 1);
+                int rc = 0;
+                for (int x = 0; x < W; x++) {
+                    int c = row[x];
+                    int lum = (((c >> 16) & 0xFF) * 30 + ((c >> 8) & 0xFF) * 59 + (c & 0xFF) * 11) / 100;
+                    if (lum < INK_LUM) { colInk[x]++; rc++; }
+                }
+                rowInk[y] = rc;
+            }
+            int x0 = -1, x1 = -1, y0 = -1, y1 = -1;
+            for (int x = 0; x < W; x++) {
+                if (colInk[x] >= needCol) { if (x0 < 0) x0 = x; x1 = x; }
+            }
+            for (int y = 0; y < H; y++) {
+                if (rowInk[y] >= needRow) { if (y0 < 0) y0 = y; y1 = y; }
+            }
+            if (x0 < 0 || y0 < 0) {
+                // صفحة غريبة (مفيش عمود/صف غامق كفاية): نرجع للعتبة القديمة بدل ما نقصّ غلط.
+                for (int x = 0; x < W; x++) {
+                    if (colInk[x] >= 2) { if (x0 < 0) x0 = x; x1 = x; }
+                }
+                for (int y = 0; y < H; y++) {
+                    if (rowInk[y] >= 2) { if (y0 < 0) y0 = y; y1 = y; }
+                }
+            }
+            if (x0 < 0 || y0 < 0) return null;
+            return new float[]{x0 / (float) W, y0 / (float) H, (x1 + 1) / (float) W, (y1 + 1) / (float) H};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * أعلى صف فيه حبر في أعلى الصفحة (الشريط المطبوع: الجزء/السورة)، كنسبة من الارتفاع،
+     * ناقص هامش ١٤ بكسل. بيقيس الشريط كله مش نص واحد، فلو أي نص طالع لفوق بيتاخد باله.
+     */
+    private float measureHeaderTop(Bitmap b) {
+        if (b == null) return 0f;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            int sw = 240;
+            int sh = Math.max(24, Math.round(H * (sw / (float) W)));
+            Bitmap small = Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int band = Math.max(4, Math.round(sh * 0.16f));
+            int start = Math.round(sh * 0.015f);
+            int need = Math.max(4, sw / 25);
+            for (int y = start; y < band; y++) {
+                int ink = 0;
+                for (int x = 0; x < sw; x++) {
+                    int c = px[y * sw + x];
+                    int lum = (((c >> 16) & 0xFF) * 30 + ((c >> 8) & 0xFF) * 59 + (c & 0xFF) * 11) / 100;
+                    if (lum < 205) ink++;
+                }
+                if (ink >= need) {
+                    float frac = (y / (float) sh) - (14f / H);
+                    return Math.max(0f, frac);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0f;
+    }
+
+
+    /**
+     * آخر صف فيه حبر في أسفل الصفحة (رقم الصفحة المطبوع تحت الإطار)، كنسبة من الارتفاع
+     * وبنزوّد عليه هامش صغير عشان الرقم يبان كامل.
+     */
+    private float measureFooterBottom(Bitmap b) {
+        if (b == null) return 0f;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            int sw = 240;
+            int sh = Math.max(24, Math.round(H * (sw / (float) W)));
+            Bitmap small = Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int start = Math.round(sh * 0.85f);
+            int need = 1;
+            for (int y = sh - 1; y >= start; y--) {
+                int ink = 0;
+                for (int x = 0; x < sw; x++) {
+                    int c = px[y * sw + x];
+                    int lum = (((c >> 16) & 0xFF) * 30 + ((c >> 8) & 0xFF) * 59 + (c & 0xFF) * 11) / 100;
+                    if (lum < 238) ink++;
+                }
+                if (ink >= need) return Math.min(1f, (y / (float) sh) + (110f / H));
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0f;
+    }
+
+    private void applyChildFrame(View v, int wpx, int hpx, int offX, int offY) {
+        if (v == null) return;
+        ViewGroup.LayoutParams p = v.getLayoutParams();
+        if (p instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) p;
+            // اتجاه الواجهة عربي (RTL): FrameLayout بيحط الطفل اللي أعرض من الأب على
+            // الحافة اليمين وبيتجاهل leftMargin، فالطبقة كانت بتزحزح ~66px لليسار
+            // والتظليل يقع شمال النص. gravity مطلق (TOP|LEFT) بيخلّي الهامش يتحسب صح.
+            int g = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+            if (flp.width != wpx || flp.height != hpx || flp.leftMargin != offX
+                    || flp.topMargin != offY || flp.gravity != g) {
+                flp.width = wpx;
+                flp.height = hpx;
+                flp.leftMargin = offX;
+                flp.topMargin = offY;
+                flp.gravity = g;
+                v.setLayoutParams(flp);
+            }
+        }
+    }
+
+    /**
+     * علامة الجزء/الحزب اللي في هامش الصفحة: بنقصّها من نفس الصورة وبنعرضها في الشريط.
+     * الصفحات اللي ملهاش علامة بيختفي عندها الشريط.
+     */
+    private void updateMarginMark(int p, Bitmap b, float[] frame) {
+        // علامة الجزء/الحزب بقت جزء من الصفحة المعروضة نفسها (الهامش الشمال داخل القص)،
+        // فمفيش شريط منفصل خالص.
+        if (marginImg != null) {
+            marginImg.setImageDrawable(null);
+            marginImg.setVisibility(View.GONE);
+        }
+    }
+
+    /**
+     * يقصّ علامة الجزء/الحزب من هامش الصفحة الشمال، أو null لو مفيش علامة.
+     * الهامش فيه كمان زخرفة الإطار الطويلة، فبنقسّم الهامش لأعمدة متصلة ونختار
+     * الكتلة اللي شكلها علامة: عرضها بين ٣٪ و١٢٪ من الصفحة وارتفاعها أقل من ٤٠٪ منها.
+     */
+    private static Bitmap cropMarginMark(Bitmap b, float[] frame) {
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            int xEnd = (int) (frame[0] * W);
+            if (xEnd < W / 40) return null;
+            int step = 8;                       // نشتغل على أعمدة/سطور مخفّضة
+            int sw = Math.max(8, W / step), sh = Math.max(8, H / step);
+            Bitmap small = Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int limX = Math.max(1, xEnd / step);
+            int[] col = new int[sw];
+            for (int x = 0; x < Math.min(limX, sw); x++) {
+                int c = 0;
+                for (int y = 0; y < sh; y++) {
+                    int pxl = px[y * sw + x];
+                    int luma = (((pxl >> 16) & 0xff) * 299 + ((pxl >> 8) & 0xff) * 587 + (pxl & 0xff) * 114) / 1000;
+                    if (luma < 236) c++;
+                }
+                col[x] = c;
+            }
+            int bestL = -1, bestR = -1, bestT = -1, bestB = -1, bestArea = 0;
+            int x = 0;
+            while (x < Math.min(limX, sw)) {
+                while (x < Math.min(limX, sw) && col[x] == 0) x++;
+                if (x >= Math.min(limX, sw)) break;
+                int runL = x, runR = x;
+                while (x < Math.min(limX, sw) && col[x] > 0) { runR = x; x++; }
+                int t = sh, bt = -1;
+                for (int xx = runL; xx <= runR; xx++) {
+                    for (int y = 0; y < sh; y++) {
+                        int pxl = px[y * sw + xx];
+                        int luma = (((pxl >> 16) & 0xff) * 299 + ((pxl >> 8) & 0xff) * 587 + (pxl & 0xff) * 114) / 1000;
+                        if (luma < 236) { if (y < t) t = y; if (y > bt) bt = y; }
+                    }
+                }
+                if (bt < 0) continue;
+                int wRun = runR - runL + 1, hRun = bt - t + 1;
+                float wFrac = wRun / (float) sw, hFrac = hRun / (float) sh;
+                if (wFrac >= 0.03f && wFrac <= 0.12f && hFrac >= 0.03f && hFrac <= 0.40f) {
+                    int area = wRun * hRun;
+                    if (area > bestArea) { bestArea = area; bestL = runL; bestR = runR; bestT = t; bestB = bt; }
+                }
+            }
+            if (bestL < 0) return null;
+            int pad = 2;
+            int x0 = Math.max(0, bestL * step - pad);
+            int y0 = Math.max(0, bestT * step - pad);
+            int w = Math.min(W - x0, (bestR - bestL + 1) * step + pad * 2);
+            int h = Math.min(H - y0, (bestB - bestT + 1) * step + pad * 2);
+            if (w < 8 || h < 8) return null;
+            return Bitmap.createBitmap(b, x0, y0, w, h);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * نتيجة تجهيز صفحة: كل اللي بيتقاس من الصورة (تلوين + إطار + حبر + شريط علوي وسفلي).
+     * مفيش فيها أي View، فبتتحسب برّه الـmain thread وبتتطبّق بعدين على الـmain thread.
+     */
+    private static final class PagePrep {
+        final int page;
+        final float[] box;
+        final float headerTop;
+        final float footerBottom;
+        final float[] inkBounds;
+        final float[] frameSides;
+
+        PagePrep(int page, float[] box, float headerTop, float footerBottom,
+                 float[] inkBounds, float[] frameSides) {
+            this.page = page;
+            this.box = box;
+            this.headerTop = headerTop;
+            this.footerBottom = footerBottom;
+            this.inkBounds = inkBounds;
+            this.frameSides = frameSides;
+        }
+    }
+
+    /** تجهيز كل صفحة بيتحسب مرة واحدة (أرقام صغيرة، مش صور) — الصور في tintCache المحدود. */
+    private final java.util.Map<Integer, PagePrep> prepCache =
+            java.util.Collections.synchronizedMap(new java.util.HashMap<Integer, PagePrep>());
+    /** صفحة بيتجهّز حسابها دلوقتي — عشان مايتحسبش مرتين لو اتطلبت مرتين ورا بعض. */
+    private final java.util.Set<Integer> prepBusy =
+            java.util.Collections.synchronizedSet(new java.util.HashSet<Integer>());
+    /** ثريد واحد للتجهيز: مش عايزين ٣ صفحات بيتقاسوا في نفس الوقت على نفس الجهاز. */
+    private final java.util.concurrent.ExecutorService prepExec =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /**
+     * كل الحسابات الثقيلة لصفحة: التلوين (نسخة كاملة من ٤٫٧ مليون بكسل) وقياس الإطار
+     * والحبر والشريط العلوي والسفلي. بتتنادى من ثريد الخلفية بس.
+     */
+    private PagePrep computePrep(int p, Bitmap b) {
+        float[] box = inkBoxes.get(p);
+        if (box == null && b != null) {
+            box = MushafPages.frameBox(b);   // إطار النص، مش كل الحبر (الهامش بيتغيّر من صفحة لصفحة)
+            if (box != null) inkBoxes.put(p, box);
+        }
+        Bitmap tinted = tintFor(p, b, box);
+        PagePrep prep = new PagePrep(p, box, measureHeaderTop(b), measureFooterBottom(b),
+                measureInkBounds(tinted != null ? tinted : b), measureFrameSides(p, b));
+        if (System.getProperty("mushaf.debug") != null) {
+            System.out.println("PREP p=" + p + " bmp=" + (b == null ? "null" : b.getWidth() + "x" + b.getHeight())
+                    + "@" + (b == null ? 0 : System.identityHashCode(b))
+                    + " box=" + java.util.Arrays.toString(box)
+                    + " bounds=" + java.util.Arrays.toString(prep.inkBounds)
+                    + " tinted=" + (tinted == null ? "null" : tinted.getWidth() + "x" + tinted.getHeight()));
+        }
+        return prep;
+    }
+
+    /** تطبيق نتيجة التجهيز على الصفحة المعروضة. الـmain thread بس (فيه Views). */
+    private void applyPrep(PagePrep prep) {
+        if (prep == null || prep.page != page) return;
+        inkBox = prep.box;
+        headerTop = prep.headerTop;
+        footerBottom = prep.footerBottom;
+        inkBounds = prep.inkBounds;
+        inkBoundsPage = prep.page;
+        frameSides = prep.frameSides;
+        updateMarginMark(prep.page, cache.get(prep.page), prep.box);
+        applyPageCrop();
+        updateHighlight();   // لو فيه كلمة بحث، مستطيلها محتاج الصورة تكون جاهزة
+    }
+
+    /** بيجهّز الصفحة في الخلفية (تحميل + تلوين + قياسات) وبعدها بيطبقها على الـmain thread. */
+    private void prepAsync(final int p) {
+        if (p < 1 || p > PAGES) return;
+        // الصفحة بتتجهّز لو التجهيز ناقص أو التلوين اتشال من الكاش.
+        if (prepCache.get(p) != null && tintCache.get(p) != null) return;
+        if (!prepBusy.add(p)) return;
+        final Handler h = ui;
+        prepExec.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Bitmap b = load(p);
+                    if (b == null) return;
+                    final PagePrep prep = computePrep(p, b);
+                    prepCache.put(p, prep);
+                    // بنمسك الصورة الملوّنة هنا بالذات: الكاش المحدود ممكن يشيلها
+                    // قبل ما الـpost يوصل، وساعتها الصفحة كانت هتترسم بيضا.
+                    final Bitmap ready = tintCache.get(p);
+                    h.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (page != p) return;
+                            img.setPage(ready != null ? ready : b);
+                            applyPrep(prep);
+                        }
+                    });
+                } catch (Throwable t) {
+                    AlarmLog.note(MushafActivity.this, "تجهيز الصفحة " + p + " فشل: "
+                            + t.getClass().getSimpleName());
+                } finally {
+                    prepBusy.remove(p);
+                }
+            }
+        });
+    }
+
+    /** اسم السورة (أو السور) والجزء فوق الإطار، ورقم الصفحة تحت. */
+    private void updateHeaders(int p) {
+        try {
+            QuranData data = QuranData.get();
+            if (data == null || !data.isLoaded()) return;
+            loadLayout();
+            JSONArray lines = layoutPages.optJSONArray(String.valueOf(p));
+            if (lines == null || lines.length() == 0) return;
+            java.util.LinkedHashSet<Integer> surahs = new java.util.LinkedHashSet<Integer>();
+            int firstS = 0, firstA = 1;
+            for (int i = 0; i < lines.length(); i++) {
+                JSONArray l = lines.getJSONArray(i);
+                int s0 = l.getInt(0), a0 = l.getInt(1), s1 = l.getInt(2);
+                if (i == 0) {
+                    firstS = s0;
+                    firstA = a0;
+                }
+                surahs.add(s0);
+                surahs.add(s1);
+            }
+            StringBuilder names = new StringBuilder();
+            for (int s : surahs) {
+                QuranData.Surah su = data.surah(s);
+                if (su == null) continue;
+                if (names.length() > 0) names.append(" · ");
+                names.append("سورة ").append(su.name);
+            }
+            pageNo.setText("");   // الرقم المطبوع في الصورة تحت الإطار كفاية
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void placePageNumber() {
+        applyPageCrop();
+        if (pageAreaView == null || pageNo == null) return;
+        int w = pageAreaView.getWidth(), h = pageAreaView.getHeight();
+        if (w <= 0 || h <= 0) return;
+        float pageAspect = 1200f / 769f;      // نسبة صورة الصفحة (عرض/طول)
+        int imgH = Math.round(Math.min(h, w * pageAspect));
+        int band = Math.max(0, (h - imgH) / 2);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) pageNo.getLayoutParams();
+        lp.bottomMargin = band + dp(6);
+        pageNo.setLayoutParams(lp);
+    }
+
+    private void syncResumePrefs(int p) {
+        try {
+            int[] first = firstAyahOnPage(p);
+            if (first != null && first[0] > 0 && first[1] > 0) {
+                prefs.setQuranSurah(first[0]);
+                prefs.setQuranAyah(first[1]);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!keepPlayingOnLeave) {
+            QuranPlaybackService.stop(this);
+        }
+        keepPlayingOnLeave = false;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshPlayer();
+    }
+
+    private void refreshPlayer() {
+        if (playBtn == null) return;
+        playBtn.setText(QuranPlaybackService.active && QuranPlaybackService.playing ? "❚❚" : "▶");
+        String rn = QuranPlaybackService.reciterName;
+        if (rn == null || rn.length() == 0) {
+            QuranData.Reciter r = QuranData.get().reciter(prefs.getQuranReadReciter());
+            rn = r != null ? r.name : "القارئ";
+        }
+        playReciter.setText(rn);
+        if (QuranPlaybackService.active && QuranPlaybackService.surahName != null
+                && QuranPlaybackService.surahName.length() > 0) {
+            playSurah.setText(QuranPlaybackService.surahName);
+        } else {
+            playSurah.setText(surahName[page] == null ? "" : surahName[page]);
+        }
+    }
+
+    private final android.os.Handler ptick = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable prun = new Runnable() {
+        @Override
+        public void run() {
+            // لو أي حاجة رمت استثناء، التحديث لازم يفضل شغال — من غير كده التظليل بيموت والتشغيل بيكمل.
+            try {
+                refreshPlayer();
+                updateHighlight();
+            } catch (Throwable ignored) {
+            } finally {
+                ptick.postDelayed(this, 400L);
+            }
+        }
+    };
+
+    private void loadLayout() {
+        loadLayout(this);
+    }
+
+    private static void loadLayout(android.content.Context c) {
+        if (layoutPages != null) return;
+        try {
+            InputStream in = c.getAssets().open("mushaf_layout_pages.json");
+            byte[] buf = new byte[in.available()];
+            int n = in.read(buf);
+            in.close();
+            layoutPages = new JSONObject(new String(buf, 0, n, "UTF-8"));
+        } catch (Exception e) {
+            layoutPages = new JSONObject();
+        }
+    }
+
+    private static int[] pgS, pgA, pgE, pgF;
+
+    /** فهرس أول وآخر آية في كل صفحة، عشان نعرف الآية اللي بتتلا في أي صفحة. */
+    private static void buildIndex(android.content.Context c) {
+        if (pgS != null) return;
+        loadLayout(c);
+        pgS = new int[PAGES + 1];
+        pgA = new int[PAGES + 1];
+        pgE = new int[PAGES + 1];
+        pgF = new int[PAGES + 1];
+        for (int p = 1; p <= PAGES; p++) {
+            JSONArray lines = layoutPages.optJSONArray(String.valueOf(p));
+            if (lines == null || lines.length() == 0) continue;
+            try {
+                JSONArray f = lines.getJSONArray(0);
+                JSONArray l = lines.getJSONArray(lines.length() - 1);
+                pgS[p] = f.getInt(0);
+                pgA[p] = f.getInt(1);
+                pgE[p] = l.getInt(2);
+                pgF[p] = l.getInt(3);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** رقم الصفحة اللي فيها الآية دي، أو 0 لو مش معروف. */
+    private int pageForAyah(int s, int a) {
+        return pageForAyah(this, s, a);
+    }
+
+    public static int pageForAyah(android.content.Context c, int s, int a) {
+        buildIndex(c);
+        for (int p = 1; p <= PAGES; p++) {
+            if (pgS[p] == 0) continue;
+            boolean after = s > pgS[p] || (s == pgS[p] && a >= pgA[p]);
+            boolean before = s < pgE[p] || (s == pgE[p] && a <= pgF[p]);
+            if (after && before) return p;
+        }
+        return 0;
+    }
+
+    /** السطور اللي فيها الآية اللي بتتلا دلوقتي على الصفحة دي. */
+    private void updateHighlight() {
+        if (overlay == null) return;
+        int[] next = new int[0];
+        boolean playing = QuranPlaybackService.active && QuranPlaybackService.playing;
+        int surah = 0, ayah = 0;
+        if (playing) {
+            surah = QuranPlaybackService.surahNo; ayah = QuranPlaybackService.ayahNo;
+        } else if (markS > 0) {
+            surah = markS; ayah = markA;
+        }
+        if (surah > 0) {
+            loadLayout();
+            try {
+                JSONArray lines = layoutPages.optJSONArray(String.valueOf(page));
+                if (lines != null) {
+                    int count = 0;
+                    int[] tmp = new int[lines.length()];
+                    for (int i = 0; i < lines.length(); i++) {
+                        JSONArray l = lines.getJSONArray(i);
+                        int s0 = l.getInt(0), a0 = l.getInt(1), s1 = l.getInt(2), a1 = l.getInt(3);
+                        boolean afterStart = surah > s0 || (surah == s0 && ayah >= a0);
+                        boolean beforeEnd = surah < s1 || (surah == s1 && ayah <= a1);
+                        if (afterStart && beforeEnd) tmp[count++] = i;
+                    }
+                    next = new int[count];
+                    System.arraycopy(tmp, 0, next, 0, count);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (next.length == 0 && playing
+                && System.currentTimeMillis() - manualFlipAt > 1500) {
+            // الآية اللي بتتلا مش على الصفحة اللي قدامه: نقلّب لوحدنا.
+            int target = pageForAyah(QuranPlaybackService.surahNo, QuranPlaybackService.ayahNo);
+            if (target > 0 && target != page) {
+                goFollow(target, target > page);
+                return;
+            }
+        }
+        float[][] nextRects = new float[0][];
+        if (surah > 0) {
+            // من نتيجة بحث: التظليل على الكلمة اللي اتبحث عنها بس (وقت التلاوة التظليل بيرجع للآية).
+            if (!playing && searchTerm != null && surah == markS && ayah == markA) {
+                float[] wordBox = wordBoxFor(surah, ayah);
+                if (wordBox != null) nextRects = new float[][]{wordBox};
+                else nextRects = rectsFor(page, surah, ayah);
+            } else {
+                nextRects = rectsFor(page, surah, ayah);
+            }
+        }
+        // مستطيلات الآية من ملف مربعات الكلمات (مدمجة سطر بسطر).
+        boolean changedRects = nextRects.length != hlRects.length;
+        if (!changedRects) {
+            for (int i = 0; i < nextRects.length; i++) {
+                for (int k = 0; k < 4; k++) {
+                    if (Math.abs(nextRects[i][k] - hlRects[i][k]) > 0.0001f) { changedRects = true; break; }
+                }
+                if (changedRects) break;
+            }
+        }
+        if (changedRects) {
+            hlRects = nextRects;
+            StringBuilder sb = new StringBuilder();
+            for (float[] r : nextRects) sb.append("[").append(r[0]).append(",").append(r[1])
+                    .append(",").append(r[2]).append(",").append(r[3]).append("]");
+        }
+        boolean changed = next.length != hlLines.length;
+        if (!changed) {
+            for (int i = 0; i < next.length; i++) if (next[i] != hlLines[i]) { changed = true; break; }
+        }
+        if (changed || changedRects) {
+            hlLines = next;
+            overlay.invalidate();
+        }
+    }
+
+    /**
+     * مكان الكلمة اللي اتبحث عنها، من صورة الصفحة نفسها.
+     * بناخد مستطيل سطر الآية، ونعمل إسقاط عمودي للحبر: كل مجموعة أعمدة فيها حبر
+     * بينها فراغ = كلمة. بعدها بنختار الكلمة برقمها في نص الآية ونرجّع مستطيلها.
+     * مفيش أي تقدير بعرض الحروف ومفيش بيانات إضافية على الصفحات.
+     */
+    /** إحداثيات كلمات صفحة من الملف المولّد (assets/mushaf_words/pNNN.json)، أو null. */
+    private org.json.JSONObject wordsForPage(int pg) {
+        org.json.JSONObject cached = wordPages.get(pg);
+        if (cached != null) return cached;
+        try {
+            java.io.InputStream in = getAssets().open(String.format(java.util.Locale.US,
+                    "mushaf_words/p%03d.json", pg));
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            in.close();
+            org.json.JSONObject obj = new org.json.JSONObject(bo.toString("UTF-8"));
+            wordPages.put(pg, obj);
+            return obj;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** مكان الكلمة من بيانات الإحداثيات الجاهزة: دقيق، ومفيش أي تقدير. */
+    private float[] wordBoxFromData(int surah, int ayah, int wordIndex) {
+        try {
+            org.json.JSONObject pageObj = wordsForPage(page);
+            if (pageObj == null) return null;
+            org.json.JSONArray arr = pageObj.optJSONArray(surah + ":" + ayah);
+            if (arr == null || wordIndex < 0 || wordIndex >= arr.length()) return null;
+            org.json.JSONArray r = arr.getJSONArray(wordIndex);
+            return new float[]{(float) r.getDouble(0), (float) r.getDouble(1),
+                    (float) r.getDouble(2), (float) r.getDouble(3)};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private float[] wordBoxFor(int surah, int ayah) {
+        try {
+            String text = searchAyahText;
+            if (text == null || text.trim().isEmpty()) return null;
+            String[] words = text.trim().split("\\s+");
+            String[] terms = ArabicNormalize.terms(searchTerm);
+            if (terms.length == 0) return null;
+            int target = -1;
+            for (int i = 0; i < words.length && target < 0; i++) {
+                String w = ArabicNormalize.normalize(words[i]);
+                for (String t : terms) {
+                    if (t.length() >= 2 && w.contains(t)) { target = i; break; }
+                }
+            }
+            if (target < 0) return null;
+            // الإحداثيات الجاهزة الأول: دقيقة لكل كلمة على الصفحة
+            float[] fromData = wordBoxFromData(surah, ayah, target);
+            if (fromData != null) return fromData;
+            Bitmap b = cache.get(page);
+            if (b == null) b = load(page);      // الصفحة لسه بتتحمّل: التظليل هيتحسب بعد ما تجهز
+            float[][] rects = rectsFor(page, surah, ayah);
+            if (rects.length == 0) return null;
+            // نجمع كلمات الآية كلها من السطور، ونتحقق إن العدد مطابق لعدد كلمات النص.
+            // لو مش مطابق (كلمة ملتصقة أو علامة وقف اتعدّت كلمة) منرجّعش تقدير:
+            // بنرجع null فيترسم تظليل الآية العادي بدل ما نظلل الكلمة الغلط.
+            java.util.List<float[]> all = new java.util.ArrayList<float[]>();
+            java.util.List<Float> tops = new java.util.ArrayList<Float>();
+            java.util.List<Float> bots = new java.util.ArrayList<Float>();
+            for (float[] r : rects) {
+                java.util.List<float[]> segs = wordSegments(b, r);
+                for (float[] sg : segs) {
+                    all.add(sg);
+                    tops.add(r[1]);
+                    bots.add(r[3]);
+                }
+            }
+            if (all.size() != words.length) return null;
+            float[] seg = all.get(target);
+            float top = tops.get(target), bot = bots.get(target);
+            float padY = (bot - top) * 0.10f;
+            // seg = [بداية، ٠، نهاية، ٠] — النهاية في الخانة التالتة
+            float left = Math.min(seg[0], seg[2]);
+            float right = Math.max(seg[0], seg[2]);
+            return new float[]{left, top + padY, right, bot - padY};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * تقسيم سطر من صورة الصفحة عند الأعمدة البيضاء.
+     * الإحداثيات اللي بترجع نسبية لعرض الصورة (0..1) عشان ترسم فوق الطبقة المكبّرة.
+     */
+    private static java.util.List<float[]> wordSegments(Bitmap b, float[] r) {
+        java.util.List<float[]> out = new java.util.ArrayList<float[]>();
+        if (b == null) return out;
+        int W = b.getWidth(), H = b.getHeight();
+        int x0 = Math.max(0, (int) (r[0] * W));
+        int x1 = Math.min(W, (int) Math.ceil(r[2] * W));
+        int y0 = Math.max(0, (int) (r[1] * H));
+        int y1 = Math.min(H, (int) Math.ceil(r[3] * H));
+        int w = x1 - x0, h = y1 - y0;
+        if (w < 8 || h < 4) return out;
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, x0, y0, w, h);
+        int[] col = new int[w];
+        for (int y = 0; y < h; y++) {
+            int base = y * w;
+            for (int x = 0; x < w; x++) {
+                int c = px[base + x];
+                int luma = (((c >> 16) & 0xff) * 299 + ((c >> 8) & 0xff) * 587 + (c & 0xff) * 114) / 1000;
+                if (luma < 150) col[x]++;      // حبر غامق: الحروف مش الزخرفة
+            }
+        }
+        int need = Math.max(1, h / 60);                        // عمود فيه حبر فعلي
+        int gapNeed = Math.max(2, Math.round(w * 0.005f));     // فراغ يفصل بين كلمتين
+        int i = 0;
+        while (i < w) {
+            while (i < w && col[i] < need) i++;
+            if (i >= w) break;
+            int start = i;
+            int lastInk = i;
+            while (i < w) {
+                if (col[i] >= need) {
+                    lastInk = i;
+                    i++;
+                    continue;
+                }
+                int j = i;
+                while (j < w && col[j] < need) j++;
+                if (j - i >= gapNeed || j >= w) break;
+                i = j;
+            }
+            float segW = (lastInk + 1 - start) / (float) W;
+            // ارتفاع الحبر في المقطع: الكلمة بتملا السطر تقريبًا، وعلامة رقم الآية رقم صغير
+            // جوه ميدالية، فبنستبعد أي مقطع ارتفاعه أقل من نص ارتفاع السطر.
+            int top = h, bot = -1;
+            for (int xx = start; xx <= lastInk; xx++) {
+                for (int yy = 0; yy < h; yy++) {
+                    if (px[yy * w + xx] < 150) {
+                        if (yy < top) top = yy;
+                        if (yy > bot) bot = yy;
+                    }
+                }
+            }
+            boolean tallEnough = bot >= top && (bot - top + 1) >= h * 0.45f;
+            if (segW >= 0.006f && tallEnough) {
+                out.add(new float[]{(x0 + start) / (float) W, 0f, (x0 + lastInk + 1) / (float) W, 0f});
+            }
+            i = lastInk + 1;
+        }
+        // النص عربي: أول كلمة في السطر على اليمين، فبنعكس الترتيب.
+        java.util.Collections.reverse(out);
+        return out;
+    }
+
+    /** مستطيلات الآية على الصفحة من ملف إحداثيات علامات الآيات، أو فاضي لو الصفحة مش متغطية. */
+    private float[][] rectsFor(int pg, int surah, int ayah) {
+        try {
+            if (ayahRects == null) {
+                java.io.InputStream in = getAssets().open("mushaf_ayah_rects.json");
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                in.close();
+                ayahRects = new org.json.JSONObject(bo.toString("UTF-8"));
+            }
+            org.json.JSONObject pgObj = ayahRects.optJSONObject(String.valueOf(pg));
+            if (pgObj == null) return new float[0][];
+            org.json.JSONArray arr = pgObj.optJSONArray(surah + ":" + ayah);
+            if (arr == null) return new float[0][];
+            float[][] out = new float[arr.length()][];
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONArray r = arr.getJSONArray(i);
+                out[i] = new float[]{(float) r.getDouble(0), (float) r.getDouble(1),
+                        (float) r.getDouble(2), (float) r.getDouble(3)};
+            }
+            return out;
+        } catch (Exception e) {
+            return new float[0][];
+        }
+    }
+
+    private View bottomBar() {
+        LinearLayout wrap = Ui.column(this);
+        wrap.setBackgroundColor(Ui.BG);
+        wrap.addView(Ui.divider(this));
+
+        LinearLayout bar = Ui.row(this);
+        bar.setPadding(dp(14), dp(8), dp(14), dp(8));
+
+        TextView prevBtn = Ui.text(this, "› السابقة", 14f, Ui.PRIMARY, true);
+        prevBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prev();
+            }
+        });
+        bar.addView(prevBtn);
+
+        // الرقم و«من ٦٠٤» في عنصرين منفصلين عشان الترتيب مايتعكسش بسبب اتجاه النص
+        LinearLayout mid = Ui.row(this);
+        mid.setGravity(Gravity.CENTER);
+        mid.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        indicator = Ui.text(this, "", 13.5f, Ui.TEXT, true);
+        TextView of = Ui.text(this, "من " + Text.num(PAGES), 12f, Ui.MUTED, false);
+        of.setPadding(dp(8), 0, dp(8), 0);
+        mid.addView(indicator);
+        mid.addView(of);
+        bar.addView(mid);
+
+        TextView nextBtn = Ui.text(this, "التالية ‹", 14f, Ui.PRIMARY, true);
+        nextBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                next();
+            }
+        });
+        bar.addView(nextBtn);
+
+        wrap.addView(bar);
+        return wrap;
+    }
+
+    private void next() {
+        if (page >= PAGES) return;
+        go(page + 1, true);
+    }
+
+    private void prev() {
+        if (page <= 1) return;
+        go(page - 1, false);
+    }
+
+    /** تقليب بإيد المستخدم: بيوقف التلاوة فورًا (التشغيل مربوط بالصفحة). */
+    private void go(int target, boolean forward) {
+        manualFlipAt = System.currentTimeMillis();
+        QuranPlaybackService.stop(this);
+        goTo(target, forward);
+    }
+
+    /** تقليب تلقائي (المشغّل عدّى لآية في صفحة تانية): مايوقفش التلاوة ولا بيرجّع الصفحة. */
+    private void goFollow(int target, boolean forward) {
+        goTo(target, forward);
+    }
+
+    private void goTo(int target, boolean forward) {
+        page = target;
+        markS = 0; markA = 0;
+        // في المصحف العربي: الصفحة التالية تجي من الشمال، والحالية تخرج لليمين.
+        float from = forward ? -img.getWidth() : img.getWidth();
+        img.animate().cancel();
+        img.setTranslationX(from);
+        show(true);
+        img.animate().translationX(0f).setDuration(220)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        // بعد التنقل لازم شريط القارئ يعرض سورة الصفحة الجديدة.
+        refreshPlayer();
+    }
+
+    /** للاختبارات: الصفحة المعروضة دلوقتي. */
+    int currentPageForTest() {
+        return page;
+    }
+
+    /** للاختبارات: حدود الحبر المقاسة للصفحة المعروضة. */
+    float[] inkBoundsForTest() {
+        return inkBounds;
+    }
+
+    private void show(boolean animated) {
+        final int p = page;
+        img.setColorFilterOf(prefs.isDarkMode() ? nightFilter() : null);
+        // الصفحة المعروضة بتتجهّز مرة واحدة: التلوين والقياسات في الخلفية، والـmain thread
+        // بيعمل حاجة واحدة بس — يحط الصورة ويطبّق القص. قبل كده كان بياخد ~١٠٠ مللي
+        // و٤٫٧ مليون بكسل على الـmain thread مع كل تقليبة، ومرتين في مسار التحميل.
+        PagePrep ready = prepCache.get(p);
+        Bitmap tinted = tintCache.get(p);
+        // القص بيتطبق من تجهيز الصفحة نفسها مهما كان التلوين موجود أو لأ: التلوين
+        // ممكن يتشال من الكاش (حد ٤٠ ميجا = صفحتين)، ولو استنينا الاتنين مع بعض
+        // الصفحة بتترسم بقص الصفحة اللي قبلها — وده اللي كان بيطلع إطار مقطوع.
+        img.setPage(tinted != null ? tinted : cache.get(p));
+        if (ready != null) {
+            applyPrep(ready);
+            final FrameLayout area0 = pageAreaView;
+            if (area0 != null) area0.post(new Runnable() {
+                @Override
+                public void run() {
+                    applyPageCrop();
+                }
+            });
+        }
+        // التلوين الناقص (أو الصفحة الجديدة) بيتجهّز في الخلفية وبيتطبق لما يوصل.
+        prepAsync(p);
+        // الصفحة بتتقص على إطار النص، فاللي كان مطبوع فوق وتحت الإطار بنكتبه إحنا:
+        // أسماء السور فوق يمين وشمال، والجزء فوق، ورقم الصفحة تحت.
+        updateHeaders(p);
+        // اتجاه LTR عشان الرقمين مايتعكسوش في الواجهة العربي: يظهر «٥٩٨ / ٦٠٤» مش «٦٠٤ / ٥٩٨»
+        indicator.setText(Text.num(p));
+        prefs.setMushafPage(p);
+        syncResumePrefs(p);
+        prefetch(p + 1);
+        prefetch(p - 1);
+    }
+
+    private void prefetch(final int p) {
+        if (p < 1 || p > PAGES || prepCache.get(p) != null) return;
+        // تحميل + تلوين + قياس مقدمًا، فالتقليبة اللي بعدها بتلاقي الصفحة جاهزة.
+        prepAsync(p);
+    }
+
+    private Bitmap load(int p) {
+        Bitmap b = cache.get(p);
+        if (b != null) return b;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inPreferredConfig = Bitmap.Config.RGB_565;
+        // الصور المضمّنة بس. مفيش أي مصدر تاني للصفحات، عشان التظليل
+        // محسوب على الحزمة دي بالظبط ومينفعش صورة تانية تاخد مكانها بصمت.
+        try (InputStream in = getAssets().open(MushafPages.assetPath(p))) {
+            b = BitmapFactory.decodeStream(in, null, o);
+        } catch (Exception e) {
+            b = null;
+        }
+        if (b != null) cache.put(p, b);
+        return b;
+    }
+
+    /** وضع ليلي: قلب الإضاءة مع الحفاظ على درجة اللون (نص أبيض، خلفية غامقة، الزخارف بألوانها). */
+    private ColorMatrixColorFilter nightFilter() {
+        ColorMatrix m = new ColorMatrix(new float[]{
+                0.574f, -1.430f, -0.144f, 0, 255,
+                -0.426f, -0.430f, -0.144f, 0, 255,
+                -0.426f, -1.430f, 0.856f, 0, 255,
+                0, 0, 0, 1, 0});
+        return new ColorMatrixColorFilter(m);
+    }
+
+    private int surahOfPage(int p) {
+        String s = surahName[p];
+        QuranData d = QuranData.get();
+        if (s != null) {
+            for (QuranData.Surah x : d.surahs()) {
+                if (x.name.equals(s)) return x.n;
+            }
+        }
+        // مفيش اسم سورة للصفحة: ناخد أول آية فيها من ملف المستطيلات (الحقيقة الأرضية).
+        // ممنوع نرجّع ١ — ده كان بيخلي أي صفحة مش معروفة تشغّل الفاتحة.
+        int[] first = firstAyahOnPage(p);
+        return first == null ? 0 : first[0];
+    }
+
+    /** أول آية على الصفحة من ملف المستطيلات: {سورة، آية} أو null. */
+    private int[] firstAyahOnPage(int p) {
+        float[][] unused = null;
+        try {
+            if (ayahRects == null) {
+                java.io.InputStream in = getAssets().open("mushaf_ayah_rects.json");
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                in.close();
+                ayahRects = new org.json.JSONObject(bo.toString("UTF-8"));
+            }
+            org.json.JSONObject pgObj = ayahRects.optJSONObject(String.valueOf(p));
+            if (pgObj == null) return null;
+            java.util.Iterator<String> it = pgObj.keys();
+            int bestS = 0, bestA = 0;
+            while (it.hasNext()) {
+                String k = it.next();
+                String[] parts = k.split(":");
+                int s = Integer.parseInt(parts[0]), a = Integer.parseInt(parts[1]);
+                if (bestS == 0 || s < bestS || (s == bestS && a < bestA)) {
+                    bestS = s;
+                    bestA = a;
+                }
+            }
+            return bestS == 0 ? null : new int[]{bestS, bestA};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** الآية اللي المستخدم داس عليها في الصفحة دي (إحداثيات نسبية)، أو null. */
+    private int[] ayahAt(float x, float y) {
+        try {
+            if (ayahRects == null) firstAyahOnPage(page);   // بيحمّل الملف
+            return AyahRects.at(ayahRects, page, x, y);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * آية البداية للزرار: لو التلاوة شغالة على آية في الصفحة اللي قدامه نكمّل منها،
+     * وإلا نبدأ من أول آية في الصفحة. المقارنة بالصفحة مش بالسورة، عشان صفحة تانية
+     * من نفس السورة تبدأ من أولها هي كمان.
+     */
+    private int[] ayahOnPageToStart() {
+        if (QuranPlaybackService.active && QuranPlaybackService.playing
+                && pageForAyah(QuranPlaybackService.surahNo, QuranPlaybackService.ayahNo) == page) {
+            return new int[]{QuranPlaybackService.surahNo, QuranPlaybackService.ayahNo};
+        }
+        int[] first = firstAyahOnPage(page);
+        if (first != null) return first;
+        return new int[]{surahOfPage(page), 1};
+    }
+
+    /** آخر آية في الصفحة المعروضة من التخطيط (السورة والآية). */
+    private int[] lastAyahOnPage(int pg) {
+        try {
+            loadLayout();
+            JSONArray lines = layoutPages.optJSONArray(String.valueOf(pg));
+            if (lines == null || lines.length() == 0) return null;
+            JSONArray l = lines.getJSONArray(lines.length() - 1);
+            return new int[]{l.getInt(2), l.getInt(3)};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** يشغّل من آية معيّنة: يسجّل السورة/الآية، ويتأكد إن القارئ آية بآية. */
+    private void playFrom(int surah, int ayah) {
+        if (surah <= 0 || ayah <= 0) {
+            android.widget.Toast.makeText(this, "مش عارف آية الصفحة دي",
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        QuranData d = QuranData.get();
+        // المصحف بيقرا بقارئ القراءة، مش بقارئ الاستماع.
+        QuranData.Reciter rec = d.reciter(prefs.getQuranReadReciter());
+        if (rec == null || !rec.isAyahMode()) {
+            // القرّاء «سورة كاملة» ملهمش تزامن آية بآية — منشغّلهمش من المصحف.
+            QuranData.Reciter pick = null;
+            for (QuranData.Reciter r : d.reciters()) {
+                if (r.isAyahMode()) { pick = r; break; }
+            }
+            if (pick == null) {
+                android.widget.Toast.makeText(this, "مفيش قارئ آية بآية متاح",
+                        android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            prefs.setQuranReadReciter(pick.id);
+            android.widget.Toast.makeText(this, "بنقرا مع " + pick.name + " (آية بآية)",
+                    android.widget.Toast.LENGTH_SHORT).show();
+        }
+        prefs.setQuranSurah(surah);
+        prefs.setQuranAyah(ayah);
+        int[] last = lastAyahOnPage(page);
+        QuranPlaybackService.play(this, surah, ayah,
+                last == null ? 0 : last[0], last == null ? 0 : last[1],
+                prefs.getQuranReadReciter());
+        refreshPlayer();
+    }
+
+
+    /** أول صفحة في المصحف تبدأ فيها السورة. */
+    public static int pageOfSurah(android.content.Context c, int surah) {
+        try (InputStream in = c.getAssets().open("mushaf/pages.json")) {
+            byte[] buf = new byte[in.available()];
+            int r = in.read(buf);
+            JSONObject o = new JSONObject(new String(buf, 0, r, "UTF-8"));
+            return o.getJSONObject("surahPage").optInt(String.valueOf(surah), 1);
+        } catch (Exception e) {
+            return 1;
+        }
+    }
+
+    /** أول صفحة في المصحف تبدأ فيها الجزء. */
+    public static int pageOfJuz(android.content.Context c, int juz) {
+        try (InputStream in = c.getAssets().open("mushaf/pages.json")) {
+            byte[] buf = new byte[in.available()];
+            int r = in.read(buf);
+            JSONObject o = new JSONObject(new String(buf, 0, r, "UTF-8"));
+            JSONArray arr = o.getJSONArray("pages");
+            int best = 1;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject e = arr.getJSONObject(i);
+                if (e.getInt("j") == juz) {
+                    best = e.getInt("p");
+                    break;
+                }
+            }
+            return best;
+        } catch (Exception e) {
+            return 1;
+        }
+    }
+
+    private void loadMeta() {
+        try (InputStream in = getAssets().open("mushaf/pages.json")) {
+            byte[] buf = new byte[in.available()];
+            int r = in.read(buf);
+            JSONObject o = new JSONObject(new String(buf, 0, r, "UTF-8"));
+            JSONArray arr = o.getJSONArray("pages");
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject e = arr.getJSONObject(i);
+                int p = e.getInt("p");
+                if (p < 1 || p > PAGES) continue;
+                juzName[p] = "الجزء " + juzArabic(e.getInt("j"));
+                surahName[p] = "سورة " + e.getString("sn");
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static String juzArabic(int j) {
+        String[] names = {"", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع",
+                "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر",
+                "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر",
+                "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون",
+                "الثالث والعشرون", "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون",
+                "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون"};
+        if (j < 1 || j >= names.length) return Text.num(j);
+        return names[j];
+    }
+
+    private int dp(float v) {
+        return Ui.dp(this, v);
+    }
+
+    /** إطار الصفحة بنسبة أبعاد الصورة الأصلية. */
+    private static class MushafFrame extends FrameLayout {
+        private static final float RATIO = 1824f / 1185f;
+
+        MushafFrame(android.content.Context c) {
+            super(c);
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int w = MeasureSpec.getSize(widthSpec);
+            int h = MeasureSpec.getSize(heightSpec);
+            int tw = (int) Math.min(w, h / RATIO);
+            int th = (int) (tw * RATIO);
+            super.onMeasure(MeasureSpec.makeMeasureSpec(tw, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(th, MeasureSpec.EXACTLY));
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        ptick.removeCallbacks(prun);
+        super.onDestroy();
+    }
+}

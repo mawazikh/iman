@@ -1,0 +1,2256 @@
+{
+ "1:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستيقاظ من النوم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "1:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا استيقظ من نومه قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن الترمذي (٣٤٨٥)"
+ },
+ "1:3": {
+  "fadl": "أو دعا استُجيب له، فإن توضّأ وصلّى قُبلت صلاته",
+  "fadl_source": "البخاري مع الفتح ٣/١٤٤ وغيرها، واللفظ لابن ماجه، وانظر صحيح ابن ماجه ٢/٣٣٥",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "1:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستيقاظ من النوم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "2:1": {
+  "fadl": "غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ وَمَا تَأَخَّرَ",
+  "fadl_source": "أخرجه أبو داود (٤٠٢٣) وأصحاب السنن إلا النسائي، وانظر إرواء الغليل ٧/٤٧",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "3:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا استجدّ ثوبًا سمّاه باسمه ثم قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٤٠٢١)"
+ },
+ "4:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا رأيت من لبس ثوبًا جديدًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "4:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا لبس أحدهم ثوبًا جديدًا قيل له",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٤٠٢١)"
+ },
+ "5:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا وضع ثوبه",
+  "time_source": "chapter",
+  "context": null
+ },
+ "6:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا دخل الخلاء قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (١٤٢)"
+ },
+ "7:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الخروج من الخلاء",
+  "time_source": "chapter",
+  "context": null
+ },
+ "8:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قبل الوضوء",
+  "time_source": "chapter",
+  "context": null
+ },
+ "9:1": {
+  "fadl": "فُتِحَتْ لَهُ أَبْوَابُ الجَنَّةِ الثَّمَانِيَةُ يَدْخُلُ مِنْ أَيِّهَا شَاءَ",
+  "fadl_source": "رواه مسلم ١/٢٠٩ (٢٣٤)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "9:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد الفراغ من الوضوء",
+  "time_source": "chapter",
+  "context": null
+ },
+ "9:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله قبل أن يقوم من مجلسه",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "رياض الصالحين (١٥٢) — الترمذي"
+ },
+ "10:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الخروج من المنزل",
+  "time_source": "chapter",
+  "context": null
+ },
+ "10:2": {
+  "fadl": "يُقال له: هُديتَ وكُفيتَ ووُقيتَ، وتنحّى عنه الشيطان",
+  "fadl_source": "أبو داود ٤/٣٢٥ (٥٠٩٥) والتّرمذي ٥/٤٩٠ (٣٤٢٦)، وانظر صحيح التّرمذي ٣/١٥١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "11:1": {
+  "fadl": "إذا دخل الرجل بيته فذكر الله عند دخوله وعند طعامه قال الشيطان: لا مبيت لكم ولا عشاء",
+  "fadl_source": "رواه مسلم (٢٠١٨)، وذكره حصن المسلم عند هذا الذكر مع أبي داود ٤/٣٢٥",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "12:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في دعائه",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٦٠٧٩)"
+ },
+ "12:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الذهاب إلى المسجد",
+  "time_source": "chapter",
+  "context": null
+ },
+ "12:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الذهاب إلى المسجد",
+  "time_source": "chapter",
+  "context": null
+ },
+ "12:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الذهاب إلى المسجد",
+  "time_source": "chapter",
+  "context": null
+ },
+ "13:1": {
+  "fadl": "فَإِذَا قَالَ ذَلِكَ قَالَ الشَّيْطَانُ: حُفِظَ مِنِّي سَائِرَ اليَوْمِ",
+  "fadl_source": "أخرجه أبو داود (٤٦٦)، وصححه الألباني في صحيح الجامع (٤٥٩١)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "13:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا دخل المسجد يقول",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن ابن ماجه (٥٠٥)"
+ },
+ "14:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الخروج من المسجد",
+  "time_source": "chapter",
+  "context": null
+ },
+ "15:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند سماع الأذان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "15:2": {
+  "fadl": "مَنْ قَالَهَا حِينَ يَسْمَعُ النِّدَاءَ غُفِرَ لَهُ ذَنْبُهُ",
+  "fadl_source": "رواه مسلم ١/٢٩٠ (٣٨٦)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "15:3": {
+  "fadl": "مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا",
+  "fadl_source": "رواه مسلم ١/٢٨٨ (٣٨٤)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "15:4": {
+  "fadl": "مَنْ قَالَهَا حَلَّتْ لَهُ شَفَاعَتِي يَوْمَ القِيَامَةِ",
+  "fadl_source": "رواه مسلم ١/٢٨٨ (٣٨٥)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "15:5": {
+  "fadl": "الدُّعَاءُ لَا يُرَدُّ بَيْنَ الأَذَانِ وَالإِقَامَةِ",
+  "fadl_source": "أخرجه أبو داود (٥٢١) والترمذي (٢١٢)، وصححه الألباني",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "16:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستفتاح",
+  "time_source": "chapter",
+  "context": null
+ },
+ "16:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستفتاح",
+  "time_source": "chapter",
+  "context": null
+ },
+ "16:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا قام إلى الصلاة قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (١٧٠٤)"
+ },
+ "16:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا قام من الليل افتتح صلاته قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (١٧٠٣)"
+ },
+ "16:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستفتاح",
+  "time_source": "chapter",
+  "context": null
+ },
+ "16:6": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا تهجّد من الليل قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧٢١٣)"
+ },
+ "17:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الركوع",
+  "time_source": "chapter",
+  "context": null
+ },
+ "17:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في ركوعه وسجوده",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧٧٧)"
+ },
+ "17:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الركوع",
+  "time_source": "chapter",
+  "context": null
+ },
+ "17:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الركوع",
+  "time_source": "chapter",
+  "context": null
+ },
+ "17:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الركوع",
+  "time_source": "chapter",
+  "context": null
+ },
+ "18:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الرفع من الركوع",
+  "time_source": "chapter",
+  "context": null
+ },
+ "18:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الرفع من الركوع",
+  "time_source": "chapter",
+  "context": null
+ },
+ "18:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا رفع رأسه من الركوع",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٩٦٠)"
+ },
+ "19:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند السجود",
+  "time_source": "chapter",
+  "context": null
+ },
+ "19:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في ركوعه وسجوده",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧٧٧)"
+ },
+ "19:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند السجود",
+  "time_source": "chapter",
+  "context": null
+ },
+ "19:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا سجد",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (١٧٠٤)"
+ },
+ "19:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند السجود",
+  "time_source": "chapter",
+  "context": null
+ },
+ "19:6": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في سجوده",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٩٨٦)"
+ },
+ "19:7": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في آخر وتره",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (١٤٢٨)"
+ },
+ "20:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله بين السجدتين",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن ابن ماجه (٦٣١)"
+ },
+ "20:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الجلسة بين السجدتين",
+  "time_source": "chapter",
+  "context": null
+ },
+ "21:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند سجود التلاوة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "21:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند سجود التلاوة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "22:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا صلى أحدكم فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٨١٣)"
+ },
+ "23:1": {
+  "fadl": "من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا",
+  "fadl_source": "أخرجه مسلم ١/٢٨٨ (٤٠٨)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "23:2": {
+  "fadl": "من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا",
+  "fadl_source": "أخرجه مسلم ١/٢٨٨ (٤٠٨)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "24:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا تشهد أحدكم فليستعذ بالله من أربع",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (١٢٢٤)"
+ },
+ "24:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يدعو به في الصلاة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٨١٤)"
+ },
+ "24:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد التشهد الأخير وقبل السلام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "24:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يدعو بهذا الدعاء",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٦١٥٩)"
+ },
+ "24:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله دبر كل صلاة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "رياض الصالحين (٧٤٣)"
+ },
+ "24:6": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله دبر الصلاة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن الترمذي (٣٦٥١)"
+ },
+ "24:7": {
+  "fadl": "مَنْ سَأَلَ اللَّهَ الجَنَّةَ ثَلَاثَ مَرَّاتٍ قَالَتِ الجَنَّةُ: اللَّهُمَّ أَدْخِلْهُ الجَنَّةَ، وَمَنِ اسْتَجَارَ مِنَ النَّارِ ثَلَاثَ مَرَّاتٍ قَالَتِ النَّارُ: اللَّهُمَّ أَجِرْهُ مِنَ النَّارِ",
+  "fadl_source": "أخرجه الترمذي والنسائي (٥٥٢١)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "24:8": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد التشهد الأخير وقبل السلام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "24:9": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد التشهد الأخير وقبل السلام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "24:10": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد التشهد الأخير وقبل السلام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "24:11": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد التشهد الأخير وقبل السلام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "25:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا انصرف من صلاته استغفر ثلاثًا وقال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "رياض الصالحين (١١٩٧) — مسلم"
+ },
+ "25:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في دبر كل صلاة مكتوبة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٨٢٤)"
+ },
+ "25:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في دبر كل صلاة مكتوبة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٨٢٤)"
+ },
+ "25:4": {
+  "fadl": "من قال ذلك دبر كل صلاة غفرت خطاياه وإن كانت مثل زبد البحر",
+  "fadl_source": "مسلم ١/٤١٨ (٥٩٧)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "25:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد السلام من الصلاة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "25:6": {
+  "fadl": "من قرأها دبر كل صلاة لم يمنعه من دخول الجنة إلا أن يموت",
+  "fadl_source": "النسائي في عمل اليوم والليلة (١٠٠) وابن السني (١٢١)، وصححه الألباني في صحيح الجامع ٥/٣٣٩ والسلسلة الصحيحة ٢/٦٩٧ (٩٧٢)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "25:7": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في دبر كل صلاة مكتوبة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٨٢٤)"
+ },
+ "25:8": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله حين يسلّم من صلاة الصبح",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن ابن ماجه (٩٢٥)"
+ },
+ "26:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند صلاة الاستخارة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "27:1": {
+  "fadl": "لَأَنْ أقعدَ مع قوم يذكرون الله من صلاة الغداة حتى تطلع الشمس أحبُّ إليّ من أن أعتق أربعةً من ولد إسماعيل، ولَأَنْ أقعدَ مع قوم يذكرون الله من صلاة العصر حتى تغرب الشمس أحبُّ إليّ من أن أعتق أربعة",
+  "fadl_source": "أخرجه أبو داود (٣٦٦٧)، وحسّنه الألباني، صحيح أبي داود ٢/٦٨٩",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:2": {
+  "fadl": "من قالها حين يصبح أجير من الجن حتى يمسي، ومن قالها حين يمسي أجير من الجن حتى يصبح",
+  "fadl_source": "أخرجه الحاكم ١/٥٦٢ وصححه الألباني في صحيح الترغيب والترهيب ١/٢٧٣، وعزاه إلى النسائي والطبراني وقال: وإسناد الطبراني جيد",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:3": {
+  "fadl": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء",
+  "fadl_source": "أبو داود ٤/٣٢٢ والتّرمذي ٥/٥٦٧، وانظر صحيح التّرمذي ٣/١٨٢",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا أصبح قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٢٧٢٣)"
+ },
+ "27:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا أصبح قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٢٧٢٣)"
+ },
+ "27:6": {
+  "fadl": "من قالها موقنًا بها حين يمسي فمات من ليلته دخل الجنة، وكذلك إذا أصبح",
+  "fadl_source": "أخرجه البخاري ٧/١٥٠ (٦٣٠٦)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:7": {
+  "fadl": "من قالها حين يصبح وحين يمسي أربع مرات أعتقه الله من النار",
+  "fadl_source": "أخرجه أبو داود ٤/٣١٧ (٥٠٦٩) والبخاري في الأدب المفرد (١٢٠١) والنسائي في عمل اليوم والليلة (٩) وابن السني (٧٠)، وحسّن ابن باز إسناد النسائي وأبي داود في تحفة الأخيار ص٢٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:8": {
+  "fadl": "من قالها حين يصبح فقد أدّى شكر يومه، ومن قالها حين يمسي فقد أدّى شكر ليلته",
+  "fadl_source": "أخرجه أبو داود ٤/٣١٨ (٥٠٧٣) والنسائي في عمل اليوم والليلة (٧) وابن السني (٤١) وابن حبان (٢٣٦١)، وحسّن ابن باز إسناده في تحفة الأخيار ص٢٤",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:9": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان يقوله ثلاثًا حين يصبح وثلاثًا حين يمسي",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٩٠)"
+ },
+ "27:10": {
+  "fadl": "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمّه من أمر الدنيا والآخرة",
+  "fadl_source": "أخرجه ابن السني (٧١) مرفوعًا، وأبو داود ٤/٣٢١ موقوفًا، وصحّح إسناده شعيب وعبد القادر الأرناؤوط، انظر زاد المعاد ٢/٣٧٦",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:11": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ لا يدع هذه الدعوات حين يصبح وحين يمسي",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٧٤)"
+ },
+ "27:12": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "أمره النبي ﷺ أن يقوله إذا أصبح وإذا أمسى",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن الترمذي (٣٣٩٢)"
+ },
+ "27:13": {
+  "fadl": "من قالها ثلاثًا إذا أصبح وثلاثًا إذا أمسى لم يضره شيء",
+  "fadl_source": "أخرجه أبو داود ٤/٣٢٣ (٥٠٨٨) والتّرمذي ٥/٤٦٥ (٣٣٨٨) وابن ماجه وأحمد، وحسّن إسناده ابن باز في تحفة الأخيار ص٣٩",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:14": {
+  "fadl": "من قالها ثلاثًا حين يصبح وحين يمسي كان حقًا على الله أن يرضيه يوم القيامة",
+  "fadl_source": "أخرجه أحمد ٤/٣٣٧ (١٨٩٦٧) والنسائي في عمل اليوم والليلة (٤) وابن السني (٦٨) والتّرمذي (٣٣٨٩)، وحسّنه ابن باز في تحفة الأخيار ص٣٩",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:15": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا حزبه أمر قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن الترمذي (٣٥٢٤)"
+ },
+ "27:16": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا أصبح أحدكم فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٨٤)"
+ },
+ "27:17": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا أصبح",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "مشكاة المصابيح (٢٣١٠)"
+ },
+ "27:18": {
+  "fadl": "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد",
+  "fadl_source": "رواه مسلم ٤/٢٠٧١ (٢٦٩٢)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:19": {
+  "fadl": "ومن قالها عشر مرار كان كمن أعتق أربعة أنفس من ولد إسماعيل",
+  "fadl_source": "البخاري (٦٤٠٣) ومسلم (٢٦٩٣)، والنسائي في عمل اليوم والليلة (٢٤)، وصحيح الترغيب والترهيب ١/٢٧٢ (٢٥٥)، وتحفة الأخيار ص٤٤",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:20": {
+  "fadl": "من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكُتب له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي، ولم يأت أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك",
+  "fadl_source": "البخاري ٤/٩٥ (٣٢٩٣) ومسلم ٤/٢٠٧١ (٢٦٩١)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:21": {
+  "fadl": "لَقَدْ قُلْتُ بَعْدَكِ أَرْبَعَ كَلِمَاتٍ ثَلَاثَ مَرَّاتٍ لَوْ وُزِنَتْ بِمَا قُلْتِ مُنْذُ الْيَوْمِ لَوَزَنَتْهُنَّ",
+  "fadl_source": "رواه مسلم ٤/٢٠٩٠ (٢٧٢٦)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:22": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا سلّم من صلاة الصبح",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن ابن ماجه (٩٢٥)"
+ },
+ "27:23": {
+  "fadl": "من لزم الاستغفار جعل الله له من كل ضيق مخرجًا، ومن كل هم فرجًا، ورزقه من حيث لا يحتسب",
+  "fadl_source": "أخرجه أبو داود (١٥١٨)، وحسّنه الألباني في صحيح أبي داود",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:24": {
+  "fadl": "من صلّى عليّ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعتي يوم القيامة",
+  "fadl_source": "أخرجه الطبراني بإسنادين أحدهما جيد، انظر مجمع الزوائد ١٠/١٢٠ وصحيح الترغيب والترهيب ١/٢٧٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:1": {
+  "fadl": "لَأَنْ أقعدَ مع قوم يذكرون الله من صلاة الغداة حتى تطلع الشمس أحبُّ إليّ من أن أعتق أربعةً من ولد إسماعيل، ولَأَنْ أقعدَ مع قوم يذكرون الله من صلاة العصر حتى تغرب الشمس أحبُّ إليّ من أن أعتق أربعة",
+  "fadl_source": "أخرجه أبو داود (٣٦٦٧)، وحسّنه الألباني، صحيح أبي داود ٢/٦٨٩",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:2": {
+  "fadl": "من قالها حين يصبح أجير من الجن حتى يمسي، ومن قالها حين يمسي أجير من الجن حتى يصبح",
+  "fadl_source": "أخرجه الحاكم ١/٥٦٢ وصححه الألباني في صحيح الترغيب والترهيب ١/٢٧٣، وعزاه إلى النسائي والطبراني وقال: وإسناد الطبراني جيد",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:3": {
+  "fadl": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء",
+  "fadl_source": "أبو داود ٤/٣٢٢ والتّرمذي ٥/٥٦٧، وانظر صحيح التّرمذي ٣/١٨٢",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا أمسى قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٢٧٢٣)"
+ },
+ "28:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا أمسى قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٢٧٢٣)"
+ },
+ "28:6": {
+  "fadl": "من قالها موقنًا بها حين يمسي فمات من ليلته دخل الجنة، وكذلك إذا أصبح",
+  "fadl_source": "أخرجه البخاري ٧/١٥٠ (٦٣٠٦)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:7": {
+  "fadl": "من قالها حين يصبح وحين يمسي أربع مرات أعتقه الله من النار",
+  "fadl_source": "أخرجه أبو داود ٤/٣١٧ (٥٠٦٩) والبخاري في الأدب المفرد (١٢٠١) والنسائي في عمل اليوم والليلة (٩) وابن السني (٧٠)، وحسّن ابن باز إسناد النسائي وأبي داود في تحفة الأخيار ص٢٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:8": {
+  "fadl": "من قالها حين يصبح فقد أدّى شكر يومه، ومن قالها حين يمسي فقد أدّى شكر ليلته",
+  "fadl_source": "أخرجه أبو داود ٤/٣١٨ (٥٠٧٣) والنسائي في عمل اليوم والليلة (٧) وابن السني (٤١) وابن حبان (٢٣٦١)، وحسّن ابن باز إسناده في تحفة الأخيار ص٢٤",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:9": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان يقوله ثلاثًا حين يصبح وثلاثًا حين يمسي",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٩٠)"
+ },
+ "28:10": {
+  "fadl": "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمّه من أمر الدنيا والآخرة",
+  "fadl_source": "أخرجه ابن السني (٧١) مرفوعًا، وأبو داود ٤/٣٢١ موقوفًا، وصحّح إسناده شعيب وعبد القادر الأرناؤوط، انظر زاد المعاد ٢/٣٧٦",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:11": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ لا يدع هذه الدعوات حين يصبح وحين يمسي",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٧٤)"
+ },
+ "28:12": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "أمره النبي ﷺ أن يقوله إذا أصبح وإذا أمسى",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن الترمذي (٣٣٩٢)"
+ },
+ "28:13": {
+  "fadl": "من قالها ثلاثًا إذا أصبح وثلاثًا إذا أمسى لم يضره شيء",
+  "fadl_source": "أخرجه أبو داود ٤/٣٢٣ (٥٠٨٨) والتّرمذي ٥/٤٦٥ (٣٣٨٨) وابن ماجه وأحمد، وحسّن إسناده ابن باز في تحفة الأخيار ص٣٩",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:14": {
+  "fadl": "من قالها ثلاثًا حين يصبح وحين يمسي كان حقًا على الله أن يرضيه يوم القيامة",
+  "fadl_source": "أخرجه أحمد ٤/٣٣٧ (١٨٩٦٧) والنسائي في عمل اليوم والليلة (٤) وابن السني (٦٨) والتّرمذي (٣٣٨٩)، وحسّنه ابن باز في تحفة الأخيار ص٣٩",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:15": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا حزبه أمر قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن الترمذي (٣٥٢٤)"
+ },
+ "28:16": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا أمسى أحدكم فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٨٤)"
+ },
+ "28:17": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "حين يمسي",
+  "time_source": "chapter",
+  "context": null
+ },
+ "28:18": {
+  "fadl": "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد",
+  "fadl_source": "رواه مسلم ٤/٢٠٧١ (٢٦٩٢)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:19": {
+  "fadl": "ومن قالها عشر مرار كان كمن أعتق أربعة أنفس من ولد إسماعيل",
+  "fadl_source": "البخاري (٦٤٠٣) ومسلم (٢٦٩٣)، والنسائي في عمل اليوم والليلة (٢٤)، وصحيح الترغيب والترهيب ١/٢٧٢ (٢٥٥)، وتحفة الأخيار ص٤٤",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:20": {
+  "fadl": "من لزم الاستغفار جعل الله له من كل ضيق مخرجًا، ومن كل هم فرجًا، ورزقه من حيث لا يحتسب",
+  "fadl_source": "أخرجه أبو داود (١٥١٨)، وحسّنه الألباني في صحيح أبي داود",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:21": {
+  "fadl": "من قالها حين يمسي ثلاث مرات لم تضره حُمَة تلك الليلة",
+  "fadl_source": "أخرجه أحمد ٢/٢٩٠ والنسائي في عمل اليوم والليلة (٥٩٠) وابن السني (٦٨)، وانظر صحيح التّرمذي ٣/١٨٧ وصحيح ابن ماجه ٢/٢٦٦ وتحفة الأخيار ص٤٥",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:22": {
+  "fadl": "من صلّى عليّ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعتي يوم القيامة",
+  "fadl_source": "أخرجه الطبراني بإسنادين أحدهما جيد، انظر مجمع الزوائد ١٠/١٢٠ وصحيح الترغيب والترهيب ١/٢٧٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "29:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يفعله إذا أوى إلى فراشه كل ليلة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٥٠١٧)"
+ },
+ "29:2": {
+  "fadl": "من قرأها إذا أوى إلى فراشه لم يزل عليه من الله حافظ، ولا يقربه شيطان حتى يصبح",
+  "fadl_source": "البخاري مع الفتح ٤/٤٨٧",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "29:3": {
+  "fadl": "من قرأهما في ليلة كفتاه",
+  "fadl_source": "البخاري مع الفتح ٩/٩٤ ومسلم ١/٥٥٤، والآيتان من سورة البقرة ٢٨٥–٢٨٦",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "29:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا أوى أحدكم إلى فراشه فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٦٣٢٠)"
+ },
+ "29:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان يقوله إذا أخذ مضجعه",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٢٧١٢)"
+ },
+ "29:6": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا أراد أن يرقد وضع يده اليمنى تحت خده ثم قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٤٥)"
+ },
+ "29:7": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا أراد أن ينام قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٦٣٢٤)"
+ },
+ "29:8": {
+  "fadl": "من قال ذلك عندما يأوي إلى فراشه كان خيرًا له من خادم",
+  "fadl_source": "البخاري مع الفتح ٧/٧١ ومسلم ٤/٢٠٩١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "29:9": {
+  "fadl": "من قال ذلك عندما يأوي إلى فراشه كان خيرًا له من خادم",
+  "fadl_source": "البخاري مع الفتح ٧/٧١ ومسلم ٤/٢٠٩١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "29:10": {
+  "fadl": "من قال ذلك عندما يأوي إلى فراشه كان خيرًا له من خادم",
+  "fadl_source": "البخاري مع الفتح ٧/٧١ ومسلم ٤/٢٠٩١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "29:11": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان يقوله إذا أخذ مضجعه",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٢٧١٣)"
+ },
+ "29:12": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ إذا أوى إلى فراشه قال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٢٧١٥)"
+ },
+ "29:13": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان يقوله إذا أخذ مضجعه",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٥٠٦٧)"
+ },
+ "29:14": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ لا ينام حتى يقرأ بهما",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن الترمذي (٢٨٩٢)"
+ },
+ "29:15": {
+  "fadl": "قال صلى الله عليه وسلم لمن قال ذلك: فإن متَّ، متَّ على الفطرة",
+  "fadl_source": "البخاري مع الفتح ١١/١١٣ ومسلم ٤/٢٠٨١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "30:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا تقلّبت ليلًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "31:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا فزع أحدكم في النوم فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "مشكاة المصابيح (٢٣٧٠)"
+ },
+ "32:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا رأيت رؤيا أو حلمًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "32:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا رأيت رؤيا أو حلمًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "32:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا رأى ما يكره فليتعوذ بالله من شره",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (١٧٣٣)"
+ },
+ "32:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا رأى أحدكم الرؤيا يكرهها فليفعل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "مشكاة المصابيح (٤٤١٤)"
+ },
+ "32:5": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا رأيت رؤيا أو حلمًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "33:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند قنوت الوتر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "33:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في آخر وتره",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (١٤٢٨)"
+ },
+ "33:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند قنوت الوتر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "34:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عقب السلام من الوتر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "35:1": {
+  "fadl": "ما أصاب عبدًا همّ ولا حزن فقال: اللهم إني عبدك، ابن عبدك، ابن أمتك... إلا أذهب الله همّه وحزنه وأبدله مكانه فرحًا",
+  "fadl_source": "أخرجه أحمد ١/٣٩١، وصحّحه الألباني",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "35:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يكثر من هذا الدعاء",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧/١٥٨)"
+ },
+ "36:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله عند الكرب",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧/١٥٤) ومسلم (٤/٢٠٩٢)"
+ },
+ "36:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الكرب",
+  "time_source": "chapter",
+  "context": null
+ },
+ "36:3": {
+  "fadl": "فَإِنَّهُ لَمْ يَدْعُ بِهَا رَجُلٌ مُسْلِمٌ فِي شَيْءٍ قَطُّ إِلَّا اسْتَجَابَ اللَّهُ لَهُ",
+  "fadl_source": "أخرجه الترمذي (٣٥٠٥) والحاكم ١/٥٠٥ وصححه ووافقه الذهبي، وانظر صحيح الترمذي ٣/١٦٨",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "36:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله عند الكرب",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧/١٥٤)"
+ },
+ "37:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا خاف قومًا",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٣/١٣٦٢)"
+ },
+ "37:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند لقاء العدو وذي السلطان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "37:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند لقاء العدو وذي السلطان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "38:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا خفت ظلم السلطان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "38:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال: إذا أتيت سلطانًا مهيبًا تخاف أن يسطو بك فقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "الأدب المفرد (٧١٠)"
+ },
+ "39:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الدعاء على العدو",
+  "time_source": "chapter",
+  "context": null
+ },
+ "40:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا خفت قومًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "41:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أصابك شك في الإيمان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "41:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أصابك شك في الإيمان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "41:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أصابك شك في الإيمان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "41:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أصابك شك في الإيمان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "42:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند قضاء الدين",
+  "time_source": "chapter",
+  "context": null
+ },
+ "42:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا نزل به أمر مهم",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧/١٥٨)"
+ },
+ "43:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الوسوسة في الصلاة والقراءة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "44:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا استصعب عليك أمر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "45:1": {
+  "fadl": "مَا مِنْ عَبْدٍ يُذْنِبُ ذَنْبًا فَيُحْسِنُ الطُّهُورَ، ثُمَّ يَقُومُ فَيُصَلِّي رَكْعَتَيْنِ، ثُمَّ يَسْتَغْفِرُ اللَّهَ إِلَّا غَفَرَ اللَّهُ لَهُ",
+  "fadl_source": "أخرجه أبو داود ٢/٨٦ والترمذي ٢/٢٥٧، وصححه الألباني في صحيح أبي داود ١/٢٨٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "46:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند وسوسة الشيطان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "46:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند وسوسة الشيطان",
+  "time_source": "chapter",
+  "context": null
+ },
+ "46:3": {
+  "fadl": "لا تجعلوا بيوتكم مقابر، إنّ الشيطان ينفر من البيت الذي تُقرأ فيه سورة البقرة",
+  "fadl_source": "رواه مسلم ١/٥٣٩ (٧٨٠)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "47:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا وقع ما لا ترضاه أو غُلبت على أمرك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "48:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند تهنئة من رُزق مولودًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "49:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند تعويذ الأولاد",
+  "time_source": "chapter",
+  "context": null
+ },
+ "50:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا دخل على مريض يعوده",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٣٤٦٤)"
+ },
+ "50:2": {
+  "fadl": "ما من عبد مسلم يعود مريضًا لم يحضر أجله فيقول سبع مرات: أسأل الله العظيم رب العرش العظيم أن يشفيك، إلا عُوفي",
+  "fadl_source": "أخرجه التّرمذي وأبو داود، وانظر صحيح التّرمذي ٢/٢١٠ وصحيح الجامع ٥/١٨٠",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "51:1": {
+  "fadl": "إِذَا عَادَ الرَّجُلُ أَخَاهُ المُسْلِمَ مَشَى فِي خِرَافَةِ الجَنَّةِ حَتَّى يَجْلِسَ، فَإِذَا جَلَسَ غَمَرَتْهُ الرَّحْمَةُ، وَصَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ",
+  "fadl_source": "أخرجه الترمذي وابن ماجه وأحمد، وانظر صحيح ابن ماجه ١/٢٤٤ وصحيح الترمذي ١/٢٨٦",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "52:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند المريض الذي يئس من حياته",
+  "time_source": "chapter",
+  "context": null
+ },
+ "52:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند المريض الذي يئس من حياته",
+  "time_source": "chapter",
+  "context": null
+ },
+ "52:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند المريض الذي يئس من حياته",
+  "time_source": "chapter",
+  "context": null
+ },
+ "53:1": {
+  "fadl": "مَنْ كَانَ آخِرُ كَلَامِهِ لَا إِلَهَ إِلَّا اللَّهُ دَخَلَ الجَنَّةَ",
+  "fadl_source": "أخرجه أبو داود ٣/١٩٠، وانظر صحيح الجامع ٥/٣٤٢",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "54:1": {
+  "fadl": "ما من مسلم تصيبه مصيبة فيقول ما أمره الله: إنا لله وإنا إليه راجعون، اللهم أجرني في مصيبتي وأخلف لي خيرًا منها، إلا أخلف الله له خيرًا منها",
+  "fadl_source": "رواه مسلم ٢/٦٣٢ (٩١٨)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "55:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند إغماض الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "56:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الصلاة على الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "56:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الصلاة على الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "56:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الصلاة على الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "56:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الصلاة على الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "57:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الصلاة على الطفل الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "57:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الصلاة على الطفل الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "57:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الصلاة على الطفل الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "58:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند التعزية",
+  "time_source": "chapter",
+  "context": null
+ },
+ "58:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند التعزية",
+  "time_source": "chapter",
+  "context": null
+ },
+ "59:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا وضع الميت في القبر",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٣/٣١٤)"
+ },
+ "60:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد دفن الميت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "61:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند زيارة القبور",
+  "time_source": "chapter",
+  "context": null
+ },
+ "62:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا عصفت الريح",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (١٩٧٥)"
+ },
+ "62:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا عصفت الريح",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "رياض الصالحين (١٠٥٠)"
+ },
+ "63:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان ابن الزبير إذا سمع الرعد ترك الحديث وقال",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "مشكاة المصابيح (١٤٤٢)"
+ },
+ "64:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستسقاء",
+  "time_source": "chapter",
+  "context": null
+ },
+ "64:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستسقاء",
+  "time_source": "chapter",
+  "context": null
+ },
+ "64:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستسقاء",
+  "time_source": "chapter",
+  "context": null
+ },
+ "65:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا نزل المطر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "66:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد نزول المطر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "67:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الاستصحاء",
+  "time_source": "chapter",
+  "context": null
+ },
+ "68:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند رؤية الهلال",
+  "time_source": "chapter",
+  "context": null
+ },
+ "69:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا أفطر",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٢٣٥٨)"
+ },
+ "69:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا أفطر",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن ابن ماجه (١/٥٥٧)"
+ },
+ "70:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قبل الطعام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "70:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا أكل أحدكم طعامًا فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "مشكاة المصابيح (٤١١٠)"
+ },
+ "71:1": {
+  "fadl": "إن الله ليرضى عن العبد أن يأكل الأكلة فيحمده عليها، ويشرب الشربة فيحمده عليها",
+  "fadl_source": "رواه مسلم (٢٧٣٤)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "71:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا رُفعت المائدة من بين يديه",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٦/٢١٤)"
+ },
+ "72:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا دعا الضيف لصاحب الطعام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "73:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا سقاك أحد",
+  "time_source": "chapter",
+  "context": null
+ },
+ "74:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أفطرت عند أهل بيت",
+  "time_source": "chapter",
+  "context": null
+ },
+ "75:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا حضر الطعام وأنت صائم ولم تفطر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "76:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا سابك أحد وأنت صائم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "77:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا رأى باكورة الثمر",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "مشكاة المصابيح (٢٦١٧)"
+ },
+ "78:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا عطست",
+  "time_source": "chapter",
+  "context": null
+ },
+ "79:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا قال له: يرحمك الله، فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧/١٢٥)"
+ },
+ "80:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الدعاء لمن تزوج",
+  "time_source": "chapter",
+  "context": null
+ },
+ "81:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا تزوج أحدكم امرأة أو اشترى خادمًا فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "سنن أبي داود (٢١٦١)"
+ },
+ "82:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا أتى أهله",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (١٤١)"
+ },
+ "83:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الغضب",
+  "time_source": "chapter",
+  "context": null
+ },
+ "84:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا رأيت مبتلى",
+  "time_source": "chapter",
+  "context": null
+ },
+ "85:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند القيام من المجلس",
+  "time_source": "chapter",
+  "context": null
+ },
+ "86:1": {
+  "fadl": "من جلس في مجلس فكثر فيه لغطه فقال قبل أن يقوم من مجلسه ذلك: سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك، إلا غفر الله له ما كان في مجلسه ذلك",
+  "fadl_source": "أخرجه التّرمذي (٣٤٣٣) وصحّحه الألباني، وانظر صحيح التّرمذي ٣/١٥٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "87:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا قال لك: غفر الله لك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "88:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا صُنع إليك معروف",
+  "time_source": "chapter",
+  "context": null
+ },
+ "89:1": {
+  "fadl": "مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الكَهْفِ عُصِمَ مِنَ الدَّجَّالِ",
+  "fadl_source": "رواه مسلم ١/٥٥٥",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "89:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عقب التشهد الأخير",
+  "time_source": "chapter",
+  "context": null
+ },
+ "90:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا قال لك أحد: إني أحبك في الله",
+  "time_source": "chapter",
+  "context": null
+ },
+ "91:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا عرض عليك أحد ماله",
+  "time_source": "chapter",
+  "context": null
+ },
+ "92:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند قضاء الدين لمن أقرضك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "93:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا خفت الشرك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "94:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا قال لك: بارك الله فيك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "95:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند التطيّر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "96:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الركوب",
+  "time_source": "chapter",
+  "context": null
+ },
+ "97:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند السفر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "98:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند دخول القرية أو البلدة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "99:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند دخول السوق",
+  "time_source": "chapter",
+  "context": null
+ },
+ "100:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا تعِس المركوب",
+  "time_source": "chapter",
+  "context": null
+ },
+ "101:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا دعا المسافر للمقيم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "102:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان رسول الله ﷺ يودّعنا فيقول",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "رياض الصالحين (٣٥)"
+ },
+ "102:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا دعا المقيم للمسافر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "103:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "أثناء سير السفر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "104:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله في السفر إذا أسحر",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٦٧٣٢)"
+ },
+ "105:1": {
+  "fadl": "من نزل منزلًا فقال: أعوذ بكلمات الله التامات من شر ما خلق، لم يضره شيء حتى يرتحل من منزله ذلك",
+  "fadl_source": "رواه مسلم ٤/٢٠٨٠ (٢٧٠٨)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "106:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا قفل من غزو أو حج أو عمرة",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٧/١٦٣) ومسلم (٢/٩٨٠)"
+ },
+ "107:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أتاك أمر يسرّك أو يكرهك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "108:1": {
+  "fadl": "مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا",
+  "fadl_source": "أخرجه مسلم ١/٢٨٨ (٤٠٨)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "108:2": {
+  "fadl": "صَلُّوا عَلَيَّ، فَإِنَّ صَلَاتَكُمْ تَبْلُغُنِي حَيْثُ كُنْتُمْ",
+  "fadl_source": "أخرجه أبو داود ٢/٢١٨ وأحمد ٢/٣٦٧، وصححه الألباني في صحيح أبي داود ٢/٣٨٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "108:3": {
+  "fadl": "البَخِيلُ مَنْ ذُكِرْتُ عِنْدَهُ فَلَمْ يُصَلِّ عَلَيَّ",
+  "fadl_source": "أخرجه الترمذي ٥/٥٥١، وانظر صحيح الجامع ٣/٢٥ وصحيح الترمذي ٣/١٧٧",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "108:4": {
+  "fadl": "إِنَّ لِلَّهِ مَلَائِكَةً سَيَّاحِينَ فِي الأَرْضِ يُبَلِّغُونِي مِنْ أُمَّتِيَ السَّلَامَ",
+  "fadl_source": "أخرجه النسائي والحاكم ٢/٤٢١، وصححه الألباني في صحيح النسائي ١/٢٧٤",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "108:5": {
+  "fadl": "مَا مِنْ أَحَدٍ يُسَلِّمُ عَلَيَّ إِلَّا رَدَّ اللَّهُ عَلَيَّ رُوحِيَ حَتَّى أَرُدَّ عَلَيْهِ السَّلَامَ",
+  "fadl_source": "أخرجه أبو داود (٢٠٤١)، وحسّنه الألباني في صحيح أبي داود ١/٣٨٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "109:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند لقاء المسلم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "109:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند لقاء المسلم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "109:3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند لقاء المسلم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "110:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا سلّم عليك الكافر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "111:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند صياح الديك ونهيق الحمار",
+  "time_source": "chapter",
+  "context": null
+ },
+ "112:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا سمعتم نباح الكلاب ونهيق الحمير بالليل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "مشكاة المصابيح (٤١٢٥)"
+ },
+ "113:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا سببت أحدًا",
+  "time_source": "chapter",
+  "context": null
+ },
+ "114:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا كان أحدكم مادحًا صاحبه لا محالة فليقل",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح مسلم (٧٣١٥)"
+ },
+ "115:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا مدحك أحد",
+  "time_source": "chapter",
+  "context": null
+ },
+ "116:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الإحرام بالتلبية",
+  "time_source": "chapter",
+  "context": null
+ },
+ "117:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند استلام الركن الأسود",
+  "time_source": "chapter",
+  "context": null
+ },
+ "118:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله بين الركن اليماني والحجر الأسود",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري (٤٣١٩)"
+ },
+ "119:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الوقوف على الصفا والمروة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "120:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "يوم عرفة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "121:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند المشعر الحرام",
+  "time_source": "chapter",
+  "context": null
+ },
+ "122:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "كان النبي ﷺ يقوله إذا رمى الجمرة التي تلي مسجد منى",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري مع الفتح (٣/٥٨٣)"
+ },
+ "123:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا تعجبت أو أتاك أمر يسرّك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "123:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا تعجبت أو أتاك أمر يسرّك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "124:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أتاك أمر يسرّك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "125:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا أحسست وجعًا في جسدك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "126:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "إذا خشيت أن تصيب شيئًا بعينك",
+  "time_source": "chapter",
+  "context": null
+ },
+ "127:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الفزع",
+  "time_source": "chapter",
+  "context": null
+ },
+ "128:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند الذبح أو النحر",
+  "time_source": "chapter",
+  "context": null
+ },
+ "129:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند ردّ كيد مردة الشياطين",
+  "time_source": "chapter",
+  "context": null
+ },
+ "130:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "130:2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "130:3": {
+  "fadl": "مَنْ قَالَهَا غَفَرَ اللَّهُ لَهُ وَإِنْ كَانَ فَرَّ مِنَ الزَّحْفِ",
+  "fadl_source": "أخرجه أبو داود ٢/٨٥ والترمذي ٥/٥٦٩ والحاكم ١/٥١١، وصححه الألباني (صحيح الترمذي ٣/١٨٢)",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "130:4": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "130:5": {
+  "fadl": "أَقْرَبُ مَا يَكُونُ العَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ، فَأَكْثِرُوا الدُّعَاءَ",
+  "fadl_source": "رواه مسلم ١/٣٥٠",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "130:6": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:1": {
+  "fadl": "مَنْ قَالَهَا فِي يَوْمٍ مِائَةَ مَرَّةٍ حُطَّتْ خَطَايَاهُ وَلَوْ كَانَتْ مِثْلَ زَبَدِ البَحْرِ",
+  "fadl_source": "البخاري ٧/١٦٨ ومسلم ٤/٢٠٧١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:2": {
+  "fadl": "مَنْ قَالَهَا عَشْرَ مِرَارٍ كَانَ كَمَنْ أَعْتَقَ أَرْبَعَةَ أَنْفُسٍ مِنْ وَلَدِ إِسْمَاعِيلَ",
+  "fadl_source": "البخاري ٧/٦٧ ومسلم ٤/٢٠٧١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:3": {
+  "fadl": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي المِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَانِ",
+  "fadl_source": "البخاري ٧/١٦٨ ومسلم ٤/٢٠٧٢",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:4": {
+  "fadl": "لَأَنْ أَقُولَ سُبْحَانَ اللَّهِ، وَالحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، أَحَبُّ إِلَيَّ مِمَّا طَلَعَتْ عَلَيْهِ الشَّمْسُ",
+  "fadl_source": "رواه مسلم ٤/٢٠٧٢",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:5": {
+  "fadl": "يُسَبِّحُ مِائَةَ تَسْبِيحَةٍ فَيُكْتَبُ لَهُ أَلْفُ حَسَنَةٍ، وَيُحَطُّ عَنْهُ أَلْفُ سَيِّئَةٍ",
+  "fadl_source": "رواه مسلم ٤/٢٠٧٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:6": {
+  "fadl": "مَنْ قَالَهَا غُرِسَتْ لَهُ نَخْلَةٌ فِي الجَنَّةِ",
+  "fadl_source": "أخرجه الترمذي ٥/٥١١ والحاكم ١/٥٠١، وصححه ووافقه الذهبي، وانظر صحيح الجامع ٥/٥٣١",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:7": {
+  "fadl": "كَنْزٌ مِنْ كُنُوزِ الجَنَّةِ",
+  "fadl_source": "البخاري مع الفتح ١١/٢١٣ ومسلم ٤/٢٠٧٦",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:8": {
+  "fadl": "أَحَبُّ الكَلَامِ إِلَى اللَّهِ أَرْبَعٌ: سُبْحَانَ اللَّهِ، وَالحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، لَا يَضُرُّكَ بِأَيِّهِنَّ بَدَأْتَ",
+  "fadl_source": "رواه مسلم ٣/١٦٨٥",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:9": {
+  "fadl": "فَلَمَّا وَلَّى الأَعْرَابِيُّ قَالَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: لَقَدْ مَلَأَ يَدَيْهِ مِنَ الخَيْرِ",
+  "fadl_source": "رواه مسلم ٤/٢٠٧٢، وزاد أبو داود ١/٢٢٠",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:10": {
+  "fadl": "فَإِنَّ هَؤُلَاءِ تَجْمَعُ لَكَ دُنْيَاكَ وَآخِرَتَكَ",
+  "fadl_source": "رواه مسلم ٤/٢٠٧٣",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:11": {
+  "fadl": "إِنَّ أَفْضَلَ الدُّعَاءِ: الحَمْدُ لِلَّهِ، وَأَفْضَلَ الذِّكْرِ: لَا إِلَهَ إِلَّا اللَّهُ",
+  "fadl_source": "أخرجه الترمذي ٥/٤٦٢ وابن ماجه ٢/١٢٤٩ والحاكم ١/٥٠٣، وصححه ووافقه الذهبي، وانظر صحيح الجامع ١/٣٦٢",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "131:12": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "132:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "133:1": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "قال النبي ﷺ: إذا كان جنح الليل - أو أمسيتم - فكفوا صبيانكم",
+  "time_source": "hadith",
+  "context": null,
+  "time_ref": "صحيح البخاري مع الفتح (١٠/٨٨) ومسلم (٣/١٥٩٥)"
+ },
+ "27:3#2": {
+  "fadl": "ألم تر آيات أُنزلت الليلة لم يُر مثلهن قط: {قل أعوذ برب الفلق} و{قل أعوذ برب الناس}",
+  "fadl_source": "رواه مسلم (٨١٤) في باب فضل قراءة المعوذتين",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "27:3#3": {
+  "fadl": "ألم تر آيات أُنزلت الليلة لم يُر مثلهن قط: {قل أعوذ برب الفلق} و{قل أعوذ برب الناس}",
+  "fadl_source": "رواه مسلم (٨١٤) في باب فضل قراءة المعوذتين",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:3#2": {
+  "fadl": "ألم تر آيات أُنزلت الليلة لم يُر مثلهن قط: {قل أعوذ برب الفلق} و{قل أعوذ برب الناس}",
+  "fadl_source": "رواه مسلم (٨١٤) في باب فضل قراءة المعوذتين",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "28:3#3": {
+  "fadl": "ألم تر آيات أُنزلت الليلة لم يُر مثلهن قط: {قل أعوذ برب الفلق} و{قل أعوذ برب الناس}",
+  "fadl_source": "رواه مسلم (٨١٤) في باب فضل قراءة المعوذتين",
+  "time": null,
+  "time_source": "none",
+  "context": null
+ },
+ "25:5#2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد السلام من الصلاة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "25:5#3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "بعد السلام من الصلاة",
+  "time_source": "chapter",
+  "context": null
+ },
+ "29:1#2": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند النوم",
+  "time_source": "chapter",
+  "context": null
+ },
+ "29:1#3": {
+  "fadl": null,
+  "fadl_source": null,
+  "time": "عند النوم",
+  "time_source": "chapter",
+  "context": null
+ }
+}

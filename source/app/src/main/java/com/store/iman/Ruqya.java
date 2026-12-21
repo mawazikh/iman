@@ -1,0 +1,101 @@
+package com.store.iman;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * الرقية الشرعية: آيات وأذكار وصفة الرقية، منقولة حرفيًا من القرآن ومن كتب السنة
+ * المذكورة في كل نص، مع تخريج كل ذكر (res/raw/ruqya.json). مفيش أي شرح مضاف.
+ */
+public class Ruqya {
+
+    public static class Item {
+        public String title;      // عنوان أو اسم السورة
+        public String text;
+        public String reference;  // «سورة الفاتحة ١-٧» أو رقم الحديث
+        public String chapter;    // الكتاب/الباب عند أهل السنة
+        public String repeat;     // «مرة»، «٣ مرات»
+        public String usage;      // «عند المرض»
+    }
+
+    public static class Group {
+        public String id, label;
+        public final List<Item> items = new ArrayList<>();
+    }
+
+    private static List<Group> sGroups = null;
+    private static String sPolicy, sQuranSource, sHadithSource;
+
+    public static synchronized void load(Context context) {
+        if (sGroups != null || context == null) return;
+        try {
+            InputStream in = context.getResources().openRawResource(R.raw.ruqya);
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            int n;
+            while ((n = in.read(chunk)) > 0) buf.write(chunk, 0, n);
+            in.close();
+
+            JSONObject root = new JSONObject(new String(buf.toByteArray(), "UTF-8"));
+            sPolicy = root.optString("policy", "");
+            sQuranSource = root.optString("quranSource", "");
+            sHadithSource = root.optString("hadithSource", "");
+
+            List<Group> out = new ArrayList<>();
+            JSONArray groups = root.optJSONArray("groups");
+            if (groups != null) {
+                for (int i = 0; i < groups.length(); i++) {
+                    JSONObject g = groups.getJSONObject(i);
+                    Group grp = new Group();
+                    grp.id = g.optString("id", "");
+                    grp.label = g.optString("label", "");
+                    JSONArray items = g.optJSONArray("items");
+                    if (items != null) {
+                        for (int k = 0; k < items.length(); k++) {
+                            JSONObject o = items.getJSONObject(k);
+                            Item it = new Item();
+                            it.title = o.optString("title", o.optString("label", ""));
+                            it.text = o.optString("text", "");
+                            it.reference = o.optString("reference", o.optString("source", ""));
+                            it.chapter = o.optString("chapter", "");
+                            it.repeat = o.optString("repeat", "");
+                            it.usage = o.optString("usage", "");
+                            if (it.text.length() > 0) grp.items.add(it);
+                        }
+                    }
+                    if (!grp.items.isEmpty()) out.add(grp);
+                }
+            }
+            sGroups = out;
+        } catch (Throwable ignored) {
+            sGroups = new ArrayList<>();
+        }
+    }
+
+    public static List<Group> groups() {
+        return sGroups == null ? new ArrayList<Group>() : sGroups;
+    }
+
+    public static boolean isLoaded() {
+        return sGroups != null && !sGroups.isEmpty();
+    }
+
+    public static String policy() {
+        return sPolicy;
+    }
+
+    public static String quranSource() {
+        return sQuranSource;
+    }
+
+    public static String hadithSource() {
+        return sHadithSource;
+    }
+}

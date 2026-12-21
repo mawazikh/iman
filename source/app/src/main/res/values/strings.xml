@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إيمان</string>
+
+    <string name="label_location_card">الموقع</string>
+    <string name="label_gov">المحافظة</string>
+    <string name="label_city">المدينة</string>
+    <string name="btn_gps">تحديد موقعي تلقائيًا</string>
+
+    <string name="label_next_prayer">الصلاة القادمة</string>
+    <string name="title_prayer_times">مواقيت الصلاة</string>
+    <string name="method_note">طريقة الهيئة المصرية العامة للمساحة، الفجر ١٩.٥°، العشاء ١٧.٥°</string>
+
+    <string name="title_adhan">الأذان والإقامة</string>
+    <string name="chk_adhan">إشعار الأذان عند دخول الوقت</string>
+    <string name="label_adhan_sound">صوت الأذان</string>
+    <string name="chk_iqama">تنبيه الإقامة بعد الأذان</string>
+    <string name="label_iqama_after">بعد الأذان بـ</string>
+    <string name="chk_suhoor">تنبيه السحور</string>
+    <string name="label_suhoor_before">قبل الفجر بـ</string>
+    <string name="note_audio">النسخة الأولى بدون ملفات صوتية: يُستخدم صوت المنبه الافتراضي في الجهاز. لإضافة أذان، ضع الملف في res/raw بنفس المعرّف المذكور.</string>
+
+    <string name="title_qibla">اتجاه القبلة</string>
+    <string name="compass_hint">وجّه أعلى الجهاز ناحية الشمال، والسهم يبيّن اتجاه الكعبة.</string>
+
+    <string name="title_adhkar">الأذكار</string>
+    <string name="btn_morning">الصباح</string>
+    <string name="btn_evening">المساء</string>
+    <string name="btn_sleep">النوم</string>
+
+    <string name="note_v1">نسخة أولى، كل المواقيت تُحسب على الجهاز بدون إنترنت.</string>
+    <string name="unit_min">دقيقة</string>
+</resources>

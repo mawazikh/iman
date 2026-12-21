@@ -1,0 +1,137 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.store.iman'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.store.iman"
+        minSdk 23
+        targetSdk 33   // 33 مش 34: على 34 أندرويد بيرفض USE_FULL_SCREEN_INTENT افتراضيًا (شاشة الأذان)
+        versionCode 126
+        versionName "4.04-test"
+        // رابط جدول فروق التقويم الهجري الأونلاين. سيبها فاضية لحد ما يبقى فيه مستودع.
+        buildConfigField "String", "UPDATES_URL", '"https://raw.githubusercontent.com/mawazikh/iman/main/version.json"'
+        buildConfigField "String", "UPDATES_URL_OLD", '"https://raw.githubusercontent.com/mawazikh/ommati-data/main/version.json"'
+        buildConfigField "String", "HIJRI_OFFSETS_URL", '"https://raw.githubusercontent.com/mawazikh/ommati-data/main/hijri_offsets.json"'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        encoding 'UTF-8'
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        debug {
+            // البيلد اللي بيوصل للمستخدم لازم يبقى غير قابل للتصحيح
+            debuggable false
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+    buildFeatures { buildConfig true }
+    lint { abortOnError false }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                // Robolectric على JDK 17 محتاج ده عشان يقدر يقفل FileDescriptor في الاختبارات.
+                jvmArgs '--add-opens=java.base/java.io=ALL-UNNAMED'
+            }
+        }
+    }
+}
+
+dependencies {
+    // archive-patcher (جوجل، جافا خالص) لتطبيق التحديثات الفرقيّة — الـjar مبني من المصدر الرسمي.
+    implementation files('libs/archive-patcher-applier-1.0.jar')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+
+// الاختبارات بطيئة (ريندر شاشات)، فبنشغّلها على ٤ عمليات متوازية.
+tasks.withType(Test).configureEach {
+    // الساندبوكس ١ جيجا رام: ٤ JVMs في نفس الوقت كانوا بيقتلوا بعض بالـOOM
+    maxParallelForks = 1
+    // JVM جديد لكل كلاس: Robolectric بيسيب ثريدات مش daemon بعد أول sandbox،
+    // فإعادة استخدام نفس الـJVM بتخلي الوركر يستنى للأبد وميطلعش نتيجة.
+    forkEvery = 1
+    // رندر الخلفيات ٢٤٠٠ بكسل بياكل ذاكرة؛ الافتراضي بيفشل بـOutOfMemoryError.
+    maxHeapSize = "950m"
+}
+
+// ===== فهرس بحث الفقه: بيتبني وقت البيلد من ملفات الأبواب في assets/fiqh =====
+// الناتج: assets/fiqh/fiqh_search_index.txt.gz — سطر لكل موضوع: ch\tti\tالنص المطبّع (عنوان + نص)
+// التطبيع هنا لازم يطابق ArabicNormalize في الكود (تشكيل، همزات، ى/ي، ة/ه، تطويل).
+def fiqhIndexTask = tasks.register('fiqhSearchIndex') {
+    description = 'يبني فهرس بحث الفقه من ملفات الأبواب'
+    def assetsDir = file('src/main/assets/fiqh')
+    def outFile = file('src/main/assets/fiqh/fiqh_search_index.txt.gz')
+    inputs.dir(assetsDir)
+    outputs.file(outFile)
+
+    doLast {
+        def normalize = { String s ->
+            if (s == null) return ''
+            StringBuilder sb = new StringBuilder(s.length())
+            boolean lastSpace = true
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i)
+                if (c == (char) 0x0640) continue
+                if (c >= (char) 0x0610 && c <= (char) 0x061A) continue
+                if (c >= (char) 0x064B && c <= (char) 0x065F) continue
+                if (c == (char) 0x0670) continue
+                if (c >= (char) 0x06D6 && c <= (char) 0x06ED) continue
+                if (c == (char) 0x0623 || c == (char) 0x0625 || c == (char) 0x0622 || c == (char) 0x0671) c = (char) 0x0627
+                else if (c == (char) 0x0649) c = (char) 0x064A
+                else if (c == (char) 0x0629) c = (char) 0x0647
+                if (c < (char) 0x0600 || (c > (char) 0x06FF && !(c >= (char) 0x0660 && c <= (char) 0x0669) && !(c >= '0' && c <= '9'))) {
+                    if (!lastSpace) { sb.append(' '); lastSpace = true }
+                } else if (c == (char) 0x060C || c == (char) 0x061B || c == (char) 0x061F || c == (char) 0x066B || c == (char) 0x066C) {
+                    if (!lastSpace) { sb.append(' '); lastSpace = true }
+                } else {
+                    sb.append(c); lastSpace = false
+                }
+            }
+            return sb.toString().trim()
+        }
+
+        def readJson = { File f ->
+            def text
+            if (f.name.endsWith('.gz')) {
+                def inS = new java.util.zip.GZIPInputStream(new java.io.FileInputStream(f))
+                text = inS.getText('UTF-8'); inS.close()
+            } else {
+                text = f.getText('UTF-8')
+            }
+            return new groovy.json.JsonSlurper().parseText(text)
+        }
+
+        def chapters = []
+        for (int i = 0; i < 200; i++) {
+            def gz = new File(assetsDir, String.format('ch_%02d.json.gz', i))
+            def plain = new File(assetsDir, String.format('ch_%02d.json', i))
+            if (gz.exists()) chapters.add(gz)
+            else if (plain.exists()) chapters.add(plain)
+            else if (i > 0) break
+        }
+        def gzOut = new java.util.zip.GZIPOutputStream(new java.io.FileOutputStream(outFile))
+        def writer = new java.io.BufferedWriter(new java.io.OutputStreamWriter(gzOut, 'UTF-8'))
+        int topics = 0
+        chapters.eachWithIndex { f, ci ->
+            def o = readJson(f)
+            def arr = o.topics ?: []
+            arr.eachWithIndex { t, ti ->
+                def name = normalize(t.name ?: '')
+                def body = normalize(t.text ?: '')
+                def subs = (t.subs ?: []).collect { normalize(it.toString()) }.join(' ')
+                writer.write("${ci}\t${ti}\t${(t.name ?: '').toString().replace('\t', ' ')}\n".toString())
+                writer.write("${ci}\t${ti}\t${(name + ' ' + body + ' ' + subs).trim()}\n".toString())
+                topics++
+            }
+        }
+        writer.close()
+        logger.lifecycle("fiqhSearchIndex: ${chapters.size()} باب، ${topics} موضوع → ${outFile.name}")
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn fiqhIndexTask }

@@ -1,0 +1,1710 @@
+{
+ "schema": {
+  "book": "nawawi = الأربعون النووية، qudsi = الأحاديث القدسية الأربعون",
+  "num": "رقم الحديث داخل المجموعة",
+  "grade": "صحيح | حسن | ضعيف — حكم الصف كله",
+  "grader_kind": "sahihayn = الحكم من إخراج الصحيح نفسه وليس من محدّث معيّن | muhaddith = محدّث باسمه | edition = حكم طبعة مطبوعة (ليس محدّثًا)",
+  "grader_name": "اسم من أعطى الحكم، أو null عندما grader_kind = sahihayn",
+  "grader_note": "توضيح متى لزم، وإلا null",
+  "source_book / source_ref / source_url": "الكتاب والرقم واللينك الذي شاهدته للحكم المذكور",
+  "also_in[]": "مصادر أخرى مؤيدة لنفس الحكم (كتاب، رقم، لينك، ملاحظة)",
+  "dissent[]": "كل من خالف الحكم: scholar / grade / source_book / source_ref / source_url / note",
+  "dissent_note": "توضيح إن لم يوجد خلاف موثّق"
+ },
+ "counts": {
+  "صحيح": 69,
+  "حسن": 10,
+  "ضعيف": 3,
+  "بلا حكم": 0,
+  "صفوف فيها خلاف مسجّل": 13
+ },
+ "rows": [
+  {
+   "book": "nawawi",
+   "num": 1,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "1",
+   "source_url": "https://sunnah.com/bukhari:1",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "1907",
+     "url": "https://sunnah.com/muslim:1907",
+     "note": "الرقم من تخريج النووي في صفحة الأربعين؛ البخاري متحقَّق بالنص"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 2,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "8",
+   "source_url": "https://sunnah.com/muslim:8",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 3,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "8",
+   "source_url": "https://sunnah.com/bukhari:8",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "16",
+     "url": "https://sunnah.com/muslim:16",
+     "note": "من تخريج النووي؛ لم أطابق نص مسلم ١٦"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 4,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2643",
+   "source_url": "https://sunnah.com/muslim:2643",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 5,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "2697",
+   "source_url": "https://sunnah.com/bukhari:2697",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "1718",
+     "url": "https://sunnah.com/muslim:1718",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 6,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1599",
+   "source_url": "https://sunnah.com/muslim:1599",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 7,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "55",
+   "source_url": "https://sunnah.com/muslim:55",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 8,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "25",
+   "source_url": "https://sunnah.com/bukhari:25",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "22",
+     "url": "https://sunnah.com/muslim:22",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 9,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "7288",
+   "source_url": "https://sunnah.com/bukhari:7288",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 10,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1015",
+   "source_url": "https://sunnah.com/muslim:1015",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 11,
+   "grade": "صحيح",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "Grade: Sahih (Darussalam)",
+   "source_book": "سنن الترمذي",
+   "source_ref": "2518",
+   "source_url": "https://sunnah.com/tirmidhi:2518",
+   "also_in": [
+    {
+     "book": "صحيح الجامع",
+     "ref": "3378",
+     "url": "https://dorar.net/dorar_api.json?skey=%D8%B9%D9%84%D9%8A%D9%87%20%D9%88%20%D8%B3%D9%84%D9%85%20%D8%AF%D8%B9%20%D9%85%D8%A7%20%D9%8A%D8%B1%D9%8A%D8%A8%D9%83%20%D8%A7%D9%84%D9%8A",
+     "note": "الألباني: صحيح"
+    },
+    {
+     "book": "الجامع الصغير",
+     "ref": "4197",
+     "url": "https://dorar.net/dorar_api.json?skey=%D8%B9%D9%84%D9%8A%D9%87%20%D9%88%20%D8%B3%D9%84%D9%85%20%D8%AF%D8%B9%20%D9%85%D8%A7%20%D9%8A%D8%B1%D9%8A%D8%A8%D9%83%20%D8%A7%D9%84%D9%8A",
+     "note": "السيوطي: صحيح"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "الذهبي",
+     "grade": "غريب، تفرد به العلاء وهو مجهول",
+     "source_book": "سير أعلام النبلاء",
+     "source_ref": "16/242",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D8%B9%D9%84%D9%8A%D9%87%20%D9%88%20%D8%B3%D9%84%D9%85%20%D8%AF%D8%B9%20%D9%85%D8%A7%20%D9%8A%D8%B1%D9%8A%D8%A8%D9%83%20%D8%A7%D9%84%D9%8A",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 12,
+   "grade": "حسن",
+   "grader_kind": "muhaddith",
+   "grader_name": "النووي",
+   "grader_note": "نص النووي في الصفحة: «حديث حسن، رواه الترمذي»",
+   "source_book": "الأربعون النووية",
+   "source_ref": "12",
+   "source_url": "https://sunnah.com/nawawi40:12",
+   "also_in": [],
+   "dissent": [
+    {
+     "scholar": "طبعة دار السلام",
+     "grade": "ضعيف",
+     "source_book": "سنن الترمذي",
+     "source_ref": "2318",
+     "source_url": "https://sunnah.com/tirmidhi:2318",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 13,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "13",
+   "source_url": "https://sunnah.com/bukhari:13",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "45",
+     "url": "https://sunnah.com/muslim:45",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 14,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1676",
+   "source_url": "https://sunnah.com/muslim:1676",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 15,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6019",
+   "source_url": "https://sunnah.com/bukhari:6019",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "47",
+     "url": "https://sunnah.com/muslim:47",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 16,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6116",
+   "source_url": "https://sunnah.com/bukhari:6116",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 17,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1955",
+   "source_url": "https://sunnah.com/muslim:1955",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 18,
+   "grade": "حسن",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "Grade: Hasan (Darussalam)",
+   "source_book": "سنن الترمذي",
+   "source_ref": "1987",
+   "source_url": "https://sunnah.com/tirmidhi:1987",
+   "also_in": [
+    {
+     "book": "هداية الرواة",
+     "ref": "5012",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D8%AA%D8%A8%D8%B9%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A6%D9%87%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%87%20%D8%AA%D9%85%D8%AD%D9%87%D8%A7%20%D9%88%D8%AE%D8%A7%D9%84%D9%82%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D8%A8%D8%AE%D9%84%D9%82",
+     "note": "الألباني: حسن"
+    },
+    {
+     "book": "تخريج المسند",
+     "ref": "21354",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D8%AA%D8%A8%D8%B9%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A6%D9%87%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%87%20%D8%AA%D9%85%D8%AD%D9%87%D8%A7%20%D9%88%D8%AE%D8%A7%D9%84%D9%82%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D8%A8%D8%AE%D9%84%D9%82",
+     "note": "شعيب الأرناؤوط: حسن لغيره"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "الصنعاني",
+     "grade": "إسناده ضعيف",
+     "source_book": "التنوير شرح الجامع الصغير",
+     "source_ref": "1/315",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D8%AA%D8%A8%D8%B9%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A6%D9%87%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%87%20%D8%AA%D9%85%D8%AD%D9%87%D8%A7%20%D9%88%D8%AE%D8%A7%D9%84%D9%82%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D8%A8%D8%AE%D9%84%D9%82",
+     "note": null
+    },
+    {
+     "scholar": "ابن حجر العسقلاني",
+     "grade": "مضطرب",
+     "source_book": "هداية الرواة",
+     "source_ref": "4/464",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D8%AA%D8%A8%D8%B9%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A6%D9%87%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%87%20%D8%AA%D9%85%D8%AD%D9%87%D8%A7%20%D9%88%D8%AE%D8%A7%D9%84%D9%82%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D8%A8%D8%AE%D9%84%D9%82",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 19,
+   "grade": "صحيح",
+   "grader_kind": "muhaddith",
+   "grader_name": "الترمذي",
+   "grader_note": "نص الصفحة: «رواه الترمذي [رقم: ٢٥١٦] وقال: حديث حسن صحيح»",
+   "source_book": "سنن الترمذي",
+   "source_ref": "2516",
+   "source_url": "https://sunnah.com/nawawi40:19",
+   "also_in": [
+    {
+     "book": "صحيح الترمذي",
+     "ref": "2516",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D8%B9%D9%84%D9%85%20%D8%A7%D9%86%20%D8%A7%D9%84%D8%A7%D9%85%D9%87%20%D9%84%D9%88%20%D8%A7%D8%AC%D8%AA%D9%85%D8%B9%D8%AA%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%86",
+     "note": "الألباني: صحيح"
+    },
+    {
+     "book": "صحيح الجامع",
+     "ref": "7957",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D8%B9%D9%84%D9%85%20%D8%A7%D9%86%20%D8%A7%D9%84%D8%A7%D9%85%D9%87%20%D9%84%D9%88%20%D8%A7%D8%AC%D8%AA%D9%85%D8%B9%D8%AA%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%86",
+     "note": "الألباني: صحيح"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "طبعة دار السلام",
+     "grade": "حسن",
+     "source_book": "سنن الترمذي",
+     "source_ref": "2516",
+     "source_url": "https://sunnah.com/tirmidhi:2516",
+     "note": null
+    },
+    {
+     "scholar": "ابن رجب",
+     "grade": "أخرجه أحمد بإسنادين منقطعين",
+     "source_book": "جامع العلوم والحكم",
+     "source_ref": "1/459",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D8%B9%D9%84%D9%85%20%D8%A7%D9%86%20%D8%A7%D9%84%D8%A7%D9%85%D9%87%20%D9%84%D9%88%20%D8%A7%D8%AC%D8%AA%D9%85%D8%B9%D8%AA%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%86",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 20,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6120",
+   "source_url": "https://sunnah.com/bukhari:6120",
+   "also_in": [
+    {
+     "book": "سنن أبي داود",
+     "ref": "4797",
+     "url": "https://sunnah.com/abudawud:4797",
+     "note": "Grade: Sahih (Al-Albani)"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 21,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "38",
+   "source_url": "https://sunnah.com/muslim:38",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 22,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "15a",
+   "source_url": "https://sunnah.com/muslim:15a",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 23,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "223",
+   "source_url": "https://sunnah.com/muslim:223",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 24,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2577",
+   "source_url": "https://sunnah.com/muslim:2577",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 25,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1006",
+   "source_url": "https://sunnah.com/muslim:1006",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 26,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1009",
+   "source_url": "https://sunnah.com/muslim:1009",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 27,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2553",
+   "source_url": "https://sunnah.com/muslim:2553",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 28,
+   "grade": "صحيح",
+   "grader_kind": "muhaddith",
+   "grader_name": "الألباني",
+   "grader_note": "Grade: Sahih (Al-Albani)",
+   "source_book": "سنن أبي داود",
+   "source_ref": "4607",
+   "source_url": "https://sunnah.com/abudawud:4607",
+   "also_in": [
+    {
+     "book": "إرواء الغليل",
+     "ref": "2455",
+     "url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D9%84%D8%B3%D9%85%D8%B9%20%D9%88%D8%A7%D9%84%D8%B7%D8%A7%D8%B9%D9%87%20%D9%88%D8%A7%D9%86%20%D8%AA%D8%A7%D9%85%D8%B1%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%B9%D8%A8%D8%AF",
+     "note": "الألباني: صحيح"
+    },
+    {
+     "book": "سنن الترمذي",
+     "ref": "2676",
+     "url": "https://sunnah.com/tirmidhi:2676",
+     "note": "Grade: Sahih (Darussalam)"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 29,
+   "grade": "حسن",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "Grade: Hasan (Darussalam)",
+   "source_book": "سنن ابن ماجه",
+   "source_ref": "3973",
+   "source_url": "https://sunnah.com/ibnmajah:3973",
+   "also_in": [
+    {
+     "book": "هداية الرواة",
+     "ref": "28",
+     "url": "https://dorar.net/dorar_api.json?skey=17%20%D8%AB%D9%85%20%D9%82%D8%A7%D9%84%20%D8%A7%D9%84%D8%A7%20%D8%A7%D8%AE%D8%A8%D8%B1%D9%83%20%D8%A8%D8%B1%D8%A7%D8%B3%20%D8%A7%D9%84%D8%A7%D9%85%D8%B1",
+     "note": "الألباني: حسن"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "شعيب الأرناؤوط",
+     "grade": "صحيح بطرقه وشواهده",
+     "source_book": "تخريج المسند",
+     "source_ref": "22016",
+     "source_url": "https://dorar.net/dorar_api.json?skey=17%20%D8%AB%D9%85%20%D9%82%D8%A7%D9%84%20%D8%A7%D9%84%D8%A7%20%D8%A7%D8%AE%D8%A8%D8%B1%D9%83%20%D8%A8%D8%B1%D8%A7%D8%B3%20%D8%A7%D9%84%D8%A7%D9%85%D8%B1",
+     "note": null
+    },
+    {
+     "scholar": "ابن رجب",
+     "grade": "طرق كلها ضعيفة",
+     "source_book": "جامع العلوم والحكم",
+     "source_ref": "2/135",
+     "source_url": "https://dorar.net/dorar_api.json?skey=17%20%D8%AB%D9%85%20%D9%82%D8%A7%D9%84%20%D8%A7%D9%84%D8%A7%20%D8%A7%D8%AE%D8%A8%D8%B1%D9%83%20%D8%A8%D8%B1%D8%A7%D8%B3%20%D8%A7%D9%84%D8%A7%D9%85%D8%B1",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 30,
+   "grade": "حسن",
+   "grader_kind": "muhaddith",
+   "grader_name": "النووي",
+   "grader_note": "نص النووي في الصفحة: «حديث حسن. رواه الدارقطني وغيره»",
+   "source_book": "رياض الصالحين",
+   "source_ref": "1832",
+   "source_url": "https://sunnah.com/riyadussalihin:1832",
+   "also_in": [
+    {
+     "book": "تخريج العواصم والقواصم",
+     "ref": "1/453",
+     "url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%D9%85%D8%A7%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+     "note": "شعيب الأرناؤوط: حسن بشواهده"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "الألباني",
+     "grade": "منقطع",
+     "source_book": "التعليقات الرضية",
+     "source_ref": "24/3",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%D9%85%D8%A7%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 31,
+   "grade": "حسن",
+   "grader_kind": "muhaddith",
+   "grader_name": "النووي",
+   "grader_note": "لا توجد صفحة على sunnah.com تحمل هذا الحكم؛ نص النووي مأخوذ من الموسوعة الحديثية (الدرر) وهو في also_in",
+   "source_book": "رياض الصالحين",
+   "source_ref": "216",
+   "source_url": "",
+   "also_in": [
+    {
+     "book": "رياض الصالحين",
+     "ref": "216",
+     "url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%D9%85%D8%A7%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+     "note": "النووي: حسن"
+    },
+    {
+     "book": "بلوغ المرام",
+     "ref": "438",
+     "url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%D9%85%D8%A7%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+     "note": "ابن حجر: إسناده حسن"
+    },
+    {
+     "book": "السلسلة الصحيحة",
+     "ref": "944",
+     "url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%D9%85%D8%A7%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+     "note": "الألباني: صحيح أو على الأقل حسن بالشاهد المرسل"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "ابن عثيمين",
+     "grade": "إسناده ضعيف",
+     "source_book": "مجموع فتاوى ابن عثيمين",
+     "source_ref": "18/477",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%D9%85%D8%A7%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+     "note": null
+    },
+    {
+     "scholar": "أبو حاتم الرازي",
+     "grade": "حديث باطل",
+     "source_book": "علل ابن أبي حاتم",
+     "source_ref": "1815",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%D8%A7%D8%B2%D9%87%D8%AF%20%D9%81%D9%8A%D9%85%D8%A7%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D9%8A%D8%AD%D8%A8%D9%83%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3",
+     "note": null
+    },
+    {
+     "scholar": "طبعة دار السلام",
+     "grade": "ضعيف",
+     "source_book": "سنن ابن ماجه",
+     "source_ref": "4102",
+     "source_url": "https://sunnah.com/ibnmajah:4102",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 32,
+   "grade": "حسن",
+   "grader_kind": "muhaddith",
+   "grader_name": "النووي",
+   "grader_note": "نص النووي: «حديث حسن، رواه ابن ماجه [٢٣٤١]»",
+   "source_book": "الأربعون النووية",
+   "source_ref": "32",
+   "source_url": "https://sunnah.com/nawawi40:32",
+   "also_in": [],
+   "dissent": [
+    {
+     "scholar": "طبعة دار السلام",
+     "grade": "ضعيف",
+     "source_book": "سنن ابن ماجه",
+     "source_ref": "2341",
+     "source_url": "https://sunnah.com/ibnmajah:2341",
+     "note": null
+    },
+    {
+     "scholar": "ابن حزم",
+     "grade": "لا يصح",
+     "source_book": "المحلى",
+     "source_ref": "8/241",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%84%D8%A7%20%D9%8A%D8%A4%D9%85%D9%86%20%D8%A3%D8%AD%D8%AF%D9%83%D9%85%20%D8%AD%D8%AA%D9%89%20%D9%8A%D9%83%D9%88%D9%86%20%D9%87%D9%88%D8%A7%D9%87%20%D8%AA%D8%A8%D8%B9%D8%A7%20%D9%84%D9%85%D8%A7%20%D8%AC%D8%A6%D8%AA%20%D8%A8%D9%87",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 33,
+   "grade": "صحيح",
+   "grader_kind": "muhaddith",
+   "grader_name": "ابن حجر العسقلاني",
+   "grader_note": "إسناده صحيح (ترقيم sunnah.com: ١٤٢٣)",
+   "source_book": "بلوغ المرام",
+   "source_ref": "421",
+   "source_url": "https://sunnah.com/bulugh:1423",
+   "also_in": [
+    {
+     "book": "إرواء الغليل",
+     "ref": "2685",
+     "url": "https://sunnah.com/search?q=%22%D8%A7%D9%84%D8%A8%D9%8A%D9%86%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%85%D8%AF%D8%B9%D9%8A%20%D9%88%D8%A7%D9%84%D9%8A%D9%85%D9%8A%D9%86%20%D8%B9%D9%84%D9%89%20%D9%85%D9%86%20%D8%A3%D9%86%D9%83%D8%B1%22",
+     "note": "الألباني: صحيح"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 34,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "49",
+   "source_url": "https://sunnah.com/muslim:49",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 35,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2564",
+   "source_url": "https://sunnah.com/muslim:2564",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 36,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2699",
+   "source_url": "https://sunnah.com/muslim:2699",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 37,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6491",
+   "source_url": "https://sunnah.com/bukhari:6491",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "131",
+     "url": "https://sunnah.com/muslim:131",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 38,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6502",
+   "source_url": "https://sunnah.com/bukhari:6502",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 39,
+   "grade": "حسن",
+   "grader_kind": "muhaddith",
+   "grader_name": "النووي",
+   "grader_note": "نص النووي في الصفحة: «حديث حسن، رواه ابن ماجه [رقم: ٢٠٤٥]»",
+   "source_book": "الأربعون النووية",
+   "source_ref": "39",
+   "source_url": "https://sunnah.com/nawawi40:39",
+   "also_in": [
+    {
+     "book": "المجموع",
+     "ref": "2/267",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%84%D9%8A%20%D8%B9%D9%86%20%D8%A7%D9%85%D8%AA%D9%8A%20%D8%A7%D9%84%D8%AE%D8%B7%D8%A7%20%D9%88%D8%A7%D9%84%D9%86%D8%B3%D9%8A%D8%A7%D9%86%20%D9%88%D9%85%D8%A7%20%D8%A7%D8%B3%D8%AA%D9%83%D8%B1%D9%87%D9%88%D8%A7",
+     "note": "النووي: حسن"
+    },
+    {
+     "book": "الفتاوى",
+     "ref": "194",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%84%D9%8A%20%D8%B9%D9%86%20%D8%A7%D9%85%D8%AA%D9%8A%20%D8%A7%D9%84%D8%AE%D8%B7%D8%A7%20%D9%88%D8%A7%D9%84%D9%86%D8%B3%D9%8A%D8%A7%D9%86%20%D9%88%D9%85%D8%A7%20%D8%A7%D8%B3%D8%AA%D9%83%D8%B1%D9%87%D9%88%D8%A7",
+     "note": "النووي: حديث حسن حجة"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "أبو حاتم الرازي",
+     "grade": "لا يثبت",
+     "source_book": "أصول الفقه لابن مفلح",
+     "source_ref": "2/829",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%84%D9%8A%20%D8%B9%D9%86%20%D8%A7%D9%85%D8%AA%D9%8A%20%D8%A7%D9%84%D8%AE%D8%B7%D8%A7%20%D9%88%D8%A7%D9%84%D9%86%D8%B3%D9%8A%D8%A7%D9%86%20%D9%88%D9%85%D8%A7%20%D8%A7%D8%B3%D8%AA%D9%83%D8%B1%D9%87%D9%88%D8%A7",
+     "note": null
+    },
+    {
+     "scholar": "الإمام أحمد",
+     "grade": "منكر",
+     "source_book": "أصول الفقه لابن مفلح",
+     "source_ref": "2/829",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%84%D9%8A%20%D8%B9%D9%86%20%D8%A7%D9%85%D8%AA%D9%8A%20%D8%A7%D9%84%D8%AE%D8%B7%D8%A7%20%D9%88%D8%A7%D9%84%D9%86%D8%B3%D9%8A%D8%A7%D9%86%20%D9%88%D9%85%D8%A7%20%D8%A7%D8%B3%D8%AA%D9%83%D8%B1%D9%87%D9%88%D8%A7",
+     "note": null
+    },
+    {
+     "scholar": "طبعة دار السلام",
+     "grade": "صحيح",
+     "source_book": "سنن ابن ماجه",
+     "source_ref": "2045",
+     "source_url": "https://sunnah.com/ibnmajah:2045",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 40,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6416",
+   "source_url": "https://sunnah.com/bukhari:6416",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 41,
+   "grade": "ضعيف",
+   "grader_kind": "muhaddith",
+   "grader_name": "الألباني",
+   "grader_note": "جدول الحكم على الصفحة: سنده ضعيف (الألباني)",
+   "source_book": "المشكاة",
+   "source_ref": "167",
+   "source_url": "https://sunnah.com/mishkat:167",
+   "also_in": [
+    {
+     "book": "هداية الرواة",
+     "ref": "166",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%84%D8%A7%20%D9%8A%D8%A4%D9%85%D9%86%20%D8%A3%D8%AD%D8%AF%D9%83%D9%85%20%D8%AD%D8%AA%D9%89%20%D9%8A%D9%83%D9%88%D9%86%20%D9%87%D9%88%D8%A7%D9%87%20%D8%AA%D8%A8%D8%B9%D8%A7%20%D9%84%D9%85%D8%A7%20%D8%AC%D8%A6%D8%AA%20%D8%A8%D9%87",
+     "note": "الألباني: إسناده ضعيف"
+    },
+    {
+     "book": "تخريج كتاب السنة",
+     "ref": "15",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%84%D8%A7%20%D9%8A%D8%A4%D9%85%D9%86%20%D8%A3%D8%AD%D8%AF%D9%83%D9%85%20%D8%AD%D8%AA%D9%89%20%D9%8A%D9%83%D9%88%D9%86%20%D9%87%D9%88%D8%A7%D9%87%20%D8%AA%D8%A8%D8%B9%D8%A7%20%D9%84%D9%85%D8%A7%20%D8%AC%D8%A6%D8%AA%20%D8%A8%D9%87",
+     "note": "الألباني: إسناده ضعيف"
+    },
+    {
+     "book": "المشكاة",
+     "ref": "167",
+     "url": "https://sunnah.com/mishkat:167",
+     "note": "زبير علي زاي: إسناده ضعيف"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "النووي",
+     "grade": "حسن صحيح",
+     "source_book": "الأربعون النووية",
+     "source_ref": "41",
+     "source_url": "https://sunnah.com/nawawi40:41",
+     "note": null
+    },
+    {
+     "scholar": "الذهبي",
+     "grade": "إسناده صحيح",
+     "source_book": "الكبائر",
+     "source_ref": "468",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%84%D8%A7%20%D9%8A%D8%A4%D9%85%D9%86%20%D8%A3%D8%AD%D8%AF%D9%83%D9%85%20%D8%AD%D8%AA%D9%89%20%D9%8A%D9%83%D9%88%D9%86%20%D9%87%D9%88%D8%A7%D9%87%20%D8%AA%D8%A8%D8%B9%D8%A7%20%D9%84%D9%85%D8%A7%20%D8%AC%D8%A6%D8%AA%20%D8%A8%D9%87",
+     "note": null
+    },
+    {
+     "scholar": "ابن حجر العسقلاني",
+     "grade": "رجاله ثقات",
+     "source_book": "فتح الباري",
+     "source_ref": "13/302",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%84%D8%A7%20%D9%8A%D8%A4%D9%85%D9%86%20%D8%A3%D8%AD%D8%AF%D9%83%D9%85%20%D8%AD%D8%AA%D9%89%20%D9%8A%D9%83%D9%88%D9%86%20%D9%87%D9%88%D8%A7%D9%87%20%D8%AA%D8%A8%D8%B9%D8%A7%20%D9%84%D9%85%D8%A7%20%D8%AC%D8%A6%D8%AA%20%D8%A8%D9%87",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "nawawi",
+   "num": 42,
+   "grade": "حسن",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "حكم مطبوع في طبعة دار السلام، ليس حكم محدّث بعينه",
+   "source_book": "سنن الترمذي",
+   "source_ref": "3540",
+   "source_url": "https://sunnah.com/tirmidhi:3540",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": "لم أجد حكمًا مخالفًا موثّقًا"
+  },
+  {
+   "book": "qudsi",
+   "num": 1,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2751",
+   "source_url": "https://sunnah.com/muslim:2751",
+   "also_in": [
+    {
+     "book": "صحيح البخاري",
+     "ref": "3194",
+     "url": "https://sunnah.com/bukhari:3194",
+     "note": "لفظ البخاري مختلف؛ لم أطابق المتن"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 2,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "4974",
+   "source_url": "https://sunnah.com/bukhari:4974",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 3,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "846",
+   "source_url": "https://sunnah.com/bukhari:846",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 4,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6181",
+   "source_url": "https://sunnah.com/bukhari:6181",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 5,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2985",
+   "source_url": "https://sunnah.com/muslim:2985",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 6,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1905",
+   "source_url": "https://sunnah.com/muslim:1905",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 7,
+   "grade": "صحيح",
+   "grader_kind": "muhaddith",
+   "grader_name": "الألباني",
+   "grader_note": "Grade: Sahih (Al-Albani)",
+   "source_book": "صحيح أبي داود",
+   "source_ref": "1203",
+   "source_url": "https://sunnah.com/abudawud:1203",
+   "also_in": [
+    {
+     "book": "تخريج سنن أبي داود",
+     "ref": "1203",
+     "url": "https://sunnah.com/search?q=%22%D9%8A%D8%B9%D8%AC%D8%A8%20%D8%B1%D8%A8%D9%83%20%D9%85%D9%86%20%D8%B1%D8%A7%D8%B9%D9%8A%20%D8%BA%D9%86%D9%85%20%D9%81%D9%8A%20%D8%B1%D8%A3%D8%B3%20%D8%B4%D8%B8%D9%8A%D8%A9%22",
+     "note": "شعيب الأرناؤوط: إسناده صحيح"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 8,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "395",
+   "source_url": "https://sunnah.com/muslim:395",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 9,
+   "grade": "صحيح",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "Grade: Sahih (Darussalam)",
+   "source_book": "سنن الترمذي",
+   "source_ref": "413",
+   "source_url": "https://sunnah.com/tirmidhi:413",
+   "also_in": [
+    {
+     "book": "صحيح الجامع",
+     "ref": "2020",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%81%D9%82%D8%AF%20%D8%AE%D8%A7%D8%A8%20%D9%88%D8%AE%D8%B3%D8%B1%20%D9%81%D8%A7%D9%86%20%D8%A7%D9%86%D8%AA%D9%82%D8%B5%20%D9%85%D9%86%20%D9%81%D8%B1%D9%8A%D8%B6%D8%AA%D9%87",
+     "note": "الألباني: صحيح"
+    },
+    {
+     "book": "تخريج رياض الصالحين",
+     "ref": "1081",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%81%D9%82%D8%AF%20%D8%AE%D8%A7%D8%A8%20%D9%88%D8%AE%D8%B3%D8%B1%20%D9%81%D8%A7%D9%86%20%D8%A7%D9%86%D8%AA%D9%82%D8%B5%20%D9%85%D9%86%20%D9%81%D8%B1%D9%8A%D8%B6%D8%AA%D9%87",
+     "note": "شعيب الأرناؤوط: صحيح"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "المباركفوري",
+     "grade": "فيه حريث بن قبيصة، قال البخاري في حديثه نظر",
+     "source_book": "تحفة الأحوذي",
+     "source_ref": "2/252",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%81%D9%82%D8%AF%20%D8%AE%D8%A7%D8%A8%20%D9%88%D8%AE%D8%B3%D8%B1%20%D9%81%D8%A7%D9%86%20%D8%A7%D9%86%D8%AA%D9%82%D8%B5%20%D9%85%D9%86%20%D9%81%D8%B1%D9%8A%D8%B6%D8%AA%D9%87",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 10,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "7492",
+   "source_url": "https://sunnah.com/bukhari:7492",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 11,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "5352",
+   "source_url": "https://sunnah.com/bukhari:5352",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 12,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1561",
+   "source_url": "https://sunnah.com/muslim:1561",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 13,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "1413",
+   "source_url": "https://sunnah.com/bukhari:1413",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 14,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2689",
+   "source_url": "https://sunnah.com/muslim:2689",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 15,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "7405",
+   "source_url": "https://sunnah.com/bukhari:7405",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "2675",
+     "url": "https://sunnah.com/muslim:2675",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 16,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6491",
+   "source_url": "https://sunnah.com/bukhari:6491",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "131",
+     "url": "https://sunnah.com/muslim:131",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 17,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2577",
+   "source_url": "https://sunnah.com/muslim:2577",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 18,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2569",
+   "source_url": "https://sunnah.com/muslim:2569",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 19,
+   "grade": "صحيح",
+   "grader_kind": "muhaddith",
+   "grader_name": "الألباني",
+   "grader_note": "Grade: Sahih (Al-Albani)",
+   "source_book": "سنن أبي داود",
+   "source_ref": "4090",
+   "source_url": "https://sunnah.com/abudawud:4090",
+   "also_in": [
+    {
+     "book": "تخريج سنن أبي داود",
+     "ref": "4090",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D9%84%D8%B9%D8%B8%D9%85%D9%87%20%D8%A7%D8%B2%D8%A7%D8%B1%D9%8A%20%D9%81%D9%85%D9%86%20%D9%86%D8%A7%D8%B2%D8%B9%D9%86%D9%8A%20%D9%88%D8%A7%D8%AD%D8%AF%D8%A7%20%D9%85%D9%86%D9%87%D9%85%D8%A7%20%D9%82%D8%B0%D9%81%D8%AA%D9%87",
+     "note": "شعيب الأرناؤوط: صحيح"
+    },
+    {
+     "book": "صحيح ابن حبان",
+     "ref": "5671",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D9%84%D8%B9%D8%B8%D9%85%D9%87%20%D8%A7%D8%B2%D8%A7%D8%B1%D9%8A%20%D9%81%D9%85%D9%86%20%D9%86%D8%A7%D8%B2%D8%B9%D9%86%D9%8A%20%D9%88%D8%A7%D8%AD%D8%AF%D8%A7%20%D9%85%D9%86%D9%87%D9%85%D8%A7%20%D9%82%D8%B0%D9%81%D8%AA%D9%87",
+     "note": "أخرجه في صحيحه"
+    },
+    {
+     "book": "صحيح الجامع",
+     "ref": "4311",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%88%D8%A7%D9%84%D8%B9%D8%B8%D9%85%D9%87%20%D8%A7%D8%B2%D8%A7%D8%B1%D9%8A%20%D9%81%D9%85%D9%86%20%D9%86%D8%A7%D8%B2%D8%B9%D9%86%D9%8A%20%D9%88%D8%A7%D8%AD%D8%AF%D8%A7%20%D9%85%D9%86%D9%87%D9%85%D8%A7%20%D9%82%D8%B0%D9%81%D8%AA%D9%87",
+     "note": "الألباني: صحيح"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 20,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2565a",
+   "source_url": "https://sunnah.com/muslim:2565a",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 21,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "2270",
+   "source_url": "https://sunnah.com/bukhari:2270",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 22,
+   "grade": "ضعيف",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "Grade: Da'if (Darussalam)",
+   "source_book": "سنن ابن ماجه",
+   "source_ref": "4008",
+   "source_url": "https://sunnah.com/ibnmajah:4008",
+   "also_in": [
+    {
+     "book": "ضعيف ابن ماجه",
+     "ref": "800",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%85%D9%82%D8%A7%D9%84%20%D8%AB%D9%85%20%D9%84%D8%A7%20%D9%8A%D9%82%D9%88%D9%84%20%D9%81%D9%8A%D9%87%20%D9%81%D9%8A%D9%82%D9%88%D9%84%20%D8%A7%D9%84%D9%84%D9%87",
+     "note": "الألباني: ضعيف"
+    },
+    {
+     "book": "تخريج المسند",
+     "ref": "11868",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%85%D9%82%D8%A7%D9%84%20%D8%AB%D9%85%20%D9%84%D8%A7%20%D9%8A%D9%82%D9%88%D9%84%20%D9%81%D9%8A%D9%87%20%D9%81%D9%8A%D9%82%D9%88%D9%84%20%D8%A7%D9%84%D9%84%D9%87",
+     "note": "شعيب الأرناؤوط: إسناده ضعيف"
+    },
+    {
+     "book": "مجموع تفسير ابن باز",
+     "ref": "7/429",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%85%D9%82%D8%A7%D9%84%20%D8%AB%D9%85%20%D9%84%D8%A7%20%D9%8A%D9%82%D9%88%D9%84%20%D9%81%D9%8A%D9%87%20%D9%81%D9%8A%D9%82%D9%88%D9%84%20%D8%A7%D9%84%D9%84%D9%87",
+     "note": "ابن باز: إسناده ضعيف"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "أحمد شاكر",
+     "grade": "إسناده صحيح",
+     "source_book": "عمدة التفسير",
+     "source_ref": "1/701",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%85%D9%82%D8%A7%D9%84%20%D8%AB%D9%85%20%D9%84%D8%A7%20%D9%8A%D9%82%D9%88%D9%84%20%D9%81%D9%8A%D9%87%20%D9%81%D9%8A%D9%82%D9%88%D9%84%20%D8%A7%D9%84%D9%84%D9%87",
+     "note": null
+    },
+    {
+     "scholar": "البوصيري",
+     "grade": "سنده صحيح",
+     "source_book": "إتحاف الخيرة المهرة",
+     "source_ref": "8/26",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%85%D9%82%D8%A7%D9%84%20%D8%AB%D9%85%20%D9%84%D8%A7%20%D9%8A%D9%82%D9%88%D9%84%20%D9%81%D9%8A%D9%87%20%D9%81%D9%8A%D9%82%D9%88%D9%84%20%D8%A7%D9%84%D9%84%D9%87",
+     "note": null
+    },
+    {
+     "scholar": "الشوكاني",
+     "grade": "رجاله ثقات",
+     "source_book": "الفتح الرباني",
+     "source_ref": "11/5448",
+     "source_url": "https://dorar.net/dorar_api.json?skey=%D9%85%D9%82%D8%A7%D9%84%20%D8%AB%D9%85%20%D9%84%D8%A7%20%D9%8A%D9%82%D9%88%D9%84%20%D9%81%D9%8A%D9%87%20%D9%81%D9%8A%D9%82%D9%88%D9%84%20%D8%A7%D9%84%D9%84%D9%87",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 23,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2566",
+   "source_url": "https://sunnah.com/muslim:2566",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 24,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2637",
+   "source_url": "https://sunnah.com/muslim:2637",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 25,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6502",
+   "source_url": "https://sunnah.com/bukhari:6502",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 26,
+   "grade": "ضعيف",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "Grade: Da'if (Darussalam)",
+   "source_book": "سنن الترمذي",
+   "source_ref": "2347",
+   "source_url": "https://sunnah.com/tirmidhi:2347",
+   "also_in": [
+    {
+     "book": "ضعيف الترمذي",
+     "ref": "2347",
+     "url": "https://sunnah.com/search?q=%22%D8%A3%D8%BA%D8%A8%D8%B7%20%D8%A3%D9%88%D9%84%D9%8A%D8%A7%D8%A6%D9%8A%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%84%D9%85%D8%A4%D9%85%D9%86%20%D8%AE%D9%81%D9%8A%D9%81%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B0%22",
+     "note": "الألباني: ضعيف"
+    },
+    {
+     "book": "ضعيف الترغيب",
+     "ref": "1864",
+     "url": "https://sunnah.com/search?q=%22%D8%A3%D8%BA%D8%A8%D8%B7%20%D8%A3%D9%88%D9%84%D9%8A%D8%A7%D8%A6%D9%8A%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%84%D9%85%D8%A4%D9%85%D9%86%20%D8%AE%D9%81%D9%8A%D9%81%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B0%22",
+     "note": "الألباني: ضعيف"
+    },
+    {
+     "book": "تخريج شرح السنة",
+     "ref": "4044",
+     "url": "https://sunnah.com/search?q=%22%D8%A3%D8%BA%D8%A8%D8%B7%20%D8%A3%D9%88%D9%84%D9%8A%D8%A7%D8%A6%D9%8A%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%84%D9%85%D8%A4%D9%85%D9%86%20%D8%AE%D9%81%D9%8A%D9%81%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B0%22",
+     "note": "شعيب الأرناؤوط: إسناده ضعيف"
+    }
+   ],
+   "dissent": [
+    {
+     "scholar": "الترمذي",
+     "grade": "حسن",
+     "source_book": "سنن الترمذي",
+     "source_ref": "2347",
+     "source_url": "https://sunnah.com/tirmidhi:2347",
+     "note": null
+    },
+    {
+     "scholar": "ابن حجر العسقلاني",
+     "grade": "حسن كما قال في المقدمة",
+     "source_book": "هداية الرواة",
+     "source_ref": "5/14",
+     "source_url": "https://sunnah.com/search?q=%22%D8%A3%D8%BA%D8%A8%D8%B7%20%D8%A3%D9%88%D9%84%D9%8A%D8%A7%D8%A6%D9%8A%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%84%D9%85%D8%A4%D9%85%D9%86%20%D8%AE%D9%81%D9%8A%D9%81%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B0%22",
+     "note": null
+    }
+   ],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 27,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "1887",
+   "source_url": "https://sunnah.com/muslim:1887",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 28,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "3463",
+   "source_url": "https://sunnah.com/bukhari:3463",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 29,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "6424",
+   "source_url": "https://sunnah.com/bukhari:6424",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 30,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "7504",
+   "source_url": "https://sunnah.com/bukhari:7504",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 31,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2621",
+   "source_url": "https://sunnah.com/muslim:2621",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 32,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "3478",
+   "source_url": "https://sunnah.com/bukhari:3478",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "2756",
+     "url": "https://sunnah.com/muslim:2756",
+     "note": "من تخريج الدرر؛ لم أطابق متن مسلم"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 33,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2758",
+   "source_url": "https://sunnah.com/muslim:2758",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 34,
+   "grade": "حسن",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "حكم مطبوع في طبعة دار السلام، ليس حكم محدّث بعينه",
+   "source_book": "سنن الترمذي",
+   "source_ref": "3540",
+   "source_url": "https://sunnah.com/tirmidhi:3540",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": "لم أجد حكمًا مخالفًا موثّقًا"
+  },
+  {
+   "book": "qudsi",
+   "num": 35,
+   "grade": "صحيح",
+   "grader_kind": "muhaddith",
+   "grader_name": "الألباني",
+   "grader_note": "Grade: Sahih (Al-Albani)",
+   "source_book": "صحيح أبي داود",
+   "source_ref": "4733",
+   "source_url": "https://sunnah.com/abudawud:4733",
+   "also_in": [
+    {
+     "book": "صحيح البخاري",
+     "ref": "7494",
+     "url": "https://sunnah.com/bukhari:7494",
+     "note": "لفظ قريب"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 36,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "4476",
+   "source_url": "https://sunnah.com/bukhari:4476",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 37,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "3244",
+   "source_url": "https://sunnah.com/bukhari:3244",
+   "also_in": [
+    {
+     "book": "صحيح مسلم",
+     "ref": "2824",
+     "url": "https://sunnah.com/muslim:2824",
+     "note": null
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 38,
+   "grade": "حسن",
+   "grader_kind": "edition",
+   "grader_name": "طبعة دار السلام",
+   "grader_note": "Grade: Hasan (Darussalam)",
+   "source_book": "سنن الترمذي",
+   "source_ref": "2560",
+   "source_url": "https://sunnah.com/tirmidhi:2560",
+   "also_in": [
+    {
+     "book": "سنن الترمذي",
+     "ref": "2560",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%82%D8%AF%20%D8%AD%D9%81%D8%AA%20%D8%A8%D8%A7%D9%84%D9%85%D9%83%D8%A7%D8%B1%D9%87%20%D9%81%D8%B1%D8%AC%D8%B9%20%D8%A7%D9%84%D9%8A%D9%87%20%D9%81%D9%82%D8%A7%D9%84%20%D9%88%D8%B9%D8%B2%D8%AA%D9%83",
+     "note": "قال الترمذي: حسن صحيح"
+    },
+    {
+     "book": "صحيح الترمذي",
+     "ref": "2560",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%82%D8%AF%20%D8%AD%D9%81%D8%AA%20%D8%A8%D8%A7%D9%84%D9%85%D9%83%D8%A7%D8%B1%D9%87%20%D9%81%D8%B1%D8%AC%D8%B9%20%D8%A7%D9%84%D9%8A%D9%87%20%D9%81%D9%82%D8%A7%D9%84%20%D9%88%D8%B9%D8%B2%D8%AA%D9%83",
+     "note": "الألباني: حسن صحيح"
+    },
+    {
+     "book": "تخريج المسند",
+     "ref": "8398",
+     "url": "https://dorar.net/dorar_api.json?skey=%D9%82%D8%AF%20%D8%AD%D9%81%D8%AA%20%D8%A8%D8%A7%D9%84%D9%85%D9%83%D8%A7%D8%B1%D9%87%20%D9%81%D8%B1%D8%AC%D8%B9%20%D8%A7%D9%84%D9%8A%D9%87%20%D9%81%D9%82%D8%A7%D9%84%20%D9%88%D8%B9%D8%B2%D8%AA%D9%83",
+     "note": "شعيب الأرناؤوط: إسناده حسن"
+    }
+   ],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 39,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح البخاري",
+   "source_ref": "4850",
+   "source_url": "https://sunnah.com/bukhari:4850",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  },
+  {
+   "book": "qudsi",
+   "num": 40,
+   "grade": "صحيح",
+   "grader_kind": "sahihayn",
+   "grader_name": null,
+   "grader_note": "لا محدّث معيّن: الحكم من إخراج الصحيح نفسه",
+   "source_book": "صحيح مسلم",
+   "source_ref": "2829",
+   "source_url": "https://sunnah.com/muslim:2829",
+   "also_in": [],
+   "dissent": [],
+   "dissent_note": null
+  }
+ ]
+}

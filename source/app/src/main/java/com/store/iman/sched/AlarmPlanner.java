@@ -1,0 +1,123 @@
+package com.store.iman.sched;
+
+import com.store.iman.PrayerTimes;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+import java.util.TimeZone;
+
+/**
+ * بيحوّل علامات التفعيل + مواقيت الأيام لِقائمة أحداث مطلوب جدولتها.
+ * لكل حدث هوية (نوع + صلاة + يوم) — نفس الصلاة بكرة حدث تاني خالص.
+ */
+public final class AlarmPlanner implements AlarmSync.Planner {
+
+    /** قدّام كام يوم بنسجّل: أسبوع كامل قدام — السجل دايمًا فيه الأسبوع الجاي. */
+    public static final int HORIZON_DAYS = 7;
+
+    private final DayProvider days;
+    private final AlarmPrefs prefs;
+    /** أقدم وقت يتحط في الخطة: الفايت بأكتر من نافذة «متأخر بس مسموع» مالوش لزمة. */
+    private long from = 0L;
+
+    public AlarmPlanner(DayProvider days, AlarmPrefs prefs) {
+        this.days = days;
+        this.prefs = prefs;
+    }
+
+    @Override
+    public List<AlarmRequest> plan(long now, long until, TimeZone tz) {
+        this.from = now - AlarmPolicy.AUDIBLE_GRACE_MS;
+        List<AlarmRequest> out = new ArrayList<AlarmRequest>();
+        Calendar cal = Calendar.getInstance(tz);
+        cal.setTimeInMillis(now);
+        boolean anyValidDay = false;
+        for (int d = 0; d < HORIZON_DAYS; d++) {
+            int day = dayOf(cal);
+            DayTimes times = days.day(d, tz);
+            if (times != null && times.valid()) {
+                anyValidDay = true;
+                addDay(out, times, day, until, tz);
+            }
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        // مفيش يوم واحد بمواقيت صالحة = مش قادرين نحسب. null معناها «متلمسش الجدولة»،
+        // أما قائمة فاضية فمعناها «مفيش حاجة مطلوبة» (المستخدم قفل كل حاجة) — ودي بتلغي عادي.
+        return anyValidDay ? out : null;
+    }
+
+    /** كل أحداث يوم واحد. */
+    private void addDay(List<AlarmRequest> out, DayTimes times, int day, long until, TimeZone tz) {
+        for (int p = 0; p < 6; p++) {
+            if (p == PrayerTimes.SUNRISE) continue;
+            long at = times.at(p);
+            if (at <= 0L) continue;
+            if (prefs.adhanEnabled(p)) {
+                add(out, AlarmKind.ADHAN, p, day, at, 0L, until);
+            }
+            if (prefs.iqamaEnabled(p)) {
+                long iqama = at + prefs.iqamaMinutes(p) * 60_000L;
+                add(out, AlarmKind.IQAMA, p, day, iqama, 0L, until);
+            }
+        }
+        long sunrise = times.at(PrayerTimes.SUNRISE);
+        if (prefs.sunriseEnabled() && sunrise > 0L) {
+            add(out, AlarmKind.SUNRISE, PrayerTimes.SUNRISE, day, sunrise, 0L, until);
+        }
+        if (prefs.suhoorEnabled()) {
+            long fajr = times.at(PrayerTimes.FAJR);
+            if (fajr > 0L) {
+                long suhoor = fajr - prefs.suhoorMinutes() * 60_000L;
+                add(out, AlarmKind.SUHOOR, PrayerTimes.FAJR, day, suhoor, fajr, until);
+            }
+        }
+        if (prefs.fastingEnabled()) {
+            add(out, AlarmKind.FASTING, AlarmKey.PRAYER_NONE, day,
+                    atHour(day, prefs.fastingHour(), tz), 0L, until);
+        }
+        if (prefs.adhkarEnabled()) {
+            // أذكار الصباح بعد الفجر، وأذكار المساء بعد العصر — مربوطين بالمواقيت مش بساعة ثابتة.
+            long fajr = times.at(PrayerTimes.FAJR);
+            if (fajr > 0L) {
+                add(out, AlarmKind.ADHKAR, PrayerTimes.FAJR, day,
+                        fajr + prefs.adhkarMinutes() * 60_000L, 0L, until);
+            }
+            long asr = times.at(PrayerTimes.ASR);
+            if (asr > 0L) {
+                add(out, AlarmKind.ADHKAR, PrayerTimes.ASR, day,
+                        asr + prefs.adhkarMinutes() * 60_000L, 0L, until);
+            }
+        }
+        if (prefs.dailyEnabled()) {
+            add(out, AlarmKind.DAILY, AlarmKey.PRAYER_NONE, day,
+                    atHour(day, prefs.dailyHour(), tz), 0L, until);
+        }
+    }
+
+    private void add(List<AlarmRequest> out, AlarmKind kind, int prayer, int day,
+                     long at, long meta, long until) {
+        if (at <= 0L || at >= until || at < from) return;
+        out.add(new AlarmRequest(AlarmKey.of(kind, prayer, day), at, meta));
+    }
+
+    /** يوم (yymmdd) من يوم عدّاد، معاد بناؤه في نفس التوقيت. */
+    static int dayOf(Calendar cal) {
+        return cal.get(Calendar.YEAR) * 10000
+                + (cal.get(Calendar.MONTH) + 1) * 100
+                + cal.get(Calendar.DAY_OF_MONTH);
+    }
+
+    /** الساعة المطلوبة في يوم معين. */
+    static long atHour(int day, int hour, TimeZone tz) {
+        Calendar c = Calendar.getInstance(tz);
+        c.set(Calendar.YEAR, day / 10000);
+        c.set(Calendar.MONTH, (day / 100) % 100 - 1);
+        c.set(Calendar.DAY_OF_MONTH, day % 100);
+        c.set(Calendar.HOUR_OF_DAY, Math.max(0, Math.min(23, hour)));
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
+}

@@ -1,0 +1,782 @@
+{
+ "generated": "2026-12-11",
+ "muezzins": [
+  {
+   "id": "majed_hakim",
+   "name_ar": "ماجد حكيم",
+   "name_en": "Majed Hakim",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_majed_hakim.mp3",
+    "duration_sec": 185,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «ماجد حكيم» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://archive.org/download/azaan-of-world-mosques_202608/%D9%85%D8%A7%D8%AC%D8%AF%20%D8%AD%D9%83%D9%8A%D9%85%20%28www.alqurantranslation.com%29.MP3"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "abdulaziz_bukhari",
+   "name_ar": "عبد العزيز بخاري",
+   "name_en": "Abdulaziz Bukhari",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_abdulaziz_bukhari.mp3",
+    "duration_sec": 277,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «عبدالعزيز بخاري» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://archive.org/download/azaan-of-world-mosques_202608/%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%A8%D8%AE%D8%A7%D8%B1%D9%8A%20%28www.alqurantranslation.com%29.MP3"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "mullah",
+   "name_ar": "علي أحمد ملا",
+   "name_en": "Ali Ahmed Mullah",
+   "mosque_ar": "المسجد الحرام",
+   "city_ar": "مكة المكرمة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_mullah.mp3",
+    "duration_sec": 176,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "license": "CC Public Domain Mark 1.0",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://archive.org/download/azaan-of-world-mosques_202608/4th%20Haram%20Makkah%20by%20Mulla.mp3"
+   },
+   "_tier": 1,
+   "_rank": 1
+  },
+  {
+   "id": "suraihi",
+   "name_ar": "عبد المجيد السريحي",
+   "name_en": "Abdulmajid Al-Suraihi",
+   "mosque_ar": "مسجد قباء",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_suraihi.mp3",
+    "duration_sec": 209,
+    "source_url": "https://archive.org/details/zied_hadj_hassen1",
+    "license": "CC Public Domain Mark 1.0",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://archive.org/download/zied_hadj_hassen1/%D8%A7%D9%84%D8%A3%D8%B0%D8%A7%D9%86%20%D8%A7%D9%84%D8%B9%D8%B0%D8%A8%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%85%D8%AC%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B3%D8%B1%D9%8A%D8%AD%D9%8A%20%20%D9%85%D8%A4%D8%B0%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D9%82%D8%A8%D8%A7%D8%A1.mp3"
+   },
+   "_tier": 1,
+   "_rank": 2
+  },
+  {
+   "id": "aqsa_qazzaaz",
+   "name_ar": "ناجي قزاز",
+   "name_en": "Naaji Qazzaaz",
+   "mosque_ar": "المسجد الأقصى",
+   "city_ar": "القدس",
+   "country_ar": "فلسطين",
+   "adhan": {
+    "file": "adhan_aqsa_qazzaaz.mp3",
+    "duration_sec": 227,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «Al-Aqsa Masjid Naaji Qazzaaz.mp3» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://archive.org/download/azaan-of-world-mosques_202608/Al-Aqsa%20Masjid%20Naaji%20Qazzaaz.mp3"
+   },
+   "_rank": 3
+  },
+  {
+   "id": "abdulbasit",
+   "name_ar": "عبد الباسط عبد الصمد",
+   "name_en": "Abdul Basit Abdus-Samad",
+   "mosque_ar": "",
+   "city_ar": "القاهرة",
+   "country_ar": "مصر",
+   "adhan": {
+    "file": "adhan_abdulbasit.mp3",
+    "duration_sec": 189,
+    "source_url": "https://archive.org/details/Islamic_Tape-34_uP_bY_mUSLEm",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://archive.org/download/Islamic_Tape-34_uP_bY_mUSLEm/042_uP_bY_mUSLEm.Ettounssi.mp3"
+   },
+   "_tier": 3,
+   "_rank": 4
+  },
+  {
+   "id": "alafasy_hejaz2010",
+   "name_ar": "مشاري راشد العفاسي",
+   "name_en": "Mishary Rashid Alafasy",
+   "mosque_ar": "",
+   "city_ar": "",
+   "country_ar": "الكويت",
+   "adhan": {
+    "file": "adhan_alafasy_hejaz2010.mp3",
+    "duration_sec": 186,
+    "source_url": "https://archive.org/details/azan-alafasy",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://archive.org/download/azan-alafasy/azan-hejaz-2010-other.mp3"
+   },
+   "_tier": 3,
+   "_rank": 5
+  },
+  {
+   "id": "aqsa_qazzaaz2",
+   "name_ar": "ناجي قزاز (٢)",
+   "name_en": "Naaji Qazzaaz (2)",
+   "mosque_ar": "المسجد الأقصى",
+   "city_ar": "القدس",
+   "country_ar": "فلسطين",
+   "adhan": {
+    "file": "adhan_aqsa_qazzaaz2.mp3",
+    "duration_sec": 185,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «Al-Aqsa Masjid Naaji Qazzaaz 2.mp3» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://archive.org/download/azaan-of-world-mosques_202608/Al-Aqsa%20Masjid%20Naaji%20Qazzaaz%202.mp3"
+   },
+   "_rank": 6
+  },
+  {
+   "id": "daghriri",
+   "name_ar": "حمد الدغريري",
+   "name_en": "Hamad Al-Daghriri",
+   "mosque_ar": "المسجد الحرام",
+   "city_ar": "مكة المكرمة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_daghriri.mp3",
+    "duration_sec": 248,
+    "source_url": "https://archive.org/details/athanMeccaDgriri",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://archive.org/download/athanMeccaDgriri/athanMeccaDgriri.mp3"
+   },
+   "_tier": 3,
+   "_rank": 6
+  },
+  {
+   "id": "haram_makkah_2",
+   "name_ar": "مؤذن الحرم المكي (٢)",
+   "name_en": "Masjid al-Haram muezzin (2)",
+   "mosque_ar": "المسجد الحرام",
+   "city_ar": "مكة المكرمة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_haram_makkah_2.mp3",
+    "duration_sec": 203,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «Haram Makkah best 2.mp3» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://archive.org/download/azaan-of-world-mosques_202608/Haram%20Makkah%20best%202.mp3"
+   },
+   "_rank": 6
+  },
+  {
+   "id": "naji",
+   "name_ar": "محمد ناجى",
+   "name_en": "Mohammed Naji",
+   "mosque_ar": "",
+   "city_ar": "",
+   "country_ar": "مصر",
+   "adhan": {
+    "file": "adhan_naji.mp3",
+    "duration_sec": 105,
+    "source_url": "https://archive.org/details/Islamic_Tape-34_uP_bY_mUSLEm",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/2-adhan_naji.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  },
+  {
+   "id": "aqsa_unnamed",
+   "name_ar": "مؤذن المسجد الأقصى",
+   "name_en": "Al-Aqsa muezzin",
+   "mosque_ar": "المسجد الأقصى",
+   "city_ar": "القدس",
+   "country_ar": "فلسطين",
+   "adhan": {
+    "file": "adhan_aqsa_unnamed.mp3",
+    "duration_sec": 225,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «Al-Aqsa.mp3» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/4-adhan_aqsa_unnamed.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 6
+  },
+  {
+   "id": "haram_makkah_3",
+   "name_ar": "مؤذن الحرم المكي (٣)",
+   "name_en": "Masjid al-Haram muezzin (3)",
+   "mosque_ar": "المسجد الحرام",
+   "city_ar": "مكة المكرمة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_haram_makkah_3.mp3",
+    "duration_sec": 202,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «Haram Makkah best 3.mp3» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/5-adhan_haram_makkah_3.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 6
+  },
+  {
+   "id": "haram_makkah_3rd",
+   "name_ar": "مؤذن الحرم المكي (٣أ)",
+   "name_en": "Masjid al-Haram muezzin (3a)",
+   "mosque_ar": "المسجد الحرام",
+   "city_ar": "مكة المكرمة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_haram_makkah_3rd.mp3",
+    "duration_sec": 192,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «3rd Haram Makkah.mp3» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/6-adhan_haram_makkah_3rd.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 6
+  },
+  {
+   "id": "haram_makkah_5",
+   "name_ar": "مؤذن الحرم المكي (٥)",
+   "name_en": "Masjid al-Haram muezzin (5)",
+   "mosque_ar": "المسجد الحرام",
+   "city_ar": "مكة المكرمة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_haram_makkah_5.mp3",
+    "duration_sec": 189,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «5th Haram Makkah.mp3» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/7-adhan_haram_makkah_5.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 6
+  },
+  {
+   "id": "saoud_bukhari",
+   "name_ar": "سعود بخاري",
+   "name_en": "Saoud Bukhari",
+   "mosque_ar": "",
+   "city_ar": "مكة المكرمة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_saoud_bukhari.mp3",
+    "duration_sec": 209,
+    "source_url": "https://archive.org/details/12314363146",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/8-adhan_saoud_bukhari.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 6
+  },
+  {
+   "id": "afeefi",
+   "name_ar": "حسين عفيفي",
+   "name_en": "Hussein Afeefi",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_afeefi.mp3",
+    "duration_sec": 258,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "license": "CC Public Domain Mark 1.0",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/10-adhan_afeefi.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 1,
+   "_rank": 7
+  },
+  {
+   "id": "afeefi2",
+   "name_ar": "حسين عفيفي (٢)",
+   "name_en": "Hussein Afeefi (2)",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_afeefi2.mp3",
+    "duration_sec": 255,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «حسين عفيفي2» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/11-adhan_afeefi2.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "diouli1",
+   "name_ar": "سامي ديولي",
+   "name_en": "Sami Diouli",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_diouli1.mp3",
+    "duration_sec": 252,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «سامي ديولي1» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/12-adhan_diouli1.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "diouli2",
+   "name_ar": "سامي ديولي (٢)",
+   "name_en": "Sami Diouli (2)",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_diouli2.mp3",
+    "duration_sec": 222,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «سامي ديولي2» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/13-adhan_diouli2.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "essam_bukhari",
+   "name_ar": "عصام بخاري",
+   "name_en": "Essam Bukhari",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_essam_bukhari.mp3",
+    "duration_sec": 325,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «عصام بخاري1» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/14-adhan_essam_bukhari.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "faisal_nuaman",
+   "name_ar": "فيصل النعمان",
+   "name_en": "Faisal Al-Nuaman",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_faisal_nuaman.mp3",
+    "duration_sec": 348,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «فيصل عبدالملك النعمان» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/15-adhan_faisal_nuaman.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "hadhrawi",
+   "name_ar": "فاروق الحضرواي",
+   "name_en": "Farooq Al-Hadhrawi",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_hadhrawi.mp3",
+    "duration_sec": 236,
+    "source_url": "https://archive.org/details/April202012-SheikhFarooqAlHadraawi-MaghribAdhan",
+    "license": "CC BY-NC-ND 3.0",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/16-adhan_hadhrawi.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 7
+  },
+  {
+   "id": "hakim",
+   "name_ar": "محمد ماجد حكيم",
+   "name_en": "Mohammed Majid Hakim",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_hakim.mp3",
+    "duration_sec": 215,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "license": "CC Public Domain Mark 1.0",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/18-adhan_hakim.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 1,
+   "_rank": 7
+  },
+  {
+   "id": "hassan_abdulsttar",
+   "name_ar": "حسن عبد الستار",
+   "name_en": "Hassan Abdul-Sattar",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_hassan_abdulsttar.mp3",
+    "duration_sec": 240,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «حسن عبد الستار» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/19-adhan_hassan_abdulsttar.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "hussein_rajab",
+   "name_ar": "حسين رجب",
+   "name_en": "Hussein Rajab",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_hussein_rajab.mp3",
+    "duration_sec": 159,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «حسين رجب» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/20-adhan_hussein_rajab.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "kamel_najdi",
+   "name_ar": "كامل نجدي",
+   "name_en": "Kamel Najdi",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_kamel_najdi.mp3",
+    "duration_sec": 116,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «كامل نجدي» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/21-adhan_kamel_najdi.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "khashoggi",
+   "name_ar": "عبد الرحمن خاشقجي",
+   "name_en": "Abdulrahman Khashoggi",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_khashoggi.mp3",
+    "duration_sec": 190,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «عبدالرحمن خاشقجي» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/22-adhan_khashoggi.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "najdi_mutalib",
+   "name_ar": "عبد المطلب نجدي",
+   "name_en": "Abdulmuttalib Najdi",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_najdi_mutalib.mp3",
+    "duration_sec": 170,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «عبدالمطلب نجدي» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/23-adhan_najdi_mutalib.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "nuaman",
+   "name_ar": "عبد الملك النعمان",
+   "name_en": "Abdulmalik Al-Nuaman",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_nuaman.mp3",
+    "duration_sec": 281,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «عبدالملك النعمان» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/24-adhan_nuaman.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "omar_kamal",
+   "name_ar": "عمر يوسف كمال",
+   "name_en": "Omar Yusuf Kamal",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_omar_kamal.mp3",
+    "duration_sec": 164,
+    "source_url": "https://archive.org/details/azaan-of-world-mosques_202608",
+    "source_note": "ملف «عمر يوسف كمال» من مجموعة أذان مساجد العالم",
+    "license": "CC Public Domain Mark 1.0",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/25-adhan_omar_kamal.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_rank": 7
+  },
+  {
+   "id": "sunbul",
+   "name_ar": "عمر سنبل",
+   "name_en": "Omar Sunbul",
+   "mosque_ar": "المسجد النبوي",
+   "city_ar": "المدينة المنورة",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_sunbul.mp3",
+    "duration_sec": 273,
+    "source_url": "https://archive.org/details/17171436146",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/26-adhan_sunbul.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 7
+  },
+  {
+   "id": "alassaf",
+   "name_ar": "ياسين العساف",
+   "name_en": "Yaseen Al-Assaf",
+   "mosque_ar": "",
+   "city_ar": "بغداد",
+   "country_ar": "العراق",
+   "adhan": {
+    "file": "adhan_alassaf.mp3",
+    "duration_sec": 172,
+    "source_url": "https://archive.org/details/Islamic_Tape-34_uP_bY_mUSLEm",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/44-adhan_alassaf.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  },
+  {
+   "id": "ashhab",
+   "name_ar": "سعيد الأشهب",
+   "name_en": "Saeed Al-Ashhab",
+   "mosque_ar": "",
+   "city_ar": "",
+   "country_ar": "سوريا",
+   "adhan": {
+    "file": "adhan_ashhab.mp3",
+    "duration_sec": 173,
+    "source_url": "https://archive.org/details/20230930_20230930_0716",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/46-adhan_ashhab.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  },
+  {
+   "id": "brunei_unnamed",
+   "name_ar": "غير مسمّى",
+   "name_en": "Unnamed muezzin",
+   "mosque_ar": "",
+   "city_ar": "بندر سري بكاوان",
+   "country_ar": "بروناي",
+   "adhan": {
+    "file": "adhan_brunei_unnamed.mp3",
+    "duration_sec": 206,
+    "source_url": "https://archive.org/details/Islamic_Tape-34_uP_bY_mUSLEm",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/48-adhan_brunei_unnamed.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  },
+  {
+   "id": "doha_qatar",
+   "name_ar": "غير مسمّى",
+   "name_en": "Unnamed muezzin",
+   "mosque_ar": "",
+   "city_ar": "الدوحة",
+   "country_ar": "قطر",
+   "adhan": {
+    "file": "adhan_doha_qatar.mp3",
+    "duration_sec": 179,
+    "source_url": "https://archive.org/details/adhan.recordings.from.doha.qatar",
+    "license": "CC Public Domain Mark 1.0",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/50-adhan_doha_qatar.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 0,
+   "_rank": 8
+  },
+  {
+   "id": "ibrahim_jabr",
+   "name_ar": "إبراهيم جبر أبو رحيق",
+   "name_en": "Ibrahim Jabr Abu Ruheiq",
+   "mosque_ar": "",
+   "city_ar": "",
+   "country_ar": "",
+   "adhan": {
+    "file": "adhan_ibrahim_jabr.mp3",
+    "duration_sec": 219,
+    "source_url": "https://archive.org/details/Islamic_Tape-34_uP_bY_mUSLEm",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/52-adhan_ibrahim_jabr.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  },
+  {
+   "id": "mujallad",
+   "name_ar": "أحمد نواف المجلاد",
+   "name_en": "Ahmad Nawaf Al-Mujallad",
+   "mosque_ar": "",
+   "city_ar": "",
+   "country_ar": "",
+   "adhan": {
+    "file": "adhan_mujallad.mp3",
+    "duration_sec": 196,
+    "source_url": "https://archive.org/details/Islamic_Tape-34_uP_bY_mUSLEm",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/60-adhan_mujallad.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  },
+  {
+   "id": "tarabulsi",
+   "name_ar": "أحمد الطرابلسي",
+   "name_en": "Ahmed Al-Tarabulsi",
+   "mosque_ar": "",
+   "city_ar": "",
+   "country_ar": "",
+   "adhan": {
+    "file": "adhan_tarabulsi.mp3",
+    "duration_sec": 130,
+    "source_url": "https://archive.org/details/Islamic_Tape-34_uP_bY_mUSLEm",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/61-adhan_tarabulsi.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  },
+  {
+   "id": "zahrani",
+   "name_ar": "منصور الزهراني",
+   "name_en": "Mansour Al-Zahrani",
+   "mosque_ar": "",
+   "city_ar": "",
+   "country_ar": "السعودية",
+   "adhan": {
+    "file": "adhan_zahrani.mp3",
+    "duration_sec": 152,
+    "source_url": "https://archive.org/details/AthanMansor_201307",
+    "license": "لا يوجد ترخيص معلن",
+    "source_note": "تسجيل من archive.org",
+    "download_url": "https://github.com/mawazikh/iman/releases/download/adhan-1/63-adhan_zahrani.mp3",
+    "host": "github-release:adhan-1"
+   },
+   "_tier": 3,
+   "_rank": 8
+  }
+ ],
+ "iqama": [
+  {
+   "id": "iqama_alafasy",
+   "file": "iqama_alafasy.mp3",
+   "duration_sec": 46,
+   "source_url": "https://archive.org/details/azan-alafasy",
+   "license": "لا يوجد ترخيص معلن",
+   "verified_phrase": "قد قامت الصلاة",
+   "verification": "[21] قد قامت الصلاة",
+   "download_url": "https://archive.org/download/azan-alafasy/eqamah-al-salah.mp3"
+  },
+  {
+   "id": "iqama_generic",
+   "file": "iqama_generic.mp3",
+   "duration_sec": 51,
+   "source_url": "https://archive.org/details/iqamah_athan",
+   "license": "لا يوجد ترخيص معلن",
+   "verified_phrase": "قد قامت الصلاة",
+   "verification": "قد قامت الصلاة ×٢",
+   "download_url": "https://archive.org/download/iqamah_athan/iqamah.mp3"
+  },
+  {
+   "id": "iqama_hadrawi",
+   "file": "iqama_hadrawi.mp3",
+   "duration_sec": 45,
+   "source_url": "https://archive.org/details/IqamaMakkahIsha1111434SheikhFaroukHadrawi",
+   "license": "لا يوجد ترخيص معلن",
+   "verified_phrase": "قد قامت الصلاة",
+   "verification": "تعرّف على الكلام: «قد قامت الصلاة»",
+   "download_url": "https://archive.org/download/IqamaMakkahIsha1111434SheikhFaroukHadrawi/Iqama%20-%20Makkah%20Isha%20%5B1-11-1434%5D%20Sheikh%20Farouk%20Hadrawi.mp3"
+  },
+  {
+   "id": "iqama_majed",
+   "file": "iqama_majed.mp3",
+   "duration_sec": 51,
+   "source_url": "https://archive.org/details/IqamaIsha9111434SheikhMajedAbbas",
+   "license": "لا يوجد ترخيص معلن",
+   "verified_phrase": "قد قامت الصلاة",
+   "verification": "تعرّف على الكلام: «قد قامت الصلاح»",
+   "download_url": "https://archive.org/download/IqamaIsha9111434SheikhMajedAbbas/Iqama%20Isha%20%5B9-11-1434%5D%20Sheikh%20Majed%20Abbas.mp3"
+  }
+ ],
+ "counts": {
+  "entries": 40
+ },
+ "hosting": {
+  "note": "الأصوات غير المضمّنة بتتنزّل من ريليز GitHub (adhan-1) بدل archive.org"
+ }
+}

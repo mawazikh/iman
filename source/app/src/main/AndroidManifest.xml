@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- لازم تفضل معلنة على كل الإصدارات: على أندرويد ١٣+ وجودها هو اللي بيخلي التطبيق
+         يظهر في قايمة «المنبهات والتذكيرات» (Accurate alarm clock). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <application
+        android:name=".ImanApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".PrayerTimesActivity"
+            android:exported="false"
+            android:label="مواقيت الصلاة" />
+
+        <activity
+            android:name=".HijriCalendarActivity"
+            android:exported="false"
+            android:label="التقويم الهجري" />
+
+        <activity
+            android:name=".AdhkarActivity"
+            android:exported="false"
+            android:label="الأذكار" />
+
+        <activity
+            android:name=".AdhkarSectionActivity"
+            android:exported="false"
+            android:label="الأذكار" />
+
+        <activity
+            android:name=".DuasActivity"
+            android:exported="false"
+            android:label="الأدعية" />
+
+        <activity
+            android:name=".AsmaActivity"
+            android:exported="false"
+            android:label="أسماء الله الحسنى" />
+
+        <activity
+            android:name=".RuqyaActivity"
+            android:exported="false"
+            android:label="الرقية الشرعية" />
+
+        <activity
+            android:name=".QiblaActivity"
+            android:exported="false"
+            android:label="اتجاه القبلة" />
+
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="com.store.iman.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <receiver
+            android:name=".UpdateActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.store.iman.UPDATE_DOWNLOAD" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="الإعدادات" />
+
+        <activity
+            android:name=".TasbihActivity"
+            android:exported="false"
+            android:label="المسبحة" />
+
+        <activity
+            android:name=".ZakatActivity"
+            android:exported="false"
+            android:label="حاسبة الزكاة" />
+
+        <activity
+            android:name=".IslamicEventsActivity"
+            android:exported="false"
+            android:label="المناسبات الإسلامية" />
+
+        <activity
+            android:name=".FastingActivity"
+            android:exported="false"
+            android:label="إشعارات الصيام" />
+
+        <activity
+            android:name=".RamadanActivity"
+            android:exported="false"
+            android:label="إمساكية رمضان" />
+
+        <activity
+            android:name=".SetupActivity"
+            android:exported="false"
+            android:label="إعداد أول تشغيل" />
+
+        <activity
+            android:name=".HadithActivity"
+            android:exported="false"
+            android:label="الأحاديث" />
+
+        <activity
+            android:name=".PrayerLogActivity"
+            android:exported="false"
+            android:label="تتبع الصلوات" />
+
+        <activity
+            android:name=".DailyReminderActivity"
+            android:exported="false"
+            android:label="آية وحديث اليوم" />
+
+        <activity
+            android:name=".SalahActivity"
+            android:exported="false"
+            android:label="الصلاة" />
+
+        <activity
+            android:name=".AdhanActivity"
+            android:exported="false"
+            android:label="الأذان" />
+
+        <!-- شاشة وقت الأذان: ملغ الشاشة، بتظهر فوق القفل -->
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="عن التطبيق" />
+
+        <activity
+            android:name=".AdhanAlertActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <receiver
+            android:name=".AdhkarReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.store.iman.ADHKAR" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".DailyVerseReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.store.iman.DAILY_VERSE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".StopAlertReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.store.iman.STOP_ALERT" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".QuranActivity"
+            android:exported="false"
+            android:label="القرآن الكريم" />
+        <activity
+            android:name=".QuranHomeActivity"
+            android:exported="false"
+            android:label="القرآن الكريم" />
+        <activity
+            android:name=".QuranReadActivity"
+            android:exported="false"
+            android:label="القراءة" />
+        <activity
+            android:name=".QuranListenActivity"
+            android:exported="false"
+            android:label="الاستماع" />
+        <activity
+            android:name=".QuranIndexActivity"
+            android:exported="false"
+            android:label="فهرس القرآن" />
+
+        <service
+            android:name=".QuranDownloads"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <activity
+            android:name=".LocationActivity"
+            android:exported="false"
+            android:label="الموقع" />
+
+        <activity
+            android:name=".DownloadsActivity"
+            android:exported="false"
+            android:label="التحميلات" />
+
+        <service
+            android:name=".AdhanDownloads"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".QuranPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <activity
+            android:name=".RecitersActivity"
+            android:exported="false"
+            android:label="اختيار القارئ" />
+
+        <activity
+            android:name=".PlaceholderActivity"
+            android:exported="false"
+            android:label="قسم" />
+
+        <activity
+            android:name=".TextScreenActivity"
+            android:exported="false"
+            android:label="دليل" />
+
+        <!-- تنزيل التحديث في الخلفية: مستقل عن الشاشة، بيكمّل لو المستخدم قفل الديالوج أو خرج -->
+        <service
+            android:name=".UpdateService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- مسار واحد لكل منبهات الصوت: أذان/إقامة/شروق/سحور/تذكير الصيام -->
+        <receiver
+            android:name=".AlertReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.store.iman.ADHAN" />
+                <action android:name="com.store.iman.IQAMA" />
+                <action android:name="com.store.iman.SUNRISE" />
+                <action android:name="com.store.iman.SUHOOR" />
+                <action android:name="com.store.iman.FASTING" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".AlertService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- إعادة الجدولة بعد الريستارت/التحديث/تغيير الوقت + منبه منتصف الليل -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <!-- لو المستخدم مكّن «المنبهات والتذكيرات» يدويًا: نعيد الجدولة فورًا -->
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- إعادة جدولة دورية عبر JobScheduler (بدون أي مكتبات إضافية). -->
+
+        <service
+            android:name=".AlarmKeeperService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <activity android:name=".QuranPlayerActivity" android:exported="false" />
+        <activity android:name=".PlaylistActivity" android:exported="false" />
+        <activity android:name=".SurahPickerActivity" android:exported="false" />
+        <activity android:name=".MushafTextActivity" android:exported="false" />
+        <activity android:name=".KursiPageActivity" android:exported="false" />
+        <activity android:name=".KursiRefActivity" android:exported="false" />
+        <activity android:name=".KursiImageActivity" android:exported="false" />
+        <activity android:name=".AlarmLogActivity" android:exported="false" />
+
+        <!-- شاشات كانت في الكود ومش معلنة هنا، فأي ضغط عليها كان بيقفل التطبيق -->
+        <activity
+            android:name=".QasasActivity"
+            android:exported="false"
+            android:label="قصص الأنبياء" />
+
+        <activity
+            android:name=".QasasChapterActivity"
+            android:exported="false"
+            android:label="قصص الأنبياء" />
+
+        <activity
+            android:name=".FiqhActivity"
+            android:exported="false"
+            android:label="الفقه" />
+
+        <activity
+            android:name=".FiqhTopicsActivity"
+            android:exported="false"
+            android:label="موضوعات" />
+
+        <activity
+            android:name=".FiqhTopicActivity"
+            android:exported="false"
+            android:label="موضوع" />
+
+        <activity
+            android:name=".WidgetActivity"
+            android:exported="false"
+            android:label="ودجت المواقيت" />
+
+        <activity
+            android:name=".MushafActivity"
+            android:exported="false"
+            android:label="المصحف" />
+    </application>
+
+</manifest>

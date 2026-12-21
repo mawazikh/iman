@@ -1,0 +1,107 @@
+{
+  "hijri_year": 1448,
+  "calendar": "NRIAG astronomical (Egypt)",
+  "source_name": "المعهد القومي للبحوث الفلكية والجيوفيزيقية — الدليل الفلكي 1448هـ",
+  "source_pdf": "https://www.nriag.sci.eg/wp-content/uploads/2026/11/arabic2026-Final-WEB.pdf",
+  "source_page": "https://www.nriag.sci.eg/hejri-calendar/",
+  "fetched_at": "2026-12-10",
+  "note": "أول الشهر فلكيًا كما ورد في الدليل الفلكي الرسمي. الإعلان الشرعي من دار الإفتاء قد يخالفه بيوم.",
+  "months": [
+    {
+      "month": 1,
+      "name_ar": "المحرم",
+      "name_en": "Muharram",
+      "start": "2026-06-16",
+      "days": 29,
+      "conjunction": "2026-06-15"
+    },
+    {
+      "month": 2,
+      "name_ar": "صفر",
+      "name_en": "Safar",
+      "start": "2026-07-15",
+      "days": 30,
+      "conjunction": "2026-07-14"
+    },
+    {
+      "month": 3,
+      "name_ar": "ربيع الأول",
+      "name_en": "Rabi al-Awwal",
+      "start": "2026-08-14",
+      "days": 29,
+      "conjunction": "2026-08-12"
+    },
+    {
+      "month": 4,
+      "name_ar": "ربيع الآخر",
+      "name_en": "Rabi al-Thani",
+      "start": "2026-09-12",
+      "days": 30,
+      "conjunction": "2026-09-11"
+    },
+    {
+      "month": 5,
+      "name_ar": "جمادى الأولى",
+      "name_en": "Jumada al-Ula",
+      "start": "2026-10-12",
+      "days": 30,
+      "conjunction": "2026-10-10"
+    },
+    {
+      "month": 6,
+      "name_ar": "جمادى الآخرة",
+      "name_en": "Jumada al-Akhira",
+      "start": "2026-11-11",
+      "days": 29,
+      "conjunction": "2026-11-09"
+    },
+    {
+      "month": 7,
+      "name_ar": "رجب",
+      "name_en": "Rajab",
+      "start": "2026-12-10",
+      "days": 30,
+      "conjunction": "2026-12-09"
+    },
+    {
+      "month": 8,
+      "name_ar": "شعبان",
+      "name_en": "Sha'ban",
+      "start": "2027-01-09",
+      "days": 30,
+      "conjunction": "2027-01-07"
+    },
+    {
+      "month": 9,
+      "name_ar": "رمضان",
+      "name_en": "Ramadan",
+      "start": "2027-02-08",
+      "days": 29,
+      "conjunction": "2027-02-06"
+    },
+    {
+      "month": 10,
+      "name_ar": "شوال",
+      "name_en": "Shawwal",
+      "start": "2027-03-09",
+      "days": 30,
+      "conjunction": "2027-03-08"
+    },
+    {
+      "month": 11,
+      "name_ar": "ذو القعدة",
+      "name_en": "Dhu al-Qadah",
+      "start": "2027-04-08",
+      "days": 29,
+      "conjunction": "2027-04-06"
+    },
+    {
+      "month": 12,
+      "name_ar": "ذو الحجة",
+      "name_en": "Dhu al-Hijjah",
+      "start": "2027-05-07",
+      "days": 30,
+      "conjunction": "2027-05-06"
+    }
+  ]
+}

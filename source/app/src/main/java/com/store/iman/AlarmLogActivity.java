@@ -1,0 +1,97 @@
+package com.store.iman;
+
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * «سجل المنبهات»: كل أذان أو إقامة اتنادى، الأحدث الأول.
+ * لكل تنبيه: الصلاة، ووقته، وهل المنبه وصل، وهل الإشعارات كانت مسموحة ساعتها.
+ * كلام عادي للمستخدم — مفيش أكواد ولا أسماء ملفات.
+ */
+public class AlarmLogActivity extends BaseActivity {
+
+    @Override
+    protected String screenTitle() {
+        return "سجل المنبهات";
+    }
+
+    @Override
+    protected void build(LinearLayout body) {
+        List<AlarmLog.Entry> list = AlarmLog.entries(this);
+
+        if (list.isEmpty()) {
+            LinearLayout empty = Ui.card(this);
+            empty.addView(Ui.note(this, "لسه مفيش تنبيهات مسجّلة. أول أذان أو إقامة هيظهر هنا."));
+            body.addView(empty);
+        } else {
+            for (AlarmLog.Entry e : list) {
+                body.addView(row(e));
+            }
+        }
+
+        // أزمنة آخر تشغيل قرآن على الجهاز نفسه (مش بتظهر غير لما يكون فيه تشغيل اتسجّل).
+        String timing = PlayTiming.summary(this);
+        if (timing != null) {
+            LinearLayout card = Ui.card(this);
+            card.addView(Ui.text(this, "سرعة تشغيل السورة", 15.5f, Ui.TEXT, true));
+            card.addView(Ui.note(this, timing));
+            body.addView(card);
+        }
+    }
+
+    private LinearLayout row(AlarmLog.Entry e) {
+        LinearLayout card = Ui.card(this);
+
+        TextView head = Ui.text(this, nameOf(e), 15.5f, Ui.TEXT, true);
+        card.addView(head);
+
+        TextView when = Ui.text(this, dayTime(e.at), 13f, Ui.MUTED, false);
+        when.setPadding(0, dp(4), 0, 0);
+        card.addView(when);
+
+        int state = AlarmLog.delivery(this, e.kind, e.prayer, e.at);
+        TextView fired = Ui.text(this, firedLabel(state), 13.5f,
+                state == 2 ? Ui.PRIMARY : Ui.MUTED, false);
+        fired.setPadding(0, dp(6), 0, 0);
+        card.addView(fired);
+
+        TextView notif = Ui.text(this, notifLabel(e.notif), 13f, Ui.MUTED, false);
+        notif.setPadding(0, dp(4), 0, 0);
+        card.addView(notif);
+
+        return card;
+    }
+
+    private String nameOf(AlarmLog.Entry e) {
+        int p = Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, e.prayer));
+        if (Notifications.KIND_IQAMA.equals(e.kind)) return "إقامة " + PrayerTimes.NAMES[p];
+        if (Notifications.KIND_SUNRISE.equals(e.kind)) return "الشروق";
+        if (Notifications.KIND_SUHOOR.equals(e.kind)) return "السحور";
+        if ("fasting".equals(e.kind)) return "تذكير الصيام";
+        return "أذان " + PrayerTimes.NAMES[p];
+    }
+
+    private String dayTime(long at) {
+        SimpleDateFormat f = new SimpleDateFormat("EEEE d MMM · h:mm a", new Locale("ar", "EG"));
+        return f.format(new Date(at));
+    }
+
+    private String firedLabel(int state) {
+        if (state == 2) return "اشتغل";
+        if (state == 1) return "المنبه وصل بس الصوت ماشتغلش";
+        return "اتظبط ومجاش";
+    }
+
+    private String notifLabel(int notif) {
+        if (notif == 1) return "الإشعارات وقتها: مسموحة";
+        if (notif == 0) return "الإشعارات وقتها: مقفولة";
+        return "الإشعارات وقتها: مش مسجّلة";
+    }
+}

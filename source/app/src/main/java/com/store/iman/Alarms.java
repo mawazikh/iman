@@ -1,0 +1,193 @@
+package com.store.iman;
+
+import android.content.Context;
+import android.content.Intent;
+
+import com.store.iman.sched.AlarmEntry;
+import com.store.iman.sched.AlarmKey;
+import com.store.iman.sched.AlarmKind;
+import com.store.iman.sched.AlarmPlanner;
+import com.store.iman.sched.AlarmState;
+import com.store.iman.sched.AlarmSync;
+
+import java.util.TimeZone;
+
+/**
+ * الواجهة الوحيدة للجدولة في التطبيق.
+ *
+ * rebuild: إعادة بناء من السجل — بتتنادى بعد الريستارت، التحديث، تغيير الوقت أو
+ * التوقيت أو الموقع أو الإذن أو الإعدادات، ومنتصف الليل، وبعد كل تنبيه.
+ *
+ * accept: بوابة التنبيه الواصل — بتحسم هل يضرب أو فات أو يتجاهل، قبل أي صوت.
+ */
+public final class Alarms {
+
+    private Alarms() {
+    }
+
+    /** نسخة جديدة كل نداء: الحالة نفسها عايشة في السجل على القرص. */
+    static AlarmSync sync(Context context) {
+        Context app = context.getApplicationContext();
+        Prefs prefs = new Prefs(app);
+        return new AlarmSync(
+                new PrefsAlarmLedger(app),
+                new AlarmPlanner(new AndroidDays(prefs), new AndroidAlarmPrefs(prefs)),
+                new AndroidAlarmGateway(app),
+                AlarmSync.SYSTEM_CLOCK);
+    }
+
+    /** منبهات كانت متسجلة وما وصلتش (ريستارت مثلاً): صوت متأخر بدل سكوت، بنفس نافذة الـ١٠ دقايق. */
+    private static void notifyLateMissed(Context app, AlarmSync.Report report) {
+        if (report == null || report.lateMissed == null) return;
+        for (com.store.iman.sched.AlarmRequest r : report.lateMissed) {
+            com.store.iman.sched.AlarmKind k = r.key().kind();
+            if (k != com.store.iman.sched.AlarmKind.ADHAN && k != com.store.iman.sched.AlarmKind.IQAMA
+                    && k != com.store.iman.sched.AlarmKind.SUNRISE && k != com.store.iman.sched.AlarmKind.SUHOOR) continue;
+            try {
+                int prayer = r.key().prayer();
+                AlarmLog.note(app, "فات وما وصلش: " + r.key().id() + " — بنشّغل الصوت متأخر");
+                Notifications.fallbackAudible(app, AlertReceiver.kindName(k), prayer, r.atMillis(),
+                        new Prefs(app).getAdhanId(prayer));
+            } catch (Throwable t) {
+                AlarmLog.note(app, "إشعار الفوات بعد إعادة البناء فشل: " + t.getClass().getSimpleName());
+            }
+        }
+    }
+
+    public static AlarmSync.Report rebuild(Context context, AlarmSync.Reason reason) {
+        Context app = context.getApplicationContext();
+        AlarmSync.Report report;
+        try {
+            TimesWidgetProvider.refresh(app);
+        } catch (Throwable ignored) {
+        }
+        AlarmMigration.clearLegacyOnce(app);
+        boolean migrated = AlarmMigration.migrateToUnifiedReceiverOnce(app);
+        try {
+            report = sync(app).rebuild(reason, TimeZone.getDefault());
+        } catch (Throwable t) {
+            AlarmLog.note(app, "إعادة بناء الجدولة فشلت (" + reason.label() + "): "
+                    + t.getClass().getSimpleName());
+            return null;
+        }
+        if (report.planned == 0) {
+            AlarmLog.note(app, "إعادة بناء: الخطة فاضية — مفيش إلغاء ولا جدولة جديدة (" + reason.label() + ")");
+            return report;
+        }
+        AlarmLog.note(app, "إعادة بناء الجدولة — " + report.summary());
+        if (!report.heartbeatOk) {
+            AlarmLog.note(app, "إعادة بناء: منبه منتصف الليل مااتسجلش — اليوم اللي بعده مش هيتجدول");
+        }
+        AlarmLog.event(app, null, AlarmLog.ST_SYSTEM, report.summary());
+        if (migrated) AlarmLog.note(app, "ترحيل v122: إعادة بناء الجدولة خلصت");
+        PrayerScheduler.afterRebuild(app, new Prefs(app), report);
+        notifyLateMissed(app, report);
+        return report;
+    }
+
+    /**
+     * التنبيه وصل. بيرجع true لو لازم يضرب، وfalse لو فات أو اتكرر أو مش من الجدولة الحالية.
+     * القرار بيتحفظ في السجل قبل الرجوع، فمفيش تشغيل مكرر لنفس الحدث أبدًا.
+     */
+    /** لو التأخير لحد ١٠ دقايق، الصوت بيطلع متأخر بدل ما يضيع خالص. الرقم في AlarmPolicy. */
+    static final long LATE_AUDIBLE_MS = com.store.iman.sched.AlarmPolicy.AUDIBLE_GRACE_MS;
+
+    public static boolean accept(Context context, Intent intent, AlarmKind kind) {
+        Context app = context.getApplicationContext();
+        long now = System.currentTimeMillis();
+        int prayer = intent == null ? PrayerTimes.FAJR
+                : intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
+        long at = intent == null ? now : intent.getLongExtra(PrayerScheduler.EXTRA_TIME, 0L);
+        if (at <= 0L) {
+            at = intent == null ? now : intent.getLongExtra(PrayerScheduler.EXTRA_FAJR, now);
+        }
+        int generation = intent == null ? 0 : intent.getIntExtra(AndroidAlarmGateway.EXTRA_GENERATION, 0);
+        String id = intent == null ? null : intent.getStringExtra(AndroidAlarmGateway.EXTRA_KEY);
+        AlarmKey key = id == null ? null : AlarmKey.parse(id);
+        if (key == null) {
+            key = AlarmKey.of(kind, prayer, AlarmKey.dayOf(at, TimeZone.getDefault()));
+        }
+        AlarmSync.Outcome outcome;
+        try {
+            outcome = sync(app).dispatch(key, at, generation, now);
+        } catch (Throwable t) {
+            // لو الحسم نفسه فشل: مفيش داعي نمنع الأذان — السكوت أسوأ من التكرار.
+            AlarmLog.note(app, "حسم التنبيه فشل (" + t.getClass().getSimpleName() + ") — بنكمّل ونشغّل");
+            return true;
+        }
+        long delay = (now - at) / 1000L;
+        switch (outcome) {
+            case FIRED:
+                AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
+                        AlarmLog.ST_RECEIVED, "الحدث " + key.id() + " — تأخير " + delay + "ث");
+                return true;
+            case MISSED:
+                AlarmLog.note(app, "فات: " + key.id() + " — تأخير " + delay
+                        + "ث أكتر من ٦٠ ثانية، فمفيش تشغيل");
+                AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
+                        AlarmLog.ST_MISSED, "تأخير " + delay + "ث — مسموح ٦٠ث");
+                // السكوت المطلق ممنوع: الصلاة ما تختفيش من غير أثر. تأخير بسيط → الصوت
+                // بيطلع متأخر بدل ما يضيع، وتأخير كبير → إشعار صامت بإن الوقت فات.
+                try {
+                    if (delay * 1000L <= LATE_AUDIBLE_MS) {
+                        AlarmLog.note(app, "فات متأخر " + delay + "ث — بنشغّل الصوت متأخر");
+                        Notifications.fallbackAudible(app, kindName(kind), prayer, at, id);
+                    } else {
+                        AlarmLog.note(app, "فات بكتير " + delay + "ث — إشعار صامت بس");
+                        Notifications.post(app, kindName(kind), prayer, at, id, true);
+                    }
+                } catch (Throwable t) {
+                    AlarmLog.note(app, "إشعار الفوات فشل: " + t.getClass().getSimpleName());
+                }
+                return false;
+            case IGNORED_STALE:
+                AlarmLog.note(app, "منبه من جدولة قديمة (" + key.id() + ") — اتجاهل");
+                return false;
+            case IGNORED_DUPLICATE:
+                AlarmLog.note(app, "الحدث " + key.id() + " اتحسم قبل كده — تجاهلنا التكرار");
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * الصوت مخرجش من المشغل. السجل كان بيفضل FIRED (يعني «خلصت») والصلاة تختفي،
+     * فبنعلّمها DELIVERY_FAILED عشان تبان في السجل كفشل تسليم مش كنجاح.
+     */
+    public static void deliveryFailed(Context context, String kind, int prayer, long at) {
+        try {
+            Context app = context.getApplicationContext();
+            AlarmKind k = AlarmKind.ADHAN;
+            if (Notifications.KIND_IQAMA.equals(kind)) k = AlarmKind.IQAMA;
+            else if (Notifications.KIND_SUNRISE.equals(kind)) k = AlarmKind.SUNRISE;
+            else if (Notifications.KIND_SUHOOR.equals(kind)) k = AlarmKind.SUHOOR;
+            AlarmKey key = AlarmKey.of(k, prayer, AlarmKey.dayOf(at, TimeZone.getDefault()));
+            AlarmSync sync = sync(app);
+            AlarmEntry entry = sync.ledger().get(key);
+            if (entry != null && entry.state() == AlarmState.FIRED) {
+                sync.ledger().put(new AlarmEntry(key, AlarmState.DELIVERY_FAILED, entry.scheduledAt(),
+                        entry.generation(), System.currentTimeMillis(), "المنبه وصل والصوت مخرجش"));
+                sync.ledger().flush();
+            }
+            AlarmLog.event(app, AlarmLog.alertId(kind, prayer, at), AlarmLog.ST_MISSED,
+                    "فشل تسليم الصوت — اتسجل DELIVERY_FAILED");
+        } catch (Throwable t) {
+            AlarmLog.note(context, "تسجيل فشل التسليم فشل (" + t.getClass().getSimpleName() + ")");
+        }
+    }
+
+    /** بعد أي تنبيه: إعادة بناء الجدولة من السجل. */
+    public static void afterAlert(Context context) {
+        rebuild(context, AlarmSync.Reason.AFTER_ALERT);
+    }
+
+    private static String kindName(AlarmKind kind) {
+        if (kind == AlarmKind.ADHAN) return Notifications.KIND_ADHAN;
+        if (kind == AlarmKind.IQAMA) return Notifications.KIND_IQAMA;
+        if (kind == AlarmKind.SUNRISE) return Notifications.KIND_SUNRISE;
+        if (kind == AlarmKind.SUHOOR) return Notifications.KIND_SUHOOR;
+        if (kind == AlarmKind.ADHKAR) return Notifications.KIND_ADHKAR;
+        return kind.code();
+    }
+}
