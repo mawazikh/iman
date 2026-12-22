@@ -55,7 +55,7 @@ public class FinalShotsTest {
     @Test
     public void mushafPages() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
-        for (int p : new int[]{1}) {
+        for (int p : new int[]{2}) {
             Intent i = new Intent(c, MushafActivity.class);
             i.putExtra(MushafActivity.EXTRA_PAGE, p);
             Activity a = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
