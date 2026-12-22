@@ -491,12 +491,12 @@ public class MainActivity extends Activity {
         art.setImageResource(R.drawable.header_arch);
         art.setScaleType(ImageView.ScaleType.FIT_XY);
         hero.addView(art, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dpx(366)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dpx(392)));
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.leftMargin = dpx(34);
         clp.rightMargin = dpx(34);
-        clp.topMargin = dpx(146);
+        clp.topMargin = dpx(178);
         hero.addView(headerCard(), clp);
         return hero;
     }
