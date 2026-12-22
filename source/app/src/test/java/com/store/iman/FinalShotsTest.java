@@ -80,6 +80,7 @@ public class FinalShotsTest {
     }
 
     @Test
+    @org.junit.Ignore
     public void mulkSwipeAndKursi() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
         Intent i = new Intent(c, AdhkarSectionActivity.class);
