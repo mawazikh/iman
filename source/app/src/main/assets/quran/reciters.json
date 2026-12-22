@@ -192,9 +192,7 @@
    "id": "Parhizgar_48kbps",
    "name": "شهريار برهيزغار",
    "mode": "ayah",
-   "base": "https://everyayah.com/data/Parhizgar_48kbps/",
-   "surah_base": "https://cdn.islamic.network/quran/audio-surah/128/ar.shahriarparhizgar/",
-   "surah_pattern": "%03d.mp3"
+   "base": "https://everyayah.com/data/Parhizgar_48kbps/"
   },
   {
    "id": "Salaah_AbdulRahman_Bukhatir_128kbps",
@@ -433,8 +431,6 @@
    "mode": "ayah",
    "base": "https://everyayah.com/data/aziz_alili_128kbps/",
    "basmala": "%03d000.mp3",
-   "surah_base": "https://media.way2quran.com/abdul-aziz-alili/hafs-an-asim/",
-   "surah_pattern": "%03d.mp3",
    "surah_urls": {
     "1": "https://media.way2quran.com/abdul-aziz-alili/hafs-an-asim/001.mp3",
     "2": "https://media.way2quran.com/abdul-aziz-alili/hafs-an-asim/002.mp3",
@@ -593,9 +589,7 @@
    "name": "أيمن سويّد",
    "mode": "ayah",
    "base": "https://everyayah.com/data/Ayman_Sowaid_64kbps/",
-   "basmala": "001001.mp3",
-   "surah_base": "https://cdn.islamic.network/quran/audio-surah/128/ar.aymanswed/",
-   "surah_pattern": "%03d.mp3"
+   "basmala": "001001.mp3"
   },
   {
    "id": "islam_sobhi",
@@ -604,7 +598,7 @@
    "base": "https://archive.org/download/Islam_Sobhi_Murattal/",
    "basmala": "001001.mp3",
    "follow_redirect": true,
-   "surah_base": "https://media.way2quran.com/islam-sobhi/hafs-an-asim/",
+   "surah_base": "https://cdn.mp3quran.net/audio/islam-sobhi/",
    "surah_pattern": "%03d.mp3",
    "surah_urls": {
     "1": "https://media.way2quran.com/islam-sobhi/hafs-an-asim/1.mp3",
