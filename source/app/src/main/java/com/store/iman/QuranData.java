@@ -634,11 +634,16 @@ public class QuranData {
                     h.ayah = k + 1;
                     h.text = su.ayat[k];
                     out.add(h);
-                    if (out.size() >= limit) return out;
+                    if (limit > 0 && out.size() >= limit) return out;
                 }
                 idx++;
             }
         }
         return out;
+    }
+
+    /** كل نتايج البحث من غير سقف — الشاشة بتعرضهم على صفحات بدل ما تقصّهم في صمت. */
+    public List<Hit> searchAll(String query) {
+        return search(query, 0);
     }
 }

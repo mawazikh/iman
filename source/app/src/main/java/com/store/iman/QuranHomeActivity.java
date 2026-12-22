@@ -161,7 +161,7 @@ public class QuranHomeActivity extends BaseActivity {
         scanner.execute(new Runnable() {
             @Override
             public void run() {
-                final List<QuranData.Hit> hits = data.search(query, SEARCH_LIMIT);
+                final List<QuranData.Hit> hits = data.searchAll(query);
                 ui.post(new Runnable() {
                     @Override
                     public void run() {
@@ -176,14 +176,35 @@ public class QuranHomeActivity extends BaseActivity {
         });
     }
 
+    /** كل نتايج البحث الحالي، وعدد اللي اتعرض منها لحد دلوقتي (النتايج بتتضاف على صفحات). */
+    private List<QuranData.Hit> allHits;
+    private int shownHits;
+
     private void render(List<QuranData.Hit> hits) {
         if (resultBox == null) return;
         resultBox.removeAllViews();
+        allHits = hits;
+        shownHits = 0;
         if (hits == null || hits.isEmpty()) {
             resultBox.addView(Ui.text(this, "مفيش نتايج", 13.5f, Ui.MUTED, false));
             return;
         }
-        for (final QuranData.Hit h : hits) {
+        // العدد الحقيقي للنتايج: البحث ما بيقصّش النتايج، والقايمة بتتحمّل على صفحات.
+        resultBox.addView(Ui.text(this, Text.num(hits.size()) + " نتيجة", 13f, Ui.MUTED, false));
+        appendPage();
+    }
+
+    /** يضيف الصفحة اللي بعدها من النتايج (٦٠ صف) + زر «المزيد» لو فيه باقي. */
+    private void appendPage() {
+        if (resultBox == null || allHits == null) return;
+        // زر «المزيد» القديم بيتشال قبل ما نضيف الجديد.
+        if (moreRow != null) {
+            resultBox.removeView(moreRow);
+            moreRow = null;
+        }
+        int end = Math.min(allHits.size(), shownHits + SEARCH_LIMIT);
+        for (int i = shownHits; i < end; i++) {
+            final QuranData.Hit h = allHits.get(i);
             LinearLayout row = Ui.column(this);
             row.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
             QuranData.Surah s = data.surah(h.surah);
@@ -203,7 +224,25 @@ public class QuranHomeActivity extends BaseActivity {
             resultBox.addView(row);
             resultBox.addView(Ui.divider(this));
         }
+        shownHits = end;
+        if (shownHits < allHits.size()) {
+            final TextView more = Ui.text(this, "المزيد (" + Text.num(allHits.size() - shownHits) + ")",
+                    14f, Ui.PRIMARY, true);
+            more.setGravity(android.view.Gravity.CENTER);
+            more.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+            more.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    appendPage();
+                }
+            });
+            moreRow = more;
+            resultBox.addView(more);
+        }
     }
+
+    /** زر «المزيد» الحالي — بيتشال ويتحط من جديد مع كل صفحة. */
+    private TextView moreRow;
 
     /** يفتح صفحة الآية في المصحف، والكلمة اللي اتبحث عنها هي اللي بتتظلل. */
     private void openAyah(QuranData.Hit hit) {
