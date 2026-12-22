@@ -192,7 +192,9 @@
    "id": "Parhizgar_48kbps",
    "name": "شهريار برهيزغار",
    "mode": "ayah",
-   "base": "https://everyayah.com/data/Parhizgar_48kbps/"
+   "base": "https://everyayah.com/data/Parhizgar_48kbps/",
+   "surah_base": "https://cdn.islamic.network/quran/audio-surah/128/ar.shahriarparhizgar/",
+   "surah_pattern": "%03d.mp3"
   },
   {
    "id": "Salaah_AbdulRahman_Bukhatir_128kbps",
@@ -589,7 +591,9 @@
    "name": "أيمن سويّد",
    "mode": "ayah",
    "base": "https://everyayah.com/data/Ayman_Sowaid_64kbps/",
-   "basmala": "001001.mp3"
+   "basmala": "001001.mp3",
+   "surah_base": "https://cdn.islamic.network/quran/audio-surah/128/ar.aymanswed/",
+   "surah_pattern": "%03d.mp3"
   },
   {
    "id": "islam_sobhi",
