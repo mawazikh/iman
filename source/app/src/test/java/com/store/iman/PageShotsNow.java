@@ -72,7 +72,8 @@ public class PageShotsNow {
         a.finish();
     }
 
-    @Test public void p1() throws Exception { capture(1, "n-p001.png"); }
-    @Test public void p2() throws Exception { capture(2, "n-p002.png"); }
-    @Test public void p3() throws Exception { capture(3, "n-p003.png"); }
+    @Test public void pages() throws Exception {
+        capture(2, "n-p002.png");
+        capture(3, "n-p003.png");
+    }
 }

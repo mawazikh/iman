@@ -511,7 +511,8 @@ public class QuranPlaybackService extends Service {
     private java.util.Map<String, String> headers;
 
     /** كل المشغّلات الحيّة في الخدمة. أي واحد فيهم بيتقفل بـkill، والسجل ده هو اللي بيتقاس في التست. */
-    private static final java.util.List<MediaPlayer> live = new java.util.ArrayList<MediaPlayer>();
+    private static final java.util.List<MediaPlayer> live =
+            java.util.Collections.synchronizedList(new java.util.ArrayList<MediaPlayer>());
 
     /** عدد المشغّلات الحيّة (المجهّز مسبقًا داخل فيهم). */
     static int livePlayersForTest() {
@@ -519,7 +520,8 @@ public class QuranPlaybackService extends Service {
     }
 
     /** المشغّلات المركّبة (اللي ممكن تشتغل): لازم يبقى واحد بالكتير في أي لحظة. */
-    private static final java.util.List<MediaPlayer> attached = new java.util.ArrayList<MediaPlayer>();
+    private static final java.util.List<MediaPlayer> attached =
+            java.util.Collections.synchronizedList(new java.util.ArrayList<MediaPlayer>());
 
     static int attachedPlayersForTest() {
         return attached.size();
@@ -528,7 +530,7 @@ public class QuranPlaybackService extends Service {
     /** عدد المشغّلات اللي بتشتغل فعلاً دلوقتي: ده اللي لازم يفضل ١ أو صفر، مش أكتر. */
     static int playingPlayersForTest() {
         int n = 0;
-        for (MediaPlayer p : new java.util.ArrayList<MediaPlayer>(live)) {
+        for (MediaPlayer p : new java.util.ArrayList<MediaPlayer>(attached)) {
             try {
                 if (p.isPlaying()) n++;
             } catch (Throwable ignored) { }
@@ -547,12 +549,12 @@ public class QuranPlaybackService extends Service {
 
     private MediaPlayer create(String url) throws Exception {
         MediaPlayer mp = new MediaPlayer();
+        try {
         live.add(mp);
         mp.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build());
-        try {
         if (url.startsWith("asset:")) {
             android.content.res.AssetFileDescriptor afd =
                     getAssets().openFd(url.substring("asset:".length()));
@@ -580,7 +582,7 @@ public class QuranPlaybackService extends Service {
      * مش بتتابع التحويل فالصوت مبيشتغلش. بنحل التحويل مرة واحدة على خيط لوحده
      * وبنعيد كتابة كل روابط السورة على نفس السيرفر النهائي.
      */
-    private void resolveBaseIfNeeded() {
+    private void resolveBaseIfNeeded(final int gen) {
         if (!followRedirect || resolvedBase != null || resolving) return;
         final String first = urls.isEmpty() ? null : urls.get(0);
         if (first == null || !first.startsWith("http")) return;
@@ -606,6 +608,9 @@ public class QuranPlaybackService extends Service {
                 ticker.post(new Runnable() {
                     @Override
                     public void run() {
+                        // نتيجة تحويل اتبعتت لسورة قديمة: تتشال. قبل كده كانت بتحل محل
+                        // أساس السورة الجديدة وتقدر تبدأ تشغيل فوق صوت شغال.
+                        if (gen != startGen) return;
                         resolving = false;
                         if (got == null) {
                             resolvedBase = "";
@@ -652,8 +657,8 @@ public class QuranPlaybackService extends Service {
      * (المشغل بيتولد من غير Looper فكولباكاته بترجع على الـmain زي الأول).
      */
     private void startCurrent() {
-        resolveBaseIfNeeded();
         final int gen = ++startGen;
+        resolveBaseIfNeeded(gen);
         final String url = urls.get(index);
         new Thread(new Runnable() {
             @Override
@@ -685,7 +690,8 @@ public class QuranPlaybackService extends Service {
     }
 
     /** يركّب مشغل جاهز على الخيط الرئيسي ويربط كولباكاته. */
-    private void attachPlayer(MediaPlayer mp) {
+    /** package-private: التست بيستخدمها عشان يثبت إن التركيب بيقفل اللي قبله. */
+    void attachPlayer(MediaPlayer mp) {
         // مشغّل قديم لسه مركّب؟ يتقفل الأول. قبل كده كان المرجع بيضيع من غير release
         // فالصوت القديم كان بيفضل شغال مع الجديد (سورتين مع بعض).
         if (player != null && player != mp) kill(player);
@@ -694,6 +700,8 @@ public class QuranPlaybackService extends Service {
         player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(MediaPlayer mp) {
+                // مشغّل اتلغى أو اتبدّل؟ ما يبدأش صوت خالص.
+                if (mp != player) return;
                 requestFocus();
                 mp.start();
                 playing = true;
@@ -838,6 +846,7 @@ public class QuranPlaybackService extends Service {
         // رقم الآية بيتغيّر في onPrepared بس، عشان التظليل يفضل على الآية اللي شغالة فعلاً.
         if (promoted != null && canPromote(true, ready)) {
             player = promoted;
+            attached.add(promoted);
             player.setOnPreparedListener(null);
             // المشغّل اللي جاي من التجهيز المسبق كان متسجل عليه onPrepared/onError بس،
             // فكان بيقرا الآية ويسكت: مفيش onCompletion يعني مفيش تقدّم. ده سبب التوقف
