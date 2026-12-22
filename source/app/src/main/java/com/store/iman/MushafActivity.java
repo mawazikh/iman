@@ -104,8 +104,7 @@ public class MushafActivity extends Activity {
     /** آخر مرة المستخدم قلّب بنفسه — بعدها ممنوع المشغّل يرجّع الصفحة. */
     private long manualFlipAt;
     private static JSONObject layoutPages;
-    private ImageView playBtn;
-    private TextView playSurah, playReciter;
+    private TextView playBtn, playSurah, playReciter;
     private TextView indicator;
 
     // الصفحة الواحدة عند 1816×2609 بـRGB_565 ≈ 9.5 ميجا، فالكاش 3 صفحات ≈ 28 ميجا — مش 6.
@@ -525,14 +524,9 @@ public class MushafActivity extends Activity {
 
         // زرار التحكم الوحيد في الشريط: «▶» وهو واقف، «❚❚» وهو شغّال.
         // دوسة توقف مؤقت (بيفضل على نفس الآية)، ودوسة تكمّل من نفس الآية.
-        playBtn = new ImageView(this);
-        playBtn.setImageResource(R.drawable.ic_player_play);
-        playBtn.setColorFilter(Ui.PRIMARY);
-        playBtn.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int touch = dp(48);
-        playBtn.setLayoutParams(new LinearLayout.LayoutParams(touch, touch));
-        int gpad = Math.max(0, (touch - dp(Ui.PLAY_GLYPH_DP)) / 2);
-        playBtn.setPadding(gpad, gpad, gpad, gpad);
+        playBtn = Ui.text(this, "▶", 18f, Ui.PRIMARY, true);
+        playBtn.setGravity(Gravity.CENTER);
+        playBtn.setPadding(dp(14), dp(6), dp(10), dp(6));
         playBtn.setContentDescription("تشغيل أو إيقاف التلاوة");
         playBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1335,8 +1329,7 @@ public class MushafActivity extends Activity {
 
     private void refreshPlayer() {
         if (playBtn == null) return;
-        playBtn.setImageResource(QuranPlaybackService.active && QuranPlaybackService.playing
-                ? R.drawable.ic_player_pause : R.drawable.ic_player_play);
+        playBtn.setText(QuranPlaybackService.active && QuranPlaybackService.playing ? "❚❚" : "▶");
         String rn = QuranPlaybackService.reciterName;
         if (rn == null || rn.length() == 0) {
             QuranData.Reciter r = QuranData.get().reciter(prefs.getQuranReadReciter());

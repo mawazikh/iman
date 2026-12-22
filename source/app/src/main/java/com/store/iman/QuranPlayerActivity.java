@@ -200,7 +200,7 @@ public class QuranPlayerActivity extends BaseActivity {
                         refresh();
                     }
                 }));
-        playBtn = iconButton(R.drawable.ic_player_play, "\u062a\u0634\u063a\u064a\u0644", Ui.PLAY_GLYPH_DP,
+        playBtn = iconButton(R.drawable.ic_media_play, "\u062a\u0634\u063a\u064a\u0644",
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -266,14 +266,6 @@ public class QuranPlayerActivity extends BaseActivity {
 
     /** زر أيقونة: مساحة لمس ٤٨dp، الأيقونة ~٣٠dp، ولون التطبيق، ووصف عربي للـaccessibility. */
     private ImageView iconButton(int icon, String desc, View.OnClickListener click) {
-        return iconButton(icon, desc, 30f, click);
-    }
-
-    /**
-     * نفس الزرار بمساحة لمس ٤٨dp، بس الرمز جوّاه بمقاس صريح بالـdp: رمز التشغيل/الإيقاف
-     * بيكبر من غير ما الزرار نفسه يكبر ولا يتزحزح.
-     */
-    private ImageView iconButton(int icon, String desc, float glyphDp, View.OnClickListener click) {
         ImageView iv = new ImageView(this);
         iv.setImageResource(icon);
         iv.setColorFilter(Ui.PRIMARY);
@@ -281,7 +273,7 @@ public class QuranPlayerActivity extends BaseActivity {
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int touch = Ui.dp(this, 48);
         iv.setLayoutParams(new LinearLayout.LayoutParams(0, touch, 1f));
-        int pad = Math.max(0, (touch - Ui.dp(this, glyphDp)) / 2);
+        int pad = Ui.dp(this, 9);
         iv.setPadding(pad, pad, pad, pad);
         iv.setBackground(Ui.bgStroke(Ui.CARD, Ui.PRIMARY, 14f, this));
         iv.setOnClickListener(click);
@@ -367,7 +359,7 @@ public class QuranPlayerActivity extends BaseActivity {
     /** يظبّط أيقونة التشغيل/الإيقاف على الحالة اللي المستخدم طلبها فورًا. */
     void showPlayState(boolean playing) {
         if (playBtn == null) return;
-        playBtn.setImageResource(playing ? R.drawable.ic_player_pause : R.drawable.ic_player_play);
+        playBtn.setImageResource(playing ? R.drawable.ic_media_pause : R.drawable.ic_media_play);
         playBtn.setContentDescription(playing ? "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a"
                 : "\u062a\u0634\u063a\u064a\u0644");
     }
@@ -378,7 +370,7 @@ public class QuranPlayerActivity extends BaseActivity {
             if (nowBox != null) nowBox.setVisibility(View.GONE);
             if (emptyText != null) emptyText.setVisibility(View.VISIBLE);
             if (playBtn != null) {
-                playBtn.setImageResource(R.drawable.ic_player_play);
+                playBtn.setImageResource(R.drawable.ic_media_play);
                 playBtn.setContentDescription("\u062a\u0634\u063a\u064a\u0644");
             }
             return;
