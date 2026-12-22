@@ -29,12 +29,6 @@ import java.time.Duration;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class MushafHighlightStretchTest {
 
-    @org.junit.Before
-    public void noPrefetch() {
-        MushafActivity.testNoPrefetch = true;
-    }
-
-
     private static final String DIR = "/tmp/mushaf-hl/";
 
     private static void idle(long ms) {

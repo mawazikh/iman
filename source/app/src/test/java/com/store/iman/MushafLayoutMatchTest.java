@@ -30,12 +30,6 @@ import java.time.Duration;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class MushafLayoutMatchTest {
 
-    @org.junit.Before
-    public void noPrefetch() {
-        MushafActivity.testNoPrefetch = true;
-    }
-
-
     private static final String DIR = "/tmp/mushaf-layout/";
 
     private static void idle(long ms) {
