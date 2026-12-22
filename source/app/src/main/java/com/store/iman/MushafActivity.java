@@ -1795,7 +1795,14 @@ public class MushafActivity extends Activity {
         prefetch(p - 1);
     }
 
+    /**
+     * اختبارات بس: إيقاف التحميل المسبق. الصفحة بتاخد ~١٩ ميجا والتحميل المسبق
+     * بيفك ٣ صفحات مع كل نشاط، فالاختبار اللي بيفتح نشاطين كان بيقتل الـJVM (exit 137).
+     */
+    public static boolean testNoPrefetch = false;
+
     private void prefetch(final int p) {
+        if (testNoPrefetch) return;
         if (p < 1 || p > PAGES || prepCache.get(p) != null) return;
         // تحميل + تلوين + قياس مقدمًا، فالتقليبة اللي بعدها بتلاقي الصفحة جاهزة.
         prepAsync(p);

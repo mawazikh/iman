@@ -28,6 +28,12 @@ import java.time.Duration;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class GateMushafTest {
 
+    @org.junit.Before
+    public void noPrefetch() {
+        MushafActivity.testNoPrefetch = true;
+    }
+
+
     private static void idle(long ms) {
         ShadowLooper sl = Shadows.shadowOf(Looper.getMainLooper());
         sl.idleFor(Duration.ofMillis(ms));
