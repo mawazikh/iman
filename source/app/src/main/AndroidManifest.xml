@@ -58,6 +58,10 @@
             android:label="الأذكار" />
 
         <activity
+            android:name=".NearbyMosquesActivity"
+            android:exported="false"
+            android:label="المساجد القريبة" />
+        <activity
             android:name=".AdhkarSectionActivity"
             android:exported="false"
             android:label="الأذكار" />
