@@ -510,12 +510,49 @@ public class QuranPlaybackService extends Service {
 
     private java.util.Map<String, String> headers;
 
+    /** كل المشغّلات الحيّة في الخدمة. أي واحد فيهم بيتقفل بـkill، والسجل ده هو اللي بيتقاس في التست. */
+    private static final java.util.List<MediaPlayer> live = new java.util.ArrayList<MediaPlayer>();
+
+    /** عدد المشغّلات الحيّة (المجهّز مسبقًا داخل فيهم). */
+    static int livePlayersForTest() {
+        return live.size();
+    }
+
+    /** المشغّلات المركّبة (اللي ممكن تشتغل): لازم يبقى واحد بالكتير في أي لحظة. */
+    private static final java.util.List<MediaPlayer> attached = new java.util.ArrayList<MediaPlayer>();
+
+    static int attachedPlayersForTest() {
+        return attached.size();
+    }
+
+    /** عدد المشغّلات اللي بتشتغل فعلاً دلوقتي: ده اللي لازم يفضل ١ أو صفر، مش أكتر. */
+    static int playingPlayersForTest() {
+        int n = 0;
+        for (MediaPlayer p : new java.util.ArrayList<MediaPlayer>(live)) {
+            try {
+                if (p.isPlaying()) n++;
+            } catch (Throwable ignored) { }
+        }
+        return n;
+    }
+
+    /** يقفل مشغّل ويشيله من السجل. مشغّل مش مقفول = صوت قديم شغال مع الصوت الجديد. */
+    private static void kill(MediaPlayer p) {
+        if (p == null) return;
+        live.remove(p);
+        attached.remove(p);
+        try { p.stop(); } catch (Throwable ignored) { }
+        try { p.release(); } catch (Throwable ignored) { }
+    }
+
     private MediaPlayer create(String url) throws Exception {
         MediaPlayer mp = new MediaPlayer();
+        live.add(mp);
         mp.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build());
+        try {
         if (url.startsWith("asset:")) {
             android.content.res.AssetFileDescriptor afd =
                     getAssets().openFd(url.substring("asset:".length()));
@@ -527,6 +564,13 @@ public class QuranPlaybackService extends Service {
             mp.setDataSource(this, android.net.Uri.parse(url), headers);
         } else {
             mp.setDataSource(url);
+        }
+        } catch (Throwable t) {
+            // فشل التحضير: المشغّل ده بيتقفل فورًا. قبل كده كان بيفضل في السجل من غير
+            // release فبيتجمّع مع كل محاولة (المصادر البطيئة زي archive.org).
+            kill(mp);
+            if (t instanceof Exception) throw (Exception) t;
+            throw new RuntimeException(t);
         }
         return mp;
     }
@@ -565,7 +609,7 @@ public class QuranPlaybackService extends Service {
                         resolving = false;
                         if (got == null) {
                             resolvedBase = "";
-                            startCurrent();
+                            if (player == null) startCurrent();
                             return;
                         }
                         int slash = got.lastIndexOf('/');
@@ -575,7 +619,9 @@ public class QuranPlaybackService extends Service {
                         oldBase = s2 > 0 ? oldBase.substring(0, s2 + 1) : oldBase;
                         rewriteBase(urls, oldBase, newBase);
                         resolvedBase = newBase;
-                        startCurrent();
+                        // لو الصوت اشتغل خلاص على الرابط القديم مفيش داعي نبدأ من جديد:
+                        // إعادة التشغيل هنا كانت بتعمل مشغّل تاني والصوت بيتداخل.
+                        if (player == null) startCurrent();
                     }
                 });
             }
@@ -624,12 +670,7 @@ public class QuranPlaybackService extends Service {
                     @Override
                     public void run() {
                         if (gen != startGen) {
-                            if (mp != null) {
-                                try {
-                                    mp.release();
-                                } catch (Throwable ignored) {
-                                }
-                            }
+                            kill(mp);
                             return;
                         }
                         if (mp == null) {
@@ -645,7 +686,11 @@ public class QuranPlaybackService extends Service {
 
     /** يركّب مشغل جاهز على الخيط الرئيسي ويربط كولباكاته. */
     private void attachPlayer(MediaPlayer mp) {
-            player = mp;
+        // مشغّل قديم لسه مركّب؟ يتقفل الأول. قبل كده كان المرجع بيضيع من غير release
+        // فالصوت القديم كان بيفضل شغال مع الجديد (سورتين مع بعض).
+        if (player != null && player != mp) kill(player);
+        attached.add(mp);
+        player = mp;
         player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(MediaPlayer mp) {
@@ -668,10 +713,7 @@ public class QuranPlaybackService extends Service {
         player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             @Override
             public boolean onError(MediaPlayer m, int what, int extra) {
-                try {
-                    m.release();
-                } catch (Throwable ignored) {
-                }
+                kill(m);
                 if (player == m) player = null;
                 // إعادة محاولة لنفس الآية مرة واحدة (الشبكة بتقطع ساعات)، وبعدها نعدّيها.
                 // البسملة المنفصلة مش آية: لو فشلت بنعدّيها على طول من غير محاولة تانية.
@@ -740,10 +782,7 @@ public class QuranPlaybackService extends Service {
     private void releaseNext() {
         nextPrepared = false;
         if (next != null) {
-            try {
-                next.release();
-            } catch (Throwable ignored) {
-            }
+            kill(next);
             next = null;
         }
     }
@@ -793,10 +832,7 @@ public class QuranPlaybackService extends Service {
         next = null;
         nextPrepared = false;
         if (player != null) {
-            try {
-                player.release();
-            } catch (Throwable ignored) {
-            }
+            kill(player);
             player = null;
         }
         // رقم الآية بيتغيّر في onPrepared بس، عشان التظليل يفضل على الآية اللي شغالة فعلاً.
@@ -815,10 +851,7 @@ public class QuranPlaybackService extends Service {
             player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override
                 public boolean onError(MediaPlayer m, int what, int extra) {
-                    try {
-                        m.release();
-                    } catch (Throwable ignored) {
-                    }
+                    kill(m);
                     if (player == m) player = null;
                     startCurrent();
                     return true;
@@ -832,17 +865,11 @@ public class QuranPlaybackService extends Service {
                 publish();
                 return;
             } catch (Throwable t) {
-                try {
-                    promoted.release();
-                } catch (Throwable ignored) {
-                }
+                kill(promoted);
                 player = null;
             }
         } else if (promoted != null) {
-            try {
-                promoted.release();
-            } catch (Throwable ignored) {
-            }
+            kill(promoted);
         }
         startCurrent();
     }
@@ -970,21 +997,11 @@ public class QuranPlaybackService extends Service {
 
     private void releasePlayers() {
         if (next != null) {
-            try {
-                next.release();
-            } catch (Throwable ignored) {
-            }
+            kill(next);
             next = null;
         }
         if (player != null) {
-            try {
-                player.stop();
-            } catch (Throwable ignored) {
-            }
-            try {
-                player.release();
-            } catch (Throwable ignored) {
-            }
+            kill(player);
             player = null;
         }
     }

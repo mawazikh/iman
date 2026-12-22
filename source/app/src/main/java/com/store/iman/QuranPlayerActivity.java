@@ -115,7 +115,8 @@ public class QuranPlayerActivity extends BaseActivity {
         body.addView(emptyText, elp);
 
         body.addView(controls());
-        body.addView(continuousRow());
+        // مفتاح «تشغيل متواصل» اتشال من الشاشة بطلب المالك. السلوك نفسه (prefs.isQuranContinuous
+        // والاستمرار في الخدمة) زي ما هو، بس مفيش عنصر على الشاشة ولا فراغ مكانه.
 
         refresh();
         autoStartIfNeeded();
