@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundResource(R.drawable.bg_home);
+        root.setBackgroundColor(0xFF0A2822);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -486,7 +486,7 @@ public class MainActivity extends Activity {
     private View header() {
         FrameLayout hero = new FrameLayout(this);
         hero.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        hero.setBackgroundColor(0x00000000);
+        hero.setBackgroundColor(0xFF0A2822);
         ImageView art = new ImageView(this);
         art.setImageResource(R.drawable.header_arch);
         art.setScaleType(ImageView.ScaleType.FIT_XY);
