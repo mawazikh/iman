@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.leftMargin = dpx(34);
         clp.rightMargin = dpx(34);
-        clp.topMargin = dpx(340);
+        clp.topMargin = dpx(200);
         head.addView(headerCard(), clp);
         content.addView(head, heroLp);
         content.addView(radioBar());
