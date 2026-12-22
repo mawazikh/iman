@@ -85,14 +85,13 @@ public class TasbihActivity extends BaseActivity {
     }
 
     private View targetButton(String label, final int value) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(15f);
-        b.setTextColor(Ui.PRIMARY);
+        // TextView مش Button: زر أندرويد الافتراضي بيجيب حشو وحد أدنى للارتفاع من الثيم،
+        // وده اللي كان بيخلي الحد العلوي والسفلي للمربع يتقصّوا جوه الصف.
+        android.widget.TextView b = Ui.text(this, label, 15f, Ui.PRIMARY, false);
+        b.setGravity(android.view.Gravity.CENTER);
         b.setBackground(Ui.bgStroke(Ui.CARD, Ui.PRIMARY, 10f, this));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins(dp(4), dp(6), dp(4), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(56), 1f);
+        lp.setMargins(dp(4), dp(6), dp(4), dp(6));
         b.setLayoutParams(lp);
         b.setOnClickListener(new View.OnClickListener() {
             @Override
