@@ -276,6 +276,18 @@ public class QuranData {
                 idx++;
             }
         }
+        java.util.HashSet<String> words = new java.util.HashSet<String>();
+        for (String t : nz) {
+            int from = 0;
+            while (from < t.length()) {
+                int sp = t.indexOf(' ', from);
+                int end = sp < 0 ? t.length() : sp;
+                if (end > from) words.add(t.substring(from, end));
+                if (sp < 0) break;
+                from = sp + 1;
+            }
+        }
+        corpusWords = words;
         surahs = s;
         reciters = rr;
         normalized = nz;
@@ -531,6 +543,15 @@ public class QuranData {
         return norm(s, 0);
     }
 
+    /** كل كلمات النص المطبّعة — بتتبنى مرة واحدة مع الفهرس. */
+    private static java.util.HashSet<String> corpusWords;
+
+    static boolean isRealWord(String w) {
+        if (w == null || w.isEmpty()) return false;
+        java.util.HashSet<String> set = corpusWords;
+        return set != null && set.contains(w);
+    }
+
     /**
      * تطبيع البحث في القرآن.
      * variant=0: الألف الخنجرية (U+0670) تتشال — «الرحمٰن» ← «الرحمن».
@@ -593,11 +614,38 @@ public class QuranData {
      * الكلمة لازم تيجي كلمة كاملة بين مسافتين (أو في أول/آخر النص).
      * النص هنا مطبَّع (بلا تشكيل ولا كشيدة)، فالمقارنة حرفية على حدود الكلمة.
      */
+    /** حروف الجر والعطف والاستقبال اللي بتلتصق بأول الكلمة. */
+    static final String PREFIX_LETTERS = "وفبكل";
+
     static boolean hasWord(String haystack, String needle) {
-        // «ومع» تتحسب «مع» (واو العطف بس، متصلة أو منفصلة).
-        return hasWordExact(haystack, needle)
-                || hasWordExact(haystack, "و" + needle)
-                || hasWordExact(haystack, "و " + needle);
+        if (haystack == null || needle == null || needle.isEmpty()) return false;
+        int from = 0;
+        int n = haystack.length();
+        while (from <= n) {
+            int sp = haystack.indexOf(' ', from);
+            int end = sp < 0 ? n : sp;
+            if (end > from && matchesWithPrefix(haystack.substring(from, end), needle)) return true;
+            if (sp < 0) return false;
+            from = sp + 1;
+        }
+        return false;
+    }
+
+    /**
+     * الكلمة بتطابق لو كانت هي نفسها، أو بعد شيل حرف أو حرفين بادئة (و ف ب ك ل) وباقي على الأقل حرفين،
+     * وأشكال «الله» اللي الألف بتتحذف فيها بعد اللام (لله، بالله، والله، فالله، كالله، تالله).
+     */
+    static boolean matchesWithPrefix(String word, String needle) {
+        if (word == null || needle == null) return false;
+        if (word.equals(needle)) return true;
+        if ("الله".equals(needle) && word.length() <= 5 && word.endsWith("لله")) return true;
+        // البادئة بتتطبق على كلمة حقيقية من ٣ حروف علاقل، وبحرف بادئة واحد بس:
+        // تشيل حرفين كان بيطلّع مطابقات غلط (كانوا←انوا، فيها←يها).
+        if (needle.length() < 3) return false;
+        if (!isRealWord(needle)) return false;
+        if (word.length() < 2) return false;
+        if (PREFIX_LETTERS.indexOf(word.charAt(0)) < 0) return false;
+        return word.substring(1).equals(needle);
     }
 
     /** الكلمة لازم تكون محصورة بين مسافتين (أو حدود النص). */
