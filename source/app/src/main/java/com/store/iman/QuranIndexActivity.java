@@ -87,8 +87,7 @@ public class QuranIndexActivity extends BaseActivity {
     private void fill(QuranData data) {
         if (BROWSE_JUZ.equals(browse)) {
             for (QuranData.Juz j : data.juzs()) {
-                listBox.addView(row("الجزء " + Text.num(j.n),
-                        (data.surah(j.surah) != null ? data.surah(j.surah).name : "") + " · آية " + Text.num(j.ayah),
+                listBox.addView(row("الجزء " + Text.num(j.n), null,
                         Text.num(j.n), j.surah, j.ayah, j.n));
             }
         } else {
@@ -128,7 +127,7 @@ public class QuranIndexActivity extends BaseActivity {
 
         card.addView(n, np);
         card.addView(name);
-        card.addView(m);
+        if (meta != null && meta.length() > 0) card.addView(m);
         card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
