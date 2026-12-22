@@ -40,7 +40,8 @@ public class AlarmKeeperService extends JobService {
                     if (i > 0) sb.append(" · ");
                     sb.append(missing.get(i));
                 }
-                AlarmLog.note(this, "AlarmKeeper: ناقص " + missing.size() + " منبه (" + sb + ") — بنعيد الجدولة");
+                AlarmLog.note(this, "AlarmKeeper: ناقص " + missing.size() + " منبه (" + sb + ") — بنعيد الجدولة"
+                        + " · " + Notifications.scheduleRiskReason(this));
                 PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.KEEPER);
                 Prefs prefs = new Prefs(this);
                 int gaps = prefs.bumpScheduleGap();

@@ -310,7 +310,10 @@ public class MainActivity extends Activity {
         if (!askExactAlarm()) {
             askBattery();
             askFullScreen();
-            prefs.setPermsAskedVersion(vc);
+            // ما نسجّلش إننا سألنا لو الطلب اتخطى لأن إذن الإشعارات لسه ناقص: قبل كده
+            // كنا بنسجّل، فالنسخة تخلص وإحنا عمرنا ما طلبنا «المنبهات والتذكيرات» — والمنبهات
+            // تفضل غير دقيقة والجدولة تضيع. دلوقتي بنسأل تاني أول فتحة بعد ما الإشعارات تتظبط.
+            if ((alertsMissing() & MISS_NOTIF) == 0) prefs.setPermsAskedVersion(vc);
             return;
         }
         pendingBatteryAsk = true;
