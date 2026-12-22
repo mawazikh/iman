@@ -44,6 +44,9 @@ android {
 dependencies {
     // archive-patcher (جوجل، جافا خالص) لتطبيق التحديثات الفرقيّة — الـjar مبني من المصدر الرسمي.
     implementation files('libs/archive-patcher-applier-1.0.jar')
+    // خرائط OpenStreetMap: مجاني، بدون مفتاح ولا فاتورة. البلاطات من tile.openstreetmap.org
+    // بمعرّف تطبيق في الهيدر، وبتتخزّن على الجهاز عشان الشاشة متبقاش فاضية من غير نت.
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

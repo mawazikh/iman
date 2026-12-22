@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- دبوس المسجد على الخريطة: نفس ذهبي التطبيق، بنفس شكل باقي الرموز. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="36dp"
+    android:viewportWidth="24"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#D9BA74"
+        android:pathData="M12,1C6.5,1 2,5.4 2,10.9C2,18.2 12,31 12,31C12,31 22,18.2 22,10.9C22,5.4 17.5,1 12,1Z" />
+    <path
+        android:fillColor="#0E2B26"
+        android:pathData="M12,6.2A4.6,4.6 0 1,0 12,15.4A4.6,4.6 0 1,0 12,6.2Z" />
+</vector>

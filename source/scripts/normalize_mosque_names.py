@@ -30,6 +30,16 @@ HAMZA = {
     "الاشرف": "الأشرف",
 }
 
+# أخطاء كتابة واضحة في OSM نفسها (مش همزات): الكلمة → الصح.
+WORDS = {
+    "مسجدظ": "مسجد",
+    "الصيرفى": "الصيرفي",
+    "والمروه": "والمروة",
+    "قلعه": "قلعة",
+    "الروضه": "الروضة",
+    "الناحيه": "الناحية",
+}
+
 # حروف مخفية أو علامات اتجاه جوه الاسم — بتتشال من غير ما الاسم يتغيّر.
 INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u200e\u200f\u202a\u202b\u202c\u2066\u2067\u2068\u2069\ufeff"), None)
 
@@ -42,6 +52,8 @@ def fix_hamza(word):
     core = word.strip("()[]،,.؛:!؟\"'")
     if core in HAMZA:
         return word.replace(core, HAMZA[core])
+    if core in WORDS:
+        return word.replace(core, WORDS[core])
     return word
 
 

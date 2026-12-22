@@ -11,20 +11,10 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
 /**
- * «المساجد القريبة»: قايمة (مش خريطة) مرتبة بالمسافة من موقع المستخدم، وكل سطر فيه اسم
- * المسجد أو «مسجد بدون اسم» مع الشارع لو موجود في OSM، والمسافة على الخط المستقيم،
- * وسهم بيشاور من المستخدم على المسجد. الأسماء والمسافات من بيانات OSM المسجّلة في الأصل.
+ * «المساجد القريبة»: قايمة (مش خريطة) مرتبة بالمسافة من موقع المستخدم. البيانات من
+ * باكندل مصر جوه التطبيق، أو باك البلد المنزّل، أو استعلام Overpass حيّ لما الموقع
+ * يكون بره المغطّى — وكل الحالات بتعرض نفس الشاشة.
  */
 public class NearbyMosquesActivity extends BaseActivity {
 
@@ -38,15 +28,8 @@ public class NearbyMosquesActivity extends BaseActivity {
     private int radius = RADII[0];
     private double lat, lon;
     private boolean havePoint;
-    private final List<M> all = new ArrayList<M>();
-
-    /** مسجد واحد من الملف: اسمه وشارعه وإحداثياته. */
-    static class M {
-        String n;
-        String s;
-        double lat, lon;
-        double dist;
-    }
+    private MosqueRepo.Result result;
+    private boolean loading;
 
     @Override
     protected String screenTitle() {
@@ -55,32 +38,8 @@ public class NearbyMosquesActivity extends BaseActivity {
 
     @Override
     protected void build(LinearLayout body) {
-        load();
         findPoint();
         render();
-    }
-
-    private void load() {
-        if (!all.isEmpty()) return;
-        try {
-            InputStream in = getAssets().open("mosques_dokki.json");
-            ByteArrayOutputStream bo = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int k;
-            while ((k = in.read(buf)) > 0) bo.write(buf, 0, k);
-            in.close();
-            JSONArray arr = new JSONArray(new String(bo.toByteArray(), "UTF-8"));
-            for (int i = 0; i < arr.length(); i++) {
-                JSONObject o = arr.getJSONObject(i);
-                M m = new M();
-                m.n = o.optString("n", "");
-                m.s = o.optString("s", "");
-                m.lat = o.optDouble("lat");
-                m.lon = o.optDouble("lon");
-                all.add(m);
-            }
-        } catch (Throwable ignored) {
-        }
     }
 
     /** الموقع: اللي جاي مع الأمر، وإلا آخر موقع معروف من الجهاز. */
@@ -109,6 +68,38 @@ public class NearbyMosquesActivity extends BaseActivity {
         }
     }
 
+    private void load() {
+        if (loading) return;
+        loading = true;
+        final double la = lat, lo = lon;
+        final int r = radius;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final MosqueRepo.Result res = MosqueRepo.near(NearbyMosquesActivity.this, la, lo, r, LIMIT);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        loading = false;
+                        result = res;
+                        render();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** فحص نسخة البيانات مرة في اليوم، في الخلفية، من غير ما الشاشة تستنى. */
+    private void refreshQuietly() {
+        final double la = lat, lo = lon;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                MosqueRepo.refreshIfDue(NearbyMosquesActivity.this, la, lo);
+            }
+        }).start();
+    }
+
     private void render() {
         body.removeAllViews();
         if (!havePoint) {
@@ -118,17 +109,13 @@ public class NearbyMosquesActivity extends BaseActivity {
             return;
         }
 
-        List<M> near = new ArrayList<M>();
-        for (M m : all) {
-            m.dist = distance(lat, lon, m.lat, m.lon);
-            if (m.dist <= radius) near.add(m);
+        if (result == null) {
+            LinearLayout card = Ui.card(this);
+            card.addView(Ui.text(this, "بنجيب المساجد القريبة…", 15f, Ui.MUTED, false));
+            body.addView(card);
+            load();
+            return;
         }
-        Collections.sort(near, new Comparator<M>() {
-            @Override
-            public int compare(M a, M b) {
-                return Double.compare(a.dist, b.dist);
-            }
-        });
 
         LinearLayout head = Ui.card(this);
         head.addView(Ui.text(this, "أقرب المساجد لموقعك", 16f, Ui.PRIMARY, true));
@@ -138,25 +125,25 @@ public class NearbyMosquesActivity extends BaseActivity {
         head.addView(sub);
         body.addView(head);
 
-        if (near.isEmpty()) {
+        if (result.list.isEmpty()) {
             emptyState();
             return;
         }
 
-        int shown = Math.min(LIMIT, near.size());
-        for (int i = 0; i < shown; i++) body.addView(rowView(near.get(i)));
+        for (MosqueRepo.M m : result.list) body.addView(rowView(m));
 
-        TextView foot = Ui.text(this, "المسافات والبيانات من OpenStreetMap", 11f, Ui.MUTED, false);
-        foot.setGravity(Gravity.CENTER);
-        foot.setPadding(0, dp(6), 0, 0);
-        body.addView(foot);
+        String foot = result.live ? "بيانات مباشرة من OpenStreetMap"
+                : "المسافات والبيانات من OpenStreetMap";
+        TextView f = Ui.text(this, foot, 11f, Ui.MUTED, false);
+        f.setGravity(Gravity.CENTER);
+        f.setPadding(0, dp(6), 0, 0);
+        body.addView(f);
     }
 
     /** حالة التغطية القليلة: سطر واضح + توسيع النطاق، مفيش شاشة فاضية ولا طريق مسدود. */
     private void emptyState() {
         LinearLayout card = Ui.card(this);
-        TextView msg = Ui.text(this, "لم نعثر على مساجد مسجلة بالقرب منك", 15f, Ui.TEXT, true);
-        card.addView(msg);
+        card.addView(Ui.text(this, "لم نعثر على مساجد مسجلة بالقرب منك", 15f, Ui.TEXT, true));
         TextView hint = Ui.text(this, "وسّع النطاق:", 12.5f, Ui.MUTED, false);
         hint.setPadding(0, dp(8), 0, dp(8));
         card.addView(hint);
@@ -175,6 +162,7 @@ public class NearbyMosquesActivity extends BaseActivity {
                 @Override
                 public void onClick(View v) {
                     radius = r;
+                    result = null;
                     render();
                     scroll.scrollTo(0, 0);
                 }
@@ -190,24 +178,22 @@ public class NearbyMosquesActivity extends BaseActivity {
     }
 
     /** سطر مسجد: الاسم (أو «مسجد بدون اسم» + الشارع)، المسافة، والسهم ناحية المسجد. */
-    private View rowView(final M m) {
+    private View rowView(final MosqueRepo.M m) {
         LinearLayout card = Ui.card(this);
         LinearLayout row = Ui.row(this);
 
         LinearLayout col = Ui.column(this);
         String name = m.n == null || m.n.trim().length() == 0 ? "مسجد بدون اسم" : m.n.trim();
         boolean unnamed = name.equals("مسجد بدون اسم");
-        TextView t = Ui.text(this, name, 15.5f, unnamed ? Ui.TEXT : Ui.PRIMARY, true);
-        col.addView(t);
+        col.addView(Ui.text(this, name, 15.5f, unnamed ? Ui.TEXT : Ui.PRIMARY, true));
         String street = m.s == null ? "" : m.s.trim();
         if (street.length() > 0) {
             TextView s = Ui.text(this, street, 12f, Ui.MUTED, false);
             s.setPadding(0, dp(3), 0, 0);
             col.addView(s);
         }
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        col.setLayoutParams(clp);
+        col.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(col);
 
         TextView dist = Ui.text(this, ArabicNum.of((int) Math.round(m.dist)) + " م", 13f,
@@ -217,6 +203,20 @@ public class NearbyMosquesActivity extends BaseActivity {
 
         row.addView(arrow(bearing(lat, lon, m.lat, m.lon)));
         card.addView(row);
+
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent it = new Intent(NearbyMosquesActivity.this, MosqueMapActivity.class);
+                it.putExtra(MosqueMapActivity.EXTRA_NAME, m.n == null ? "" : m.n);
+                it.putExtra(MosqueMapActivity.EXTRA_STREET, m.s == null ? "" : m.s);
+                it.putExtra(MosqueMapActivity.EXTRA_LAT, m.lat);
+                it.putExtra(MosqueMapActivity.EXTRA_LON, m.lon);
+                it.putExtra(MosqueMapActivity.EXTRA_USER_LAT, lat);
+                it.putExtra(MosqueMapActivity.EXTRA_USER_LON, lon);
+                startActivity(it);
+            }
+        });
         return card;
     }
 
@@ -237,15 +237,6 @@ public class NearbyMosquesActivity extends BaseActivity {
 
     private String km(int metres) {
         return ArabicNum.of(metres / 1000) + " كم";
-    }
-
-    private static double distance(double la1, double lo1, double la2, double lo2) {
-        double r = 6371000d;
-        double p1 = Math.toRadians(la1), p2 = Math.toRadians(la2);
-        double dp = p2 - p1, dl = Math.toRadians(lo2 - lo1);
-        double a = Math.sin(dp / 2) * Math.sin(dp / 2)
-                + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
-        return 2 * r * Math.asin(Math.sqrt(a));
     }
 
     private static double bearing(double la1, double lo1, double la2, double lo2) {
