@@ -164,6 +164,9 @@ public class MosqueRepo {
             List<M> cached = parseLive(readQuiet(cache));
             if (cached != null) return cached;
         }
+        if (!hasNetwork(c)) {
+            return cache.exists() ? parseLive(readQuiet(cache)) : null;
+        }
         SharedPreferences sp = c.getSharedPreferences("mosque_live", Context.MODE_PRIVATE);
         long last = sp.getLong("at", 0);
         if (System.currentTimeMillis() - last < LIVE_GAP_MS) {
@@ -246,6 +249,18 @@ public class MosqueRepo {
                 return;
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** نت ولا مفيش؟ من غير نت مفيش فايدة من استعلام حيّ ولا من الانتظار. */
+    private static boolean hasNetwork(Context c) {
+        try {
+            android.net.ConnectivityManager cm =
+                    (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo();
+            return ni != null && ni.isConnected();
+        } catch (Throwable t) {
+            return false;
         }
     }
 

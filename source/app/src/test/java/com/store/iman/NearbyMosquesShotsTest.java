@@ -70,6 +70,10 @@ public class NearbyMosquesShotsTest {
     @Test
     public void empty() throws Exception {
         Activity a = open(30.6000, 30.1000);
+        for (int k = 0; k < 30; k++) {
+            Thread.sleep(300);
+            idle();
+        }
         shot(a, "nearby-empty.png");
         a.finish();
     }
