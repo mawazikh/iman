@@ -375,7 +375,12 @@ public class QuranData {
                     mismatched++;   // نفس الرابط مستخدم لآية تانية = إسناد غلط
                     continue;
                 }
-                if (!r.surahs.containsKey(s.n)) {
+                // الآية اللي ليها ملف مخصّص (ayah_files) أو سورة بملف واحد (surahs)
+                // مش بتتبع نمط أسماء الملفات، فمينفعش نطلب منها الصيغة القياسية:
+                // الإسناد فيها صريح ومقصود، والفحص هنا للنمط المُولَّد بس.
+                java.util.Map<Integer, String> perAyah = r.ayahFiles.get(s.n);
+                boolean explicit = perAyah != null && perAyah.containsKey(a);
+                if (!r.surahs.containsKey(s.n) && !explicit) {
                     // لازم الرابط يحتوي السورة والآية بصيغة النمط نفسه
                     String want = String.format(java.util.Locale.US, r.pattern, s.n, a);
                     if (!u.endsWith(want)) mismatched++;
