@@ -574,8 +574,10 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dpx(66));
         blp.leftMargin = dpx(36);
         blp.rightMargin = dpx(36);
-        blp.topMargin = dpx(4);
-        blp.bottomMargin = dpx(10);
+        // متسنتر بالظبط بين كارت الصلاة وكارت القرآن: الفراغ فوقه = الفراغ تحته.
+        // فراغ الشبكة تحت الشريط = dpx(4) + dpx(8) (padding الشبكة العلوي) = dpx(12)
+        blp.topMargin = dpx(12);
+        blp.bottomMargin = dpx(4);
         bar.setLayoutParams(blp);
         bar.setPadding(dpx(12), 0, dpx(12), 0);
         radioBarBox = bar;
