@@ -62,7 +62,9 @@
   "patches": [],
   "radio": {
     "streams": [
-      "https://stream.radiojar.com/8s5u5tpdtwzuv"
+      "https://stream.radiojar.com/8s5u5tpdtwzuv",
+      "https://qurango.net/radio/tarateel",
+      "https://backup.qurango.net/radio/tarateel"
     ]
   }
 }
