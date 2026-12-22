@@ -386,6 +386,32 @@ public class AlarmLog {
         }
     }
 
+    /** الملاحظات التشخيصية (آخر ٣٠) بالوقت — للعرض في شاشة السجل. */
+    public static java.util.List<String[]> notesWithTime(Context context) {
+        java.util.ArrayList<String[]> out = new java.util.ArrayList<String[]>();
+        try {
+            SharedPreferences sp = context.getSharedPreferences(STORE, Context.MODE_PRIVATE);
+            SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
+            for (String line : sp.getString(KEY_NOTES, "").split("\n")) {
+                if (line == null || line.trim().isEmpty()) continue;
+                int bar = line.indexOf('|');
+                String when = "";
+                String text = line;
+                if (bar > 0) {
+                    try {
+                        when = f.format(new Date(Long.parseLong(line.substring(0, bar))));
+                    } catch (Throwable ignored) {
+                    }
+                    text = line.substring(bar + 1);
+                }
+                out.add(new String[]{when, text});
+                if (out.size() >= 30) break;
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
     /** نسخة على الملف كمان، عشان لو المشاركة فشلت يبقى فيه ملف يتسحب. */
     private static void appendToFile(Context context, String text) {
         java.io.FileOutputStream out = null;

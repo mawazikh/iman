@@ -100,13 +100,15 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
 
     /** المنبهات الدقيقة مسموحة؟ على أندرويد ١٢+ السحب بيمسح كل منبهات setAlarmClock. */
     public static boolean exactAlarmsAllowed(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;
         try {
             AlarmManager am = (AlarmManager) context.getApplicationContext()
                     .getSystemService(Context.ALARM_SERVICE);
-            return am == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-                    || am.canScheduleExactAlarms();
+            // ما نقدرش نتأكد؟ يبقى مش مسموح — الفحص اللي بيفشل مفتوح بيدّي طمأنينة كدابة.
+            if (am == null) return false;
+            return am.canScheduleExactAlarms();
         } catch (Throwable t) {
-            return true;
+            return false;
         }
     }
 
@@ -221,7 +223,13 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
             return true;
         } catch (Throwable t) {
             AlarmLog.note(context, tag + " " + when + " — alarmClock فشل: " + name(t));
-            if (t instanceof SecurityException) notifyBlocked(t);
+            if (t instanceof SecurityException) {
+                // نفس الصلاحية المطلوبة لـsetExactAndAllowWhileIdle: الرجوع لها ما بيفيدش،
+                // بنقول حالة الصلاحية بدل ما نحاول تاني وندّي إحساس كداب بالنجاح.
+                AlarmLog.note(context, tag + " — الصلاحية: exact=" + exactAlarmsAllowed(context));
+                notifyBlocked(t);
+                return false;
+            }
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

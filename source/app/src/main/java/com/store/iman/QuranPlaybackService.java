@@ -88,6 +88,8 @@ public class QuranPlaybackService extends Service {
     private boolean basmalaFallbackTried;
     /** القارئ ده مصدره بيعمل تحويل (302) ولازم نمشي التحويل قبل التشغيل. */
     private boolean followRedirect;
+    /** الوضع الحالي: آية بآية من المصحف (له حد صفحة) ولا استماع مستمر. */
+    private boolean readingMode;
     /** معرّف القارئ الحالي — مفتاح كاش أساس التحويل. */
     private String curReciterId = "";
     private static final String NET_PREFS = "quran_net";
@@ -327,6 +329,11 @@ public class QuranPlaybackService extends Service {
             }
         }
         if (ACTION_STOP.equals(action)) {
+            // تحرير فوري: «إنهاء» لازم تنهي الصوت حتى لو onDestroy اتأخر.
+            releasePlayers();
+            active = false;
+            playing = false;
+            abandonFocus();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -362,6 +369,8 @@ public class QuranPlaybackService extends Service {
         int ayah = intent == null ? 1 : intent.getIntExtra(EXTRA_AYAH, 1);
         endSurah = intent == null ? 0 : intent.getIntExtra(EXTRA_END_SURAH, 0);
         endAyah = intent == null ? 0 : intent.getIntExtra(EXTRA_END_AYAH, 0);
+        // المصحف بيبعت آخر آية في الصفحة، والاستماع بيبعت ٠/٠ — ده اللي بيفرّق الوضعين.
+        readingMode = endSurah > 0 || endAyah > 0;
         fullFiles = intent != null && intent.getBooleanExtra(EXTRA_FULL_FILES, false);
         // أي تشغيل جديد بيحدد قارئه: فاضي = قارئ الاستماع (زي ما كان).
         if (intent != null && intent.hasExtra(EXTRA_PLAYLIST)) {
@@ -1037,6 +1046,10 @@ public class QuranPlaybackService extends Service {
             kill(player);
             player = null;
         }
+        // أي مشغّل لسه حيّ (اتسرّب من مسار تاني) بيتقفل هنا كمان — عشان «إنهاء» تنهي فعلاً.
+        for (MediaPlayer leftover : new java.util.ArrayList<MediaPlayer>(live)) {
+            kill(leftover);
+        }
     }
 
     private int position() {
@@ -1088,6 +1101,8 @@ public class QuranPlaybackService extends Service {
                 new Intent(this, QuranPlaybackService.class).setAction(ACTION_NEXT), piFlags());
         PendingIntent prevPi = PendingIntent.getService(this, 3,
                 new Intent(this, QuranPlaybackService.class).setAction(ACTION_PREV), piFlags());
+        PendingIntent stopPi = PendingIntent.getService(this, 5,
+                new Intent(this, QuranPlaybackService.class).setAction(ACTION_STOP), piFlags());
         int notifPage = MushafActivity.pageForAyah(this, surahNo, ayahNo);
         if (notifPage <= 0) notifPage = 1;
         PendingIntent open = PendingIntent.getActivity(this, 4,
@@ -1111,6 +1126,9 @@ public class QuranPlaybackService extends Service {
                         playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
                         playing ? "إيقاف" : "تشغيل", toggle).build())
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, "التالي", nextPi).build())
+                // زرار إيقاف نهائي: بيقفل الخدمة ويحرّر المشغّل. كان ناقص، وده اللي كان
+                // بيخلي الصوت يفضل شغال من غير طريقة لإيقافه من الإشعار.
+                .addAction(new Notification.Action.Builder(android.R.drawable.ic_delete, "إنهاء", stopPi).build())
                 .build();
     }
 
@@ -1120,10 +1138,32 @@ public class QuranPlaybackService extends Service {
         return flags;
     }
 
+    /**
+     * المستخدم شال التطبيق من قايمة الحديثة.
+     * آية بآية من المصحف: يقف (ده اللي كان بيفضل شغال من غير طريقة لإيقافه).
+     * الاستماع: بيكمّل زي ما هو — المالك طلب إن الاستماع ما يقفش لما يسيب التطبيق.
+     */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (readingMode) {
+            AlarmLog.note(this, "القرآن (آية بآية): التطبيق اتشال من الحديثة — بنوقف التشغيل");
+            releasePlayers();
+            active = false;
+            playing = false;
+            abandonFocus();
+            stopSelf();
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
     @Override
     public void onDestroy() {
         active = false;
         playing = false;
+        try {
+            stopForeground(true);
+        } catch (Throwable ignored) {
+        }
         abandonFocus();
         releasePlayers();
         if (session != null) {

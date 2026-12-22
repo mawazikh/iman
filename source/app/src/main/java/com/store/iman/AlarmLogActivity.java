@@ -36,6 +36,25 @@ public class AlarmLogActivity extends BaseActivity {
             }
         }
 
+        // ملاحظات التشخيص: سبب ضياع الجدولة نفسه (نقص منبهات، صلاحية مقفولة، تحسين بطارية).
+        // قبل كده كانت بتتكتب في ملف بس، فالمستخدم ماكانش يقدر يشوف السبب.
+        List<String[]> notes = AlarmLog.notesWithTime(this);
+        if (!notes.isEmpty()) {
+            LinearLayout card = Ui.card(this);
+            card.addView(Ui.text(this, "ملاحظات التشخيص", 15.5f, Ui.TEXT, true));
+            card.addView(Ui.note(this, "أحدث ٣٠ ملاحظة — دي اللي بتقول سبب ضياع الجدولة."));
+            card.addView(Ui.note(this, Notifications.scheduleRiskReason(this)));
+            card.addView(Ui.note(this, "الصلاحية: منبهات دقيقة=" + AndroidAlarmGateway.exactAlarmsAllowed(this)
+                    + " · استثناء البطارية=" + batteryExempt()));
+            for (String[] n : notes) {
+                TextView t = Ui.text(this, (n[0].isEmpty() ? "" : n[0] + " — ") + n[1],
+                        13f, Ui.MUTED, false);
+                t.setPadding(0, Ui.dp(this, 6), 0, 0);
+                card.addView(t);
+            }
+            body.addView(card);
+        }
+
         // أزمنة آخر تشغيل قرآن على الجهاز نفسه (مش بتظهر غير لما يكون فيه تشغيل اتسجّل).
         String timing = PlayTiming.summary(this);
         if (timing != null) {
@@ -43,6 +62,16 @@ public class AlarmLogActivity extends BaseActivity {
             card.addView(Ui.text(this, "سرعة تشغيل السورة", 15.5f, Ui.TEXT, true));
             card.addView(Ui.note(this, timing));
             body.addView(card);
+        }
+    }
+
+    /** مستثنى من تحسين البطارية؟ (نفس الفحص اللي في الإشعار). */
+    private boolean batteryExempt() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        } catch (Throwable t) {
+            return false;
         }
     }
 

@@ -43,13 +43,21 @@ public class AlarmKeeperService extends JobService {
                 AlarmLog.note(this, "AlarmKeeper: ناقص " + missing.size() + " منبه (" + sb + ") — بنعيد الجدولة"
                         + " · " + Notifications.scheduleRiskReason(this));
                 PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.KEEPER);
-                Prefs prefs = new Prefs(this);
-                int gaps = prefs.bumpScheduleGap();
-                if (gaps >= 2 && !prefs.isScheduleGapNotified()) {
-                    prefs.markScheduleGapNotified();
-                    Notifications.showScheduleDropping(this, missing);
-                    AlarmLog.note(this, "AlarmKeeper: النقص اتكرر " + gaps
-                            + " مرات النهاردة — بلّغنا المستخدم");
+                // إعادة فحص بعد البناء: التنبيه ما يتنفخش على «نفس الحالة اتشافرت مرتين»،
+                // ولا على إعادة بناء نجحت. الحلقة بتتحسب بس لما البناء يفشل في الإصلاح.
+                java.util.List<String> after = PrayerScheduler.audit(this);
+                if (after.isEmpty()) {
+                    AlarmLog.note(this, "AlarmKeeper: إعادة البناء صلّحت النقص");
+                } else {
+                    Prefs prefs = new Prefs(this);
+                    int gaps = prefs.bumpScheduleGap();
+                    AlarmLog.note(this, "AlarmKeeper: إعادة البناء ما نفعتش — لسه ناقص "
+                            + after.size() + " (حلقة " + gaps + ")");
+                    if (gaps >= 2 && !prefs.isScheduleGapNotified()) {
+                        prefs.markScheduleGapNotified();
+                        Notifications.showScheduleDropping(this, after);
+                        AlarmLog.note(this, "AlarmKeeper: حلقتين فاشلتين النهاردة — بلّغنا المستخدم");
+                    }
                 }
             }
         } catch (Throwable t) {

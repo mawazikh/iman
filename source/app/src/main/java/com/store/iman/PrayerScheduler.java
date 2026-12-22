@@ -134,15 +134,15 @@ public class PrayerScheduler {
             if (pending.isEmpty() && anyAlertEnabled(c)) {
                 missing.add("مفيش أي منبه جاي في السجل — لازم إعادة بناء");
             }
-            // الأفق لازم يفضل أسبوع قدام: لو أقل من ٦ أيام يبقى الأسبوع محتاج تعبئة.
+            // الأفق: بنشتكي بس لو مفيش ولا منبه جاي بعد دلوقتي. «الأسبوع مش كامل» بيحصل
+            // بمجرد مرور الوقت وده مش عطل — وكان بيفجّر تنبيه من غير أي منبه ضايع.
             if (!pending.isEmpty() && anyAlertEnabled(c)) {
                 long furthest = 0L;
                 for (AlarmEntry e : pending) {
                     if (e.scheduledAt() > furthest) furthest = e.scheduledAt();
                 }
-                long want = now + (com.store.iman.sched.AlarmPlanner.HORIZON_DAYS - 1) * 86_400_000L;
-                if (furthest < want) {
-                    missing.add("الأسبوع مش متسجل لآخره — تعبئة");
+                if (furthest <= now) {
+                    missing.add("مفيش أي منبه جاي بعد دلوقتي");
                 }
             }
             // سحب صلاحية المنبهات الدقيقة بيمسح منبهات setAlarmClock من غير ما يتبعت
@@ -153,8 +153,12 @@ public class PrayerScheduler {
             // منبه منتصف الليل هو اللي بيعيد بناء اليوم الجديد. بنقيسه بالوقت المسجّل
             // مش بوجود الـPendingIntent (اللي بيفضل موجود حتى لو المنبه نفسه اتشال).
             long armed = probe.heartbeatArmedAt();
-            if (armed <= now) {
-                missing.add("جدولة اليوم الجديد (منتصف الليل)");
+            // فترة سماح ١٥ دقيقة: على حدود منتصف الليل النبضة بتبان «فاتت» قبل ما تتعاد،
+            // وده كان بيعمل إنذار كداب كل يوم.
+            if (armed <= 0) {
+                missing.add("منبه منتصف الليل مش متسجل");
+            } else if (armed < now - 15L * 60L * 1000L) {
+                missing.add("جدولة اليوم الجديد (منتصف الليل) متأخرة");
             }
         } catch (Throwable t) {
             AlarmLog.note(context, "مراجعة الجدولة فشلت: " + t.getClass().getSimpleName());

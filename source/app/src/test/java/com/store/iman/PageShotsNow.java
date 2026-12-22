@@ -73,7 +73,6 @@ public class PageShotsNow {
     }
 
     @Test public void pages() throws Exception {
-        capture(2, "n-p002.png");
         capture(3, "n-p003.png");
     }
 }
