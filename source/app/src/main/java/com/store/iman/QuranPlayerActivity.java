@@ -378,7 +378,7 @@ public class QuranPlayerActivity extends BaseActivity {
             if (nowBox != null) nowBox.setVisibility(View.GONE);
             if (emptyText != null) emptyText.setVisibility(View.VISIBLE);
             if (playBtn != null) {
-                playBtn.setImageResource(R.drawable.ic_media_play);
+                playBtn.setImageResource(R.drawable.ic_player_play);
                 playBtn.setContentDescription("\u062a\u0634\u063a\u064a\u0644");
             }
             return;

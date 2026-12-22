@@ -553,11 +553,15 @@ public class MainActivity extends Activity {
         iv.setImageResource(iconRes);
         iv.setColorFilter(0xFF0E2B26);
         int in = Math.round(sizeDpx * 0.46f);
+        // رمز التشغيل/الإيقاف بياخد المقاس المشترك بتاع الرمز (٢٦dp) جوّه الدايرة،
+        // بدل ٤٦٪ من القطر اللي كان بيخليه صغير أوي
+        if (iconRes == R.drawable.ic_player_play || iconRes == R.drawable.ic_player_pause) {
+            in = Math.min(sizeDpx, Ui.dp(this, Ui.RADIO_GLYPH_DP));
+        }
         // أيقونة إعادة المحاولة رفيعة، فبتاخد نسبة أكبر عشان وزنها البصري يساوي التشغيل والوقف
         if (iconRes == R.drawable.ic_radio_retry) in = Math.round(sizeDpx * 0.58f);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(in, in, android.view.Gravity.CENTER);
-        // مركز المثلث الهندسي مش في نص دايرته، فبيتزحزح ناحية اتجاهه
-        if (iconRes == R.drawable.ic_media_play) lp.leftMargin = Math.round(sizeDpx * 0.055f);
+        // المثلث الجديد متوسّط في مربعه، فمفيش إزاحة افتراضية
         f.addView(iv, lp);
         return f;
     }
@@ -633,8 +637,8 @@ public class MainActivity extends Activity {
         plex(name, 600);
         bar.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        int icon = st == Radio.PLAYING ? R.drawable.ic_media_pause
-                : (st == Radio.ERROR ? R.drawable.ic_radio_retry : R.drawable.ic_media_play);
+        int icon = st == Radio.PLAYING ? R.drawable.ic_player_pause
+                : (st == Radio.ERROR ? R.drawable.ic_radio_retry : R.drawable.ic_player_play);
         View btn = playCircle(36, icon);
         btn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { Radio.toggle(MainActivity.this); }

@@ -31,6 +31,12 @@ public class Ui {
      */
     public static final int PLAY_GLYPH_DP = 40;
 
+    /**
+     * رمز التشغيل/الإيقاف جوّه دايرة الإذاعة في الرئيسية (الدايرة ٣٦dp): ٢٦dp.
+     * نفس الرمزين بتوع المشغّلين — المقاس أصغر لأن الدايرة نفسها أصغر من إطار ٤٨dp.
+     */
+    public static final int RADIO_GLYPH_DP = 26;
+
     public static boolean dark;
     public static int BG, CARD, TEXT, MUTED, PRIMARY, ACCENT, DIVIDER;
 
