@@ -193,6 +193,12 @@ public class AdhkarSectionActivity extends BaseActivity {
                     float dx = e2.getX() - e1.getX();
                     float dy = e2.getY() - e1.getY();
                     if (Math.abs(dx) < dp(40) || Math.abs(dx) < Math.abs(dy)) return false;
+                    if (tab == AdhkarSections.TAB_MULK) {
+                        // صفحات الملك ٣: يمين = اللي بعدها (RTL)، وشمال = اللي قبلها
+                        int want = mulkIndex + (dx > 0 ? 1 : -1);
+                        if (want >= 0 && want < PAGES_MULK.length) showMulkPage(want);
+                        return true;
+                    }
                     step(dx > 0);
                     return true;
                 }
@@ -1667,22 +1673,12 @@ public class AdhkarSectionActivity extends BaseActivity {
         float ar = page.getWidth() / (float) page.getHeight();
         int wPx = Math.min(availW, Math.round(availH * ar));
         int hPx = Math.round(wPx / ar);
-        // نفس خط الكرسي الدهبي: ٣ بكسل ظاهرة برّه الصورة
-        FrameLayout framed = new FrameLayout(this);
-        android.graphics.drawable.GradientDrawable g =
-                new android.graphics.drawable.GradientDrawable();
-        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-        g.setColor(0x00000000);
-        g.setStroke(dp(2), 0xFFC9A45C);
-        framed.setBackground(g);
-        framed.setPadding(dp(1), dp(1), dp(1), dp(1));
+        // الصفحة بإطارها المطبوع جوّه الصورة نفسها — مفيش مستطيل دهبي مرسوم حواليها
         android.widget.ImageView iv = new android.widget.ImageView(this);
         iv.setImageBitmap(page);
         iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
-        framed.addView(iv, new FrameLayout.LayoutParams(wPx, hPx));
         FrameLayout holder = new FrameLayout(this);
-        holder.addView(framed, new FrameLayout.LayoutParams(
-                wPx + 2 * dp(1), hPx + 2 * dp(1), Gravity.CENTER));
+        holder.addView(iv, new FrameLayout.LayoutParams(wPx, hPx, Gravity.CENTER));
         listBox.addView(holder);
 
         // أسهم التنقّل تحت الورقة خالص — مش على وش الصفحة
@@ -1751,21 +1747,11 @@ public class AdhkarSectionActivity extends BaseActivity {
         iv.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // الخط الدهبي ٣ بكسل برّه الصورة: البادينج ١dp والصُكّة ٢dp فبين ظاهر منها ٣ بكسل
-        FrameLayout framed = new FrameLayout(this);
-        android.graphics.drawable.GradientDrawable g =
-                new android.graphics.drawable.GradientDrawable();
-        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-        g.setColor(0x00000000);
-        g.setStroke(dp(2), 0xFFC9A45C);
-        framed.setBackground(g);
-        framed.setPadding(dp(1), dp(1), dp(1), dp(1));
-        framed.addView(iv);
-        // الورقة في نص المساحة المتاحة زي ما كانت — مش ملزوقة في فوق
+        // مفيش مستطيل دهبي مرسوم حواليها: إطار الطبعة اللي جوّه الصورة هو الإطار الوحيد
         FrameLayout fill = new FrameLayout(this);
         fill.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, pageHeightPx() - dp(46)));
-        fill.addView(framed, new FrameLayout.LayoutParams(
+        fill.addView(iv, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
         listBox.addView(fill);

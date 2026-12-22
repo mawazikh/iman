@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.TextView;
+import android.widget.ImageView;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -55,10 +55,10 @@ public class MushafBarShotTest {
         out.close();
     }
 
-    private static TextView playBtn(Activity a) throws Exception {
+    private static ImageView playBtn(Activity a) throws Exception {
         Field f = MushafActivity.class.getDeclaredField("playBtn");
         f.setAccessible(true);
-        TextView t = (TextView) f.get(a);
+        ImageView t = (ImageView) f.get(a);
         assertNotNull("فيه زرار تحكم في الشريط", t);
         return t;
     }
@@ -81,8 +81,8 @@ public class MushafBarShotTest {
         }
         idle();
 
-        TextView btn = playBtn(a);
-        System.out.println("STOPPED_LABEL=[" + btn.getText() + "]");
+        ImageView btn = playBtn(a);
+        System.out.println("STOPPED_ICON=" + btn.getDrawable());
         shot(a, "1-bar-stopped.png");
 
         // نخلي الخدمة «شغالة» ونعيد رسم الشريط: المفروض يبقى ❚❚
@@ -96,8 +96,8 @@ public class MushafBarShotTest {
         m.setAccessible(true);
         m.invoke(a);
         idle();
-        TextView btn2 = playBtn(a);
-        System.out.println("PLAYING_LABEL=[" + btn2.getText() + "]");
+        ImageView btn2 = playBtn(a);
+        System.out.println("PLAYING_ICON=" + btn2.getDrawable());
         shot(a, "2-bar-playing.png");
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- رمز التشغيل للمشغّلين: بيملا الإطار (كان ٥٤٪ من العرض فالرمز يبان صغير). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF1F5C4A" android:pathData="M4,2 L22,12 L4,22 Z" />
+</vector>

@@ -24,6 +24,13 @@ public class Ui {
             "المرحوم/ أحمد الشرنوبي",
             "المرحومة/ إيمان الأخرس"};
 
+    /**
+     * مقاس رمز التشغيل/الإيقاف المرسوم جوّه الزرار (dp) — مصدر واحد للمشغّلين:
+     * مشغّل الاستماع QuranPlayerActivity ومشغّل المصحف MushafActivity.
+     * إطار الزرار ٤٨dp زي ما هو، والحشو بيتحسب منه: (48 - PLAY_GLYPH_DP) / 2.
+     */
+    public static final int PLAY_GLYPH_DP = 40;
+
     public static boolean dark;
     public static int BG, CARD, TEXT, MUTED, PRIMARY, ACCENT, DIVIDER;
 
