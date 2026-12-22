@@ -175,6 +175,50 @@ public class AdhkarSectionActivity extends BaseActivity {
 
     private final java.util.List<Item> items = new java.util.ArrayList<Item>();
     private int pos = 0;
+    /** كارت الذكر الحالي — للتست بس. */
+    View cardForTest;
+
+    /** سحب بالإصبع: نفس قاعدة المصحف (٤٠dp أفقي وأكتر من الرأسي)، وRTL: يمين = اللي بعده. */
+    private android.view.GestureDetector swipeGd;
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (swipeGd == null) {
+            swipeGd = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
+                @Override public boolean onDown(android.view.MotionEvent e) { return true; }
+
+                @Override public boolean onFling(android.view.MotionEvent e1, android.view.MotionEvent e2, float vx, float vy) {
+                    flingsForTest++;
+                    if (e1 == null || e2 == null) return false;
+                    float dx = e2.getX() - e1.getX();
+                    float dy = e2.getY() - e1.getY();
+                    if (Math.abs(dx) < dp(40) || Math.abs(dx) < Math.abs(dy)) return false;
+                    step(dx > 0);
+                    return true;
+                }
+            });
+        }
+        touchesForTest++;
+        swipeGd.onTouchEvent(ev);
+        return super.dispatchTouchEvent(ev);
+    }
+
+    /** اتحرّك بالإصبع؟ موجب = لليمين (اللي بعده في RTL)، سالب = للشمال. */
+    void step(boolean forward) {
+        flingHandled = true;
+        if (forward) {
+            if (pos < items.size() - 1) { pos++; renderOne(); scrollToTop(); }
+        } else {
+            if (pos > 0) { pos--; renderOne(); scrollToTop(); }
+        }
+    }
+
+    /** الـfling عالج اللمسة دي — ما نعدّهاش مرتين. */
+    private boolean flingHandled;
+    /** عدد الـfling اللي وصلت للـdetector — للتست بس. */
+    static int flingsForTest;
+    /** عدد اللمسات اللي وصلت للـlistener — للتست بس. */
+    static int touchesForTest;
     /** صفحة الذكر الواحد لما يكون طويل (٠ = أول صفحة). */
     private int subPage = 0;
     /** عدد صفحات الذكر الحالي (١ لو قصير). */
@@ -335,6 +379,25 @@ public class AdhkarSectionActivity extends BaseActivity {
         int fixed = rule.getMeasuredHeight() + row.getMeasuredHeight() + dp(10);
 
         View cardView = bigCard(it, fixed);
+        cardForTest = cardView;
+        // سحب بالإصبع زي صفحات المصحف بالحرف: نفس الشرط (٤٠dp أفقي وأكتر من الرأسي)،
+        // وفي RTL السحب لليمين = العنصر اللي بعده. الـlistener بترجع false عشان السكرول
+        // الرأسي والعدّاد يفضلوا شغالين زي ما هما.
+        final android.view.GestureDetector gd = new android.view.GestureDetector(this,
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onDown(android.view.MotionEvent e) { return true; }
+            @Override public boolean onFling(android.view.MotionEvent e1, android.view.MotionEvent e2, float vx, float vy) {
+                flingsForTest++;
+                if (e1 == null || e2 == null) return false;
+                float dx = e2.getX() - e1.getX();
+                float dy = e2.getY() - e1.getY();
+                if (Math.abs(dx) < dp(40) || Math.abs(dx) < Math.abs(dy)) return false;
+                step(dx > 0);
+                return true;
+            }
+        });
+        // اللمس بيتقرا على مستوى الشاشة كلها (dispatchTouchEvent تحت): الـlistener على
+        // الكارت ماكانش بيوصل، والطريقة دي ما بتاكلش اللمسة من السكرول ولا من العدّاد.
         if (listBox != null) {
             listBox.setClipChildren(false);
             listBox.setClipToPadding(false);
