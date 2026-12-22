@@ -45,6 +45,21 @@ public class DailyVerseReceiver extends BroadcastReceiver {
         Thread t = new Thread(new Runnable() {
             @Override
             public void run() {
+                // مهلة قصيرة: التحميل ما يمسكش الإشعار. لو ما خلّصش في ٢ ثانية
+                // بنعرض اللي متاح (الحديث) وبننهي — السكوت ممنوع.
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    show(app);
+                                } catch (Throwable t2) {
+                                    AlarmLog.note(app, "آية اليوم: عرض احتياطي فشل ("
+                                            + t2.getClass().getSimpleName() + ")");
+                                }
+                                finish.run();
+                            }
+                        }, 2000L);
                 try {
                     QuranData.preload(app, new QuranData.Ready() {
                         @Override
@@ -73,13 +88,23 @@ public class DailyVerseReceiver extends BroadcastReceiver {
 
     private void show(Context context) {
         DailyHadith.load(context);
-        int[] ref = DailyVerse.today();
-        String ayah = DailyVerse.text(ref[0], ref[1]);
-        String label = DailyVerse.label(ref[0], ref[1]);
+        String ayah = null;
+        String label = "";
+        try {
+            int[] ref = DailyVerse.today();
+            ayah = DailyVerse.text(ref[0], ref[1]);
+            label = DailyVerse.label(ref[0], ref[1]);
+        } catch (Throwable ignored) {
+        }
         DailyHadith.Item h = DailyHadith.today();
         String hadithLabel = h == null ? "" : h.label();
-        if (ayah == null) {
-            ayah = "";
+        // الإشعار ما ينفعش يطلع فاضي: لو نص الآية مش جاهز (المصحف لسه ما اتحمّلش)
+        // بنعرض الحديث — متاح من غير أي تحميل — بنصه الكامل.
+        if (ayah == null || ayah.trim().length() == 0) {
+            String body = h == null ? "" : h.cardText();
+            if (body.trim().length() == 0) body = hadithLabel;
+            Notifications.showDaily(context, hadithLabel, body, "");
+            return;
         }
         Notifications.showDaily(context, label, ayah, hadithLabel);
     }

@@ -132,7 +132,7 @@ public class Ui {
         icon.setImageResource(iconRes);
         icon.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
 
-        TextView label = text(c, title, 20f, 0xFFFFFFFF, true);
+        TextView label = text(c, title, 20f, 0xFFE5DFB6, true);
         label.setGravity(Gravity.CENTER);
         label.setPadding(0, dp(c, 10), 0, 0);
 
@@ -239,7 +239,7 @@ public class Ui {
     }
 
     public static TextView badge(Context c, String s, int color) {
-        TextView t = text(c, s, 12f, 0xFFFFFFFF, true);
+        TextView t = text(c, s, 12f, 0xFFE5DFB6, true);
         t.setBackground(bg(color, 8f, c));
         t.setPadding(dp(c, 8), dp(c, 3), dp(c, 8), dp(c, 3));
         t.setLayoutParams(new LinearLayout.LayoutParams(

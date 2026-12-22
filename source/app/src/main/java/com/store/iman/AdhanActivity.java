@@ -114,7 +114,7 @@ public class AdhanActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         value.setTextSize(14f);
-        value.setTextColor(0xFFFFFFFF);
+        value.setTextColor(0xFFE5DFB6);
         value.setTypeface(value.getTypeface(), android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -318,7 +318,7 @@ public class AdhanActivity extends BaseActivity {
         ensureAdhanDefaults();
         LinearLayout card = darkCard();
 
-        final TextView muezzinValue = Ui.text(this, muezzinLabel(prefs.getAdhanIdShared()), 14f, 0xFFFFFFFF, true);
+        final TextView muezzinValue = Ui.text(this, muezzinLabel(prefs.getAdhanIdShared()), 14f, 0xFFE5DFB6, true);
         LinearLayout muezzinRow = darkValueRow("المؤذن", muezzinValue, true);
 
         // ▶ معاينة سريعة للمؤذن المختار من غير فتح الليستة.
@@ -349,7 +349,7 @@ public class AdhanActivity extends BaseActivity {
         card.addView(muezzinRow, spaced(4));
 
         final TextView minutesValue = Ui.text(this,
-                "بعد الأذان بـ " + durationLabel(prefs.getIqamaMinutesShared()), 14f, 0xFFFFFFFF, true);
+                "بعد الأذان بـ " + durationLabel(prefs.getIqamaMinutesShared()), 14f, 0xFFE5DFB6, true);
         LinearLayout minutesRow = darkValueRow("الإقامة", minutesValue, false);
         TextView arrow2 = Ui.text(this, "▾", 13f, GOLD, false);
         arrow2.setPadding(dp(6), 0, dp(6), 0);
@@ -362,7 +362,7 @@ public class AdhanActivity extends BaseActivity {
         });
         card.addView(minutesRow, spaced(4));
 
-        final TextView soundValue = Ui.text(this, IqamaCatalog.label(this, prefs.getIqamaSoundId()), 14f, 0xFFFFFFFF, true);
+        final TextView soundValue = Ui.text(this, IqamaCatalog.label(this, prefs.getIqamaSoundId()), 14f, 0xFFE5DFB6, true);
         LinearLayout soundRow = darkValueRow("صوت الإقامة", soundValue, false);
         TextView arrow3 = Ui.text(this, "▾", 13f, GOLD, false);
         arrow3.setPadding(dp(6), 0, dp(6), 0);
@@ -451,6 +451,7 @@ public class AdhanActivity extends BaseActivity {
         previewRefresh = fill[0];
 
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
         sv.addView(box);
         holder[0] = new AlertDialog.Builder(this)
                 .setTitle("صوت الإقامة")
@@ -638,6 +639,7 @@ public class AdhanActivity extends BaseActivity {
         previewRefresh = fill[0];
 
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
         sv.addView(box);
         holder[0] = new AlertDialog.Builder(this)
                 .setTitle("المؤذن")
@@ -706,7 +708,7 @@ public class AdhanActivity extends BaseActivity {
 
         final TextView soundValue = Ui.text(this,
                 prefs.isSunriseTone() ? "نغمة افتراضية" : "تلاوة مشاري: أشرقت الأرض بنور ربها",
-                14f, 0xFFFFFFFF, true);
+                14f, 0xFFE5DFB6, true);
         LinearLayout soundRow = darkValueRow("صوت التنبيه", soundValue, false);
         TextView arrow = Ui.text(this, "▾", 13f, GOLD, false);
         arrow.setPadding(dp(6), 0, dp(6), 0);
@@ -829,7 +831,7 @@ public class AdhanActivity extends BaseActivity {
         card.addView(head);
 
         final int[] mins = {15, 30, 45, 60};
-        final TextView value = Ui.text(this, suhoorLabel(prefs.getSuhoorMinutes()), 14f, 0xFFFFFFFF, true);
+        final TextView value = Ui.text(this, suhoorLabel(prefs.getSuhoorMinutes()), 14f, 0xFFE5DFB6, true);
         LinearLayout minutesRow = darkValueRow("وقت التنبيه قبل الفجر", value, false);
         TextView minutesArrow = Ui.text(this, "▾", 13f, GOLD, false);
         minutesArrow.setPadding(dp(6), 0, dp(6), 0);
@@ -860,7 +862,7 @@ public class AdhanActivity extends BaseActivity {
         card.addView(minutesRow, spaced(6));
 
         if (SuhoorCatalog.hasSounds(this)) {
-        final TextView sound = Ui.text(this, SuhoorCatalog.label(this, prefs.getSuhoorSound()), 14f, 0xFFFFFFFF, true);
+        final TextView sound = Ui.text(this, SuhoorCatalog.label(this, prefs.getSuhoorSound()), 14f, 0xFFE5DFB6, true);
         LinearLayout soundRow = darkValueRow("صوت المسحراتي", sound, false);
         TextView soundArrow = Ui.text(this, "▾", 13f, GOLD, false);
         soundArrow.setPadding(dp(6), 0, dp(6), 0);

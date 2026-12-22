@@ -254,7 +254,7 @@ public class SalahActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         colLp.rightMargin = dp(14);
 
-        TextView title = Ui.text(this, "الأذان", 20f, 0xFFFFFFFF, true);
+        TextView title = Ui.text(this, "الأذان", 20f, 0xFFE5DFB6, true);
         title.setGravity(Gravity.RIGHT);
         TextView sub = Ui.text(this, "صوت الأذان واختيار المؤذن", 12.5f, MUTED, false);
         sub.setGravity(Gravity.RIGHT);

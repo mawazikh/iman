@@ -88,6 +88,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(0xFF0A2822);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(false);
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -636,7 +637,7 @@ public class MainActivity extends Activity {
         right.setOrientation(LinearLayout.VERTICAL);
         right.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         right.setGravity(android.view.Gravity.RIGHT);
-        TextView city = Ui.text(this, prefs.getLocationLabel(), sp(24), 0xFFFFFFFF, true);
+        TextView city = Ui.text(this, prefs.getLocationLabel(), sp(24), 0xFFE5DFB6, true);
         plex(city, 600);
         city.setGravity(android.view.Gravity.RIGHT);
         String hijriTxt = HijriDate.format(now);
@@ -954,7 +955,7 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL);
-        TextView tv = Ui.text(this, label, sp(labelPx), 0xFFF5FCFC, true);
+        TextView tv = Ui.text(this, label, sp(labelPx), 0xFFE5DFB6, true);
         plex(tv, 600);
         tv.setSingleLine(true);
         tv.setGravity(android.view.Gravity.RIGHT);
@@ -1145,7 +1146,7 @@ public class MainActivity extends Activity {
             t.addView(iv, ip);
         }
 
-        TextView tv = Ui.text(this, label, sp(labelPx), 0xFFF5FCFC, true);
+        TextView tv = Ui.text(this, label, sp(labelPx), 0xFFE5DFB6, true);
         plex(tv, 600);
         FrameLayout.LayoutParams tp;
         if (vertical) {
@@ -1204,7 +1205,7 @@ public class MainActivity extends Activity {
         card.setLayoutParams(clp);
 
         // العنوان في نص المساحة الفاضية على شمال الرسمة (مش نص الكارت كله).
-        TextView title = Ui.text(this, "القرآن الكريم", sp(27), 0xFFFAFFFF, true);
+        TextView title = Ui.text(this, "القرآن الكريم", sp(27), 0xFFE5DFB6, true);
         plex(title, 600);
         title.setGravity(android.view.Gravity.CENTER);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
@@ -1404,8 +1405,8 @@ public class MainActivity extends Activity {
         bar.setBackgroundColor(0xFF0F3431);
         bar.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dpx(92)));
-        bar.addView(navTab("الرئيسية", R.drawable.hm_nav_home, 0xFFDCE3C5, true, null));
-        bar.addView(navTab("الإعدادات", R.drawable.hm_nav_settings, 0xFFA1BAAC, false, SettingsActivity.class));
+        bar.addView(navTab("الرئيسية", R.drawable.hm_nav_home, 0xFFE5DFB6, true, null));
+        bar.addView(navTab("الإعدادات", R.drawable.hm_nav_settings, 0x99E5DFB6, false, SettingsActivity.class));
         return bar;
     }
 

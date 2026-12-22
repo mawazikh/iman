@@ -818,6 +818,27 @@ public class Notifications {
     }
 
     /** إشعار آية وحديث اليوم. */
+    /**
+     * إشعار بديل: بيتعرض لما المسار الأساسي يفشل، عشان أي غياب يبان مش يعدّي في السكوت.
+     */
+    public static void showFallback(Context context, String title, String body) {
+        try {
+            ensureChannels(context, AdhanCatalog.DEFAULT_ID);
+            Notification.Builder b = builder(context, CHANNEL_DAILY);
+            b.setSmallIcon(android.R.drawable.ic_menu_agenda)
+                    .setContentTitle(title)
+                    .setContentText(body)
+                    .setStyle(new Notification.BigTextStyle().bigText(body))
+                    .setAutoCancel(true)
+                    .setContentIntent(screenIntent(context, DailyReminderActivity.class, 7300));
+            applyPreO(context, b, notificationSound());
+            notify(context, ID_FALLBACK, b);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static final int ID_FALLBACK = 7399;
+
     public static void showDaily(Context context, String ayahLabel, String ayah, String hadithLabel) {
         ensureChannels(context, AdhanCatalog.DEFAULT_ID);
         Notification.Builder b = builder(context, CHANNEL_DAILY);

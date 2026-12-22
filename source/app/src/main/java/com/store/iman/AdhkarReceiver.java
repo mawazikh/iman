@@ -52,6 +52,12 @@ public class AdhkarReceiver extends BroadcastReceiver {
                     AlarmLog.ST_RECEIVED, "تذكير الأذكار");
         } catch (Throwable t) {
             AlarmLog.note(app, "تذكير الأذكار فشل (" + t.getClass().getSimpleName() + ")");
+            // فشل الإشعار الأساسي ما يسيبش المستخدم من غير أي حاجة: إشعار بديل بسيط.
+            try {
+                Notifications.showFallback(app, "تذكير الأذكار",
+                        "افتح التطبيق لقراءة أذكار الصباح والمساء");
+            } catch (Throwable ignored) {
+            }
         } finally {
             AlertReceiver.afterAlertSafely(app);
         }

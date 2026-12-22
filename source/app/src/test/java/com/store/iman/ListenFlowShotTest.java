@@ -80,6 +80,30 @@ public class ListenFlowShotTest {
         return out;
     }
 
+    /** الشاشات الثلاث من كارتات شاشة الاستماع: القرّاء، السور، الأجزاء. */
+    @Test
+    public void captureListenCards() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        Intent r = new Intent(ctx, RecitersActivity.class);
+        RecitersActivity rec = Robolectric.buildActivity(RecitersActivity.class, r).setup().get();
+        idle(500);
+        save(rec.getWindow().getDecorView(), "5-reciters.png");
+
+        Intent s1 = new Intent(ctx, QuranIndexActivity.class);
+        s1.putExtra(QuranIndexActivity.EXTRA_MODE, QuranIndexActivity.MODE_LISTEN);
+        s1.putExtra(QuranIndexActivity.EXTRA_BROWSE, QuranIndexActivity.BROWSE_SURAH);
+        QuranIndexActivity su = Robolectric.buildActivity(QuranIndexActivity.class, s1).setup().get();
+        idle(500);
+        save(su.getWindow().getDecorView(), "6-surah-list.png");
+
+        Intent j1 = new Intent(ctx, QuranIndexActivity.class);
+        j1.putExtra(QuranIndexActivity.EXTRA_MODE, QuranIndexActivity.MODE_LISTEN);
+        j1.putExtra(QuranIndexActivity.EXTRA_BROWSE, QuranIndexActivity.BROWSE_JUZ);
+        QuranIndexActivity ju = Robolectric.buildActivity(QuranIndexActivity.class, j1).setup().get();
+        idle(500);
+        save(ju.getWindow().getDecorView(), "7-juz-list.png");
+    }
+
     @Test
     public void captureListenFlow() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();

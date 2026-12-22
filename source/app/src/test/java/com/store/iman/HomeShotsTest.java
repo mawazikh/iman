@@ -142,4 +142,90 @@ public class HomeShotsTest {
         }
         assertFalse("ودجت المواقيت لسه متسجل في المانيفست", widgetStillThere);
     }
+
+    @Test
+    public void quranSectionShotA() throws Exception {
+        QuranHomeActivity q = Robolectric.buildActivity(QuranHomeActivity.class).setup().get();
+        idle(500);
+        save(q.getWindow().getDecorView(), "quran-b.png");
+        saveTall(q.getWindow().getDecorView(), "quran-b-full.png");
+    }
+
+    @Test
+    public void adhkarSectionShot() throws Exception {
+        AdhkarActivity a = Robolectric.buildActivity(AdhkarActivity.class).setup().get();
+        idle(400);
+        save(a.getWindow().getDecorView(), "adhkar.png");
+    }
+
+    @Test
+    public void readScreenShot() throws Exception {
+        QuranReadActivity r = Robolectric.buildActivity(QuranReadActivity.class).setup().get();
+        idle(500);
+        save(r.getWindow().getDecorView(), "quran-read.png");
+        saveTall(r.getWindow().getDecorView(), "quran-read-full.png");
+    }
+
+    private static QuranReadActivity readVariant(int v) {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), QuranReadActivity.class);
+        i.putExtra(QuranReadActivity.EXTRA_VARIANT, v);
+        return Robolectric.buildActivity(QuranReadActivity.class, i).setup().get();
+    }
+
+    @Test
+    public void readVariantA() throws Exception {
+        QuranReadActivity r = readVariant(0);
+        idle(500);
+        save(r.getWindow().getDecorView(), "read-a.png");
+    }
+
+    @Test
+    public void readVariantB() throws Exception {
+        QuranReadActivity r = readVariant(1);
+        idle(500);
+        save(r.getWindow().getDecorView(), "read-b.png");
+    }
+
+    @Test
+    public void readVariantC() throws Exception {
+        QuranReadActivity r = readVariant(2);
+        idle(500);
+        save(r.getWindow().getDecorView(), "read-c.png");
+    }
+
+    @Test
+    public void readFinal() throws Exception {
+        new Prefs(RuntimeEnvironment.getApplication()).setMushafPage(40);
+        QuranReadActivity r = readVariant(0);
+        idle(500);
+        save(r.getWindow().getDecorView(), "read-final.png");
+    }
+
+    private static void indexShot(String browse, String out) throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), QuranIndexActivity.class);
+        i.putExtra(QuranIndexActivity.EXTRA_MODE, QuranIndexActivity.MODE_READ);
+        i.putExtra(QuranIndexActivity.EXTRA_BROWSE, browse);
+        QuranIndexActivity a = Robolectric.buildActivity(QuranIndexActivity.class, i).setup().get();
+        idle(1500);
+        save(a.getWindow().getDecorView(), out);
+    }
+
+    @Test
+    public void indexSurahShot() throws Exception {
+        indexShot(QuranIndexActivity.BROWSE_SURAH, "index-surah.png");
+    }
+
+    @Test
+    public void indexJuzShot() throws Exception {
+        indexShot(QuranIndexActivity.BROWSE_JUZ, "index-juz.png");
+    }
+
+    @Test
+    public void listenShot() throws Exception {
+        QuranData.preload(RuntimeEnvironment.getApplication(), null);
+        idle(1500);
+        QuranListenActivity a = Robolectric.buildActivity(QuranListenActivity.class).setup().get();
+        idle(800);
+        save(a.getWindow().getDecorView(), "listen-final.png");
+    }
 }

@@ -10,6 +10,9 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.util.List;
@@ -40,32 +43,53 @@ public class QuranHomeActivity extends BaseActivity {
     private Runnable pendingDebounce;
 
     @Override
+    protected void onCreate(android.os.Bundle b) {
+        super.onCreate(b);
+        // نفس خلفية الرئيسية بالظبط (#0A2822) — مش لون الصفحة العام.
+        android.view.ViewGroup content =
+                (android.view.ViewGroup) findViewById(android.R.id.content);
+        if (content != null && content.getChildCount() > 0) {
+            content.getChildAt(0).setBackgroundColor(0xFF0A2822);
+        }
+        getWindow().getDecorView().setBackgroundColor(0xFF0A2822);
+    }
+
+    @Override
     protected String screenTitle() {
         return "القرآن الكريم";
     }
 
     private View searchCard() {
-        LinearLayout card = Ui.card(this);
-        card.addView(Ui.text(this, "ابحث في القرآن", 16f, Ui.TEXT, true));
+        // حقل بحث سطر واحد بارتفاع ٤٨dp زي الموكاب، والنتايج بتظهر تحته.
+        LinearLayout col = Ui.column(this);
+
+        LinearLayout box = Ui.column(this);
+        android.graphics.drawable.GradientDrawable sgb = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1B4B41, 0xFF10302A});
+        sgb.setCornerRadius(Ui.dp(this, 20));
+        sgb.setStroke(Math.max(1, Ui.dp(this, 1)), 0xFF3A6B5F);
+        box.setBackground(sgb);
+        box.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        box.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48)));
 
         field = new EditText(this);
-        // placeholder جوه الحقل بس («اكتب») — مفيش أي نص تحت المربع.
-        field.setHint("اكتب");
+        field.setHint("ابحث في القرآن");
         field.setHintTextColor(Ui.MUTED);
         field.setTextColor(Ui.TEXT);
         field.setTextSize(15f);
         field.setSingleLine(true);
         field.setBackgroundColor(0x00000000);
-        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        flp.topMargin = Ui.dp(this, 6);
-        card.addView(field, flp);
-        card.addView(Ui.divider(this));
+        field.setGravity(android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL);
+        int hp = Ui.dp(this, 14);
+        field.setPadding(hp, 0, hp, 0);
+        box.addView(field, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48)));
+        col.addView(box);
 
-        // نتايج البحث بتظهر جوه نفس الكارت، تحت الحقل — من غير شاشة ولا زرار جديد.
         resultBox = Ui.column(this);
-        card.addView(resultBox);
+        col.addView(resultBox);
 
         field.addTextChangedListener(new TextWatcher() {
             @Override
@@ -97,7 +121,7 @@ public class QuranHomeActivity extends BaseActivity {
                 return false;
             }
         });
-        return card;
+        return col;
     }
 
     private void cancelDebounce() {
@@ -212,26 +236,72 @@ public class QuranHomeActivity extends BaseActivity {
             }
         });
 
+        // مقاسات الموكاب اللي المستخدم قاسها: هامش ٢٣dp، مربعات ١٥٠dp، المفسر ١٤٣dp،
+        // ١٢dp بين المربعات، ٤٩dp قبل البحث، وحقل بحث ٤٨dp.
+        int edge = Ui.dp(this, 9);   // ٩ + ١٤ بتاعة الصفحة = ٢٣dp من حرف الشاشة
+
         LinearLayout row = Ui.row(this);
-
-        row.addView(Ui.bigChoice(this, "قراءة", null,
-                R.drawable.ic_book, Ui.TILE_COLORS[0], new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(QuranHomeActivity.this, QuranReadActivity.class));
-                    }
-                }));
-
-        row.addView(Ui.bigChoice(this, "استماع", null,
-                QuranArt.LISTEN, Ui.TILE_COLORS[1], new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startActivity(new Intent(QuranHomeActivity.this, QuranListenActivity.class));
-                    }
-                }));
-
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 150));
+        rowLp.setMargins(edge, 0, edge, 0);
+        row.setLayoutParams(rowLp);
+        row.addView(goldTile("قراءة", R.drawable.iman_read_icon, 150, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(QuranHomeActivity.this, QuranReadActivity.class));
+            }
+        }));
+        View gap = new View(this);
+        row.addView(gap, new LinearLayout.LayoutParams(Ui.dp(this, 12), 1));
+        row.addView(goldTile("استماع", R.drawable.iman_listen, 150, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(QuranHomeActivity.this, QuranListenActivity.class));
+            }
+        }));
         body.addView(row);
 
-        body.addView(searchCard());
+        View tafsir = goldTile("المصحف المفسر", R.drawable.iman_tafsir, 143, null);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 143));
+        wlp.setMargins(edge, Ui.dp(this, 12), edge, 0);
+        tafsir.setLayoutParams(wlp);
+        body.addView(tafsir);
+
+        View search = searchCard();
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.setMargins(edge, Ui.dp(this, 49), edge, 0);
+        search.setLayoutParams(slp);
+        body.addView(search);
     }
+
+    /** مربع زي الموكاب: أيقونة ذهبية كبيرة في النص فوق، والنص الكريمي تحتها في النص. */
+    private View goldTile(String label, int icon, int heightDp, View.OnClickListener click) {
+        LinearLayout t = Ui.column(this);
+        t.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        // نفس بلاطة شاشة الأذكار بالحرف: تدرّج #1B4B41 → #10302A، ركن ٢٠dp، حد ١dp #3A6B5F.
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1B4B41, 0xFF10302A});
+        g.setCornerRadius(Ui.dp(this, 20));
+        g.setStroke(Math.max(1, Ui.dp(this, 1)), 0xFF3A6B5F);
+        t.setBackground(g);
+        t.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));
+
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(icon);
+        iv.setScaleType(ImageView.ScaleType.FIT_XY);
+        t.addView(iv, new LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)));
+
+        TextView tv = Ui.text(this, label, 16f, 0xFFE5DFB6, true);
+        tv.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tp.topMargin = Ui.dp(this, 8);
+        t.addView(tv, tp);
+
+        if (click != null) t.setOnClickListener(click);
+        t.setLayoutParams(new LinearLayout.LayoutParams(0, Ui.dp(this, heightDp), 1f));
+        return t;
+    }
+
 }

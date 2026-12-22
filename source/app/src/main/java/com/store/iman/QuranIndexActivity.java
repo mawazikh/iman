@@ -35,6 +35,17 @@ public class QuranIndexActivity extends BaseActivity {
     }
 
     @Override
+    protected void onCreate(android.os.Bundle b) {
+        super.onCreate(b);
+        // نفس خلفية الرئيسية/الأذكار (#0A2822).
+        android.view.ViewGroup content = (android.view.ViewGroup) findViewById(android.R.id.content);
+        if (content != null && content.getChildCount() > 0) {
+            content.getChildAt(0).setBackgroundColor(0xFF0A2822);
+        }
+        getWindow().getDecorView().setBackgroundColor(0xFF0A2822);
+    }
+
+    @Override
     protected String screenTitle() {
         readIntent();
         boolean listen = MODE_LISTEN.equals(mode);
@@ -88,29 +99,47 @@ public class QuranIndexActivity extends BaseActivity {
         }
     }
 
+    /** سطر القائمة: كارت بتدرّج الأذكار وفريم #3A6B5F، ورقم السورة/الجزء في دايرة ذهبية. */
     private View row(String title, String meta, String num, final int surah, final int ayah, final int juzNo) {
-        LinearLayout row = Ui.row(this);
-        row.setPadding(0, dp(10), 0, dp(10));
+        LinearLayout card = Ui.row(this);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1B4B41, 0xFF10302A});
+        g.setCornerRadius(Ui.dp(this, 20));
+        g.setStroke(Math.max(1, Ui.dp(this, 1)), 0xFF3A6B5F);
+        card.setBackground(g);
+        card.setClickable(true);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
 
         TextView n = Ui.text(this, num, 14f, Ui.PRIMARY, true);
         n.setGravity(Gravity.CENTER);
-        n.setMinWidth(dp(32));
+        android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+        ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        ring.setColor(0x00000000);
+        ring.setStroke(Math.max(1, Ui.dp(this, 1)), 0x66D9BA74);
+        n.setBackground(ring);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(dp(40), dp(40));
+        np.leftMargin = dp(12);
 
         TextView name = Ui.text(this, title, 16f, Ui.TEXT, true);
         name.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView m = Ui.text(this, meta, 12f, Ui.MUTED, false);
 
-        row.addView(n);
-        row.addView(name);
-        row.addView(m);
-        row.setOnClickListener(new View.OnClickListener() {
+        card.addView(n, np);
+        card.addView(name);
+        card.addView(m);
+        card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 open(surah, ayah, juzNo);
             }
         });
-        return row;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+        card.setLayoutParams(lp);
+        return card;
     }
 
     private void open(int surah, int ayah, int juzNo) {

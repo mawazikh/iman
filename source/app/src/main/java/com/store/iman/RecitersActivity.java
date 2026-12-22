@@ -120,9 +120,6 @@ public class RecitersActivity extends BaseActivity {
             for (QuranData.Reciter r : data.reciters()) shown.add(r);
         }
         card.addView(Ui.heading(this, Text.num(shown.size()) + " قارئ"));
-        if (!onlyFull()) {
-            card.addView(Ui.note(this, "كل قارئ عنده النسختين: آية بآية للمصحف والتظليل، وسورة كاملة كملف واحد. اختار الوضع من شاشة الاستماع."));
-        }
         LinearLayout searchBox = Ui.column(this);
         searchBox.setBackground(Ui.bgStroke(Ui.CARD, Ui.DIVIDER, 12f, this));
         searchBox.setPadding(dp(10), 0, dp(10), 0);

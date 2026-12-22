@@ -26,7 +26,7 @@ public class RamadanActivity extends BaseActivity {
         String title = dayOfRamadan > 0
                 ? "اليوم " + Text.num(dayOfRamadan) + " من رمضان"
                 : "لسه مش رمضان";
-        head.addView(Ui.text(this, title, 20f, 0xFFFFFFFF, true));
+        head.addView(Ui.text(this, title, 20f, 0xFFE5DFB6, true));
         long ramadanStart = HijriDate.eventMillis(hYear, 9, 1);
         if (ramadanStart + 30L * 86400000L < now) {
             ramadanStart = HijriDate.eventMillis(hYear + 1, 9, 1);

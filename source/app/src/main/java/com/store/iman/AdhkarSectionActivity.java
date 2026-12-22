@@ -468,7 +468,7 @@ public class AdhkarSectionActivity extends BaseActivity {
                     GOLD, android.graphics.PorterDuff.Mode.SRC_IN));
             box.addView(iv, new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
         } else {
-            TextView t = Ui.text(this, "\u2715", 17f, 0xFFFFFFFF, true);
+            TextView t = Ui.text(this, "\u2715", 17f, 0xFFE5DFB6, true);
             t.setGravity(Gravity.CENTER);
             box.addView(t, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -636,7 +636,7 @@ public class AdhkarSectionActivity extends BaseActivity {
         sv.setFillViewport(true);
         sv.setClipToPadding(false);
         sv.setPadding(dp(4), dp(2), dp(4), dp(2));
-        final TextView text = Ui.text(this, Text.ar(it.text), 16f, 0xFFFFFFFF, false);
+        final TextView text = Ui.text(this, Text.ar(it.text), 16f, 0xFFE5DFB6, false);
         text.setLineSpacing(dp(5), 1.22f);
         text.setGravity(Gravity.CENTER);
         text.setPadding(dp(30), dp(14), dp(30), dp(20));
@@ -829,7 +829,7 @@ public class AdhkarSectionActivity extends BaseActivity {
         }
 
         if (body.length() > 0) {
-            TextView txt = Ui.text(this, Text.ar(body), 11f, 0xFFFFFFFF, false);   // نص الفضل أبيض زي نص الذكر
+            TextView txt = Ui.text(this, Text.ar(body), 11f, 0xFFE5DFB6, false);   // نص الفضل أبيض زي نص الذكر
             txt.setLineSpacing(dp(2), 1.12f);
             txt.setGravity(Gravity.CENTER);
             txt.setPadding(0, dp(4), 0, dp(2));
@@ -1826,8 +1826,8 @@ public class AdhkarSectionActivity extends BaseActivity {
         bar.setBackgroundColor(0xFF0F3431);
         bar.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(57)));
-        bar.addView(navTab("الرئيسية", R.drawable.hm_nav_home, 0xFFDCE3C5, false, MainActivity.class));
-        bar.addView(navTab("الإعدادات", R.drawable.hm_nav_settings, 0xFFA1BAAC, false, SettingsActivity.class));
+        bar.addView(navTab("الرئيسية", R.drawable.hm_nav_home, 0xFFE5DFB6, false, MainActivity.class));
+        bar.addView(navTab("الإعدادات", R.drawable.hm_nav_settings, 0x99E5DFB6, false, SettingsActivity.class));
         return bar;
     }
 

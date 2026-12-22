@@ -42,6 +42,7 @@ public class SetupActivity extends Activity {
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(Ui.BG);
         body = new LinearLayout(this);

@@ -187,6 +187,20 @@ public class MushafPageShotTest {
     }
 
     /** فتح صفحة بآية مظللة (تظليل البحث/العلامة) من غير تشغيل — عشان نقيس التظليل على الثيم. */
+    private void openAyahH(int page, int s, int a, String name, int h) throws Exception {
+        QuranPlaybackService.active = false;
+        QuranPlaybackService.playing = false;
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), MushafActivity.class);
+        i.putExtra(MushafActivity.EXTRA_PAGE, page);
+        i.putExtra(MushafActivity.EXTRA_AYAH_S, s);
+        i.putExtra(MushafActivity.EXTRA_AYAH_A, a);
+        Activity act = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
+        waitForPage(act, page);
+        idle();
+        shot(act, name, 1080, h);
+        act.finish();
+    }
+
     private void openAyah(int page, int s, int a, String name) throws Exception {
         QuranPlaybackService.active = false;
         QuranPlaybackService.playing = false;
@@ -216,8 +230,35 @@ public class MushafPageShotTest {
 
     /** الترويسة الجديدة (نص من التطبيق) على ٣ صفحات: ٥٠، ١، ٣٩٤. */
     @Test public void headerPage1() throws Exception { openAyah(1, 1, 4, "t-hdr-p001.png"); }
+    @Test public void normalPage300() throws Exception { openAyahH(300, 0, 0, "t-norm-p300.png", 2400); }
+    @Test public void normalPage394() throws Exception { openAyahH(394, 0, 0, "t-norm-p394.png", 2400); }
     @Test public void headerPage50() throws Exception { openAyah(50, 3, 7, "t-hdr-p050.png"); }
     @Test public void headerPage394() throws Exception { openAyah(394, 0, 0, "t-hdr-p394.png"); }
+    @Test public void headerPage300() throws Exception { openAyah(300, 0, 0, "t-hdr-p300.png"); }
+    @Test public void highlightPage3() throws Exception { openAyah(3, 2, 11, "t-hl-p003.png"); }
+    @Test public void highlightPage3Dark() throws Exception { hlVariant(0xFF07241F, 0xFFD9BA74, "t-hl-p003-dark.png"); }
+    @Test public void highlightPage3Gold() throws Exception { hlVariant(0x33D9BA74, 0, "t-hl-p003-gold.png"); }
+
+    private void hlVariant(int color, int stroke, String name) throws Exception {
+        QuranPlaybackService.active = false;
+        QuranPlaybackService.playing = false;
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), MushafActivity.class);
+        i.putExtra(MushafActivity.EXTRA_PAGE, 3);
+        i.putExtra(MushafActivity.EXTRA_AYAH_S, 2);
+        i.putExtra(MushafActivity.EXTRA_AYAH_A, 11);
+        Activity act = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
+        waitForPage(act, 3);
+        idle();
+        java.lang.reflect.Field f = MushafActivity.class.getDeclaredField("hlColor");
+        f.setAccessible(true);
+        f.setInt(act, color);
+        java.lang.reflect.Field gs = MushafActivity.class.getDeclaredField("hlStroke");
+        gs.setAccessible(true);
+        gs.setInt(act, stroke);
+        idle();
+        shot(act, name, 1080, 1920);
+        act.finish();
+    }
 
     /** صفحة ٥٠ في وضع الشاشة الكاملة زي ما التطبيق بيرسمها على موبايل، بمقاس شاشة الجهاز. */
     @Test public void fullScreenPage50() throws Exception { fullScreenShot(50, 0, 20, "t-full-p050.png"); }

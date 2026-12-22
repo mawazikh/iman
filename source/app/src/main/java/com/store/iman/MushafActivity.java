@@ -84,6 +84,10 @@ public class MushafActivity extends Activity {
     private View overlay;
     /** مستطيلات الآية من إحداثيات علامات الآيات (نِسَب من الصفحة)، ولو فاضية بنرجع لمستطيلات السطور. */
     private float[][] hlRects = new float[0][];
+    private View hlUnder;
+    /** لون التظليل: أخضر أغمق من الصفحة. */
+    private int hlColor = 0xFF07241F;
+    private int hlStroke = 0xFFD9BA74;
     private static org.json.JSONObject ayahRects;
     private int[] hlLines = new int[0];
     /** آية البحث اللي اتفتحت الصفحة عليها (٠ = مفيش). */
@@ -329,6 +333,53 @@ public class MushafActivity extends Activity {
             }
         });
 
+        hlUnder = new View(this) {
+            private final Paint paint = new Paint();
+
+            @Override
+            protected void onDraw(Canvas c) {
+                if (hlLines.length == 0 && hlRects.length == 0) return;
+                paint.setStyle(Paint.Style.FILL);
+                paint.setXfermode(null);
+                paint.setColor(hlColor);
+                int w = getWidth(), h = getHeight();
+                if (hlRects.length > 0) {
+                    for (float[] r : hlRects) {
+                        c.drawRect(r[0] * w, r[1] * h, r[2] * w, r[3] * h, paint);
+                    if (hlStroke != 0) {
+                        Paint st = new Paint();
+                        st.setStyle(Paint.Style.STROKE);
+                        st.setStrokeWidth(2f * getResources().getDisplayMetrics().density);
+                        st.setColor(hlStroke);
+                        float sw = st.getStrokeWidth() / 2f;
+                        for (float[] sr : hlRects) {
+                            c.drawRect(sr[0] * w + sw, sr[1] * h + sw, sr[2] * w - sw, sr[3] * h - sw, st);
+                        }
+                    }
+                    }
+                    return;
+                }
+                float top0 = TOP_FRAC * h, span = (BOT_FRAC - TOP_FRAC) * h / 15f;
+                for (int line : hlLines) {
+                    float t = top0 + span * (line - 1);
+                    c.drawRect(0, t, w, t + span, paint);
+                }
+                if (hlStroke != 0) {
+                    Paint st = new Paint();
+                    st.setStyle(Paint.Style.STROKE);
+                    st.setStrokeWidth(2f * getResources().getDisplayMetrics().density);
+                    st.setColor(hlStroke);
+                    float sw = st.getStrokeWidth() / 2f;
+                    for (int line : hlLines) {
+                        float t = top0 + span * (line - 1);
+                        c.drawRect(sw, t + sw, w - sw, t + span - sw, st);
+                    }
+                }
+            }
+        };
+        pageLayer.addView(hlUnder, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         img = new PageView(this);
         pageLayer.addView(img, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -339,6 +390,7 @@ public class MushafActivity extends Activity {
             @Override
             protected void onDraw(Canvas c) {
                 if (hlLines.length == 0 && hlRects.length == 0) return;
+                if (hlUnder != null) return;
                 // multiply: الورق الأبيض ياخد لون التظليل والحبر الغامق يفضل غامق.
                 // alpha عادي كان بيبهت الحروف ويلوّنها مع الورق.
                 paint.setStyle(Paint.Style.FILL);
@@ -700,7 +752,9 @@ public class MushafActivity extends Activity {
             // وبالتشكيل الكامل زي المطبوع، فمش بنمسحهم ومش بنكتب بدالهم نص من التطبيق.
             gone[0] = 0;
             gone[1] = 0;
-            gone[2] = blankPrinted(px, W, H, rn);
+            // رقم الصفحة كمان من المطبوع نفسه: بنسيبه زي ما هو (بقى دهبي في الثيم)
+            // ومش بنكتب رقم من التطبيق بداله.
+            gone[2] = 0;
             printedState.put(page, gone);
             // الورق الأبيض بيتحوّل للكريمي (نفس لون خلفية التطبيق) — الحبر والزخرفة
             // مالهمش دعوة، بنغيّر البكسلات الفاتحة جدًا بس.
@@ -1418,6 +1472,7 @@ public class MushafActivity extends Activity {
         if (changed || changedRects) {
             hlLines = next;
             overlay.invalidate();
+            if (hlUnder != null) hlUnder.invalidate();
         }
     }
 
@@ -1965,7 +2020,8 @@ public class MushafActivity extends Activity {
         boolean sOk = st != null && st[0] == 1;
         boolean jOk = st != null && st[1] == 1;
         // الرقم بيتكتب دايماً إلا لو فيه حبر تابع للإطار في مكانه.
-        boolean nOk = st == null || st[2] != 2;
+        // الرقم بقى من المطبوع نفسه — مفيش رقم من التطبيق خالص.
+        boolean nOk = false;
         hdrSurah.setVisibility(sOk ? View.VISIBLE : View.INVISIBLE);
         hdrJuz.setVisibility(jOk ? View.VISIBLE : View.INVISIBLE);
         hdrNum.setVisibility(nOk ? View.VISIBLE : View.INVISIBLE);

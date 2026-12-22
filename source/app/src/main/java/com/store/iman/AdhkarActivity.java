@@ -149,7 +149,7 @@ public class AdhkarActivity extends BaseActivity {
         int iconPx = (int) (tileW * 0.50f);
         inner.addView(iv, new LinearLayout.LayoutParams(iconPx, iconPx));
 
-        TextView tv = Ui.text(this, AdhkarSections.LABELS[index], 16f, 0xFFF5FCFC, true);
+        TextView tv = Ui.text(this, AdhkarSections.LABELS[index], 16f, 0xFFE5DFB6, true);
         tv.setSingleLine(true);
         tv.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
@@ -182,8 +182,8 @@ public class AdhkarActivity extends BaseActivity {
         bar.setBackgroundColor(0xFF0F3431);
         bar.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(57)));
-        bar.addView(navTab("الرئيسية", R.drawable.hm_nav_home, 0xFFDCE3C5, false, MainActivity.class));
-        bar.addView(navTab("الإعدادات", R.drawable.hm_nav_settings, 0xFFA1BAAC, false, SettingsActivity.class));
+        bar.addView(navTab("الرئيسية", R.drawable.hm_nav_home, 0xFFE5DFB6, false, MainActivity.class));
+        bar.addView(navTab("الإعدادات", R.drawable.hm_nav_settings, 0x99E5DFB6, false, SettingsActivity.class));
         return bar;
     }
 

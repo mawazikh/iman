@@ -206,9 +206,9 @@ public class QuranActivity extends BaseActivity {
         if (chipSurah == null || chipJuz == null) return;
         boolean surahMode = !"juz".equals(prefs.getQuranBrowse());
         chipSurah.setBackground(Ui.bg(surahMode ? Ui.PRIMARY : Ui.DIVIDER, 10f, this));
-        chipSurah.setTextColor(surahMode ? 0xFFFFFFFF : Ui.TEXT);
+        chipSurah.setTextColor(surahMode ? 0xFFE5DFB6 : Ui.TEXT);
         chipJuz.setBackground(Ui.bg(surahMode ? Ui.DIVIDER : Ui.PRIMARY, 10f, this));
-        chipJuz.setTextColor(surahMode ? Ui.TEXT : 0xFFFFFFFF);
+        chipJuz.setTextColor(surahMode ? Ui.TEXT : 0xFFE5DFB6);
     }
 
     private void fillSurahs() {

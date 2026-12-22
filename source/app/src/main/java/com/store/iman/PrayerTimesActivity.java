@@ -56,7 +56,7 @@ public class PrayerTimesActivity extends BaseActivity {
     private View headerCard() {
         LinearLayout card = Ui.card(this);
         card.setBackground(Ui.bg(Ui.PRIMARY, 16f, this));
-        TextView hijri = Ui.text(this, HijriDate.format(System.currentTimeMillis()), 18f, 0xFFFFFFFF, true);
+        TextView hijri = Ui.text(this, HijriDate.format(System.currentTimeMillis()), 18f, 0xFFE5DFB6, true);
         TextView greg = Ui.text(this, HijriDate.gregorianShort(System.currentTimeMillis()), 13f, 0xDDFFFFFF, false);
         greg.setPadding(0, dp(3), 0, 0);
         TextView loc = Ui.text(this, "الموقع: " + prefs.getLocationLabel(), 13f, 0xDDFFFFFF, false);

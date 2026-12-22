@@ -154,7 +154,7 @@ public class HijriCalendarActivity extends BaseActivity {
         lp.setMargins(dp(2), dp(2), dp(2), dp(2));
         c.setLayoutParams(lp);
 
-        TextView h = Ui.text(this, Text.num(day), 16f, isToday ? 0xFFFFFFFF : Ui.TEXT, true);
+        TextView h = Ui.text(this, Text.num(day), 16f, isToday ? 0xFFE5DFB6 : Ui.TEXT, true);
         h.setGravity(Gravity.CENTER);
         TextView g = Ui.text(this, Text.num(gregorianDay(millis)), 10f,
                 isToday ? 0xCCFFFFFF : Ui.MUTED, false);
