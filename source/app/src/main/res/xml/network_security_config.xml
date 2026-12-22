@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      إذاعة القرآن: سيرفر البث بيرد ٣٠٢ على سيرفر طرفي بعنوان نص صريح
+      (http://n0X.radiojar.com/... مع توكن قصير العمر)، وأندرويد ٩+ بيمنع
+      النص الصريح افتراضيًا فالـMediaPlayer بيفشل والزرار يبان كأنه مبيعملش حاجة.
+      بنسمح بالنص الصريح لنطاق راديو جار بس — مش للتطبيق كله.
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">radiojar.com</domain>
+    </domain-config>
+</network-security-config>
