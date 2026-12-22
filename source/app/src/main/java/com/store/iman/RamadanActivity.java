@@ -14,6 +14,16 @@ public class RamadanActivity extends BaseActivity {
         return "إمساكية رمضان";
     }
 
+    /** صياغة فصحى لعدد الأيام بمطابقة العدد: يوم واحد / يومان / أيام / يومًا. */
+    private static String daysFormal(long millis) {
+        long days = (Math.max(0, millis) + 86399999L) / 86400000L;
+        if (days <= 0) return Text.duration(millis);
+        if (days == 1) return "يوم واحد";
+        if (days == 2) return "يومان";
+        if (days <= 10) return Text.num((int) days) + " أيام";
+        return Text.num((int) days) + " يومًا";
+    }
+
     @Override
     protected void build(LinearLayout body) {
         long now = System.currentTimeMillis();
@@ -25,7 +35,7 @@ public class RamadanActivity extends BaseActivity {
         head.setBackground(Ui.bg(Ui.PRIMARY, 16f, this));
         String title = dayOfRamadan > 0
                 ? "اليوم " + Text.num(dayOfRamadan) + " من رمضان"
-                : "لسه مش رمضان";
+                : "لم يبدأ شهر رمضان بعد";
         head.addView(Ui.text(this, title, 20f, 0xFFE5DFB6, true));
         long ramadanStart = HijriDate.eventMillis(hYear, 9, 1);
         if (ramadanStart + 30L * 86400000L < now) {
@@ -33,7 +43,7 @@ public class RamadanActivity extends BaseActivity {
         }
         if (dayOfRamadan == 0) {
             long diff = ramadanStart - now;
-            head.addView(Ui.text(this, "فاضل " + Text.span(diff) + " على أول رمضان",
+            head.addView(Ui.text(this, "يتبقى " + daysFormal(diff) + " على أول أيام رمضان",
                     14f, 0xDDFFFFFF, false));
         }
         body.addView(head);
@@ -42,8 +52,8 @@ public class RamadanActivity extends BaseActivity {
         PrayerTimes pt = PrayerTimes.compute(cal, prefs.getLat(), prefs.getLon());
 
         LinearLayout card = Ui.card(this);
-        card.addView(Ui.heading(this, "النهاردة"));
-        card.addView(Ui.valueRow(this, "السحور (قبل الفجر " + Text.num(prefs.getSuhoorMinutes()) + " دقيقة)",
+        card.addView(Ui.heading(this, "اليوم"));
+        card.addView(Ui.valueRow(this, "السحور (قبل الفجر بـ" + Text.num(prefs.getSuhoorMinutes()) + " دقيقة)",
                 Text.time(pt.timeMillis[PrayerTimes.FAJR] - prefs.getSuhoorMinutes() * 60000L, pt.timeZone)));
         card.addView(Ui.divider(this));
         card.addView(Ui.valueRow(this, "الفجر", pt.formatted(PrayerTimes.FAJR)));
@@ -88,8 +98,9 @@ public class RamadanActivity extends BaseActivity {
         // المواعيد دي حساب، مش تأكيد رؤية.
         table.addView(Ui.divider(this));
         TextView note = Ui.note(this,
-                "المواعيد محسوبة حسب إعدادات موقعك والتاريخ الهجري في التطبيق، "
-                + "ومش تأكيد رؤية. بداية الشهر ممكن تختلف يوم واحد عن الحساب حسب رؤية الهلال في بلدك.");
+                "المواعيد محسوبة وفق إعدادات الموقع والتقويم الهجري في التطبيق، "
+                + "وهي حساب تقديري وليست تأكيدًا لرؤية الهلال؛ "
+                + "وقد تختلف بداية الشهر يومًا واحدًا عن هذا الحساب بحسب رؤية الهلال في بلدك.");
         note.setPadding(0, dp(10), 0, dp(4));
         table.addView(note);
         body.addView(table);

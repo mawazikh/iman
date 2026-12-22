@@ -22,7 +22,7 @@ public class FastingActivity extends BaseActivity {
         LinearLayout card = Ui.card(this);
         card.addView(Ui.heading(this, "أيام الصيام"));
 
-        CheckBox monThu = check("أذكّرني بصيام الاثنين والخميس", prefs.isFastingMondayThursday());
+        CheckBox monThu = check("تذكيري بصيام يومَي الاثنين والخميس", prefs.isFastingMondayThursday());
         monThu.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -32,7 +32,7 @@ public class FastingActivity extends BaseActivity {
         });
         card.addView(monThu);
 
-        CheckBox white = check("أذكّرني بالأيام البيض (١٣ و١٤ و١٥ هجري)", prefs.isFastingWhiteDays());
+        CheckBox white = check("تذكيري بالأيام البيض (الثالث عشر والرابع عشر والخامس عشر من الشهر الهجري)", prefs.isFastingWhiteDays());
         white.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -42,11 +42,11 @@ public class FastingActivity extends BaseActivity {
         });
         card.addView(white);
 
-        card.addView(Ui.note(this, "التنبيه بيوصل الساعة " + hourLabel(prefs.getFastingHour()) + " قبل اليوم اللي قبله."));
+        card.addView(Ui.note(this, "يصل التنبيه الساعة " + hourLabel(prefs.getFastingHour()) + " من مساء اليوم السابق ليوم الصيام."));
         body.addView(card);
 
         LinearLayout list = Ui.card(this);
-        list.addView(Ui.heading(this, "أيام الصيام الجاية"));
+        list.addView(Ui.heading(this, "أيام الصيام القادمة"));
         long now = System.currentTimeMillis();
         int shown = 0;
         for (int i = 0; i < 40 && shown < 6; i++) {
