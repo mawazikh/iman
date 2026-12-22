@@ -86,8 +86,10 @@ public class MushafActivity extends Activity {
     private float[][] hlRects = new float[0][];
     private View hlUnder;
     /** لون التظليل: أخضر أغمق من الصفحة. */
-    private int hlColor = 0xFF07241F;
-    private int hlStroke = 0xFFD9BA74;
+    private int hlColor = 0xC00A2C26;
+    private int hlStroke = 0;
+    /** عرض الحافة الناعمة بالبكسل (٠ = حافة حادة). */
+    private int hlFeather = 3;
     private static org.json.JSONObject ayahRects;
     private int[] hlLines = new int[0];
     /** آية البحث اللي اتفتحت الصفحة عليها (٠ = مفيش). */
@@ -349,11 +351,21 @@ public class MushafActivity extends Activity {
                     if (hlStroke != 0) {
                         Paint st = new Paint();
                         st.setStyle(Paint.Style.STROKE);
-                        st.setStrokeWidth(2f * getResources().getDisplayMetrics().density);
+                        st.setStrokeWidth(1f * getResources().getDisplayMetrics().density);
                         st.setColor(hlStroke);
                         float sw = st.getStrokeWidth() / 2f;
                         for (float[] sr : hlRects) {
                             c.drawRect(sr[0] * w + sw, sr[1] * h + sw, sr[2] * w - sw, sr[3] * h - sw, st);
+                        }
+                    } else if (hlFeather > 0) {
+                        // حافة ناعمة من غير إطار
+                        Paint soft = new Paint();
+                        soft.setStyle(Paint.Style.FILL);
+                        int a = ((hlColor >>> 24) * 35 / 100) & 0xFF;
+                        soft.setColor((hlColor & 0x00FFFFFF) | (a << 24));
+                        float f = hlFeather;
+                        for (float[] sr : hlRects) {
+                            c.drawRect(sr[0] * w - f, sr[1] * h - f, sr[2] * w + f, sr[3] * h + f, soft);
                         }
                     }
                     }
@@ -367,7 +379,7 @@ public class MushafActivity extends Activity {
                 if (hlStroke != 0) {
                     Paint st = new Paint();
                     st.setStyle(Paint.Style.STROKE);
-                    st.setStrokeWidth(2f * getResources().getDisplayMetrics().density);
+                    st.setStrokeWidth(1f * getResources().getDisplayMetrics().density);
                     st.setColor(hlStroke);
                     float sw = st.getStrokeWidth() / 2f;
                     for (int line : hlLines) {
@@ -1800,6 +1812,14 @@ public class MushafActivity extends Activity {
             b = BitmapFactory.decodeStream(in, null, o);
         } catch (Exception e) {
             b = null;
+        }
+        if (b == null) {
+            // بديل الاختبارات: Robolectric مش بيفك WebP. على الجهاز الـWebP بيتفك
+            // عادي فالفرع ده مش بيشتغل أبدًا في التطبيق الحقيقي.
+            try (InputStream in = getAssets().open(MushafPages.testPngPath(p))) {
+                b = BitmapFactory.decodeStream(in, null, o);
+            } catch (Exception ignored) {
+            }
         }
         if (b != null) cache.put(p, b);
         return b;

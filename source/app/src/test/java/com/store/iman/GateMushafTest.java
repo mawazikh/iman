@@ -78,12 +78,14 @@ public class GateMushafTest {
     public void page221Crop() throws Exception {
         MushafActivity a = open(221);
         Visual.check(a.getWindow().getDecorView(), "mushaf-221");
+        a.finish();
     }
 
     @Test
     public void page222Crop() throws Exception {
         MushafActivity a = open(222);
         Visual.check(a.getWindow().getDecorView(), "mushaf-222");
+        a.finish();
     }
 
     @Test
@@ -98,6 +100,7 @@ public class GateMushafTest {
         upd.invoke(a);
         idle(400);
         Visual.check(a.getWindow().getDecorView(), "mushaf-221-highlight");
+        a.finish();
         QuranPlaybackService.active = false;
         QuranPlaybackService.playing = false;
     }
