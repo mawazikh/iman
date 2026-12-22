@@ -1541,26 +1541,10 @@ public class MushafActivity extends Activity {
      * منتصف الفراغ مع السطر اللي بعده، من غير ما نغيّر عرض أي سطر.
      */
     private float[][] mergeLines(float[][] in) {
-        if (in == null || in.length < 2) return in;
-        float[][] r = new float[in.length][];
-        for (int i = 0; i < in.length; i++) r[i] = in[i].clone();
-        java.util.Arrays.sort(r, new java.util.Comparator<float[]>() {
-            @Override
-            public int compare(float[] a, float[] b) {
-                return Float.compare(a[1], b[1]);
-            }
-        });
-        final float maxGap = 0.055f;
-        for (int i = 0; i + 1 < r.length; i++) {
-            float gap = r[i + 1][1] - r[i][3];
-            boolean overlapX = Math.min(r[i][2], r[i + 1][2]) - Math.max(r[i][0], r[i + 1][0]) > 0.02f;
-            if (gap > 0 && gap < maxGap && overlapX) {
-                float mid = r[i][3] + gap / 2f;
-                r[i][3] = mid;
-                r[i + 1][1] = mid;
-            }
-        }
-        return r;
+        // المستطيلات بقت متصلة من الملف نفسه (أجزاء الآية المتعددة المقاطع موصولة
+        // عند حدود الأسطر الأصلية)، فمفيش أي تمديد وقت الرسم: التمديد كان بيخلي
+        // مستطيل آية يدخل في مساحة الآية اللي جنبها.
+        return in;
     }
 
     private float[] wordBoxFor(int surah, int ayah) {
