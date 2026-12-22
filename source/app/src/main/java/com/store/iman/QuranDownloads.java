@@ -158,6 +158,26 @@ public class QuranDownloads extends Service {
     }
 
     private boolean fetch(String url, QuranData.Reciter r, File target) {
+        if (url.startsWith("asset:")) {
+            // ملف مضمّن في التطبيق: بننسخه بدل ما ننزّله
+            java.io.InputStream ain = null;
+            java.io.FileOutputStream aout = null;
+            try {
+                ain = getAssets().open(url.substring("asset:".length()));
+                File dir = target.getParentFile();
+                if (dir != null && !dir.exists()) dir.mkdirs();
+                aout = new java.io.FileOutputStream(target);
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = ain.read(buf)) > 0) aout.write(buf, 0, n);
+                return true;
+            } catch (Throwable t) {
+                return false;
+            } finally {
+                try { if (ain != null) ain.close(); } catch (Throwable ignored) { }
+                try { if (aout != null) aout.close(); } catch (Throwable ignored) { }
+            }
+        }
         HttpURLConnection conn = null;
         InputStream in = null;
         FileOutputStream out = null;

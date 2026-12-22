@@ -516,7 +516,12 @@ public class QuranPlaybackService extends Service {
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build());
-        if (url.startsWith("/")) {
+        if (url.startsWith("asset:")) {
+            android.content.res.AssetFileDescriptor afd =
+                    getAssets().openFd(url.substring("asset:".length()));
+            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+        } else if (url.startsWith("/")) {
             mp.setDataSource(url);
         } else if (headers != null && !headers.isEmpty()) {
             mp.setDataSource(this, android.net.Uri.parse(url), headers);

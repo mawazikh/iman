@@ -50,6 +50,9 @@ public class QuranData {
         public final java.util.Map<Integer, String> surahFiles = new java.util.HashMap<Integer, String>();
         public final java.util.Map<Integer, Boolean> availableSurahs = new java.util.HashMap<Integer, Boolean>();
         public final java.util.Map<String, String> headers = new java.util.HashMap<String, String>();
+        /** ملفات آيات مخصّصة لسورة معيّنة: سورة ← (آية ← اسم ملف أو رابط أو asset:). */
+        public final java.util.Map<Integer, java.util.Map<Integer, String>> ayahFiles =
+                new java.util.HashMap<Integer, java.util.Map<Integer, String>>();
 
         public boolean isAyahMode() {
             return !"surah".equals(mode);
@@ -198,6 +201,28 @@ public class QuranData {
                 }
             }
             rec.followRedirect = o.optBoolean("follow_redirect", false);
+            JSONObject afiles = o.optJSONObject("ayah_files");
+            if (afiles != null) {
+                java.util.Iterator<String> sk = afiles.keys();
+                while (sk.hasNext()) {
+                    String skey = sk.next();
+                    JSONObject inner = afiles.optJSONObject(skey);
+                    if (inner == null) continue;
+                    java.util.Map<Integer, String> m = new java.util.HashMap<Integer, String>();
+                    java.util.Iterator<String> ak = inner.keys();
+                    while (ak.hasNext()) {
+                        String akey = ak.next();
+                        try {
+                            m.put(Integer.parseInt(akey), inner.getString(akey));
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    try {
+                        rec.ayahFiles.put(Integer.parseInt(skey), m);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
             JSONArray avail = o.optJSONArray("available_surahs");
             if (avail != null) {
                 for (int k = 0; k < avail.length(); k++) rec.availableSurahs.put(avail.getInt(k), Boolean.TRUE);
@@ -469,6 +494,15 @@ public class QuranData {
             return reciter.base + String.format(Locale.US, reciter.pattern, surah);
         }
         if (!reciter.availableSurahs.isEmpty() && !reciter.availableSurahs.containsKey(surah)) return null;
+        // ملف مخصّص لآية بعينها (مصدر مصحّح لسورة معيّنة)
+        java.util.Map<Integer, String> perAyah = reciter.ayahFiles.get(surah);
+        if (perAyah != null) {
+            String f = perAyah.get(ayah);
+            if (f != null && f.length() > 0) {
+                if (f.startsWith("http") || f.startsWith("asset:")) return f;
+                return reciter.base + encodePath(f);
+            }
+        }
         return reciter.base + String.format(Locale.US, reciter.pattern, surah, ayah);
     }
 
