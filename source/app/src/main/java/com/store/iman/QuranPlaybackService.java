@@ -88,6 +88,9 @@ public class QuranPlaybackService extends Service {
     private boolean basmalaFallbackTried;
     /** القارئ ده مصدره بيعمل تحويل (302) ولازم نمشي التحويل قبل التشغيل. */
     private boolean followRedirect;
+    /** معرّف القارئ الحالي — مفتاح كاش أساس التحويل. */
+    private String curReciterId = "";
+    private static final String NET_PREFS = "quran_net";
     /** أساس المصدر بعد ما اتحوّل، عشان نعيد كتابة باقي الروابط مرة واحدة. */
     private String resolvedBase;
     /** شغّال دلوقتي بنحل تحويل؟ (عشان ما نكررش الطلبات) */
@@ -503,6 +506,18 @@ public class QuranPlaybackService extends Service {
         active = true;
         timingSaved = false;
         this.headers = rec.headers;
+        curReciterId = rec.id == null ? "" : rec.id;
+        // أساس التحويل بيتحفظ لكل قارئ بعد أول مرة: archive.org بيرد ٣٠٢ بياخد
+        // ٢٫٥–٣٫٨ ثانية (مقاس)، فبدل ما نستناه مع كل سورة بنستخدم المحفوظ على طول.
+        if (rec.followRedirect && !urls.isEmpty()) {
+            String cached = getSharedPreferences(NET_PREFS, MODE_PRIVATE)
+                    .getString("base_" + curReciterId, "");
+            if (cached != null && cached.length() > 0) {
+                String oldBase = baseOf(urls.get(0));
+                if (oldBase.length() > 0 && !cached.equals(oldBase)) rewriteBase(urls, oldBase, cached);
+                resolvedBase = cached;
+            }
+        }
         releasePlayers();
         startCurrent();
         startForeground(NOTIF_ID, buildNotification());
@@ -624,6 +639,8 @@ public class QuranPlaybackService extends Service {
                         oldBase = s2 > 0 ? oldBase.substring(0, s2 + 1) : oldBase;
                         rewriteBase(urls, oldBase, newBase);
                         resolvedBase = newBase;
+                        getSharedPreferences(NET_PREFS, MODE_PRIVATE).edit()
+                                .putString("base_" + curReciterId, newBase).apply();
                         // لو الصوت اشتغل خلاص على الرابط القديم مفيش داعي نبدأ من جديد:
                         // إعادة التشغيل هنا كانت بتعمل مشغّل تاني والصوت بيتداخل.
                         if (player == null) startCurrent();
@@ -631,6 +648,13 @@ public class QuranPlaybackService extends Service {
                 });
             }
         }).start();
+    }
+
+    /** أساس الرابط (لحد آخر /). */
+    private static String baseOf(String url) {
+        if (url == null) return "";
+        int slash = url.lastIndexOf('/');
+        return slash > 0 ? url.substring(0, slash + 1) : "";
     }
 
     /** يعيد كتابة أساس كل الروابط على السيرفر النهائي بعد التحويل. */
