@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF0A2822);
+        root.setBackgroundColor(0x00000000);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -100,7 +100,16 @@ public class MainActivity extends Activity {
         contentBox = content;
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        content.addView(header(), heroLp);
+        // الترويسة جوه صورة الخلفية نفسها: مفيش قوس ولا لوجو بيرسمهم التطبيق.
+        FrameLayout head = new FrameLayout(this);
+        head.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.leftMargin = dpx(34);
+        clp.rightMargin = dpx(34);
+        clp.topMargin = dpx(340);
+        head.addView(headerCard(), clp);
+        content.addView(head, heroLp);
         content.addView(radioBar());
         content.addView(grid());
 
@@ -111,7 +120,15 @@ public class MainActivity extends Activity {
         root.addView(footerLine, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dpx(2))));
         root.addView(footer());
-        setContentView(root);
+        FrameLayout wrap = new FrameLayout(this);
+        ImageView bgImg = new ImageView(this);
+        bgImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        bgImg.setImageResource(R.drawable.bg_home);
+        wrap.addView(bgImg, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        wrap.addView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(wrap);
 
         HijriAlert.check(this);
         // بيانات المصحف بتتحمّل في الخلفية، وكارت «آية وحديث اليوم» بيتحدّث أول ما تجهز
