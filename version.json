@@ -1,68 +1,68 @@
 {
- "versionCode": 125,
- "versionName": "4.03",
- "changelog": "الشاشة الرئيسية بالتصميم الجديد: أيقونات مجسّمة محدّثة، محاذاة موحّدة بين الكلام والأيقونات، أيقونة المساجد الجديدة، وأيقونة الأدعية على خلفية شفافة، ودبوس المكان على يمين اسم المدينة.",
- "sha256": "cf7b062ef34d2b8958f07a93a2ceec09d2f5c3b5068aa25c6a5472090f0f7c1b",
- "parts": [
-  {
-   "file": "iman-v125-part0.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part0.apk",
-   "bytes": 24000000,
-   "sha256": "7ad094921497786cf040ed5118f872087a762b8bde8d30bdd69e20e90f65c84e"
-  },
-  {
-   "file": "iman-v125-part1.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part1.apk",
-   "bytes": 24000000,
-   "sha256": "41b09f85f73220c98851875cb2ebaf241243f2b75d482a27ab5f24ab1854c830"
-  },
-  {
-   "file": "iman-v125-part2.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part2.apk",
-   "bytes": 24000000,
-   "sha256": "59ae4d556ef98070db7df32c4fdcd7115b7e18aa4ee7eda8cb8c27f868cddb6e"
-  },
-  {
-   "file": "iman-v125-part3.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part3.apk",
-   "bytes": 24000000,
-   "sha256": "54fce7a123b941865dda31ea250901dd30c8a45cf3f4c3d4367b0bd76f0454bc"
-  },
-  {
-   "file": "iman-v125-part4.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part4.apk",
-   "bytes": 24000000,
-   "sha256": "7ed754eab88e0e15059d5da7b349dd1581bce0b8234d4e6e4947c1730ab10f17"
-  },
-  {
-   "file": "iman-v125-part5.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part5.apk",
-   "bytes": 24000000,
-   "sha256": "0ca402b73bdc57ec701f346ce7bc8c07a634643dd99f6657744ad5ce91bd483c"
-  },
-  {
-   "file": "iman-v125-part6.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part6.apk",
-   "bytes": 24000000,
-   "sha256": "f5c27807acf723584c82a4d3a84dd3c9994cb67f57fc703856fa8a905e879533"
-  },
-  {
-   "file": "iman-v125-part7.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part7.apk",
-   "bytes": 24000000,
-   "sha256": "47d77ccb5b94537a780306484de01a37740c7c567e3f6dbb495be9bab7be0aa0"
-  },
-  {
-   "file": "iman-v125-part8.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v125/iman-v125-part8.apk",
-   "bytes": 23268427,
-   "sha256": "ae335178374585779ba1956ac3358b091e1295833aeb0108e4a45cedf93692c6"
+  "versionCode": 127,
+  "versionName": "4.05",
+  "changelog": "الشاشة الرئيسية: خلفية كاملة جديدة وترويسة أخف، توسيط شريط إذاعة القرآن بين الكارتين، وأيقونات شاشات القرآن الناقصة. المصحف: تظليل الآية بقى على حدود الحبر بالظبط، وأجزاء الآية اللي على أكتر من مقطع بقت متوصلة في بلوك واحد. الصوت: تصحيح تلاوة خليفة الطنيجي لسورة إبراهيم — ٥٢ آية بملفات مضبوطة، ومقطع الآية ١ والآية ٥١ مقصوصين بدقة.",
+  "sha256": "d914de7f504062ff521a0333f3b52a9e8873c5df5f5d3f2c960af72bba548a53",
+  "parts": [
+    {
+      "file": "iman-v127-part0",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part0",
+      "bytes": 24000000,
+      "sha256": "3ebed6695fb29887365bf6ccd0901688debfba59c7c60366b3d1789a7f6a2d16"
+    },
+    {
+      "file": "iman-v127-part1",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part1",
+      "bytes": 24000000,
+      "sha256": "430e290ab787a4544df76ed752e1174fe05aea3d8a063fed90df8fc9fe45eb23"
+    },
+    {
+      "file": "iman-v127-part2",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part2",
+      "bytes": 24000000,
+      "sha256": "8d2657d20a79f647abf7c8559960853178b7a471880eb85d389deaf60a4c712f"
+    },
+    {
+      "file": "iman-v127-part3",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part3",
+      "bytes": 24000000,
+      "sha256": "5a74c5bb85e7d6feb16ea69f8ef72ea21c9b90f1d4938e5184823aa0cb9a46d7"
+    },
+    {
+      "file": "iman-v127-part4",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part4",
+      "bytes": 24000000,
+      "sha256": "d0c1113aa71adf6cc25677b185e8cf2a62cbad0f22a1ece9d665ef87d054ffe4"
+    },
+    {
+      "file": "iman-v127-part5",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part5",
+      "bytes": 24000000,
+      "sha256": "1395421d9dcac838fd72513fed222f864222bf664f117927e0c39b83a94d7f39"
+    },
+    {
+      "file": "iman-v127-part6",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part6",
+      "bytes": 24000000,
+      "sha256": "a3914c2a29e6215680d36b6edabd544c2ea0231ac6b6e5188ae3baab02724f58"
+    },
+    {
+      "file": "iman-v127-part7",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part7",
+      "bytes": 24000000,
+      "sha256": "651f0de1f8efb58facc31dc89677d02452121126b41d1ffadccae4e36b72ccfa"
+    },
+    {
+      "file": "iman-v127-part8",
+      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part8",
+      "bytes": 7492608,
+      "sha256": "6e7c1c47f4ad4f881fb6610a3b631f4b237f8647cc57fa445e32fabc3be51f23"
+    }
+  ],
+  "patches": [],
+  "radio": {
+    "streams": [
+      "https://stream.radiojar.com/8s5u5tpdtwzuv"
+    ]
   }
- ],
- "patches": [],
- "radio": {
-  "streams": [
-   "https://stream.radiojar.com/8s5u5tpdtwzuv"
-  ]
- }
 }
