@@ -86,7 +86,7 @@ public class MushafActivity extends Activity {
     private float[][] hlRects = new float[0][];
     private View hlUnder;
     /** لون التظليل: أخضر أغمق من الصفحة. */
-    private int hlColor = 0xC00A2C26;
+    private int hlColor = 0x3364C8AA;
     private int hlStroke = 0;
     /** عرض الحافة الناعمة بالبكسل (٠ = حافة حادة). */
     private int hlFeather = 3;
@@ -1458,7 +1458,7 @@ public class MushafActivity extends Activity {
                 if (wordBox != null) nextRects = new float[][]{wordBox};
                 else nextRects = rectsFor(page, surah, ayah);
             } else {
-                nextRects = rectsFor(page, surah, ayah);
+                nextRects = mergeLines(rectsFor(page, surah, ayah));
             }
         }
         // مستطيلات الآية من ملف مربعات الكلمات (مدمجة سطر بسطر).
@@ -1527,6 +1527,33 @@ public class MushafActivity extends Activity {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
+     * الآية اللي على أكتر من سطر تبقى بلوك واحد متصل: بنمد كل مستطيل سطر لحد
+     * منتصف الفراغ مع السطر اللي بعده، من غير ما نغيّر عرض أي سطر.
+     */
+    private float[][] mergeLines(float[][] in) {
+        if (in == null || in.length < 2) return in;
+        float[][] r = new float[in.length][];
+        for (int i = 0; i < in.length; i++) r[i] = in[i].clone();
+        java.util.Arrays.sort(r, new java.util.Comparator<float[]>() {
+            @Override
+            public int compare(float[] a, float[] b) {
+                return Float.compare(a[1], b[1]);
+            }
+        });
+        final float maxGap = 0.055f;
+        for (int i = 0; i + 1 < r.length; i++) {
+            float gap = r[i + 1][1] - r[i][3];
+            boolean overlapX = Math.min(r[i][2], r[i + 1][2]) - Math.max(r[i][0], r[i + 1][0]) > 0.02f;
+            if (gap > 0 && gap < maxGap && overlapX) {
+                float mid = r[i][3] + gap / 2f;
+                r[i][3] = mid;
+                r[i + 1][1] = mid;
+            }
+        }
+        return r;
     }
 
     private float[] wordBoxFor(int surah, int ayah) {
