@@ -29,5 +29,29 @@ public class AboutActivity extends BaseActivity {
             sadaqah.addView(line);
         }
         body.addView(sadaqah);
+
+        // بيانات المساجد من OpenStreetMap — الترخيص بيطلب ذكر المصدر والإشارة للـODbL.
+        LinearLayout osm = Ui.card(this);
+        osm.addView(Ui.heading(this, "بيانات المساجد"));
+        TextView credit = Ui.text(this,
+                "أسماء المساجد ومواقعها من OpenStreetMap، متاحة تحت رخصة "
+                        + "Open Database License (ODbL) — © مساهمو OpenStreetMap",
+                12.5f, Ui.TEXT, false);
+        credit.setLineSpacing(Ui.dp(this, 3), 1f);
+        osm.addView(credit);
+        TextView link = Ui.text(this, "openstreetmap.org/copyright", 12.5f, Ui.PRIMARY, false);
+        link.setPadding(0, Ui.dp(this, 6), 0, 0);
+        link.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                try {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://www.openstreetmap.org/copyright")));
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+        osm.addView(link);
+        body.addView(osm);
     }
 }
