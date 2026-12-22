@@ -68,6 +68,19 @@ public class MushafActivity extends Activity {
 
     private PageView img;
     private TextView pageNo;
+    /** اسم السورة والجزء فوق الإطار، ورقم الصفحة تحته — نص من التطبيق بدل بكسلات المطبوع. */
+    private TextView hdrSurah, hdrJuz, hdrNum;
+    /** تحويل الصفحة الحالي (بكسل صفحة ← بكسل شاشة) عشان النص يتحط مكان المطبوع بالظبط. */
+    private float pageScale = 0f, pageOffX = 0f, pageOffY = 0f;
+    /** حالة كل عنصر مطبوع: ٠ = مفيش حبر (مكانه فاضي)، ١ = اتشال، ٢ = فيه حبر تابع للإطار فمش بنلمسه. */
+    private final java.util.concurrent.ConcurrentHashMap<Integer, int[]> printedState =
+            new java.util.concurrent.ConcurrentHashMap<Integer, int[]>();
+    /** مكان كل عنصر مطبوع كنسب من الصفحة (يسار، فوق، يمين، تحت) — بيتقاس عليه النص والمسح. */
+    private static final float[] BOX_S = {0.130f, 0.040f, 0.400f, 0.100f};
+    private static final float[] BOX_J = {0.700f, 0.040f, 0.950f, 0.100f};
+    private static final float[] BOX_N = {0.470f, 0.905f, 0.600f, 0.960f};
+    /** لون الكتابة الذهبي. */
+    private static final int GOLD_INK = 0xFFD9BA74;
     private View overlay;
     /** مستطيلات الآية من إحداثيات علامات الآيات (نِسَب من الصفحة)، ولو فاضية بنرجع لمستطيلات السطور. */
     private float[][] hlRects = new float[0][];
@@ -194,7 +207,7 @@ public class MushafActivity extends Activity {
     void toggleChrome() {
         chromeHidden = !chromeHidden;
         if (pageAreaView != null) {
-            pageAreaView.setBackgroundColor(0xFFF6F4EE);
+            pageAreaView.setBackground(themeBg());
         }
         tintCache.evictAll();
         int vis = chromeHidden ? View.GONE : View.VISIBLE;
@@ -229,7 +242,9 @@ public class MushafActivity extends Activity {
     /** هامش جانبي في الشاشة الكاملة (بالبكسل) — الصفحة في النص ومفيش حبر عند الحد. */
     private static final int SIDE = 29;
     /** عرض فن أوسع صفحة (بالبكسل من الصورة) — نسبة التحويل واحدة لكل الصفحات. */
-    private static final float REF_INK_W = 1652f;   // أعرض صفحة + هامش أمان ٦ بكسل من كل ناحية
+    // أعرض صفحة مقيسة على كل الـ٦٠٤: الإطار ١٤٩٤ بكسل + علامة الهامش ١٤٦ = ١٦٤٠.
+    // النسبة الثابتة بتتحدد من ده، فالخط والإطار بنفس المقاس على كل صفحة.
+    private static final float REF_INK_W = 1652f;
     /** ارتفاع حبر الصفحة المرجعية — بيه بتتحسب نسبة التمدد العمودي. */
     private static final float REF_INK_H = 2312f;
     /** حدود الإطار المطبوع للصفحة المعروضة (من الصورة نفسها)، أو null = الافتراضي. */
@@ -251,6 +266,13 @@ public class MushafActivity extends Activity {
     private float[] inkBounds;
     /** حرفي الإطار المزخرف (يسار/يمين) كنسب من العرض — بيتقاسوا من الصورة نفسها. */
     private float[] frameSides;
+    /** وضع الشاشة الكاملة: ٠ = نسبة موحّدة لكل الصفحات، ١ = أقصى عرض بهامش جانبي، ٢ = ملء الإطار الداخلي. */
+    private int fsMode = 0;
+    /** الهامش الجانبي في الوضع ١ (بالبكسل). */
+    private int fsMargin = 20;
+    /** حدّي الإطار الداخلي (نسب من العرض) — الشريط المزخرف الجانبي كله برّه الاتنين. */
+    private float[] innerSides;
+    private final java.util.HashMap<Integer, float[]> innerSideCache = new java.util.HashMap<>();
     private final java.util.HashMap<Integer, float[]> frameSideCache = new java.util.HashMap<Integer, float[]>();
     /** إزاحة الصورة جوه الحاوية (قبل التكبير) ومقاس الحاوية — لتحويل اللمس. */
     private float cropOffX, cropOffY;
@@ -267,11 +289,18 @@ public class MushafActivity extends Activity {
     private final java.util.HashMap<Integer, float[]> inkBoxes = new java.util.HashMap<Integer, float[]>();
     private boolean keepPlayingOnLeave = false;
 
+    /** ثيم المصحف الذهبي: خلفية الصفحة نفس تدرّج بطاقات الأقسام. */
+    static final boolean GOLD_THEME = true;
+    private android.graphics.drawable.GradientDrawable themeBg() {
+        return new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1B4B41, 0xFF10302A});
+    }
+
     private View pageArea() {
         FrameLayout outer = new FrameLayout(this);
         pageAreaView = outer;
-        int bg = 0xFFF6F4EE;
-        outer.setBackgroundColor(bg);
+        outer.setBackground(themeBg());
 
         // شريط ضيق على الشمال لعلامة الجزء/الحزب: الصفحة نفسها بتتقص على إطار النص
         // (عشان الخط يبقى كبير وموحّد)، والعلامة بتتعرض هنا من نفس الصورة.
@@ -313,8 +342,8 @@ public class MushafActivity extends Activity {
                 // multiply: الورق الأبيض ياخد لون التظليل والحبر الغامق يفضل غامق.
                 // alpha عادي كان بيبهت الحروف ويلوّنها مع الورق.
                 paint.setStyle(Paint.Style.FILL);
-                paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
-                paint.setColor(0xFFE6EFDA);
+                paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.LIGHTEN));
+                paint.setColor(0xFF3A6B5F);
                 int w = getWidth(), h = getHeight();
                 if (hlRects.length > 0) {
                     for (float[] r : hlRects) {
@@ -333,6 +362,14 @@ public class MushafActivity extends Activity {
         overlay.setClickable(false);
         pageLayer.addView(overlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // الترويسة والرقم: نص حقيقي بالخط العربي بتاع التطبيق، بنفس مكان المطبوع.
+        hdrSurah = headerText();
+        hdrJuz = headerText();
+        hdrNum = headerText();
+        pageLayer.addView(hdrSurah, new FrameLayout.LayoutParams(0, 0));
+        pageLayer.addView(hdrJuz, new FrameLayout.LayoutParams(0, 0));
+        pageLayer.addView(hdrNum, new FrameLayout.LayoutParams(0, 0));
 
         int pad = dp(18);
         pageNo = Ui.text(this, "", 12f, 0xFF8A7343, true);
@@ -491,6 +528,7 @@ public class MushafActivity extends Activity {
             if (cur == null) cur = cache.get(page);
             if (cur != null) {
                 inkBounds = measureInkBounds(cur);
+                innerSides = measureInnerSides(page, cur);
                 inkBoundsPage = page;
             }
         }
@@ -544,7 +582,7 @@ public class MushafActivity extends Activity {
         int pad = chromeHidden ? 0 : dp(8);
         // الوضع العادي: هامش فوق وتحت ١٠dp بس — الصفحة تاخد أكبر حجم ممكن من غير ما
         // تعدّي عرض الشاشة، والفراغ الزيادة يتشال بدل ما يتحط فوق وتحت.
-        int padV = chromeHidden ? MTB : dp(8);
+        int padV = chromeHidden ? MTB : dp(4);
         // تحجيم موحّد على العرض (مفيش قص خالص). في الشاشة الكاملة بنمدّد الصورة
         // عموديًا لحد ما يفضل هامش MTB بكسل فوق وتحت — النسبة بتتحسب من مقاس الشاشة.
         float s = Math.min((w - 2 * pad) / Math.max(0.05f, (r - l) * PAGE_W),
@@ -555,31 +593,54 @@ public class MushafActivity extends Activity {
         // ثابت على كل الصفحات. الصفحات الأضيق بتطلع أضيق من الشاشة والفراغ حوالينها كريمي.
         int fullH = h - 2 * padV;
         if (chromeHidden) {
-            s = w / REF_INK_W;
+            if (fsMode == 1) {
+                // أقصى عرض بيخلّي الصفحة كاملة: هامش جانبي fsMargin بكسل بالظبط.
+                s = (w - 2 * fsMargin) / Math.max(1f, (r - l) * PAGE_W);
+            } else if (fsMode == 2 && innerSides != null) {
+                // ملء الشاشة: القص على حدّي الإطار الداخلي — الشريط المزخرف الجانبي بيتقص،
+                // والنص والإطار الداخلي بيفضلوا كاملين.
+                l = Math.max(0f, innerSides[0]);
+                r = Math.min(1f, innerSides[1]);
+                s = w / Math.max(1f, (r - l) * PAGE_W);
+            } else if (inkBounds != null && inkBounds[0] <= 0.005f && inkBounds[2] >= 0.995f) {
+                // صفحة ملوّنة للحواف (الفاتحة): زخرفتها بتوصل لحد الورقة، فبناخد عرض
+                // الورقة كلها بنسبتها عشان الزخرفة تبان كاملة.
+                s = w / PAGE_W;
+            } else {
+                s = w / REF_INK_W;
+            }
         } else {
             // أكبر تحجيم بيسمح بالعرض وبالارتفاع مع بعض، من غير ما نضغط الصفحة رأسيًا.
-            float sW = w / REF_INK_W;
+            float sW = w / Math.max(1f, (r - l) * PAGE_W);
             float sH = fullH / Math.max(1f, (b - t) * PAGE_H);
             s = Math.min(sW, sH);
         }
         int boxW = Math.round((r - l) * PAGE_W * s);
         int boxH = Math.round((b - t) * PAGE_H * s);
         float stretch = 1f;
-        // الصفحة بتاخد الارتفاع المتاح كله (من غير ما تنضغط): لو ارتفاعها الطبيعي أقل
-        // من المتاح بنمدّدها، ولو أكبر بنصغّر التحجيم بدل ما نضغطها.
-        boxH = fullH;
-        stretch = Math.max(1f, fullH / Math.max(1f, (b - t) * PAGE_H * s));
         float winL = l * PAGE_W;
         int imgW = Math.round(PAGE_W * s), imgH = Math.round(PAGE_H * s * stretch);
         int offX = -Math.round(winL * s), offY = -Math.round(t * PAGE_H * s * stretch);
         // الحاوية بتاخد المساحة كلها؛ الصورة بتتحط بمقاسها الكامل وبإزاحة،
         // والمناطق اللي برّه الإطار بتلوّن بلون الخلفية فمفيش مستطيل أبيض.
-        int mL = Math.max(0, (w - boxW) / 2);
+        // ممكن يبقى الصندوق أعرض من الشاشة ببكسلات (أوسع صفحة): بنوسّطه، فالزيادة
+        // بتتقص من الاتنين بالتساوي وهي هامش أمان فاضي مش حبر.
+        int mL = Math.round((w - boxW) / 2f);
         int mT = padV + Math.max(0, (fullH - boxH) / 2);
+        if (chromeHidden) {
+            // الشاشة الكاملة: التوسيط على المحتوى الظاهر (أول حبر فوق لآخر الرقم تحت)
+            // مش على الصندوق، لأن الصندوق بيمتد فراغ تحت الرقم فالصفحة تبان مايلة لفوق.
+            float cb = Math.min(b, 0.941f);
+            float yc = (t + Math.max(t, cb)) / 2f;
+            mT = Math.round(h / 2f - (yc - t) * PAGE_H * s * stretch);
+        }
         // الطبقة بتبقى بمقاس منطقة القص بالظبط، والصورة جواها بإزاحة سالبة — فالصورة
         // بتتقص على حدود الطبقة، ومستحيل يبان أي حبر برّه الصندوق.
         if (img != null) img.setTransform(s, s * stretch, offX, offY);
         applyChildFrame(overlay, imgW, imgH, offX, offY);
+        pageScale = s;
+        pageOffX = offX;
+        pageOffY = offY;
         cropOffX = offX;
         cropOffY = offY;
         cropW = imgW;
@@ -601,6 +662,7 @@ public class MushafActivity extends Activity {
         pageLayer.setScaleY(1f);
         pageLayer.setTranslationX(0f);
         pageLayer.setTranslationY(0f);
+        placeHeaderText();
     }
 
 
@@ -625,6 +687,21 @@ public class MushafActivity extends Activity {
             int bg = 0xFFF6F4EE;
             int[] px = new int[W * H];
             out.getPixels(px, 0, W, 0, 0, W, H);
+            // اسم السورة والجزء ورقم الصفحة المطبوعين بيتشالوا من الصورة، لأنهم بقوا نص
+            // من التطبيق. المسح بيحصل قبل تحويل الورق عشان اللون ياخد نفس مسار الورق.
+            int[] gone = new int[3];
+            // الشريط المطبوع فوق الإطار: بنحدد أول صف فيه زخرفة الإطار من النص اللي في النص
+            // (اسم السورة والجزء على الجناب)، فالمسح يوقف قبل الزخرفة بالظبط.
+            int ft = frameTopRow(px, W, H);
+            int[] rs = {Math.round(0.100f * W), Math.round(0.020f * H), Math.round(0.450f * W), Math.max(0, ft - 1)};
+            int[] rj = {Math.round(0.550f * W), Math.round(0.020f * H), Math.round(0.950f * W), Math.max(0, ft - 1)};
+            int[] rn = {Math.round(0.470f * W), Math.round(0.920f * H), Math.round(0.580f * W), Math.round(0.941f * H)};
+            // اسم السورة والجزء المطبوعين بيفضلوا زي ما هما: مكتوبين بخط المصحف نفسه
+            // وبالتشكيل الكامل زي المطبوع، فمش بنمسحهم ومش بنكتب بدالهم نص من التطبيق.
+            gone[0] = 0;
+            gone[1] = 0;
+            gone[2] = blankPrinted(px, W, H, rn);
+            printedState.put(page, gone);
             // الورق الأبيض بيتحوّل للكريمي (نفس لون خلفية التطبيق) — الحبر والزخرفة
             // مالهمش دعوة، بنغيّر البكسلات الفاتحة جدًا بس.
             for (int y = 0; y < H; y++) {
@@ -672,6 +749,53 @@ public class MushafActivity extends Activity {
      * حرفي الإطار المزخرف: أول عمود وآخر عمود فيهم حبر على طول الصفحة تقريبًا.
      * بيرجّع {يسار، يمين} كنسب من العرض، أو null لو الشكل مش واضح.
      */
+    /**
+     * حدّا الإطار الداخلي: بعد ما الشريط المزخرف الجانبي بيخلص والنص بيبدأ.
+     * بيرجع {يسار, يمين} كنسب من العرض، أو null لو الصفحة مش متأطّرة.
+     */
+    private float[] measureInnerSides(int p, Bitmap b) {
+        float[] hit = innerSideCache.get(p);
+        if (hit != null) return hit;
+        if (b == null) return null;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            int sw = 240;
+            int sh = Math.max(24, Math.round(H * (sw / (float) W)));
+            Bitmap small = Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int[] colInk = new int[sw];
+            for (int x = 0; x < sw; x++) {
+                int ink = 0;
+                for (int y = 0; y < sh; y++) {
+                    int c = px[y * sw + x];
+                    int lum = (((c >> 16) & 0xFF) * 30 + ((c >> 8) & 0xFF) * 59 + (c & 0xFF) * 11) / 100;
+                    if (lum < 220) ink++;
+                }
+                colInk[x] = ink;
+            }
+            int need = Math.max(2, Math.round(sh * 0.35f));
+            int left = -1, gap = 0;
+            for (int x = 0; x < sw; x++) {
+                if (colInk[x] >= need) { left = x; gap = 0; }
+                else if (left >= 0) { if (++gap >= 3) { left = left + 1; break; } }
+            }
+            int right = -1; gap = 0;
+            for (int x = sw - 1; x >= 0; x--) {
+                if (colInk[x] >= need) { right = x; gap = 0; }
+                else if (right >= 0) { if (++gap >= 3) { right = right - 1; break; } }
+            }
+            if (left <= 0 || right <= left || right >= sw - 1) return null;
+            if (left < sw * 0.03f || (sw - 1 - right) < sw * 0.03f) return null;
+            float[] res = new float[]{left / (float) sw, (right + 1) / (float) sw};
+            innerSideCache.put(p, res);
+            return res;
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     private float[] measureFrameSides(int p, Bitmap b) {
         float[] hit = frameSideCache.get(p);
         if (hit != null) return hit;
@@ -728,9 +852,26 @@ public class MushafActivity extends Activity {
             // بما يكفي. ٢٤٥ كانت بتعدّي ضوضاء الورق ونقط الماسح الباهتة، فالقياس كان
             // بيرجع حدود الصورة كلها (ورق أبيض) والقص ما كانش بيعمل حاجة — وده كان
             // سبب الهامش الفاضي على الأربع جوانب.
-            final int INK_LUM = 210;
-            int needCol = Math.max(8, H / 50);   // عمود بيتحسب حبر لو ≥٢٪ من ارتفاع الصفحة غامق
-            int needRow = Math.max(8, W / 50);   // صف بيتحسب حبر لو ≥٢٪ من عرض الصفحة غامق
+            // خلفية الصفحة بتتقاس من حوافها: الصفحة البيضا خلفيتها ورق كريمي، والصفحة
+            // الملوّنة (الثيم) خلفيتها شفافة. القياس القديم كان بيعدّ أي بكسل غامق حبر،
+            // فالصفحة الملوّنة كانت كلها بتطلع حبر — والقص في الشاشة الكاملة ما كانش
+            // بيعمل حاجة، فالصفحة كانت بتطلع مزحوزفة ومقطوعة من اليمين.
+            int[] edgeTop = new int[W], edgeBot = new int[W];
+            b.getPixels(edgeTop, 0, W, 0, 0, W, 1);
+            b.getPixels(edgeBot, 0, W, 0, H - 1, W, 1);
+            long sr = 0, sg = 0, sb = 0, sa = 0;
+            for (int i = 0; i < W; i++) {
+                for (int c : new int[]{edgeTop[i], edgeBot[i]}) {
+                    sr += (c >> 16) & 0xFF;
+                    sg += (c >> 8) & 0xFF;
+                    sb += c & 0xFF;
+                    sa += (c >>> 24) & 0xFF;
+                }
+            }
+            int bgR = (int) (sr / (2L * W)), bgG = (int) (sg / (2L * W));
+            int bgB = (int) (sb / (2L * W)), bgA = (int) (sa / (2L * W));
+            int needCol = Math.max(4, H / 200);   // عمود بيتحسب حبر لو ≥٢٪ من ارتفاع الصفحة حبر
+            int needRow = Math.max(4, W / 200);   // صف بيتحسب حبر لو ≥٢٪ من عرض الصفحة حبر
             int[] colInk = new int[W];
             int[] rowInk = new int[H];
             int[] row = new int[W];
@@ -739,8 +880,11 @@ public class MushafActivity extends Activity {
                 int rc = 0;
                 for (int x = 0; x < W; x++) {
                     int c = row[x];
-                    int lum = (((c >> 16) & 0xFF) * 30 + ((c >> 8) & 0xFF) * 59 + (c & 0xFF) * 11) / 100;
-                    if (lum < INK_LUM) { colInk[x]++; rc++; }
+                    int d = Math.abs(((c >> 16) & 0xFF) - bgR)
+                            + Math.abs(((c >> 8) & 0xFF) - bgG)
+                            + Math.abs((c & 0xFF) - bgB)
+                            + Math.abs(((c >>> 24) & 0xFF) - bgA);
+                    if (d > 45) { colInk[x]++; rc++; }
                 }
                 rowInk[y] = rc;
             }
@@ -1037,6 +1181,10 @@ public class MushafActivity extends Activity {
 
     /** اسم السورة (أو السور) والجزء فوق الإطار، ورقم الصفحة تحت. */
     private void updateHeaders(int p) {
+        if (hdrSurah != null) hdrSurah.setText(surahName[p] == null ? "" : surahName[p]);
+        if (hdrJuz != null) hdrJuz.setText(juzName[p] == null ? "" : juzName[p]);
+        if (hdrNum != null) hdrNum.setText(Text.num(p));
+        placeHeaderText();
         try {
             QuranData data = QuranData.get();
             if (data == null || !data.isLoaded()) return;
@@ -1790,6 +1938,99 @@ public class MushafActivity extends Activity {
                 "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون"};
         if (j < 1 || j >= names.length) return Text.num(j);
         return names[j];
+    }
+
+    /** نص الترويسة: خط النسخ العادي اللي التطبيق بيستخدمه، من غير أي تسمين. */
+    private TextView headerText() {
+        TextView t = new TextView(this);
+        t.setTextColor(GOLD_INK);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setIncludeFontPadding(false);
+        t.setClickable(false);
+        t.setFocusable(false);
+        try {
+            t.setTypeface(getResources().getFont(R.font.naskh_regular));
+        } catch (Throwable ignored) {
+        }
+        return t;
+    }
+
+    /** بيحط اسم السورة والجزء ورقم الصفحة في مكانهم المطبوع بالظبط، بمقاس متساوي مع الصفحة. */
+    private void placeHeaderText() {
+        if (hdrSurah == null || pageScale <= 0f) return;
+        float pageW = PAGE_W * pageScale, pageH = PAGE_H * pageScale;
+        int[] st = printedState.get(page);
+        // اسم السورة والجزء بيتكتبوا بس لو بكسل المطبوع بتاعهم اتشال، عشان ميبقوش مكررين.
+        boolean sOk = st != null && st[0] == 1;
+        boolean jOk = st != null && st[1] == 1;
+        // الرقم بيتكتب دايماً إلا لو فيه حبر تابع للإطار في مكانه.
+        boolean nOk = st == null || st[2] != 2;
+        hdrSurah.setVisibility(sOk ? View.VISIBLE : View.INVISIBLE);
+        hdrJuz.setVisibility(jOk ? View.VISIBLE : View.INVISIBLE);
+        hdrNum.setVisibility(nOk ? View.VISIBLE : View.INVISIBLE);
+        placeBox(hdrSurah, BOX_S, pageW, pageH, 0.0330f);
+        placeBox(hdrJuz, BOX_J, pageW, pageH, 0.0330f);
+        placeBox(hdrNum, BOX_N, pageW, pageH, 0.0510f);
+    }
+
+    private void placeBox(TextView t, float[] b, float pageW, float pageH, float sizeFrac) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) t.getLayoutParams();
+        lp.width = Math.round((b[2] - b[0]) * pageW);
+        lp.height = Math.round((b[3] - b[1]) * pageH);
+        lp.leftMargin = Math.round(pageOffX + b[0] * pageW);
+        lp.topMargin = Math.round(pageOffY + b[1] * pageH);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        t.setLayoutParams(lp);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.max(10f, pageW * sizeFrac));
+    }
+
+    /**
+     * بيمسح العنصر المطبوع من بكسل الصفحة. بيرجع ١ لو اتمسح، ٠ لو المكان فاضي،
+     * ٢ لو فيه حبر واصل لحد المستطيل (يعني جزء من الإطار) — ساعتها منلمسوش خالص.
+     */
+    /** أول صف فيه حبر في نص الصفحة (زخرفة الإطار) — الشريط المطبوع كله فوقه. */
+    private static int frameTopRow(int[] px, int W, int H) {
+        int x0 = Math.round(0.45f * W), x1 = Math.round(0.55f * W);
+        int stop = Math.round(0.25f * H);
+        for (int y = Math.round(0.01f * H); y < stop; y++) {
+            int row = y * W;
+            for (int x = x0; x < x1; x++) if (isInkPixel(px[row + x])) return y;
+        }
+        return Math.round(0.085f * H);
+    }
+
+    private static int blankPrinted(int[] px, int W, int H, int[] r) {
+        int x0 = Math.max(1, r[0]), x1 = Math.min(W - 2, r[2]);
+        int y0 = Math.max(1, r[1]), y1 = Math.min(H - 2, r[3]);
+        if (x1 - x0 < 8 || y1 - y0 < 8) return 0;
+        int ink = 0, bx0 = x1, bx1 = x0, by0 = y1, by1 = y0;
+        for (int y = y0; y <= y1; y++) {
+            int row = y * W;
+            for (int x = x0; x <= x1; x++) {
+                if (!isInkPixel(px[row + x])) continue;
+                ink++;
+                if (x < bx0) bx0 = x;
+                if (x > bx1) bx1 = x;
+                if (y < by0) by0 = y;
+                if (y > by1) by1 = y;
+            }
+        }
+        if (ink < 60) return 0;
+        // الحبر لازم يكون جوه المستطيل مش واصل لحدوده — لو واصل يبقى ده جزء من الإطار.
+        if (bx0 - x0 < 2 || x1 - bx1 < 2 || by0 - y0 < 2 || ink > 15000) return 2;
+        int fill = px[0];
+        for (int y = y0; y <= y1; y++) {
+            int row = y * W;
+            for (int x = x0; x <= x1; x++) px[row + x] = fill;
+        }
+        return 1;
+    }
+
+    private static boolean isInkPixel(int c) {
+        if ((c >>> 24) < 60) return false;
+        int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+        return (r * 30 + g * 59 + b * 11) / 100 < 205;
     }
 
     private int dp(float v) {
