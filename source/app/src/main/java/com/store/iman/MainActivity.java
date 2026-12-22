@@ -122,10 +122,19 @@ public class MainActivity extends Activity {
         root.addView(footer());
         FrameLayout wrap = new FrameLayout(this);
         ImageView bgImg = new ImageView(this);
-        bgImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // مثبتة من فوق: تملأ العرض بنسبة الصورة وتبدأ من y=0، والزيادة تتقص من تحت
+        bgImg.setScaleType(ImageView.ScaleType.FIT_XY);
         bgImg.setImageResource(R.drawable.bg_home);
-        wrap.addView(bgImg, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        int scrW = getResources().getDisplayMetrics().widthPixels;
+        int imgW = 672, imgH = 1493;
+        try {
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.bg_home);
+            if (bm != null) { imgW = bm.getWidth(); imgH = bm.getHeight(); }
+        } catch (Throwable ignored) { }
+        int bgH = Math.round(scrW * (imgH / (float) imgW));
+        FrameLayout.LayoutParams bgLp = new FrameLayout.LayoutParams(scrW, bgH);
+        bgLp.gravity = android.view.Gravity.TOP;
+        wrap.addView(bgImg, bgLp);
         wrap.addView(root, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(wrap);
