@@ -42,7 +42,7 @@ public class FastingActivity extends BaseActivity {
         });
         card.addView(white);
 
-        card.addView(Ui.note(this, "يصل التنبيه الساعة " + hourLabel(prefs.getFastingHour()) + " من مساء اليوم السابق ليوم الصيام."));
+        card.addView(Ui.note(this, "يصل التنبيه في الساعة " + hourWord(prefs.getFastingHour()) + (prefs.getFastingHour() < 12 ? " صباحًا" : " مساءً") + " من اليوم السابق ليوم الصيام."));
         body.addView(card);
 
         LinearLayout list = Ui.card(this);
@@ -81,6 +81,12 @@ public class FastingActivity extends BaseActivity {
             return dow == Calendar.MONDAY ? "الاثنين" : "الخميس";
         }
         return null;
+    }
+
+    private String hourWord(int hour24) {
+        String[] w = {"الثانية عشرة", "الواحدة", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة",
+                "السابعة", "الثامنة", "التاسعة", "العاشرة", "الحادية عشرة"};
+        return w[hour24 % 12];
     }
 
     private String hourLabel(int hour24) {
