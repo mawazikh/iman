@@ -345,9 +345,14 @@ public class MushafActivity extends Activity {
                 paint.setXfermode(null);
                 paint.setColor(hlColor);
                 int w = getWidth(), h = getHeight();
+                // المستطيلات مطبَّعة على صورة الصفحة، والصورة نفسها مرسومة بمقياس وإزاحة
+                // (applyPageCrop). لو التظليل رسم على عرض الـ View كامل، الشريط بيزح
+                // بمقدار بيكبر كل ما تبعد عن الأصل. فبنستخدم تحويل الصفحة نفسه.
+                float ox = cropW > 0 ? cropOffX : 0f, oy = cropH > 0 ? cropOffY : 0f;
+                float iw = cropW > 0 ? cropW : w, ih = cropH > 0 ? cropH : h;
                 if (hlRects.length > 0) {
                     for (float[] r : hlRects) {
-                        c.drawRect(r[0] * w, r[1] * h, r[2] * w, r[3] * h, paint);
+                        c.drawRect(ox + r[0] * iw, oy + r[1] * ih, ox + r[2] * iw, oy + r[3] * ih, paint);
                     if (hlStroke != 0) {
                         Paint st = new Paint();
                         st.setStyle(Paint.Style.STROKE);
@@ -355,7 +360,8 @@ public class MushafActivity extends Activity {
                         st.setColor(hlStroke);
                         float sw = st.getStrokeWidth() / 2f;
                         for (float[] sr : hlRects) {
-                            c.drawRect(sr[0] * w + sw, sr[1] * h + sw, sr[2] * w - sw, sr[3] * h - sw, st);
+                            c.drawRect(ox + sr[0] * iw + sw, oy + sr[1] * ih + sw,
+                                    ox + sr[2] * iw - sw, oy + sr[3] * ih - sw, st);
                         }
                     } else if (hlFeather > 0) {
                         // حافة ناعمة من غير إطار
@@ -365,7 +371,8 @@ public class MushafActivity extends Activity {
                         soft.setColor((hlColor & 0x00FFFFFF) | (a << 24));
                         float f = hlFeather;
                         for (float[] sr : hlRects) {
-                            c.drawRect(sr[0] * w - f, sr[1] * h - f, sr[2] * w + f, sr[3] * h + f, soft);
+                            c.drawRect(ox + sr[0] * iw - f, oy + sr[1] * ih - f,
+                                    ox + sr[2] * iw + f, oy + sr[3] * ih + f, soft);
                         }
                     }
                     }
