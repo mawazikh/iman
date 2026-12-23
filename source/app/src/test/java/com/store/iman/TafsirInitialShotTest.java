@@ -74,4 +74,109 @@ public class TafsirInitialShotTest {
         o.close();
         System.out.println("SHOT|tafsir-initial.png");
     }
+
+    @Test
+    public void panelOpenNoHighlight() throws Exception {
+        QuranData.preload(RuntimeEnvironment.getApplication(), null);
+        for (int k = 0; k < 200 && !QuranData.get().isLoaded(); k++) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Thread.sleep(30);
+        }
+        android.content.Intent in = new android.content.Intent(
+                RuntimeEnvironment.getApplication(), TafsirActivity.class)
+                .putExtra(TafsirActivity.EXTRA_PAGE, 1)
+                .putExtra(TafsirActivity.EXTRA_SURAH, 1)
+                .putExtra(TafsirActivity.EXTRA_AYAH, 1);
+        TafsirActivity a = Robolectric.buildActivity(TafsirActivity.class, in).setup().get();
+        for (int k = 0; k < 10; k++) Shadows.shadowOf(Looper.getMainLooper()).idle();
+        // نفس مسار التطبيق اللي بيفتح اللوحة (الدوس بينده عليه) — بس من غير اختيار آية
+        java.lang.reflect.Method m = TafsirActivity.class.getDeclaredMethod("openTafsir");
+        m.setAccessible(true);
+        m.invoke(a);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(800));
+        View root = a.getWindow().getDecorView();
+        for (int k = 0; k < 4; k++) {
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, W, H);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        Field pf = TafsirActivity.class.getDeclaredField("panel");
+        pf.setAccessible(true);
+        View panel = (View) pf.get(a);
+        Field kf = TafsirActivity.class.getDeclaredField("picked");
+        kf.setAccessible(true);
+        System.out.println("OPENPANEL|height=" + panel.getHeight() + "|picked=" + kf.get(a));
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(b));
+        File d = new File(DIR);
+        if (!d.exists()) d.mkdirs();
+        FileOutputStream o = new FileOutputStream(new File(d, "tafsir-open-nohl.png"));
+        b.compress(Bitmap.CompressFormat.PNG, 100, o);
+        o.close();
+        System.out.println("SHOT|tafsir-open-nohl.png");
+    }
+
+    private static View findText(View v, String t) {
+        if (v instanceof android.widget.TextView
+                && t.contentEquals(((android.widget.TextView) v).getText())) return v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View r = findText(g.getChildAt(i), t);
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    @Test
+    public void closeButtonCollapsesPanel() throws Exception {
+        QuranData.preload(RuntimeEnvironment.getApplication(), null);
+        for (int k = 0; k < 200 && !QuranData.get().isLoaded(); k++) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Thread.sleep(30);
+        }
+        android.content.Intent in = new android.content.Intent(
+                RuntimeEnvironment.getApplication(), TafsirActivity.class)
+                .putExtra(TafsirActivity.EXTRA_PAGE, 1)
+                .putExtra(TafsirActivity.EXTRA_SURAH, 1)
+                .putExtra(TafsirActivity.EXTRA_AYAH, 1);
+        TafsirActivity a = Robolectric.buildActivity(TafsirActivity.class, in).setup().get();
+        for (int k = 0; k < 10; k++) Shadows.shadowOf(Looper.getMainLooper()).idle();
+        java.lang.reflect.Method m = TafsirActivity.class.getDeclaredMethod("openTafsir");
+        m.setAccessible(true);
+        m.invoke(a);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(800));
+        View root = a.getWindow().getDecorView();
+        for (int k = 0; k < 3; k++) {
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, W, H);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        Field pf = TafsirActivity.class.getDeclaredField("panel");
+        pf.setAccessible(true);
+        View panel = (View) pf.get(a);
+        int openH = panel.getHeight();
+        View close = findText(root, "\u00d7");
+        System.out.println("CLOSE|found=" + (close != null) + "|openH=" + openH);
+        if (close != null) close.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(900));
+        for (int k = 0; k < 3; k++) {
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, W, H);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        System.out.println("CLOSE|afterH=" + panel.getHeight());
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(b));
+        File d = new File(DIR);
+        if (!d.exists()) d.mkdirs();
+        FileOutputStream o = new FileOutputStream(new File(d, "tafsir-after-close.png"));
+        b.compress(Bitmap.CompressFormat.PNG, 100, o);
+        o.close();
+        System.out.println("SHOT|tafsir-after-close.png");
+    }
 }

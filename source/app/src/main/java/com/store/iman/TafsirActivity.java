@@ -102,6 +102,16 @@ public class TafsirActivity extends BaseActivity {
         ayahLabel = Ui.text(this, "", 12f, Ui.MUTED, false);
         head.addView(title);
         head.addView(ayahLabel);
+        // زرار قفل اللوحة: من غيره كان المستخدم لازم يخرج من الشاشة عشان يرجع للصفحة كبيرة.
+        TextView close = Ui.text(this, "\u00d7", 18f, Ui.PRIMARY, true);
+        close.setPadding(dp(10), 0, dp(4), 0);
+        close.setContentDescription("قفل التفسير");
+        close.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                closeTafsir();
+            }
+        });
+        head.addView(close);
         wrap.addView(head);
 
         // نص الآية سطرين كحد أقصى: الصفحة فوق فيها الآية كاملة متظللة،
@@ -178,6 +188,28 @@ public class TafsirActivity extends BaseActivity {
                 float t = (Float) an.getAnimatedValue();
                 a.weight = 3f + (1.35f - 3f) * t;
                 b.weight = 0f + 1f * t;
+                topView.setLayoutParams(a);
+                panel.setLayoutParams(b);
+            }
+        });
+        shrink.start();
+    }
+
+    /** قفل لوحة التفسير والرجوع للصفحة كبيرة. */
+    private void closeTafsir() {
+        if (!open) return;
+        open = false;
+        final View topView = (View) pageLayer.getParent();
+        final LinearLayout.LayoutParams a = (LinearLayout.LayoutParams) topView.getLayoutParams();
+        final LinearLayout.LayoutParams b = (LinearLayout.LayoutParams) panel.getLayoutParams();
+        if (shrink != null) shrink.cancel();
+        shrink = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        shrink.setDuration(240);
+        shrink.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            public void onAnimationUpdate(android.animation.ValueAnimator an) {
+                float t = (Float) an.getAnimatedValue();
+                a.weight = 1.35f + (3f - 1.35f) * t;
+                b.weight = 1f - 1f * t;
                 topView.setLayoutParams(a);
                 panel.setLayoutParams(b);
             }
