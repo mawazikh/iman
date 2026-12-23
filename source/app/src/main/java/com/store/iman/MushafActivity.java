@@ -545,7 +545,21 @@ public class MushafActivity extends Activity {
      * على كل صفحة، وإن الصفحات اللي فيها كارتوش بيبان هامشها أوسع شوية — وده مقبول.
      * من غير أي قص على إطار النص، عشان العلامات ما تتقصّش.
      */
+    /** حماية من إعادة الدخول: setLayoutParams بيعمل layout جديد بينادي نفس الدالة تاني. */
+    private boolean inPageCrop = false;
+
     private void applyPageCrop() {
+        if (pageLayer == null || pageAreaView == null) return;
+        if (inPageCrop) return;
+        inPageCrop = true;
+        try {
+            applyPageCropInner();
+        } finally {
+            inPageCrop = false;
+        }
+    }
+
+    private void applyPageCropInner() {
         if (pageLayer == null || pageAreaView == null) return;
         int w = pageAreaView.getWidth(), h = pageAreaView.getHeight();
         if (w <= 0 || h <= 0) return;

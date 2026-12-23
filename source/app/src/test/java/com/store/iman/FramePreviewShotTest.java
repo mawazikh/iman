@@ -29,7 +29,8 @@ import java.lang.reflect.Field;
 public class FramePreviewShotTest {
 
     private static final String DIR = System.getProperty("shot.dir", "/tmp/frame-shots/");
-    private static final int W = 1080, H = 1920;
+    private static final int W = Integer.getInteger("shot.w", 1080);
+    private static final int H = Integer.getInteger("shot.h", 1920);
 
     private static void idle() {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
