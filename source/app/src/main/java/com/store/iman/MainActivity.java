@@ -155,9 +155,9 @@ public class MainActivity extends Activity {
             prefs.setSetupShownVersion(versionCode());
             startActivity(new Intent(this, SetupActivity.class));
         } else {
-            askNotifications();
-            // الأذونات دي بتتطلب لوحدها أول ما التطبيق يتفتح بعد كل تسطيب نسخة جديدة.
-            askAlertPermissionsIfNewVersion();
+            // الصلاحيات (إشعارات ← منبهات دقيقة ← بطارية) بتتطلب لوحدها أول فتح بعد
+            // التسطيب أو التحديث، بشاشة توضيحية قصيرة قبل كل واحدة.
+            PermsFlow.start(this);
         }
         if (!LocationHelper.hasPermission(this)) LocationHelper.askPermission(this);
         // منبّهات الصلاة لازم تتظبط من أول تشغيل، حتى لو المستخدم رفض إذن الموقع
@@ -168,7 +168,6 @@ public class MainActivity extends Activity {
                 + " — بطارية_مستثنى=" + ((alertsMissing() & MISS_BATTERY) == 0)
                 + " — شاشة_كاملة=" + fullScreenAllowed(this));
         SuhoorCatalog.syncSeason(prefs);
-        requestExactAlarmsIfNeeded();
         PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.START);
         AlarmKeeperService.ensure(this);
         checkDistance();
@@ -420,28 +419,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        // كل فتح: لو صلاحية المنبهات الدقيقة مقفولة، بنطلبها تاني ونسجّل السطر.
-        try {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                android.app.AlarmManager am =
-                        (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
-                if (am != null && !am.canScheduleExactAlarms()) {
-                    AlarmLog.note(this, "صلاحية المنبهات الدقيقة مقفولة — بنطلبها");
-                    askExactAlarm();
-                }
-            }
-        } catch (Throwable ignored) {
-        }
         if (pausedOnce) {
             // رجوع من شاشة صلاحيات أو من الخلفية: الإذن أو الوقت ممكن يكونوا اتغيروا.
             PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.PERMISSION_CHANGED);
         }
-        if (pendingBatteryAsk && pausedOnce) {
-            pendingBatteryAsk = false;
-            askBattery();
-            int vc = versionCode();
-            if (vc != 0) prefs.setPermsAskedVersion(vc);
-        }
+        // كمّل تتابع الصلاحيات: اللي بعدها لو اللي فتحناها اتفعّلت، أو سجّل الرفض وكمّل.
+        if (PermsFlow.current != null) PermsFlow.afterReturn(this);
         autoLocate();
     }
 
@@ -451,6 +434,10 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(code, permissions, results);
         if (code == LocationHelper.REQ_LOCATION || code == 7) {
             if (LocationHelper.hasPermission(this)) autoLocate();
+        }
+        if (code == 8 && PermsFlow.current != null) {
+            // رد المستخدم على حوار الإشعارات: نكمّل للي بعدها (أو نسجّل الرفض).
+            PermsFlow.afterReturn(this);
         }
     }
 

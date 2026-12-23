@@ -86,6 +86,11 @@
             android:label="خطب ودروس" />
 
         <activity
+            android:name=".PermsIntroActivity"
+            android:exported="false"
+            android:label="قبل ما نبدأ" />
+
+        <activity
             android:name=".AsmaActivity"
             android:exported="false"
             android:label="أسماء الله الحسنى" />
