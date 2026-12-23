@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode;
 import java.io.File;
 import java.io.FileOutputStream;
 
-/** لقطات الشاشات التوضيحية التلاتة قبل كل صلاحية — من جوه التطبيق نفسه. */
+/** رندر شاشة الصلاحيات في الحالتين: الثلاثة ناقصين، والثلاثة مفعّلين. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, qualifiers = "w360dp-h640dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -31,9 +31,9 @@ public class PermsIntroShotTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
-    private void shot(String step, String name) throws Exception {
+    private void shot(String name, boolean forceAll) throws Exception {
         Intent i = new Intent(RuntimeEnvironment.getApplication(), PermsIntroActivity.class)
-                .putExtra(PermsIntroActivity.EXTRA_STEP, step);
+                .putExtra(PermsIntroActivity.EXTRA_FORCE, forceAll);
         Activity a = Robolectric.buildActivity(PermsIntroActivity.class, i).setup().get();
         View root = a.getWindow().getDecorView();
         int w = 1080, h = 1920;
@@ -55,9 +55,21 @@ public class PermsIntroShotTest {
     }
 
     @Test
-    public void captureAllThree() throws Exception {
-        shot(PermsFlow.STEP_NOTIF, "perm-1-notifications");
-        shot(PermsFlow.STEP_EXACT, "perm-2-exact-alarms");
-        shot(PermsFlow.STEP_BATTERY, "perm-3-battery");
+    public void captureMissing() throws Exception {
+        // كل الصلاحيات ناقصة: إذن الإشعارات غير ممنوح، والمنبهات الدقيقة والبطارية غير مفعّلة.
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        System.out.println("STATE missing notif=" + PermsFlow.hasNotif(c)
+                + " exact=" + PermsFlow.hasExact(c) + " battery=" + PermsFlow.hasBattery(c));
+        shot("perm-missing", false);
+    }
+
+    @Test
+    public void captureGranted() throws Exception {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) c)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
+        System.out.println("STATE granted notif=" + PermsFlow.hasNotif(c)
+                + " exact=" + PermsFlow.hasExact(c) + " battery=" + PermsFlow.hasBattery(c));
+        shot("perm-granted", true);
     }
 }

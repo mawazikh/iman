@@ -423,8 +423,8 @@ public class MainActivity extends Activity {
             // رجوع من شاشة صلاحيات أو من الخلفية: الإذن أو الوقت ممكن يكونوا اتغيروا.
             PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.PERMISSION_CHANGED);
         }
-        // كمّل تتابع الصلاحيات: اللي بعدها لو اللي فتحناها اتفعّلت، أو سجّل الرفض وكمّل.
-        if (PermsFlow.current != null) PermsFlow.afterReturn(this);
+        // شاشة الصلاحيات بتحافظ على حالتها بنفسها؛ مفيش تتابع من هنا.
+
         autoLocate();
     }
 
@@ -435,10 +435,7 @@ public class MainActivity extends Activity {
         if (code == LocationHelper.REQ_LOCATION || code == 7) {
             if (LocationHelper.hasPermission(this)) autoLocate();
         }
-        if (code == 8 && PermsFlow.current != null) {
-            // رد المستخدم على حوار الإشعارات: نكمّل للي بعدها (أو نسجّل الرفض).
-            PermsFlow.afterReturn(this);
-        }
+
     }
 
     /** تحديث الموقع تلقائيًا لو الإذن متاح، من غير ما المستخدم يعمل حاجة. */

@@ -88,15 +88,20 @@ public class PermsFlow {
     /** سطرين بالكتير: ليه محتاجين الصلاحية. */
     static String reason(String step) {
         if (STEP_NOTIF.equals(step)) {
-            return "الأذان وأذكار الصباح والمساء بتوصل كإشعار. من غير الإذن مش هتشوفها.";
+            return "الأذان وأذكار الصباح والمساء وآية اليوم تصلك كإشعار. بدون هذا الإذن لن تصلك.";
         }
         if (STEP_EXACT.equals(step)) {
-            return "الأذان لازم يضرب في وقته بالثانية. من غير الإذن ده النظام بيأجّله.";
+            return "الأذان يجب أن يضرب في وقته بالثانية. بدون هذا الإذن قد يؤجله النظام.";
         }
         if (STEP_BATTERY.equals(step)) {
-            return "عشان الأذان يفضل شغال والتطبيق مش مقفول في الخلفية.";
+            return "لكي يبقى الأذان يعمل والتطبيق مغلق في الخلفية.";
         }
         return "";
+    }
+
+    /** الثلاثة مفعّلة كلها؟ */
+    static boolean allGranted(Context c) {
+        return hasNotif(c) && hasExact(c) && hasBattery(c);
     }
 
     static String confirmLabel(String step) {
@@ -132,8 +137,10 @@ public class PermsFlow {
             return false;
         }
         current = step;
-        askedNow.add(step);
-        markAsked(a, step);
+        for (String s : ORDER) {
+            askedNow.add(s);
+            if (!has(a, s)) markAsked(a, s);
+        }
         try {
             a.startActivity(new Intent(a, PermsIntroActivity.class)
                     .putExtra(PermsIntroActivity.EXTRA_STEP, step));

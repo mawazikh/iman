@@ -8,64 +8,104 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * شاشة توضيحية قصيرة قبل كل صلاحية: سطرين بالكتير يقولوا ليه محتاجينها،
- * وزرار واحد بيفتح شاشة النظام، ولينك «مش دلوقتي».
+ * شاشة واحدة للصلاحيات الثلاث: كل بند بسطر حالته وزراره.
+ * المفعّل يبان بعلامة صح ويختفي زرّه، والمرفوض يفضل ظاهر بزرّه.
+ * لما الثلاثة تُفعّل تُغلق الشاشة تلقائيًا.
  */
 public class PermsIntroActivity extends BaseActivity {
 
     public static final String EXTRA_STEP = "step";
+    public static final String EXTRA_FORCE = "force_all";
 
-    private String step = PermsFlow.STEP_NOTIF;
+    private boolean forceAll;
 
     @Override
     protected String screenTitle() {
-        return "قبل ما نبدأ";
+        return "قبل أن نبدأ";
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        String s = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_STEP);
-        if (s != null && s.length() > 0) step = s;
+        forceAll = getIntent() != null && getIntent().getBooleanExtra(EXTRA_FORCE, false);
         super.onCreate(savedInstanceState);
     }
 
     @Override
     protected void build(LinearLayout body) {
-        TextView title = Ui.heading(this, PermsFlow.title(step));
-        body.addView(title);
+        for (String step : PermsFlow.ORDER) body.addView(row(step));
 
-        TextView why = Ui.paragraph(this, PermsFlow.reason(step));
-        why.setPadding(0, dp(6), 0, dp(14));
-        body.addView(why);
-
-        Button go = Ui.button(this, PermsFlow.confirmLabel(step));
-        go.setOnClickListener(new View.OnClickListener() {
+        LinearLayout foot = Ui.row(this);
+        foot.setPadding(0, dp(10), 0, 0);
+        Button done = Ui.button(this, "متابعة");
+        done.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                PermsFlow.request(PermsIntroActivity.this, step);
                 finish();
             }
         });
-        body.addView(go);
+        foot.addView(done, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        body.addView(foot);
 
-        // «مش دلوقتي»: نص هادي في النص من غير سهم ولا إطار.
-        TextView later = Ui.text(this, "مش دلوقتي", 14f, Ui.MUTED, false);
+        TextView later = Ui.text(this, "لاحقاً", 14f, Ui.MUTED, false);
         later.setGravity(android.view.Gravity.CENTER);
-        later.setPadding(0, dp(16), 0, dp(8));
+        later.setPadding(0, dp(14), 0, dp(8));
         later.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                PermsFlow.skip(PermsIntroActivity.this, step);
                 finish();
             }
         });
         body.addView(later);
     }
 
-    /** الرجوع = تأجيل، مش تعليق التطبيق. */
+    /** بند واحد: العنوان + الحالة + الشرح + زرّه (أو علامة صح). */
+    private View row(final String step) {
+        LinearLayout card = Ui.card(this);
+
+        LinearLayout head = Ui.row(this);
+        TextView title = Ui.text(this, PermsFlow.title(step), 16f, Ui.TEXT, true);
+        title.setLayoutParams(new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(title);
+        boolean on = forceAll || PermsFlow.has(this, step);
+        TextView state = Ui.text(this, on ? "✓ مفعّل" : "غير مفعّل", 14f,
+                on ? 0xFF7BD88F : Ui.MUTED, on);
+        head.addView(state);
+        card.addView(head);
+
+        TextView why = Ui.text(this, PermsFlow.reason(step), 13f, Ui.MUTED, false);
+        why.setPadding(0, dp(6), 0, dp(4));
+        card.addView(why);
+
+        if (!on) {
+            Button b = Ui.button(this, PermsFlow.confirmLabel(step));
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    PermsFlow.current = step;
+                    PermsFlow.request(PermsIntroActivity.this, step);
+                }
+            });
+            card.addView(b);
+        }
+        return card;
+    }
+
     @Override
-    protected void goBack() {
-        PermsFlow.skip(this, step);
-        finish();
+    protected void onResume() {
+        super.onResume();
+        // رجع من شاشة النظام: نعيد بناء الشاشة بحالة كل بند، ونقفل لو الثلاثة خلصوا.
+        rebuild();
+        if (!forceAll && PermsFlow.allGranted(this)) {
+            PermsFlow.finished(this);
+            finish();
+        }
+    }
+
+    private void rebuild() {
+        if (body == null) return;
+        body.removeAllViews();
+        build(body);
     }
 }
