@@ -79,6 +79,13 @@ public class LecturesActivity extends BaseActivity {
         TextView sub = Ui.text(this, "خطب ودروس رسمية", 12.5f, Ui.MUTED, false);
         sub.setPadding(0, dp(4), 0, 0);
         card.addView(sub);
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                android.content.Intent i = new android.content.Intent(LecturesActivity.this, SheikhActivity.class);
+                i.putExtra(SheikhActivity.EXTRA_NAME, name);
+                startActivity(i);
+            }
+        });
         return card;
     }
 
@@ -99,6 +106,14 @@ public class LecturesActivity extends BaseActivity {
         go.setTextDirection(View.TEXT_DIRECTION_LTR);
         row.addView(go);
         card.addView(row);
+
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                android.content.Intent i = new android.content.Intent(LecturesActivity.this, SheikhActivity.class);
+                i.putExtra(SheikhActivity.EXTRA_NAME, name);
+                startActivity(i);
+            }
+        });
 
         if (drsOnly(name)) {
             TextView sub = Ui.text(this, "دروس وخطب", 12f, Ui.MUTED, false);

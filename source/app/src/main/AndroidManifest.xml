@@ -84,6 +84,10 @@
             android:name=".LecturesActivity"
             android:exported="false"
             android:label="خطب ودروس" />
+        <activity
+            android:name=".SheikhActivity"
+            android:exported="false"
+            android:label="الشيخ" />
 
         <activity
             android:name=".PermsIntroActivity"
