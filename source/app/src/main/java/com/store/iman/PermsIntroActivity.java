@@ -48,7 +48,11 @@ public class PermsIntroActivity extends BaseActivity {
         });
         body.addView(go);
 
-        LinearLayout later = Ui.quietLink(this, "مش دلوقتي", "", new View.OnClickListener() {
+        // «مش دلوقتي»: نص هادي في النص من غير سهم ولا إطار.
+        TextView later = Ui.text(this, "مش دلوقتي", 14f, Ui.MUTED, false);
+        later.setGravity(android.view.Gravity.CENTER);
+        later.setPadding(0, dp(16), 0, dp(8));
+        later.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 PermsFlow.skip(PermsIntroActivity.this, step);
