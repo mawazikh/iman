@@ -95,9 +95,13 @@ public class TafsirActivity extends BaseActivity {
         head.addView(ayahLabel);
         wrap.addView(head);
 
-        ayahText = Ui.text(this, "", 17f, 0xFFE5DFB6, true);
-        ayahText.setPadding(0, dp(8), 0, dp(6));
-        ayahText.setLineSpacing(dp(6), 1f);
+        // نص الآية سطرين كحد أقصى: الصفحة فوق فيها الآية كاملة متظللة،
+        // والمكان هنا للتفسير نفسه — قبل كده كان النص بياخد اللوحة كلها والتفسير يختفي.
+        ayahText = Ui.text(this, "", 15f, 0xFFE5DFB6, true);
+        ayahText.setMaxLines(2);
+        ayahText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        ayahText.setPadding(0, dp(6), 0, dp(6));
+        ayahText.setLineSpacing(dp(4), 1f);
         wrap.addView(ayahText);
 
         wrap.addView(Ui.divider(this));
