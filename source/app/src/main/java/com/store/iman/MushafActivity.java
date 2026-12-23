@@ -668,7 +668,21 @@ public class MushafActivity extends Activity {
             if (fr - fl < 0.3f) { fl = l; fr = r; }
             l = fl;
             r = fr;
+            // الإطار يوصل لحرف الشاشة، بس بشرط الصفحة كلها تدخل بين الشريطين
+            // (اسم السورة والجزء ورقم الصفحة ميتدفنوش). لو مش بيدخل، التكبير بيتحدد بالارتفاع.
             s = FRAME_RATIO * w / Math.max(1f, (r - l) * PAGE_W);
+            int chromeH = 0;
+            if (topBarView != null && topBarView.getVisibility() == View.VISIBLE)
+                chromeH += topBarView.getHeight();
+            if (playerBarView != null && playerBarView.getVisibility() == View.VISIBLE)
+                chromeH += playerBarView.getHeight();
+            if (bottomBarView != null && bottomBarView.getVisibility() == View.VISIBLE)
+                chromeH += bottomBarView.getHeight();
+            int availH = h - chromeH;
+            if (availH > 0) {
+                float sH = availH / Math.max(1f, (b - t) * PAGE_H);
+                if (sH < s) s = sH;
+            }
         }
         int boxW = Math.round((r - l) * PAGE_W * s);
         int boxH = Math.round((b - t) * PAGE_H * s);
@@ -683,8 +697,20 @@ public class MushafActivity extends Activity {
         int mL = Math.round((w - boxW) / 2f);
         // رأسيًا: الصفحة في النص، والزيادة (لو أطول من المساحة) بتتقسم فوق وتحت
         // وتستخبى تحت الأشرطة الشفافة — مفيش قص لأي حبر.
-        int mT = chromeHidden ? (padV + Math.max(0, (fullH - boxH) / 2))
-                : Math.round((h - boxH) / 2f);
+        int mT;
+        if (chromeHidden) {
+            mT = padV + Math.max(0, (fullH - boxH) / 2);
+        } else {
+            int topH = (topBarView != null && topBarView.getVisibility() == View.VISIBLE)
+                    ? topBarView.getHeight() : 0;
+            int botH = 0;
+            if (playerBarView != null && playerBarView.getVisibility() == View.VISIBLE)
+                botH += playerBarView.getHeight();
+            if (bottomBarView != null && bottomBarView.getVisibility() == View.VISIBLE)
+                botH += bottomBarView.getHeight();
+            int avail = h - topH - botH;
+            mT = topH + Math.max(0, Math.round((avail - boxH) / 2f));
+        }
         if (chromeHidden) {
             // الشاشة الكاملة: التوسيط على المحتوى الظاهر (أول حبر فوق لآخر الرقم تحت)
             // مش على الصندوق، لأن الصندوق بيمتد فراغ تحت الرقم فالصفحة تبان مايلة لفوق.
