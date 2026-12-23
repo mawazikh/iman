@@ -28,12 +28,27 @@ import java.io.InputStream;
  */
 public class TafsirActivity extends BaseActivity {
 
-    private static final int PAGE = 1;
+    /** الصفحة والآية المعروضتين — الشاشة تفتح على الفاتحة افتراضيًا، وأي شاشة تانية تبعت غيرها. */
+    public static final String EXTRA_PAGE = "page";
+    public static final String EXTRA_SURAH = "surah";
+    public static final String EXTRA_AYAH = "ayah";
     private static final String PREVIEW = "tafsir_preview.json";
+    private int page = 1;
 
     private JSONObject tafsir;
     private JSONObject rects;
     private int surah = 1, ayah = 5;
+
+    @Override
+    protected void onCreate(android.os.Bundle b) {
+        android.content.Intent in = getIntent();
+        if (in != null) {
+            page = Math.max(1, in.getIntExtra(EXTRA_PAGE, 1));
+            surah = Math.max(1, in.getIntExtra(EXTRA_SURAH, 1));
+            ayah = Math.max(1, in.getIntExtra(EXTRA_AYAH, 5));
+        }
+        super.onCreate(b);
+    }
 
     private PageLayer pageLayer;
     private TextView ayahText, tafsirText, ayahLabel;
@@ -53,7 +68,7 @@ public class TafsirActivity extends BaseActivity {
         // ==== فوق: الصفحة ====
         LinearLayout top = Ui.column(this);
         top.setBackgroundColor(0xFF0B241F);
-        pageLayer = new PageLayer(this);
+        pageLayer = new PageLayer(this, page);
         pageLayer.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         top.addView(pageLayer);
@@ -147,7 +162,9 @@ public class TafsirActivity extends BaseActivity {
     private void show() {
         String key = surah + ":" + ayah;
         JSONObject o = tafsir == null ? null : tafsir.optJSONObject(key);
-        ayahLabel.setText(Text.ar("الفاتحة " + ayah));
+        QuranData qd = QuranData.get();
+        QuranData.Surah sInfo = qd != null && qd.isLoaded() ? qd.surah(surah) : null;
+        ayahLabel.setText(Text.ar((sInfo != null ? sInfo.name : "الفاتحة") + " " + ayah));
         if (o == null) {
             ayahText.setText("");
             tafsirText.setText("مفيش تفسير محفوظ للآية دي في نسخة المعاينة.");
@@ -155,7 +172,7 @@ public class TafsirActivity extends BaseActivity {
             ayahText.setText(o.optString("text"));
             tafsirText.setText(o.optString("tafsir"));
         }
-        if (pageLayer != null) pageLayer.setAyah(rects, PAGE, surah, ayah);
+        if (pageLayer != null) pageLayer.setAyah(rects, page, surah, ayah);
         if (panel != null) panel.requestLayout();
     }
 
@@ -175,18 +192,21 @@ public class TafsirActivity extends BaseActivity {
 
     /** صفحة المصحف + إطار على الآية المختارة، بنفس مقاس الصفحة المرسومة. */
     static class PageLayer extends View {
+        int pageNo = 1;
         private final ImageView page;
         private final Highlight hl;
         private final LinearLayout box;
 
-        PageLayer(android.content.Context c) {
+        PageLayer(android.content.Context c, int pageNo) {
             super(c);
+            this.pageNo = pageNo;
             box = new LinearLayout(c);
             box.setOrientation(LinearLayout.VERTICAL);
             page = new ImageView(c);
             page.setScaleType(ImageView.ScaleType.FIT_CENTER);
             try {
-                InputStream in = c.getAssets().open("mushaf_mumtaz/p001.webp");
+                InputStream in = c.getAssets().open(String.format(java.util.Locale.US,
+                        "mushaf_mumtaz/p%03d.webp", pageNo));
                 Bitmap b = BitmapFactory.decodeStream(in);
                 in.close();
                 page.setImageBitmap(b);
