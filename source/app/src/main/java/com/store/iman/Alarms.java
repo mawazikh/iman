@@ -72,6 +72,10 @@ public final class Alarms {
             TimesWidgetProvider.refresh(app);
         } catch (Throwable ignored) {
         }
+        // سطر البداية: بيثبت إن إعادة البناء اتنادت فعلًا، وبأي سبب، وبأي حالة صلاحية.
+        // من غيره، سجل فاضي معناه «ما اتناداتش» أو «اتنادت ورمت» — والاتنين مش يتفرقوا.
+        AlarmLog.note(app, "sync بدأ — " + reason.label()
+                + " — exact=" + AndroidAlarmGateway.exactAlarmsAllowed(app));
         AlarmMigration.clearLegacyOnce(app);
         boolean migrated = AlarmMigration.migrateToUnifiedReceiverOnce(app);
         try {
@@ -82,7 +86,8 @@ public final class Alarms {
             return null;
         }
         if (report.planned == 0) {
-            AlarmLog.note(app, "إعادة بناء: الخطة فاضية — مفيش إلغاء ولا جدولة جديدة (" + reason.label() + ")");
+            AlarmLog.note(app, "إعادة بناء: الخطة فاضية — مفيش مواقيت صالحة (الموقع ناقص أو الحساب فشل)، "
+                    + "فمفيش إلغاء ولا جدولة جديدة (" + reason.label() + ")");
             return report;
         }
         AlarmLog.note(app, "إعادة بناء الجدولة — " + report.summary());

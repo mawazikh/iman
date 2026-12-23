@@ -115,8 +115,11 @@ public class AlarmLedgerTest {
         AlarmSync sync = Alarms.sync(ctx);
         assertEquals(AlarmSync.Outcome.FIRED,
                 sync.dispatch(entry.key(), entry.scheduledAt(), entry.generation(), entry.scheduledAt() + 1_000L));
+        assertEquals("التسجيل قبل الصوت = STARTED مش FIRED",
+                AlarmState.STARTED, new PrefsAlarmLedger(ctx).get(entry.key()).state());
         assertEquals(AlarmSync.Outcome.IGNORED_DUPLICATE,
                 sync.dispatch(entry.key(), entry.scheduledAt(), entry.generation(), entry.scheduledAt() + 2_000L));
+        assertTrue("الصوت بدأ = FIRED", sync.confirmPlayed(entry.key(), entry.scheduledAt() + 3_000L));
         assertEquals(AlarmState.FIRED, new PrefsAlarmLedger(ctx).get(entry.key()).state());
     }
 
@@ -143,6 +146,7 @@ public class AlarmLedgerTest {
         AlarmEntry fired = firstScheduled(AlarmKind.ADHAN);
         assertNotNull(fired);
         Alarms.sync(ctx).dispatch(fired.key(), fired.scheduledAt(), fired.generation(), fired.scheduledAt());
+        Alarms.sync(ctx).confirmPlayed(fired.key(), fired.scheduledAt() + 1_000L);
 
         // الريستارت شال كل المنبهات من النظام: بنلغيها واحدة واحدة (clear() على القايمة مش بيأثر في الشادو)
         AlarmManager rebootAm = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
