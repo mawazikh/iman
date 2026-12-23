@@ -76,6 +76,11 @@
             android:label="الأدعية" />
 
         <activity
+            android:name=".LecturesActivity"
+            android:exported="false"
+            android:label="خطب ودروس" />
+
+        <activity
             android:name=".AsmaActivity"
             android:exported="false"
             android:label="أسماء الله الحسنى" />
