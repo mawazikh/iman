@@ -194,7 +194,7 @@ public class AyahHighlight extends View {
     /** بناخد المجموعة المتصلة اللي فيها أوسع مستطيل، والباقي بقايا سطر تاني. */
     private float[][] mainGroup(float[][] rs) {
         if (rs.length < 2) return rs;
-        int H = pageBmp == null ? 2579 : pageBmp.getHeight();
+        int H = pageBmp == null ? 2609 : pageBmp.getHeight();
         float tol = 6f / H;
         int widest = 0;
         for (int i = 1; i < rs.length; i++) {
