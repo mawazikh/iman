@@ -98,74 +98,41 @@ public class AdhkarActivity extends BaseActivity {
         android.view.ViewParent rp = scroll.getParent();
         if (rp instanceof LinearLayout) ((LinearLayout) rp).addView(bottomBar());
 
-        // ٤ صفوف: (الصباح، المساء) / الصلاة بعرض الشاشة / (الاستيقاظ، النوم) / (الملك، الكرسي)
-        int gap = dp(22);
+        // نفس شبكة الرئيسية بالحرف: نفس ارتفاع البلاطة (٧٦) ونفس المسافة (١٣)
+        // ونفس هامش الشاشة — البلاطة من Tiles، مش نسخة تانية من الكود.
+        int gap = Tiles.dpx(this, 13);
+        int pad = Tiles.dpx(this, 14);
+        body.setPadding(pad, gap, pad, gap);
+
         for (int r = 0; r < ROWS.length; r++) {
             int[] spec = ROWS[r];
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            LinearLayout.LayoutParams rlp = TILES_FILL
-                    ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-                    : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(250));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
             if (r > 0) rlp.topMargin = gap;
             row.setLayoutParams(rlp);
             for (int c = 0; c < spec.length; c++) {
                 final int index = spec[c];
-                View tile = sectionTile(index);
+                View tile = Tiles.tile(this, AdhkarSections.LABELS[index], TILE_ICONS[index],
+                        26f, ViewGroup.LayoutParams.MATCH_PARENT, false, false, 115,
+                        spec.length == 1,
+                        new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                openSection(index);
+                            }
+                        });
+                tile.setContentDescription(AdhkarSections.LABELS[index]);
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                         0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-                int col = c;
-                if (col > 0) tlp.setMarginStart(gap);
+                if (c > 0) tlp.setMarginStart(gap);
                 tile.setLayoutParams(tlp);
                 row.addView(tile);
             }
             body.addView(row);
         }
-    }
-
-    /** بلاطة قسم بنفس لغة الرئيسية: خلفية غامقة بإطار ذهبي + أيقونة مجسّمة + الاسم تحتها. */
-    private View sectionTile(final int index) {
-        FrameLayout t = new FrameLayout(this);
-        t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF1B4B41, 0xFF10302A});
-        bg.setCornerRadius(dp(20));
-        bg.setStroke(Math.max(1, dp(1)), 0xFF3A6B5F);
-        t.setBackground(bg);
-
-        LinearLayout inner = new LinearLayout(this);
-        inner.setOrientation(LinearLayout.VERTICAL);
-        inner.setGravity(android.view.Gravity.CENTER);
-        inner.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        ImageView iv = new ImageView(this);
-        iv.setImageResource(TILE_ICONS[index]);
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // عرض البلاطة العادية (عمودين) — البلاطة العريضة تاخد نفس مقاس الأيقونة
-        int tileW = (getResources().getDisplayMetrics().widthPixels - 2 * dp(14) - dp(22)) / 2;
-        int iconPx = (int) (tileW * 0.50f);
-        inner.addView(iv, new LinearLayout.LayoutParams(iconPx, iconPx));
-
-        TextView tv = Ui.text(this, AdhkarSections.LABELS[index], 16f, 0xFFE5DFB6, true);
-        tv.setSingleLine(true);
-        tv.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tp.topMargin = dp(10);
-        inner.addView(tv, tp);
-        t.addView(inner);
-
-        t.setContentDescription(AdhkarSections.LABELS[index]);
-        t.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openSection(index);
-            }
-        });
-        return t;
     }
 
     private void openSection(int index) {

@@ -3,6 +3,7 @@
 # سطر واحد:  sh /tmp/repo-push/scripts/refresh.sh
 set -e
 cd "$(dirname "$0")/.."
+git pull -q --rebase --autostash origin main || true
 python3 scripts/update_feeds.py
 git add feeds/lectures.json
 if git diff --cached --quiet; then
