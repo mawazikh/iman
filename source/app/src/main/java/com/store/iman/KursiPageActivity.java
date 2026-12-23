@@ -84,7 +84,7 @@ public class KursiPageActivity extends Activity {
             final float PAPER_W = 873f;
             final float PAD = 34f;
             final float GOLD = 3f;
-            final float PAGE_RATIO = 2579f / 1614f;
+            final float PAGE_RATIO = 2609f / 1816f;   // ورقة مرسومة في الشاشة دي، مش صورة مصحف مقصوصة
             float innerW = PAPER_W - 2 * PAD;
             float base = 58f;
             ink.setTypeface(typeface);
