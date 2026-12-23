@@ -69,7 +69,7 @@ public class SheikhActivity extends BaseActivity {
             body.addView(row(it.optString("t"), it.optString("d"), it.optString("id")));
         }
 
-        TextView foot = Ui.note(this, "الدروس من قناة الشيخ نفسها، وبتفتح في يوتيوب.");
+        TextView foot = Ui.note(this, "الدروس من قناة الشيخ نفسها، وبتشتغل جوه التطبيق بمشغل يوتيوب.");
         foot.setPadding(0, dp(10), 0, dp(4));
         body.addView(foot);
         if (!refreshed) {
@@ -120,7 +120,7 @@ public class SheikhActivity extends BaseActivity {
         }).start();
     }
 
-    private View row(String title, String date, final String videoId) {
+    private View row(final String title, final String date, final String videoId) {
         LinearLayout card = Ui.card(this);
         card.setPadding(dp(14), dp(12), dp(14), dp(12));
 
@@ -143,9 +143,10 @@ public class SheikhActivity extends BaseActivity {
         r.addView(go);
         card.addView(r);
 
+        final String cardTitle = title, cardDate = date;
         card.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                open(videoId);
+                open(videoId, cardTitle, cardDate);
             }
         });
         return card;
@@ -164,15 +165,15 @@ public class SheikhActivity extends BaseActivity {
         }
     }
 
-    private void open(String videoId) {
+    /** الدوس على درس بيفتح المشغل جوه التطبيق (مش يوتيوب برّه). */
+    private void open(String videoId, String title, String date) {
         if (videoId == null || videoId.isEmpty()) return;
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://www.youtube.com/watch?v=" + videoId));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        } catch (Exception ignored) {
-        }
+        Intent i = new Intent(this, LecturePlayerActivity.class);
+        i.putExtra(LecturePlayerActivity.EXTRA_ID, videoId);
+        i.putExtra(LecturePlayerActivity.EXTRA_TITLE, title == null ? "" : title);
+        i.putExtra(LecturePlayerActivity.EXTRA_SHEIKH, name == null ? "" : name);
+        i.putExtra(LecturePlayerActivity.EXTRA_DATE, arabicDate(date == null ? "" : date));
+        startActivity(i);
     }
 
     /** ملف الكاش اللي بينزل من النت (أحدث من اللي جوه التطبيق). */

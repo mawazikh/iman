@@ -109,24 +109,20 @@ public class Tiles {
         return tile(c, label, icon, labelPx, height, vertical, pinOnIcon, ICON_BOX, click);
     }
 
-    /** نفس البلاطة بمربع أيقونة أكبر — للشاشات اللي بلاطاتها أطول من بلاطات الرئيسية. */
+    /** نفس البلاطة بمربع أيقونة أكبر؛ الهامش والفراغ بيتكبّروا معاه بنفس النسبة. */
     public static View tile(Context c, String label, int icon, float labelPx, int height,
                             boolean vertical, boolean pinOnIcon, int iconBoxDp,
                             View.OnClickListener click) {
-        return tile(c, label, icon, labelPx, height, vertical, pinOnIcon, iconBoxDp, false, click);
-    }
-
-    /** نفس البلاطة، والنص في وسط المساحة الفاضية (للبلاطات العريضة زي بلاطة القرآن في الرئيسية). */
-    public static View tile(Context c, String label, int icon, float labelPx, int height,
-                            boolean vertical, boolean pinOnIcon, int iconBoxDp, boolean centerLabel,
-                            View.OnClickListener click) {
-        if (centerLabel) return centeredGroup(c, label, icon, labelPx, height, iconBoxDp, click);
         FrameLayout t = new FrameLayout(c);
         t.setClipChildren(false);
         t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         t.setBackground(bg(c));
 
-        final int iconEdge = 18, textGap = 10, textEdge = 10;
+        // الرئيسية هي الأساس: مربع ٦١ ← هامش ١٨، فراغ ١٠، حد ١٠. أي مربع أكبر بيكبّرهم بنفس النسبة.
+        final float k = iconBoxDp / 61f;
+        final int iconEdge = Math.round(18f * k);
+        final int textGap = Math.round(10f * k);
+        final int textEdge = Math.round(10f * k);
 
         android.graphics.drawable.Drawable dr = c.getResources().getDrawable(icon);
         int srcW = Math.max(1, dr.getIntrinsicWidth());
@@ -183,7 +179,7 @@ public class Tiles {
         } else {
             tv.setSingleLine(false);
             tv.setMaxLines(2);
-            tv.setGravity((centerLabel ? Gravity.CENTER : Gravity.RIGHT) | Gravity.CENTER_VERTICAL);
+            tv.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
             tp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             tp.rightMargin = dpx(c, iconEdge) + drawW + dpx(c, textGap);
@@ -197,46 +193,4 @@ public class Tiles {
         return t;
     }
 
-    /**
-     * بلاطة عريضة: الأيقونة والاسم لازقين في بعض كمجموعة واحدة في وسط البلاطة —
-     * نفس علاقة الاسم بالأيقونة في الرئيسية، من غير الفراغ اللي كان في النص.
-     */
-    static View centeredGroup(Context c, String label, int icon, float labelPx, int height,
-                              int iconBoxDp, View.OnClickListener click) {
-        FrameLayout t = new FrameLayout(c);
-        t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        t.setBackground(bg(c));
-
-        LinearLayout group = new LinearLayout(c);
-        group.setOrientation(LinearLayout.HORIZONTAL);
-        group.setGravity(Gravity.CENTER_VERTICAL);
-        // الأيقونة على حرف البلاطة اليمين والاسم لازق فيها — بالحرف زي الرئيسية
-        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        glp.rightMargin = dpx(c, 18);
-        group.setLayoutParams(glp);
-
-        android.graphics.drawable.Drawable dr = c.getResources().getDrawable(icon);
-        int srcW = Math.max(1, dr.getIntrinsicWidth());
-        int srcH = Math.max(1, dr.getIntrinsicHeight());
-        float fit = Math.min(dpx(c, iconBoxDp) / (float) srcW, dpx(c, iconBoxDp) / (float) srcH);
-        ImageView iv = new ImageView(c);
-        iv.setImageResource(icon);
-        iv.setScaleType(ImageView.ScaleType.FIT_XY);
-        group.addView(iv, new LinearLayout.LayoutParams(Math.round(srcW * fit), Math.round(srcH * fit)));
-
-        TextView tv = Ui.text(c, label, sp(c, labelPx), 0xFFE5DFB6, true);
-        plex(c, tv, 600);
-        tv.setSingleLine(true);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tp.rightMargin = dpx(c, 10);
-        group.addView(tv, tp);
-
-        t.addView(group);
-        if (click != null) t.setOnClickListener(click);
-        t.setLayoutParams(new LinearLayout.LayoutParams(0, height, 1f));
-        return t;
-    }
 }

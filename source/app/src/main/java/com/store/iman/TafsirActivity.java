@@ -79,6 +79,7 @@ public class TafsirActivity extends BaseActivity {
             public void onTap(int s, int a) {
                 surah = s;
                 ayah = a;
+                picked = true;
                 openTafsir();
             }
         };
@@ -156,6 +157,8 @@ public class TafsirActivity extends BaseActivity {
         return t;
     }
 
+    /** الشاشة بتفتح من غير أي تظليل: التظليل بيظهر بس بعد ما المستخدم يدوس على آية. */
+    private boolean picked;
     private boolean open;
     private android.animation.ValueAnimator shrink;
 
@@ -210,7 +213,7 @@ public class TafsirActivity extends BaseActivity {
             ayahText.setText(o.optString("text"));
             tafsirText.setText(o.optString("tafsir"));
         }
-        if (pageLayer != null) pageLayer.setAyah(surah, ayah);
+        if (pageLayer != null && picked) pageLayer.setAyah(surah, ayah);
         if (panel != null) panel.requestLayout();
     }
 

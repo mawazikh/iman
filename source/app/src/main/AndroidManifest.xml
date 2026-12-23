@@ -85,6 +85,12 @@
             android:exported="false"
             android:label="خطب ودروس" />
         <activity
+            android:name=".LecturePlayerActivity"
+            android:exported="false"
+            android:label="الدرس"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
             android:name=".SheikhActivity"
             android:exported="false"
             android:label="الشيخ" />

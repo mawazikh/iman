@@ -89,6 +89,12 @@ public class AdhkarActivity extends BaseActivity {
     /** صفوف الشبكة: الصلاة لوحدها في صف بعرض الشاشة، والباقي اتنين اتنين. */
     private static final int[][] ROWS = {{0, 1}, {2}, {3, 4}, {5, 6}};
 
+    /**
+     * ارتفاع البلاطة بالمقاس التصميمي (٧٦ = مقاس الرئيسية بالحرف).
+     * كل حاجة تانية بتكبر معاه بنفس النسبة: مربع الأيقونة، حجم الاسم، الهامش.
+     */
+    public static int TILE_H = 250;
+
     @Override
     protected void build(LinearLayout body) {
         Hisn.load(this);
@@ -98,31 +104,34 @@ public class AdhkarActivity extends BaseActivity {
         android.view.ViewParent rp = scroll.getParent();
         if (rp instanceof LinearLayout) ((LinearLayout) rp).addView(bottomBar());
 
-        // نفس شبكة الرئيسية بالحرف: نفس ارتفاع البلاطة (٧٦) ونفس المسافة (١٣)
-        // ونفس هامش الشاشة — البلاطة من Tiles، مش نسخة تانية من الكود.
+        // البلاطة وحدة واحدة بتكبر مع بعضها: الارتفاع والأيقونة والاسم بنفس نسبة الرئيسية.
+        final float k = TILE_H / 76f;
+        int tileH = Tiles.dpx(this, TILE_H);
+        int iconBox = Math.round(61 * k);
+        float labelPx = 20f * k;
         int gap = Tiles.dpx(this, 13);
         int pad = Tiles.dpx(this, 14);
         body.setPadding(pad, gap, pad, gap);
 
-        int tileH = Tiles.dpx(this, 76);
+        // المجموعة متوسّطة رأسيًا: فراغ واحد فوق وواحد تحت، والصفوف ملزوقة بمسافة الرئيسية.
+        View top = new View(this);
+        top.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        body.addView(top);
+
         for (int r = 0; r < ROWS.length; r++) {
-            // المساحة الفاضية بتتوزّع بين الصفوف، مش جوه البلاطة
-            View spacer = new View(this);
-            spacer.setLayoutParams(new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-            body.addView(spacer);
             int[] spec = ROWS[r];
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, tileH);
+            if (r > 0) rlp.topMargin = gap;
             row.setLayoutParams(rlp);
             for (int c = 0; c < spec.length; c++) {
                 final int index = spec[c];
                 View tile = Tiles.tile(this, AdhkarSections.LABELS[index], TILE_ICONS[index],
-                        20f, ViewGroup.LayoutParams.MATCH_PARENT, false, false, 61,
-                        spec.length == 1,
+                        labelPx, ViewGroup.LayoutParams.MATCH_PARENT, false, false, iconBox,
                         new View.OnClickListener() {
                             @Override
                             public void onClick(View v) {
@@ -138,10 +147,10 @@ public class AdhkarActivity extends BaseActivity {
             }
             body.addView(row);
         }
-        View tail = new View(this);
-        tail.setLayoutParams(new LinearLayout.LayoutParams(
+        View bottom = new View(this);
+        bottom.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        body.addView(tail);
+        body.addView(bottom);
     }
 
     private void openSection(int index) {
