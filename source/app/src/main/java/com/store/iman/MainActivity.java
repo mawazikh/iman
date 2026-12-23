@@ -634,8 +634,9 @@ public class MainActivity extends Activity {
             bar.addView(live, liveLp);
         }
 
+        // نفس كريمي العناوين بالظبط (Ui.TEXT) — كان 0xFFF1E9D6 فكان لونه مختلف عن باقي عناوين الرئيسية
         TextView name = Ui.text(this, st == Radio.ERROR ? "تعذّر التشغيل" : "إذاعة القرآن الكريم",
-                sp(19), 0xFFF1E9D6, true);
+                sp(19), Ui.TEXT, true);
         plex(name, 600);
         bar.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
