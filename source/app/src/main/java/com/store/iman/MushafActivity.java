@@ -84,6 +84,9 @@ public class MushafActivity extends Activity {
     private View overlay;
     /** مستطيلات الآية من إحداثيات علامات الآيات (نِسَب من الصفحة)، ولو فاضية بنرجع لمستطيلات السطور. */
     private float[][] hlRects = new float[0][];
+    /** آخر (صفحة، سورة، آية، صورة صفحة) اتطبّق عليها التظليل — عشان يتعاد لما الصورة توصل. */
+    private int hlAppliedPage = -1, hlAppliedS = -1, hlAppliedA = -1;
+    private Bitmap hlAppliedBmp;
     private View hlUnder;
     /** لون التظليل: أخضر أغمق من الصفحة. */
     private int hlColor = 0x3364C8AA;
@@ -1435,11 +1438,18 @@ public class MushafActivity extends Activity {
         if (!changed) {
             for (int i = 0; i < next.length; i++) if (next[i] != hlLines[i]) { changed = true; break; }
         }
-        if (changed || changedRects) {
+        // إعادة التطبيق كمان لما الصفحة تتحمّل أو الآية المعلَّمة تتغيّر: أول نداء بيسبق
+        // تحميل صورة الصفحة، وكان التظليل يفضل فاضي لحد ما حد يشغّل تلاوة أو يبحث.
+        Bitmap hlBmp = cache.get(page);
+        if (hlBmp == null && img != null) hlBmp = img.getPage();   // الصورة المعروضة نفسها
+        boolean reapply = changed || changedRects
+                || hlAppliedPage != page || hlAppliedS != surah || hlAppliedA != ayah
+                || hlAppliedBmp != hlBmp;
+        if (reapply) {
             hlLines = next;
             if (hlUnder instanceof AyahHighlight) {
                 AyahHighlight h = (AyahHighlight) hlUnder;
-                h.setPage(cache.get(page), page);
+                h.setPage(hlBmp, page);
                 if (nextRects.length == 1 && !playing && searchTerm != null && surah == markS && ayah == markA) {
                     h.setRects(nextRects);          // نتيجة بحث: كلمة واحدة
                 } else if (surah > 0) {
@@ -1448,6 +1458,10 @@ public class MushafActivity extends Activity {
                     h.setLines(next);
                 }
             }
+            hlAppliedPage = page;
+            hlAppliedS = surah;
+            hlAppliedA = ayah;
+            hlAppliedBmp = hlBmp;
             overlay.invalidate();
             if (hlUnder != null) hlUnder.invalidate();
         }

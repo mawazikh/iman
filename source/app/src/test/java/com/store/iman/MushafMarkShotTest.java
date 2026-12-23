@@ -23,7 +23,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.time.Duration;
 
-/** شاشة المصحف العادي وآية متظللة: ٢:٢٥٥ على صفحة ٤٢. */
+/** شاشة المصحف العادي: صفحة ٤٢ من غير تظليل، وبنفس الصفحة وآية ٢:٢٥٥ متظللة. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, qualifiers = "w360dp-h640dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -54,9 +54,7 @@ public class MushafMarkShotTest {
         assertTrue("اللقطة فيها محتوى", f.length() > 20000);
     }
 
-    @Test
-    public void markedAyahOnReadingPage() throws Exception {
-        Context c = RuntimeEnvironment.getApplication();
+    private static void preload(Context c) throws Exception {
         QuranData.preload(c, new QuranData.Ready() {
             @Override
             public void onReady(boolean ok) {
@@ -66,12 +64,26 @@ public class MushafMarkShotTest {
             idle(50);
             Thread.sleep(50);
         }
-        Intent i = new Intent(c, MushafActivity.class)
-                .putExtra(MushafActivity.EXTRA_PAGE, 42)
-                .putExtra(MushafActivity.EXTRA_AYAH_S, 2)
-                .putExtra(MushafActivity.EXTRA_AYAH_A, 255);
-        MushafActivity a = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
-        idle(2000);
-        shot(a.getWindow().getDecorView(), "mushaf-2-255.png");
+    }
+
+    private static void render(Context c, int s, int a, String name) throws Exception {
+        Intent i = new Intent(c, MushafActivity.class).putExtra(MushafActivity.EXTRA_PAGE, 42);
+        if (s > 0) {
+            i.putExtra(MushafActivity.EXTRA_AYAH_S, s);
+            i.putExtra(MushafActivity.EXTRA_AYAH_A, a);
+        }
+        MushafActivity act = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
+        idle(2500);
+        shot(act.getWindow().getDecorView(), name);
+    }
+
+    @Test
+    public void markedOnly() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        long t0 = System.currentTimeMillis();
+        preload(c);
+        System.out.println("preload ms " + (System.currentTimeMillis() - t0));
+        render(c, 2, 255, "mushaf-42-marked.png");
+        System.out.println("render ms " + (System.currentTimeMillis() - t0));
     }
 }
