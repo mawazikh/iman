@@ -86,6 +86,14 @@ public class QuranPlaybackService extends Service {
     private int prepend;
     /** حاولنا نجيب بديل البسملة (001001) للسورة دي؟ */
     private boolean basmalaFallbackTried;
+    /** رقم المصدر المستخدم لكل عنصر في الطابور: 0 = الأساسي، 1.. = البدائل بالترتيب. */
+    private final java.util.Map<Integer, Integer> srcIdx = new java.util.HashMap<Integer, Integer>();
+    /** اسم المصدر البديل لكل عنصر (للسجل والعدّاد). */
+    private final java.util.Map<Integer, String> srcLabel = new java.util.HashMap<Integer, String>();
+    /** المشغّل الحالي بدأ صوت فعلًا؟ (بيستخدم في فحص «الصوت مش بيبدأ»). */
+    private boolean prepared;
+    /** أقصى مدة نستنى فيها الصوت يبدأ قبل ما نعتبرها فشل ونحوّل للبديل. */
+    static final int PREPARE_TIMEOUT_MS = 20000;
     /** القارئ ده مصدره بيعمل تحويل (302) ولازم نمشي التحويل قبل التشغيل. */
     private boolean followRedirect;
     /** الوضع الحالي: آية بآية من المصحف (له حد صفحة) ولا استماع مستمر. */
@@ -448,6 +456,9 @@ public class QuranPlaybackService extends Service {
             return;
         }
         urls.clear();
+        srcIdx.clear();
+        srcLabel.clear();
+        prepared = false;
         prepend = 0;
         basmalaFallbackTried = false;
         followRedirect = rec.followRedirect;
@@ -571,7 +582,25 @@ public class QuranPlaybackService extends Service {
         try { p.release(); } catch (Throwable ignored) { }
     }
 
+    /** للتستات بس: روابط نفشّل تحميلها عمدًا عشان نتأكد إن البديل بيشتغل فعلًا. */
+    static final java.util.Set<String> FAIL_URLS_FOR_TEST =
+            java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+
+    /** للتستات بس: الطابور اللي الخدمة بتبنيه دلوقتي (أساسي أو بعد التحويل لبديل). */
+    java.util.List<String> urlsForTest() {
+        return urls;
+    }
+
+    /** للتستات بس: رقم المصدر المستخدم للعنصر idx (0 = الأساسي). */
+    int sourceIndexOfForTest(int idx) {
+        Integer v = srcIdx.get(idx);
+        return v == null ? 0 : v;
+    }
+
     private MediaPlayer create(String url) throws Exception {
+        if (FAIL_URLS_FOR_TEST.contains(url)) {
+            throw new java.io.IOException("محاكاة فشل المصدر الأساسي (اختبار)");
+        }
         MediaPlayer mp = new MediaPlayer();
         try {
         live.add(mp);
@@ -693,17 +722,21 @@ public class QuranPlaybackService extends Service {
         final int gen = ++startGen;
         resolveBaseIfNeeded(gen);
         final String url = urls.get(index);
+        SourceStats.attempt(labelFor(index));
         new Thread(new Runnable() {
             @Override
             public void run() {
                 MediaPlayer made = null;
+                Throwable err = null;
                 PlayTiming.mark(PlayTiming.OPEN);
                 try {
                     made = create(url);
-                } catch (Throwable ignored) {
+                } catch (Throwable t) {
+                    err = t;
                 }
                 PlayTiming.mark(PlayTiming.OPENED);
                 final MediaPlayer mp = made;
+                final String why = reasonOf(err);
                 ticker.post(new Runnable() {
                     @Override
                     public void run() {
@@ -712,6 +745,11 @@ public class QuranPlaybackService extends Service {
                             return;
                         }
                         if (mp == null) {
+                            // المصدر فشل قبل ما الصوت يبدأ: البديل بنفس السورة/الآية والقارئ.
+                            if (useBackup(index, why)) {
+                                startCurrent();
+                                return;
+                            }
                             advance();
                             return;
                         }
@@ -720,6 +758,80 @@ public class QuranPlaybackService extends Service {
                 });
             }
         }).start();
+    }
+
+    /** سبب مختصر للفشل يتكتب في السجل (نوع الاستثناء ورسالته لو موجودة). */
+    static String reasonOf(Throwable t) {
+        if (t == null) return "فشل التحضير";
+        String m = t.getMessage();
+        String s = t.getClass().getSimpleName();
+        if (m != null && m.length() > 0) s = s + ": " + m;
+        return s.length() > 90 ? s.substring(0, 90) : s;
+    }
+
+    /** القارئ اللي الجلسة دي بتشتغل بيه (قارئ المصحف أو قارئ الاستماع). */
+    private QuranData.Reciter currentReciter(QuranData d) {
+        if (d == null || !d.isLoaded()) return null;
+        return d.reciter(sessionReciter != null && sessionReciter.length() > 0
+                ? sessionReciter : new Prefs(this).getQuranPlayerReciter());
+    }
+
+    /** رقم الآية اللي العنصر idx بيمثلها (وضع السورة الكاملة = ١). */
+    private int ayahOf(int idx) {
+        if (singleFile) return 1;
+        int a = firstAyah + idx - prepend;
+        return a < 1 ? 1 : a;
+    }
+
+    /** وصف مختصر للعنصر الحالي في السجل: السورة والآية والقارئ. */
+    private String whereOf(int idx) {
+        return surahNo + ":" + ayahOf(idx) + " " + reciterName;
+    }
+
+    /** اسم المصدر اللي بيتجرّب دلوقتي للعنصر ده (الأساسي لو لسه ما اتحولش). */
+    private String labelFor(int idx) {
+        String l = srcLabel.get(idx);
+        return l == null || l.length() == 0 ? SourceStats.PRIMARY : l;
+    }
+
+    /**
+     * يحوّل العنصر {@code idx} للمصدر البديل اللي بعده (الأول ثم التاني…)، بنفس السورة
+     * والآية ونفس القارئ — مفيش تبديل لقارئ تاني أبدًا. بيرجع false لو خلصت البدائل.
+     */
+    private boolean useBackup(int idx, String reason) {
+        if (idx < 0 || idx >= urls.size()) return false;
+        // ملف البسملة المنفصلة مش آية وليه بديله الخاص (001001).
+        if (prepend == 1 && idx == 0) return false;
+        QuranData d = QuranData.get();
+        QuranData.Reciter rec = currentReciter(d);
+        if (d == null || rec == null) return false;
+        int k = srcIdx.containsKey(idx) ? srcIdx.get(idx) : 0;
+        while (true) {
+            k++;
+            String u = d.backupUrl(rec, surahNo, ayahOf(idx), k - 1, singleFile);
+            if (u == null) {
+                if (k > 1) {
+                    try {
+                        AlarmLog.note(this, "الصوت: خلصت المصادر البديلة — " + whereOf(idx)
+                                + " (" + reason + ")");
+                    } catch (Throwable ignored) {
+                    }
+                }
+                srcIdx.put(idx, k - 1);
+                return false;
+            }
+            String label = d.backupLabel(rec, singleFile, k - 1);
+            if (u.equals(urls.get(idx))) continue;
+            srcIdx.put(idx, k);
+            srcLabel.put(idx, label);
+            urls.set(idx, u);
+            try {
+                AlarmLog.note(this, "الصوت: " + whereOf(idx) + " — الأساسي فشل (" + reason
+                        + ")، بنشغّل البديل: " + label);
+            } catch (Throwable ignored) {
+            }
+            return true;
+        }
     }
 
     /** يركّب مشغل جاهز على الخيط الرئيسي ويربط كولباكاته. */
@@ -735,6 +847,8 @@ public class QuranPlaybackService extends Service {
             public void onPrepared(MediaPlayer mp) {
                 // مشغّل اتلغى أو اتبدّل؟ ما يبدأش صوت خالص.
                 if (mp != player) return;
+                prepared = true;
+                SourceStats.ok(labelFor(index));
                 requestFocus();
                 mp.start();
                 playing = true;
@@ -780,11 +894,36 @@ public class QuranPlaybackService extends Service {
                     return true;
                 }
                 retries = 0;
+                // المصدر الأساسي فشل: البديل الأول وبعده التاني، بنفس السورة/الآية والقارئ.
+                if (useBackup(index, "خطأ مشغّل " + what + "/" + extra)) {
+                    retries = 1;   // كل بديل بياخد محاولة واحدة، مش محاولة زيادة
+                    startCurrent();
+                    return true;
+                }
                 // خطأ في آية: نعدّي للي بعدها، بس من غير ما نكمّل لسورة جديدة.
                 advance(false);
                 return true;
             }
         });
+        prepared = false;
+        final int watchGen = startGen;
+        final MediaPlayer watch = mp;
+        ticker.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (watchGen != startGen || player != watch || prepared) return;
+                // الصوت مش بيبدأ خالص: نقفل المشغّل ونجرّب البديل بنفس السورة/الآية.
+                kill(watch);
+                if (player == watch) player = null;
+                if (useBackup(index, "مهلة " + (PREPARE_TIMEOUT_MS / 1000)
+                        + " ثانية من غير تشغيل")) {
+                    retries = 1;
+                    startCurrent();
+                } else {
+                    advance(false);
+                }
+            }
+        }, PREPARE_TIMEOUT_MS);
         mp.prepareAsync();
     }
 
@@ -1171,6 +1310,13 @@ public class QuranPlaybackService extends Service {
             session.release();
             session = null;
         }
+        try {
+            if (SourceStats.hadFailover()) {
+                AlarmLog.note(this, "الصوت: حصيلة المصادر — " + SourceStats.summary());
+            }
+        } catch (Throwable ignored) {
+        }
+        SourceStats.flush(this);
         ticker.removeCallbacksAndMessages(null);
         super.onDestroy();
     }

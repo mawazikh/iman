@@ -54,6 +54,13 @@ public class QuranData {
         public final java.util.Map<Integer, java.util.Map<Integer, String>> ayahFiles =
                 new java.util.HashMap<Integer, java.util.Map<Integer, String>>();
 
+        /**
+         * مصادر بديلة متحققة لنفس القارئ (من ملف البحث: verified_live بس).
+         * كل عنصر {اسم المصدر، قالب الرابط}. الأساسي دايمًا الأول، والبدائل بعده بالترتيب.
+         */
+        public final java.util.List<String[]> surahBackups = new java.util.ArrayList<String[]>();
+        public final java.util.List<String[]> ayahBackups = new java.util.ArrayList<String[]>();
+
         public boolean isAyahMode() {
             return !"surah".equals(mode);
         }
@@ -286,6 +293,19 @@ public class QuranData {
                 if (sp < 0) break;
                 from = sp + 1;
             }
+        }
+        // إزاحة كل سورة في ترقيم الآيات المتصل (١–٦٢٣٦) — بيحتاجها مصدر {globalAyah}.
+        int[] off = new int[s.length + 1];
+        int run = 0;
+        for (int k = 0; k < s.length; k++) {
+            off[k] = run;
+            run += s[k].count;
+        }
+        off[s.length] = run;
+        ayahOffsets = off;
+        try {
+            loadBackups(c, rr);
+        } catch (Throwable ignored) {
         }
         corpusWords = words;
         surahs = s;
@@ -521,6 +541,81 @@ public class QuranData {
             }
         }
         return reciter.base + String.format(Locale.US, reciter.pattern, surah, ayah);
+    }
+
+    /** إزاحة أول آية في كل سورة في الترقيم المتصل (index 0 = سورة ١). */
+    private int[] ayahOffsets = new int[0];
+
+    /** رقم الآية في المصحف كله (١–٦٢٣٦) — الأساس اللي بيستخدمه مصدر {globalAyah}. */
+    public int globalAyah(int surah, int ayah) {
+        if (surah < 1 || surah > ayahOffsets.length - 1) return 0;
+        return ayahOffsets[surah - 1] + ayah;
+    }
+
+    /** عدد المصادر البديلة المتاحة للقارئ (سورة كاملة أو آية بآية). */
+    public int backupCount(Reciter r, boolean surahFile) {
+        if (r == null) return 0;
+        return surahFile ? r.surahBackups.size() : r.ayahBackups.size();
+    }
+
+    /** اسم المصدر البديل رقم {@code which} (من صفر)، أو "" لو مش موجود. */
+    public String backupLabel(Reciter r, boolean surahFile, int which) {
+        if (r == null) return "";
+        java.util.List<String[]> list = surahFile ? r.surahBackups : r.ayahBackups;
+        if (which < 0 || which >= list.size()) return "";
+        return list.get(which)[0];
+    }
+
+    /**
+     * رابط الملف من المصدر البديل رقم {@code which} (من صفر) لنفس القارئ ونفس (سورة، آية).
+     * null لو مفيش بديل بالرقم ده.
+     */
+    public String backupUrl(Reciter r, int surah, int ayah, int which, boolean surahFile) {
+        if (r == null) return null;
+        java.util.List<String[]> list = surahFile ? r.surahBackups : r.ayahBackups;
+        if (which < 0 || which >= list.size()) return null;
+        String tpl = list.get(which)[1];
+        if (tpl == null || tpl.length() == 0) return null;
+        return fillTemplate(tpl, surah, Math.max(1, ayah), globalAyah(surah, Math.max(1, ayah)));
+    }
+
+    /** تعبئة قالب الرابط: أرقام السورة والآية (منفصلة أو ٣ خانات) ورقم الآية المتصل. */
+    static String fillTemplate(String tpl, int surah, int ayah, int globalAyah) {
+        String s = tpl;
+        String s3 = String.format(Locale.US, "%03d", surah);
+        String a3 = String.format(Locale.US, "%03d", ayah);
+        s = s.replace("{surah3}", s3).replace("{s3}", s3).replace("{NNN}", s3);
+        s = s.replace("{surah}", String.valueOf(surah)).replace("{s}", String.valueOf(surah));
+        s = s.replace("{ayah3}", a3).replace("{globalAyah}", String.valueOf(globalAyah));
+        return s;
+    }
+
+    /** يقرأ ملف المصادر البديلة (verified_live بس) ويربطه بكل قارئ بمعرّفه. */
+    private void loadBackups(Context c, Reciter[] rr) throws Exception {
+        JSONObject root = new JSONObject(readAsset(c, "quran/backup_sources.json"));
+        JSONArray arr = root.optJSONArray("reciters");
+        if (arr == null) return;
+        java.util.Map<String, Reciter> byId = new java.util.HashMap<String, Reciter>();
+        for (Reciter r : rr) if (r.id != null) byId.put(r.id, r);
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.getJSONObject(i);
+            Reciter r = byId.get(o.optString("id", ""));
+            if (r == null) continue;
+            readBackupList(o.optJSONArray("surah"), r.surahBackups);
+            readBackupList(o.optJSONArray("ayah"), r.ayahBackups);
+        }
+    }
+
+    private static void readBackupList(JSONArray a, java.util.List<String[]> into) {
+        if (a == null) return;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject b = a.optJSONObject(i);
+            if (b == null) continue;
+            String url = b.optString("url", "");
+            if (url.length() == 0) continue;
+            String src = b.optString("source", "بديل");
+            into.add(new String[]{src, url});
+        }
     }
 
     /** هل القارئ عنده السورة دي كملف واحد (مش آية بآية)؟ */
