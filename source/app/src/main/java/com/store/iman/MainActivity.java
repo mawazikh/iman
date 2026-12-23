@@ -602,6 +602,8 @@ public class MainActivity extends Activity {
         final int st = Radio.state();
         ImageView ic = new ImageView(this);
         ic.setImageResource(R.drawable.ic_listen_waves);
+        // السماعة بلون العنوان الكريمي نفسه (الرمز في الـdrawable أبيض، والتلوين بيحصل هنا)
+        ic.setColorFilter(0xFFE5DFB6);
         ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
         bar.addView(ic, new LinearLayout.LayoutParams(dpx(28), dpx(28)));
         View gap = new View(this);
