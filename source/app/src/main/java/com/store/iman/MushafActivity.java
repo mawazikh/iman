@@ -1302,6 +1302,7 @@ public class MushafActivity extends Activity {
             try {
                 refreshPlayer();
                 updateHighlight();
+                forceAyahMode();
             } catch (Throwable ignored) {
             } finally {
                 ptick.postDelayed(this, 400L);
@@ -1907,6 +1908,30 @@ public class MushafActivity extends Activity {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    private long lastAyahModeAt;
+
+    /**
+     * شاشة المصحف بتقرا آية بآية دايمًا: لو التشغيل جاي من شاشة الاستماع بوضع «سورة كاملة»،
+     * بنحوّله آية بآية من نفس الآية وبنفس القارئ — عشان التظليل يمشي مع الصوت.
+     */
+    private void forceAyahMode() {
+        if (!QuranPlaybackService.active || !QuranPlaybackService.playing) return;
+        if (!QuranPlaybackService.singleFile) return;
+        long now = System.currentTimeMillis();
+        if (now - lastAyahModeAt < 8000) return;
+        lastAyahModeAt = now;
+        QuranData d = QuranData.get();
+        if (d != null && QuranPlaybackService.reciterName != null) {
+            for (QuranData.Reciter r : d.reciters()) {
+                if (r.name != null && r.name.equals(QuranPlaybackService.reciterName)) {
+                    prefs.setQuranReadReciter(r.id);
+                    break;
+                }
+            }
+        }
+        playFrom(QuranPlaybackService.surahNo, QuranPlaybackService.ayahNo);
     }
 
     /** يشغّل من آية معيّنة: يسجّل السورة/الآية، ويتأكد إن القارئ آية بآية. */
