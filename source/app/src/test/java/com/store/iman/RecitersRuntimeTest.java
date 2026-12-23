@@ -55,17 +55,21 @@ public class RecitersRuntimeTest {
                 + "|expected=" + au.expected + "|found=" + au.found
                 + "|missing=" + au.missing + "|mismatched=" + au.mismatched
                 + "|complete=" + au.complete());
-        // الآيات اللي بيفشل فيها التدقيق في سورة ١٤
-        int bad = 0;
+        // سورة ١٤: كل آية لازم تروح لملفها هي بالظبط (01400n)، مش الملف اللي قبلها.
+        // الفحص بالخريطة نفسها مش بحالة الـHTTP — الـ200 على الملف الغلط هو اللي دارى العيب.
+        int bad14 = 0;
+        StringBuilder map = new StringBuilder();
         for (int a = 1; a <= 52; a++) {
             String u = data.audioUrl(tun, 14, a);
             String want = String.format(java.util.Locale.US, tun.pattern, 14, a);
-            if (u == null || !u.endsWith(want)) {
-                bad++;
-                if (bad <= 4) System.out.println("S14|ayah=" + a + "|url=" + u + "|want=" + want);
-            }
+            boolean ok = u != null && u.endsWith(want);
+            if (!ok) bad14++;
+            map.append("S14MAP|").append(a).append("|")
+               .append(u == null ? "null" : u.substring(u.lastIndexOf('/') + 1))
+               .append(ok ? "|OK" : "|WRONG want=" + want).append("\n");
         }
-        System.out.println("S14_BAD|" + bad + "/52");
+        System.out.print(map);
+        org.junit.Assert.assertEquals("سورة ١٤: كل آية لازم تروح لملفها هي", 0, bad14);
 
         // القارئ لازم يعدّي التدقيق ويظهر في قايمة «قارئ المصحف» (آية بآية)
         org.junit.Assert.assertTrue("الطنيجي لازم يعدّي التدقيق", au.complete());
