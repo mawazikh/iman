@@ -155,43 +155,68 @@ public class AlertReceiver extends BroadcastReceiver {
             Alarms.markHandled(context, intent.getStringExtra(AndroidAlarmGateway.EXTRA_KEY));
             com.store.iman.sched.AlarmSync sync = Alarms.sync(context);
             long now = System.currentTimeMillis();
-            com.store.iman.sched.AlarmEntry next = null;
-            for (com.store.iman.sched.AlarmEntry e : sync.pending(now)) {
-                if (e.key().kind() == AlarmKind.PREFLIGHT) continue;
-                if (e.key().prayer() != prayer) continue;
-                if (e.scheduledAt() < now - com.store.iman.sched.AlarmPolicy.TOLERANCE_MS) continue;
-                if (next == null || e.scheduledAt() < next.scheduledAt()) next = e;
+            // الأذان والإقامة بيتفحصوا كل واحد لوحده: لو الأذان وقته عدّى، الإقامة
+            // اللي بعده مش بديل عنه — أذان ضايع لازم يتكشف مش يتخطى.
+            com.store.iman.sched.AlarmEntry[] targets = {
+                    nextOf(sync, now, prayer, AlarmKind.ADHAN),
+                    nextOf(sync, now, prayer, AlarmKind.IQAMA)};
+            int verdict = PRE_CONFIRMED;
+            boolean any = false;
+            for (com.store.iman.sched.AlarmEntry t : targets) {
+                if (t == null) continue;
+                any = true;
+                int v = checkOne(context, t);
+                if (v > verdict) verdict = v;
             }
-            if (next == null) {
-                AlarmLog.note(context, "فحص قبل " + name + ": مفيش تنبيه جاي في السجل — بنعيد البناء");
-                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": مفيش تنبيه جاي — إعادة بناء");
+            if (!any) verdict = PRE_MISSING;
+            if (verdict == PRE_CONFIRMED) {
+                AlarmLog.note(context, "فحص قبل " + name + ": التنبيه الجاي متسجل ومؤكد من النظام — تمام");
+                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": مؤكد من النظام");
+            } else if (verdict == PRE_UNCONFIRMED) {
+                AlarmLog.note(context, "فحص قبل " + name + ": متسجل بس مش مؤكد من النظام — بنعيد تسليحه");
+                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": مش مؤكد — إعادة تسليح");
                 PrayerScheduler.rescheduleAll(context, com.store.iman.sched.AlarmSync.Reason.KEEPER);
-                return;
-            }
-            boolean there = AndroidAlarmGateway.exists(context, next.key(),
-                    AndroidAlarmGateway.codeFor(next.key()),
-                    AndroidAlarmGateway.receiverFor(next.key().kind()),
-                    AndroidAlarmGateway.actionFor(next.key().kind()));
-            // وجود الـPendingIntent مش دليل إن المنبه نفسه متسجل: النظام بيسيب الـPendingIntent
-            // ويرمي المنبه. فالسؤال الحقيقي: النظام نفسه شايف منبه ساعة جاي؟
-            long systemNext = AndroidAlarmGateway.nextAlarmClockAt(context);
-            boolean confirmed = AndroidAlarmGateway.alarmClockArmedAt(context, next.scheduledAt());
-            if (!there || systemNext <= 0L) {
-                AlarmLog.note(context, "فحص قبل " + name + ": "
-                        + AndroidAlarmGateway.label(next.key()) + " مش متسجل عند النظام — بنعيد تسليحه");
+            } else {
+                AlarmLog.note(context, "فحص قبل " + name + ": مش متسجل عند النظام — بنعيد تسليحه");
                 AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": مش متسجل — إعادة تسليح");
                 PrayerScheduler.rescheduleAll(context, com.store.iman.sched.AlarmSync.Reason.KEEPER);
-            } else if (confirmed) {
-                AlarmLog.note(context, "فحص قبل " + name + ": "
-                        + AndroidAlarmGateway.label(next.key()) + " متسجل ومؤكد من النظام — تمام");
-                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": تمام (مؤكد من النظام)");
-            } else {
-                AlarmLog.note(context, "فحص قبل " + name + ": "
-                        + AndroidAlarmGateway.label(next.key()) + " متسجل بس مش مؤكد (منبه النظام الجاي مش هو) — تمام");
-                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": تمام (مش مؤكد من النظام)");
             }
         } catch (Throwable t) {
             AlarmLog.note(context, "فحص قبل " + name + " فشل: " + t.getClass().getSimpleName());
         }
+    }
+
+    /** نتيجـة الفحص: 0 مؤكد، 1 متسجل بس مش مؤكد، 2 ناقص. */
+    private static final int PRE_CONFIRMED = 0;
+    private static final int PRE_UNCONFIRMED = 1;
+    private static final int PRE_MISSING = 2;
+
+    /** أول حدث جاي من النوع ده للصلاة دي (الأذان أو الإقامة، كل واحد لوحده). */
+    private static com.store.iman.sched.AlarmEntry nextOf(com.store.iman.sched.AlarmSync sync,
+                                                         long now, int prayer, AlarmKind kind) {
+        com.store.iman.sched.AlarmEntry best = null;
+        for (com.store.iman.sched.AlarmEntry e : sync.pending(now)) {
+            if (e.key().kind() != kind) continue;
+            if (e.key().prayer() != prayer) continue;
+            if (e.scheduledAt() < now - com.store.iman.sched.AlarmPolicy.TOLERANCE_MS) continue;
+            if (best == null || e.scheduledAt() < best.scheduledAt()) best = e;
+        }
+        return best;
+    }
+
+    /**
+     * فحص حدث واحد: موجود في السجل؟ ومتسجل عند النظام؟ ومؤكد إن منبه الساعة الجاي بتاعنا؟
+     * وجود الـPendingIntent لوحده مش دليل — النظام بيسيبه ويرمي المنبه.
+     */
+    private static int checkOne(Context context, com.store.iman.sched.AlarmEntry e) {
+        boolean there = AndroidAlarmGateway.exists(context, e.key(),
+                AndroidAlarmGateway.codeFor(e.key()),
+                AndroidAlarmGateway.receiverFor(e.key().kind()),
+                AndroidAlarmGateway.actionFor(e.key().kind()));
+        if (!there) return PRE_MISSING;
+        long systemNext = AndroidAlarmGateway.nextAlarmClockAt(context);
+        if (systemNext <= 0L) return PRE_MISSING;
+        return AndroidAlarmGateway.alarmClockArmedAt(context, e.scheduledAt())
+                ? PRE_CONFIRMED : PRE_UNCONFIRMED;
     }
 }

@@ -149,8 +149,11 @@ public class AlarmSyncTest {
         assertNotNull(ledger.get(AlarmKey.of(AlarmKind.ADHAN, 0, DAY2)));
 
         // فجر النهاردة ضرب — فجر بكرة لسه متسجل ومستني
-        AlarmSync.Outcome first = sync.dispatch(AlarmKey.of(AlarmKind.ADHAN, 0, DAY1), at(500, DAY1), 1, at(500, DAY1));
+        AlarmKey firedKey = AlarmKey.of(AlarmKind.ADHAN, 0, DAY1);
+        AlarmSync.Outcome first = sync.dispatch(firedKey, at(500, DAY1), 1, at(500, DAY1));
         assertEquals(AlarmSync.Outcome.FIRED, first);
+        // الصوت بدأ فعلًا → دلوقتي FIRED. قبل كده STARTED.
+        sync.confirmPlayed(firedKey, at(500, DAY1));
         assertEquals(AlarmState.SCHEDULED, ledger.get(AlarmKey.of(AlarmKind.ADHAN, 0, DAY2)).state());
     }
 
@@ -166,6 +169,8 @@ public class AlarmSyncTest {
                 sync.dispatch(key, scheduled, 1, scheduled + 3_000L));
         assertEquals("تالت مرة كمان", AlarmSync.Outcome.IGNORED_DUPLICATE,
                 sync.dispatch(key, scheduled, 1, scheduled + 60_000L));
+        assertEquals("وصل بس الصوت لسه ماابدأش", AlarmState.STARTED, ledger.get(key).state());
+        sync.confirmPlayed(key, scheduled + 2_000L);
         assertEquals(AlarmState.FIRED, ledger.get(key).state());
     }
 
@@ -230,6 +235,7 @@ public class AlarmSyncTest {
         clock.now = at(400, DAY1);
         sync.rebuild(AlarmSync.Reason.START, CAIRO);
         assertEquals(AlarmSync.Outcome.FIRED, sync.dispatch(fired, at(500, DAY1), 1, at(500, DAY1)));
+        sync.confirmPlayed(fired, at(500, DAY1));   // الصوت بدأ فعلًا
 
         // «الريستارت»: عملية جديدة، نفس السجل، بوابة جديدة
         FakeGateway afterBoot = new FakeGateway();
@@ -252,6 +258,7 @@ public class AlarmSyncTest {
         planner.requests.add(new AlarmRequest(key, scheduled));
         sync.rebuild(AlarmSync.Reason.START, CAIRO);
         sync.dispatch(key, scheduled, 1, scheduled);
+        sync.confirmPlayed(key, scheduled);
 
         gateway.reset();
         clock.now = scheduled + 60_000L;
@@ -434,6 +441,7 @@ public class AlarmSyncTest {
 
         assertEquals(AlarmSync.Outcome.FIRED,
                 first.dispatch(key, scheduled, 1, scheduled + 1_000L));
+        first.confirmPlayed(key, scheduled + 1_000L);
 
         gateway.reset();
         clock.now = scheduled + 2_000L;

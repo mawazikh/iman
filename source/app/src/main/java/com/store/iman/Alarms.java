@@ -162,10 +162,10 @@ public final class Alarms {
         long delay = (now - at) / 1000L;
         switch (outcome) {
             case FIRED:
-                // التأخير بيبان في السطر: «في وقته» أو «متأخر كذا ثانية».
+                // «وصل» مش «ضرب»: السجل مايقولش FIRED غير لما الصوت يبدأ فعلًا
+                // (confirmPlayed). الحالة دلوقتي STARTED.
                 AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
-                        delay <= ON_TIME_MS ? AlarmLog.ST_FIRED_ON_TIME : AlarmLog.ST_FIRED_LATE,
-                        "الحدث " + key.id() + " — " + (delay <= ON_TIME_MS ? "في وقته" : "تأخير " + delay + "ث"));
+                        AlarmLog.ST_STARTED, "الحدث " + key.id() + " — تأخير " + delay + "ث");
                 return true;
             case MISSED:
                 if (reminder) {
@@ -190,7 +190,11 @@ public final class Alarms {
                 // السكوت المطلق ممنوع: الصلاة ما تختفيش من غير أثر. تأخير بسيط → الصوت
                 // بيطلع متأخر بدل ما يضيع، وتأخير كبير → إشعار صامت بإن الوقت فات.
                 try {
-                    if (delay * 1000L <= com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind)) {
+                    // وصل بدري: التأخير سالب، و`<= نافذة التأخير` بتتحقق دايمًا — فكان
+                    // صوت بيطلع قبل وقته. الصوت في وقت غلط فشل مش إنقاذ.
+                    if (delay < 0) {
+                        AlarmLog.note(app, "وصل بدري " + (-delay) + "ث — مفيش تشغيل قبل الوقت");
+                    } else if (delay * 1000L <= com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind)) {
                         AlarmLog.note(app, "فات متأخر " + delay + "ث — بنشغّل الصوت متأخر");
                         Notifications.fallbackAudible(app, kindName(kind), prayer, at, id);
                     } else {
@@ -260,6 +264,39 @@ public final class Alarms {
             sync.ledger().flush();
         } catch (Throwable t) {
             AlarmLog.note(context, "تعليم حدث الفحص فشل: " + t.getClass().getSimpleName());
+        }
+    }
+
+    /** نوع الإشعار النصي → نوع المنبه في السجل. */
+    private static AlarmKind kindFrom(String kind) {
+        if (Notifications.KIND_IQAMA.equals(kind)) return AlarmKind.IQAMA;
+        if (Notifications.KIND_SUNRISE.equals(kind)) return AlarmKind.SUNRISE;
+        if (Notifications.KIND_SUHOOR.equals(kind)) return AlarmKind.SUHOOR;
+        if (Notifications.KIND_ADHKAR.equals(kind)) return AlarmKind.ADHKAR;
+        if (Notifications.KIND_PRAYER_ADHKAR.equals(kind)) return AlarmKind.PRAYER_ADHKAR;
+        if (Notifications.KIND_ADHAN.equals(kind)) return AlarmKind.ADHAN;
+        return null;
+    }
+
+    /**
+     * الصوت بدأ فعلًا (من المشغل أو من الاحتياطي المسموع): دلوقتي بس السجل يقدر يقول FIRED.
+     * قبل كده الحالة STARTED — لو العملية ماتت في النص تفضل STARTED وما تتقالش «خلصت».
+     */
+    static void confirmPlayed(Context context, String kind, int prayer, long at) {
+        try {
+            AlarmKind k = kindFrom(kind);
+            if (k == null) return;
+            Context app = context.getApplicationContext();
+            AlarmKey key = AlarmKey.of(k, prayer, AlarmKey.dayOf(at, TimeZone.getDefault()));
+            long now = System.currentTimeMillis();
+            if (sync(app).confirmPlayed(key, now)) {
+                long delay = (now - at) / 1000L;
+                AlarmLog.event(app, AlarmLog.alertId(kind, prayer, at),
+                        delay <= ON_TIME_MS ? AlarmLog.ST_FIRED_ON_TIME : AlarmLog.ST_FIRED_LATE,
+                        delay <= ON_TIME_MS ? "في وقته" : "تأخير " + delay + "ث");
+            }
+        } catch (Throwable t) {
+            AlarmLog.note(context, "تأكيد بدء الصوت فشل: " + t.getClass().getSimpleName());
         }
     }
 

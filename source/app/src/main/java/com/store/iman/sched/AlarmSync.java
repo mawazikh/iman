@@ -187,9 +187,18 @@ public final class AlarmSync {
                     skipped++;   // اتحسم خلاص — عمره ما يتكرر
                     continue;
                 }
+                // STARTED ولسه في نافذة الضرب = التنبيه في الطريق (الصوت بيتشغّل دلوقتي).
+                // إعادة تسليحه هنا كانت هتخليه يضرب تاني — بنسيبه زي ما هو.
+                if (entry != null && entry.state() == AlarmState.STARTED
+                        && AlarmPolicy.decide(request.atMillis(), now) == AlarmPolicy.Decision.FIRE) {
+                    skipped++;
+                    continue;
+                }
                 if (AlarmPolicy.decide(request.atMillis(), now) == AlarmPolicy.Decision.MISS) {
                     // كان متسجل ومجاش (ريستارت / قتل عملية) وفي نافذة المتأخر المسموع → نبّلغ عنه.
-                    if (entry != null && entry.state() == AlarmState.SCHEDULED
+                    // STARTED كمان: التنبيه وصل واتقرر يضرب والصوت ماابدأش — مش «خلص».
+                    if (entry != null && (entry.state() == AlarmState.SCHEDULED
+                            || entry.state() == AlarmState.STARTED)
                             && AlarmPolicy.delayMs(request.atMillis(), now)
                             <= AlarmPolicy.latePlayWindowMs(request.key().kind())) {
                         lateMissed.add(request);
@@ -250,7 +259,10 @@ public final class AlarmSync {
                 return Outcome.MISSED;
             }
             if (AlarmPolicy.decide(scheduledAt, now) == AlarmPolicy.Decision.FIRE) {
-                ledger.put(new AlarmEntry(key, AlarmState.FIRED, scheduledAt, generation, now,
+                // مش FIRED: الصوت لسه ماابدأش. FIRED بيتكتب بعد ما الصوت يبدأ فعلًا
+                // (Alarms.confirmPlayed). لو العملية اتقتلت في النص، السجل يقول STARTED
+                // وإعادة البناء بتتعامل معاها كمرشحة للتشغيل مش كأنها خلصت.
+                ledger.put(new AlarmEntry(key, AlarmState.STARTED, scheduledAt, generation, now,
                         "تأخير " + (AlarmPolicy.delayMs(scheduledAt, now) / 1000) + "ث"));
                 ledger.flush();
                 return Outcome.FIRED;
@@ -262,8 +274,7 @@ public final class AlarmSync {
         }
     }
 
-    /** الأحداث اللي المفروض تكون متسجلة دلوقتي — للمراجعة الدورية. */
-    public List<AlarmEntry> pending(long now) {
+    /** الأحداث اللي المفروض تكون متسجلة دلوقتي — للمراجعة الدورية. */    public List<AlarmEntry> pending(long now) {
         List<AlarmEntry> out = new ArrayList<AlarmEntry>();
         for (AlarmEntry e : ledger.entries()) {
             // SCHEDULE_FAILED كمان: منبه النظام رفضه لازم يتحسب ناقص ويتصلّح، مش يختفي من الفحص
@@ -271,6 +282,24 @@ public final class AlarmSync {
                     && e.scheduledAt() > now) out.add(e);
         }
         return out;
+    }
+
+    /**
+     * الصوت بدأ فعلًا — دلوقتي بس السجل يقدر يقول FIRED.
+     * dispatch بيكتب STARTED قبل التشغيل، ولو ده مااتناداش يبقى العملية ماتت في النص.
+     */
+    public boolean confirmPlayed(AlarmKey key, long now) {
+        synchronized (LOCK) {
+            if (key == null) return false;
+            ledger.reload();
+            AlarmEntry entry = ledger.get(key);
+            if (entry == null) return false;
+            if (entry.state() == AlarmState.FIRED) return true;
+            ledger.put(new AlarmEntry(key, AlarmState.FIRED, entry.scheduledAt(),
+                    entry.generation(), now, entry.note()));
+            ledger.flush();
+            return true;
+        }
     }
 
     public AlarmLedger ledger() {

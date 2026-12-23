@@ -34,6 +34,8 @@ public class AlarmLog {
      */
     public static void recordPlayed(Context context, String kind, int prayer, long at, String via) {
         try {
+            // الصوت بدأ فعلًا → دلوقتي بس السجل يقدر يعلّم الحدث FIRED.
+            Alarms.confirmPlayed(context, kind, prayer, at);
             if (alreadyLogged(context, kind, prayer, at)) return;
             record(context, kind, prayer, at, notificationsAllowed(context),
                     via == null ? VIA_PLAYER : via);
@@ -201,6 +203,8 @@ public class AlarmLog {
     public static final String ST_SCHEDULED = "اتجدول";
     public static final String ST_CANCELED = "اتلغى";
     public static final String ST_RECEIVED = "التطبيق استقبل المنبه";
+    /** التنبيه وصل واتقرر يضرب، بس الصوت لسه ماابدأش (الحالة STARTED في السجل). */
+    public static final String ST_STARTED = "وصل وبدأ";
     /** التنبيه ضرب في وقته (تأخير ٥ ثواني أو أقل). */
     public static final String ST_FIRED_ON_TIME = "ضرب في وقته";
     /** التنبيه ضرب بس متأخر — التأخير مكتوب في التفصيل. */
@@ -335,7 +339,8 @@ public class AlarmLog {
                     new java.util.TreeMap<Integer, List<com.store.iman.sched.AlarmEntry>>();
             for (com.store.iman.sched.AlarmEntry e : new com.store.iman.PrefsAlarmLedger(context).entries()) {
                 if (e.state() != com.store.iman.sched.AlarmState.SCHEDULED
-                        && e.state() != com.store.iman.sched.AlarmState.SCHEDULE_FAILED) continue;
+                        && e.state() != com.store.iman.sched.AlarmState.SCHEDULE_FAILED
+                        && e.state() != com.store.iman.sched.AlarmState.STARTED) continue;
                 if (e.scheduledAt() < now) continue;
                 List<com.store.iman.sched.AlarmEntry> list = byDay.get(e.key().day());
                 if (list == null) {
@@ -362,7 +367,9 @@ public class AlarmLog {
                     out.add(new String[]{"row", hm.format(new Date(e.scheduledAt())) + "  —  "
                             + com.store.iman.AndroidAlarmGateway.label(e.key())
                             + (e.state() == com.store.iman.sched.AlarmState.SCHEDULE_FAILED
-                            ? "   (النظام رفض تسجيله)" : "")});
+                            ? "   (النظام رفض تسجيله)"
+                            : (e.state() == com.store.iman.sched.AlarmState.STARTED
+                            ? "   (وصل وبدأ — مفيش تأكيد إن الصوت اشتغل)" : ""))});
                 }
             }
         } catch (Throwable ignored) {
