@@ -658,7 +658,7 @@ public class MushafActivity extends Activity {
             // لحرفه، والفراغ الأبيض اللي برّه الإطار بيتقص على الشاشة (مش في الصورة).
             // حدود الإطار بتتقاس من الصورة نفسها لكل صفحة (frameSides).
             // نسبة الإطار لعرض الشاشة = نفس نسبة صورة المالك المرجعية بالظبط.
-            final float FRAME_RATIO = 0.938f;
+            final float FRAME_RATIO = 1f;   // الإطار بيلمس حرف الشاشة: scale = viewWidth / frameWidth
             Bitmap srcBmp = (img != null) ? img.getPage() : null;
             float[] gs = (srcBmp != null) ? measureGoldSides(page, srcBmp) : null;
             if (gs == null) gs = goldSides;
