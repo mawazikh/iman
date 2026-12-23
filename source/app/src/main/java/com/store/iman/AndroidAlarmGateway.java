@@ -118,8 +118,22 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
      * ويرمي المنبه. فبنقارن بالوقت اللي النظام نفسه بيقوله.
      */
     public static boolean alarmClockArmedAt(Context context, long at) {
-        long next = nextAlarmClockAt(context);
-        return next > 0L && Math.abs(next - at) <= 1500L;
+        try {
+            AlarmManager am = (AlarmManager) context.getApplicationContext()
+                    .getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return false;
+            AlarmManager.AlarmClockInfo info = am.getNextAlarmClock();
+            if (info == null) return false;
+            if (Math.abs(info.getTriggerTime() - at) > 1500L) return false;
+            // منبه الساعة الجاي عند النظام مش ملكنا بالضرورة: ممكن يكون منبه تطبيق الساعة
+            // بتاع الموبايل. بنتأكد من صاحب المنبه من الـshowIntent بتاعه.
+            android.app.PendingIntent show = info.getShowIntent();
+            if (show == null) return false;
+            String owner = show.getCreatorPackage();
+            return owner != null && owner.equals(context.getApplicationContext().getPackageName());
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** وقت منبه الساعة الجاي عند النظام (0 = مفيش ولا واحد). */
