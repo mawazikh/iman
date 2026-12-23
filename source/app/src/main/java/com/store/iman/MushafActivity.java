@@ -140,17 +140,25 @@ public class MushafActivity extends Activity {
 
         loadMeta();
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Ui.BG);
+        // الصفحة بتاخد الشاشة كلها، والأشرطة بتطفو فوقها شبه شفافة — عشان الإطار
+        // يوصل لحرف الشاشة من فوق وتحت زي صورة المالك، من غير أي قص للصورة.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
+        root.addView(pageArea(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        LinearLayout chrome = new LinearLayout(this);
+        chrome.setOrientation(LinearLayout.VERTICAL);
         topBarView = topBar();
-        root.addView(topBarView);
-        root.addView(pageArea(), new LinearLayout.LayoutParams(
+        chrome.addView(topBarView);
+        View spacer = new View(this);
+        chrome.addView(spacer, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         playerBarView = playerBar();
-        root.addView(playerBarView);
+        chrome.addView(playerBarView);
         bottomBarView = bottomBar();
-        root.addView(bottomBarView);
+        chrome.addView(bottomBarView);
+        root.addView(chrome, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
         show(false);
@@ -166,7 +174,7 @@ public class MushafActivity extends Activity {
 
     private View topBar() {
         LinearLayout bar = Ui.row(this);
-        bar.setBackgroundColor(Ui.BG);
+        bar.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
         bar.setPadding(dp(12), dp(10), dp(12), dp(10));
 
         TextView back = Ui.text(this, "‹ رجوع", 15f, Ui.PRIMARY, true);
@@ -275,6 +283,8 @@ public class MushafActivity extends Activity {
     private float[] inkBounds;
     /** حرفي الإطار المزخرف (يسار/يمين) كنسب من العرض — بيتقاسوا من الصورة نفسها. */
     private float[] frameSides;
+    /** حرفا الإطار الذهبي الفعلي (نسب من العرض) — التكبير بيتحسب عليهم. */
+    private float[] goldSides;
     /** وضع الشاشة الكاملة: ٠ = نسبة موحّدة لكل الصفحات، ١ = أقصى عرض بهامش جانبي، ٢ = ملء الإطار الداخلي. */
     private int fsMode = 0;
     /** الهامش الجانبي في الوضع ١ (بالبكسل). */
@@ -441,7 +451,7 @@ public class MushafActivity extends Activity {
 
     private View playerBar() {
         LinearLayout wrap = Ui.column(this);
-        wrap.setBackgroundColor(Ui.BG);
+        wrap.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
         wrap.addView(Ui.divider(this));
 
         LinearLayout bar = Ui.row(this);
@@ -544,9 +554,11 @@ public class MushafActivity extends Activity {
         if (inkBoundsPage != page) {
             Bitmap cur = tintCache.get(page);
             if (cur == null) cur = cache.get(page);
+            if (cur == null && img != null) cur = img.getPage();   // اللي بيترسم فعلًا
             if (cur != null) {
                 inkBounds = measureInkBounds(cur);
                 innerSides = measureInnerSides(page, cur);
+                goldSides = measureGoldSides(page, cur);
                 inkBoundsPage = page;
             }
         }
@@ -628,10 +640,21 @@ public class MushafActivity extends Activity {
                 s = w / REF_INK_W;
             }
         } else {
-            // أكبر تحجيم بيسمح بالعرض وبالارتفاع مع بعض، من غير ما نضغط الصفحة رأسيًا.
-            float sW = w / Math.max(1f, (r - l) * PAGE_W);
-            float sH = fullH / Math.max(1f, (b - t) * PAGE_H);
-            s = Math.min(sW, sH);
+            // ملء العرض بحرف الإطار: الصفحة بتاخد عرض الشاشة كامل من حرف الإطار المزخرف
+            // لحرفه، والفراغ الأبيض اللي برّه الإطار بيتقص على الشاشة (مش في الصورة).
+            // حدود الإطار بتتقاس من الصورة نفسها لكل صفحة (frameSides).
+            // نسبة الإطار لعرض الشاشة = نفس نسبة صورة المالك المرجعية بالظبط.
+            final float FRAME_RATIO = 0.938f;
+            Bitmap srcBmp = (img != null) ? img.getPage() : null;
+            float[] gs = (srcBmp != null) ? measureGoldSides(page, srcBmp) : null;
+            if (gs == null) gs = goldSides;
+            if (gs == null) gs = (frameSides != null) ? frameSides : new float[]{l, r};
+            float fl = Math.max(0f, gs[0]);
+            float fr = Math.min(1f, gs[1]);
+            if (fr - fl < 0.3f) { fl = l; fr = r; }
+            l = fl;
+            r = fr;
+            s = FRAME_RATIO * w / Math.max(1f, (r - l) * PAGE_W);
         }
         int boxW = Math.round((r - l) * PAGE_W * s);
         int boxH = Math.round((b - t) * PAGE_H * s);
@@ -644,7 +667,10 @@ public class MushafActivity extends Activity {
         // ممكن يبقى الصندوق أعرض من الشاشة ببكسلات (أوسع صفحة): بنوسّطه، فالزيادة
         // بتتقص من الاتنين بالتساوي وهي هامش أمان فاضي مش حبر.
         int mL = Math.round((w - boxW) / 2f);
-        int mT = padV + Math.max(0, (fullH - boxH) / 2);
+        // رأسيًا: الصفحة في النص، والزيادة (لو أطول من المساحة) بتتقسم فوق وتحت
+        // وتستخبى تحت الأشرطة الشفافة — مفيش قص لأي حبر.
+        int mT = chromeHidden ? (padV + Math.max(0, (fullH - boxH) / 2))
+                : Math.round((h - boxH) / 2f);
         if (chromeHidden) {
             // الشاشة الكاملة: التوسيط على المحتوى الظاهر (أول حبر فوق لآخر الرقم تحت)
             // مش على الصندوق، لأن الصندوق بيمتد فراغ تحت الرقم فالصفحة تبان مايلة لفوق.
@@ -856,6 +882,48 @@ public class MushafActivity extends Activity {
                 frameSideCache.put(p, res);
                 return res;
             }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /** حرفي الإطار الذهبي الفعلي (أول وآخر عمود فيه ذهب) كنسب من العرض — بيتقاس من الصورة. */
+    private final java.util.HashMap<Integer, float[]> goldSideCache = new java.util.HashMap<Integer, float[]>();
+
+    private float[] measureGoldSides(int p, Bitmap b) {
+        float[] hit = goldSideCache.get(p);
+        if (hit != null) return hit;
+        if (b == null) return null;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            int sw = 300;
+            int sh = Math.max(24, Math.round(H * (sw / (float) W)));
+            Bitmap small = Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int[] goldIn = new int[sw];
+            for (int x = 0; x < sw; x++) {
+                int n = 0;
+                for (int y = 0; y < sh; y++) {
+                    int c = px[y * sw + x];
+                    int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bb = c & 0xFF;
+                    if (r > 140 && g > 120 && bb < 120) n++;   // ذهب الإطار
+                }
+                goldIn[x] = n;
+            }
+            int need = Math.max(2, Math.round(sh * 0.015f));
+            int first = -1, last = -1;
+            for (int x = 0; x < sw; x++) {
+                if (goldIn[x] >= need) {
+                    if (first < 0) first = x;
+                    last = x;
+                }
+            }
+            if (first < 0 || last <= first || (last - first) < sw * 0.5f) return null;
+            float[] res = new float[]{first / (float) sw, (last + 1) / (float) sw};
+            goldSideCache.put(p, res);
+            return res;
         } catch (Throwable ignored) {
         }
         return null;
@@ -1666,7 +1734,7 @@ public class MushafActivity extends Activity {
 
     private View bottomBar() {
         LinearLayout wrap = Ui.column(this);
-        wrap.setBackgroundColor(Ui.BG);
+        wrap.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
         wrap.addView(Ui.divider(this));
 
         LinearLayout bar = Ui.row(this);
