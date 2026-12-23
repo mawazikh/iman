@@ -200,7 +200,7 @@ public class QuranPlayerActivity extends BaseActivity {
                         refresh();
                     }
                 }));
-        playBtn = iconButton(R.drawable.ic_media_play, "\u062a\u0634\u063a\u064a\u0644",
+        playBtn = iconButton(R.drawable.ic_player_play, "\u062a\u0634\u063a\u064a\u0644",
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -359,7 +359,7 @@ public class QuranPlayerActivity extends BaseActivity {
     /** يظبّط أيقونة التشغيل/الإيقاف على الحالة اللي المستخدم طلبها فورًا. */
     void showPlayState(boolean playing) {
         if (playBtn == null) return;
-        playBtn.setImageResource(playing ? R.drawable.ic_media_pause : R.drawable.ic_media_play);
+        playBtn.setImageResource(playing ? R.drawable.ic_player_pause : R.drawable.ic_player_play);
         playBtn.setContentDescription(playing ? "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a"
                 : "\u062a\u0634\u063a\u064a\u0644");
     }
@@ -370,7 +370,7 @@ public class QuranPlayerActivity extends BaseActivity {
             if (nowBox != null) nowBox.setVisibility(View.GONE);
             if (emptyText != null) emptyText.setVisibility(View.VISIBLE);
             if (playBtn != null) {
-                playBtn.setImageResource(R.drawable.ic_media_play);
+                playBtn.setImageResource(R.drawable.ic_player_play);
                 playBtn.setContentDescription("\u062a\u0634\u063a\u064a\u0644");
             }
             return;
