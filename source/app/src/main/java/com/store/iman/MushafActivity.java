@@ -524,9 +524,11 @@ public class MushafActivity extends Activity {
 
         // زرار التحكم الوحيد في الشريط: «▶» وهو واقف، «❚❚» وهو شغّال.
         // دوسة توقف مؤقت (بيفضل على نفس الآية)، ودوسة تكمّل من نفس الآية.
-        playBtn = Ui.text(this, "▶", 18f, Ui.PRIMARY, true);
+        // الرمز جوّه الزر بقى أكبر (٢٤ بدل ١٨) والحشو قل عشان الرمز ياخد مساحته،
+        // والزر نفسه زي ما هو.
+        playBtn = Ui.text(this, "▶", 24f, Ui.PRIMARY, true);
         playBtn.setGravity(Gravity.CENTER);
-        playBtn.setPadding(dp(14), dp(6), dp(10), dp(6));
+        playBtn.setPadding(dp(8), dp(4), dp(6), dp(4));
         playBtn.setContentDescription("تشغيل أو إيقاف التلاوة");
         playBtn.setOnClickListener(new View.OnClickListener() {
             @Override
