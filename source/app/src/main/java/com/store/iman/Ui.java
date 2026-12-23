@@ -25,10 +25,10 @@ public class Ui {
             "المرحومة/ إيمان الأخرس"};
 
     /**
-     * رمز التشغيل/الإيقاف جوّه دايرة الإذاعة في الرئيسية (الدايرة ٣٦dp): ٢٦dp.
-     * نفس الرمزين بتوع المشغّلين — المقاس أصغر لأن الدايرة نفسها أصغر من إطار ٤٨dp.
+     * رمز التشغيل/الإيقاف جوّه دايرة الإذاعة في الرئيسية (الدايرة ٣٦dp): ٣٠dp.
+     * كان ٢٦dp والعميل قال إن الرمز جوّه الدايرة صغير. الدايرة نفسها ما اتغيّرتش.
      */
-    public static final int RADIO_GLYPH_DP = 26;
+    public static final int RADIO_GLYPH_DP = 30;
 
     public static boolean dark;
     public static int BG, CARD, TEXT, MUTED, PRIMARY, ACCENT, DIVIDER;
