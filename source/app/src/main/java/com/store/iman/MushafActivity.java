@@ -298,9 +298,10 @@ public class MushafActivity extends Activity {
     /** ثيم المصحف الذهبي: خلفية الصفحة نفس تدرّج بطاقات الأقسام. */
     static final boolean GOLD_THEME = true;
     private android.graphics.drawable.GradientDrawable themeBg() {
-        return new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF1B4B41, 0xFF10302A});
+        // لون واحد مسطّح #1A4A40 — كان تدرّج من 0xFF1B4B41 لـ0xFF10302A والعميل رفضه
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(0xFF1A4A40);
+        return g;
     }
 
     private View pageArea() {
@@ -335,67 +336,8 @@ public class MushafActivity extends Activity {
             }
         });
 
-        hlUnder = new View(this) {
-            private final Paint paint = new Paint();
-
-            @Override
-            protected void onDraw(Canvas c) {
-                if (hlLines.length == 0 && hlRects.length == 0) return;
-                paint.setStyle(Paint.Style.FILL);
-                paint.setXfermode(null);
-                paint.setColor(hlColor);
-                int w = getWidth(), h = getHeight();
-                // المستطيلات مطبَّعة على صورة الصفحة، والصورة نفسها مرسومة بمقياس وإزاحة
-                // (applyPageCrop). لو التظليل رسم على عرض الـ View كامل، الشريط بيزح
-                // بمقدار بيكبر كل ما تبعد عن الأصل. فبنستخدم تحويل الصفحة نفسه.
-                float ox = cropW > 0 ? cropOffX : 0f, oy = cropH > 0 ? cropOffY : 0f;
-                float iw = cropW > 0 ? cropW : w, ih = cropH > 0 ? cropH : h;
-                if (hlRects.length > 0) {
-                    for (float[] r : hlRects) {
-                        c.drawRect(ox + r[0] * iw, oy + r[1] * ih, ox + r[2] * iw, oy + r[3] * ih, paint);
-                    if (hlStroke != 0) {
-                        Paint st = new Paint();
-                        st.setStyle(Paint.Style.STROKE);
-                        st.setStrokeWidth(1f * getResources().getDisplayMetrics().density);
-                        st.setColor(hlStroke);
-                        float sw = st.getStrokeWidth() / 2f;
-                        for (float[] sr : hlRects) {
-                            c.drawRect(ox + sr[0] * iw + sw, oy + sr[1] * ih + sw,
-                                    ox + sr[2] * iw - sw, oy + sr[3] * ih - sw, st);
-                        }
-                    } else if (hlFeather > 0) {
-                        // حافة ناعمة من غير إطار
-                        Paint soft = new Paint();
-                        soft.setStyle(Paint.Style.FILL);
-                        int a = ((hlColor >>> 24) * 35 / 100) & 0xFF;
-                        soft.setColor((hlColor & 0x00FFFFFF) | (a << 24));
-                        float f = hlFeather;
-                        for (float[] sr : hlRects) {
-                            c.drawRect(ox + sr[0] * iw - f, oy + sr[1] * ih - f,
-                                    ox + sr[2] * iw + f, oy + sr[3] * ih + f, soft);
-                        }
-                    }
-                    }
-                    return;
-                }
-                float top0 = TOP_FRAC * h, span = (BOT_FRAC - TOP_FRAC) * h / 15f;
-                for (int line : hlLines) {
-                    float t = top0 + span * (line - 1);
-                    c.drawRect(0, t, w, t + span, paint);
-                }
-                if (hlStroke != 0) {
-                    Paint st = new Paint();
-                    st.setStyle(Paint.Style.STROKE);
-                    st.setStrokeWidth(1f * getResources().getDisplayMetrics().density);
-                    st.setColor(hlStroke);
-                    float sw = st.getStrokeWidth() / 2f;
-                    for (int line : hlLines) {
-                        float t = top0 + span * (line - 1);
-                        c.drawRect(sw, t + sw, w - sw, t + span - sw, st);
-                    }
-                }
-            }
-        };
+        // التظليل مكوّن واحد مشترك مع شاشة التفسير (AyahHighlight).
+        hlUnder = new AyahHighlight(this);
         pageLayer.addView(hlUnder, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -718,6 +660,9 @@ public class MushafActivity extends Activity {
         cropOffY = offY;
         cropW = imgW;
         cropH = imgH;
+        if (hlUnder instanceof AyahHighlight) {
+            ((AyahHighlight) hlUnder).setPageBox(offX, offY, imgW, imgH);
+        }
         shownBoxW = boxW;
         shownBoxH = boxH;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) pageLayer.getLayoutParams();
@@ -1492,6 +1437,17 @@ public class MushafActivity extends Activity {
         }
         if (changed || changedRects) {
             hlLines = next;
+            if (hlUnder instanceof AyahHighlight) {
+                AyahHighlight h = (AyahHighlight) hlUnder;
+                h.setPage(cache.get(page), page);
+                if (nextRects.length == 1 && !playing && searchTerm != null && surah == markS && ayah == markA) {
+                    h.setRects(nextRects);          // نتيجة بحث: كلمة واحدة
+                } else if (surah > 0) {
+                    h.setAyah(surah, ayah);
+                } else {
+                    h.setLines(next);
+                }
+            }
             overlay.invalidate();
             if (hlUnder != null) hlUnder.invalidate();
         }

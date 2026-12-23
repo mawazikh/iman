@@ -38,6 +38,10 @@ public class TafsirShotTest {
                 .putExtra(TafsirActivity.EXTRA_AYAH, ayah);
         TafsirActivity a = Robolectric.buildActivity(TafsirActivity.class, in).setup().get();
         for (int k = 0; k < 10; k++) Shadows.shadowOf(Looper.getMainLooper()).idle();
+        // دوسة على الآية: الصفحة تصغر والتفسير يظهر تحتها.
+        android.view.View pl = find(a.getWindow().getDecorView(), TafsirActivity.PageLayer.class);
+        if (pl != null) tap(pl, page, surah, ayah);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500));
         View root = a.getWindow().getDecorView();
         for (int k = 0; k < 4; k++) {
             root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
@@ -54,6 +58,49 @@ public class TafsirShotTest {
         o.close();
         System.out.println("SHOT|" + name + ".png|" + new File(d, name + ".png").length());
         a.finish();
+    }
+
+    private static android.view.View find(android.view.View v, Class<?> type) {
+        if (type.isInstance(v)) return v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.view.View r = find(g.getChildAt(i), type);
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private void tap(android.view.View pageLayer, int page, int surah, int ayah) throws Exception {
+        org.json.JSONObject words = new org.json.JSONObject(readAsset(
+                String.format(java.util.Locale.US, "mushaf_words/p%03d.json", page)));
+        org.json.JSONArray arr = words.optJSONArray(surah + ":" + ayah);
+        if (arr == null || arr.length() == 0) return;
+        org.json.JSONArray r = arr.getJSONArray(0);
+        float fx = (float) ((r.getDouble(0) + r.getDouble(2)) / 2);
+        float fy = (float) ((r.getDouble(1) + r.getDouble(3)) / 2);
+        int w = pageLayer.getWidth(), h = pageLayer.getHeight();
+        int pw = w, ph = Math.round(w * 2609f / 1816f);
+        if (ph > h) { ph = h; pw = Math.round(h * 1816f / 2609f); }
+        float x = (w - pw) / 2f + fx * pw, y = (h - ph) / 2f + fy * ph;
+        long t = android.os.SystemClock.uptimeMillis();
+        pageLayer.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t,
+                android.view.MotionEvent.ACTION_DOWN, x, y, 0));
+        pageLayer.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t + 40,
+                android.view.MotionEvent.ACTION_UP, x, y, 0));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private String readAsset(String name) throws Exception {
+        java.io.InputStream in = org.robolectric.RuntimeEnvironment.getApplication()
+                .getAssets().open(name);
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        int n;
+        while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+        in.close();
+        return bo.toString("UTF-8");
     }
 
     @Test
