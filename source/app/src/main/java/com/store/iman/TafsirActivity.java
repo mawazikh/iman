@@ -39,6 +39,7 @@ public class TafsirActivity extends BaseActivity {
 
     private JSONObject tafsir;
     private JSONObject rects;
+    private JSONObject marks;
     private int surah = 1, ayah = 5;
 
     @Override
@@ -66,6 +67,7 @@ public class TafsirActivity extends BaseActivity {
         body.setPadding(0, 0, 0, 0);
         tafsir = readAsset(PREVIEW);
         rects = readAsset("mushaf_ayah_rects.json");
+        marks = readAsset("mushaf_marks_pages.json");
 
         // ==== فوق: الصفحة ====
         LinearLayout top = Ui.column(this);
@@ -178,7 +180,7 @@ public class TafsirActivity extends BaseActivity {
             ayahText.setText(o.optString("text"));
             tafsirText.setText(o.optString("tafsir"));
         }
-        if (pageLayer != null) pageLayer.setAyah(rects, page, surah, ayah);
+        if (pageLayer != null) pageLayer.setAyah(rects, marks, page, surah, ayah);
         if (panel != null) panel.requestLayout();
     }
 
@@ -249,8 +251,8 @@ public class TafsirActivity extends BaseActivity {
             box.draw(c);
         }
 
-        void setAyah(JSONObject rects, int p, int s, int a) {
-            hl.setRects(rects, p, s, a);
+        void setAyah(JSONObject rects, JSONObject marks, int p, int s, int a) {
+            hl.setRects(rects, marks, p, s, a);
             invalidate();
         }
     }
@@ -284,7 +286,7 @@ public class TafsirActivity extends BaseActivity {
             halo.setColor(0x14D9BA74);
         }
 
-        void setRects(JSONObject pages, int page, int surah, int ayah) {
+        void setRects(JSONObject pages, JSONObject marksObj, int page, int surah, int ayah) {
             float[][] out = new float[0][];
             JSONObject pg = pages == null ? null : pages.optJSONObject(String.valueOf(page));
             JSONArray arr = pg == null ? null : pg.optJSONArray(surah + ":" + ayah);
@@ -299,9 +301,130 @@ public class TafsirActivity extends BaseActivity {
                 }
                 out = new float[n][];
                 for (int i = 0; i < n; i++) out[i] = clipToInk(tmp[i]);
+                out = mainGroup(out);
+                out = addMedallion(marksObj, page, out);
             }
             rects = out;
             invalidate();
+        }
+
+        /**
+         * ملف المربعات فيه أحيانًا مستطيل تابع لسطر تاني (بقايا دايرة رقم الآية
+         * اللي قبلها) — بناخد المجموعة المتصلة اللي فيها أوسع مستطيل وبنرمي الباقي.
+         */
+        private float[][] mainGroup(float[][] rs) {
+            if (rs.length < 2) return rs;
+            int H = page == null ? 2609 : page.getHeight();
+            float tol = 6f / H;
+            int widest = 0;
+            for (int i = 1; i < rs.length; i++) {
+                if (rs[i][2] - rs[i][0] > rs[widest][2] - rs[widest][0]) widest = i;
+            }
+            boolean[] keep = new boolean[rs.length];
+            keep[widest] = true;
+            float top = rs[widest][1], bot = rs[widest][3];
+            boolean grew = true;
+            while (grew) {
+                grew = false;
+                for (int i = 0; i < rs.length; i++) {
+                    if (keep[i]) continue;
+                    if (rs[i][1] <= bot + tol && rs[i][3] >= top - tol) {
+                        keep[i] = true;
+                        top = Math.min(top, rs[i][1]);
+                        bot = Math.max(bot, rs[i][3]);
+                        grew = true;
+                    }
+                }
+            }
+            int n = 0;
+            for (boolean k : keep) if (k) n++;
+            float[][] out = new float[n][];
+            for (int i = 0, j = 0; i < rs.length; i++) if (keep[i]) out[j++] = rs[i];
+            return out;
+        }
+
+        /**
+         * دايرة رقم الآية جزء من التظليل: القاعدة «من أول الكلام لآخر الدايرة».
+         * مربعات الكلمات في الملف بتوقف عند آخر كلمة، فالدايرة بتفضل بره، هنا
+         * بنلاقي أقرب دايرة للبلوك وبنضمها ليه بنفس الحبر المرسوم على الصفحة.
+         */
+        private float[][] addMedallion(JSONObject marksObj, int pageNo, float[][] rs) {
+            if (page == null || marksObj == null || rs.length == 0) return rs;
+            JSONObject pg = marksObj.optJSONObject(String.valueOf(pageNo));
+            JSONArray marks = pg == null ? null : pg.optJSONArray("m");
+            if (marks == null || marks.length() == 0) return rs;
+            float bx0 = 2f, by0 = 2f, bx1 = -2f, by1 = -2f;
+            for (float[] r : rs) {
+                bx0 = Math.min(bx0, r[0]); by0 = Math.min(by0, r[1]);
+                bx1 = Math.max(bx1, r[2]); by1 = Math.max(by1, r[3]);
+            }
+            // أقرب دايرة لحدود البلوك، بحد أقصى ٠.٠٦ من الصفحة (نحو ١٠٠ بكسل).
+            float best = 9f, mx = -1f, my = -1f;
+            for (int i = 0; i < marks.length(); i++) {
+                JSONArray p = marks.optJSONArray(i);
+                if (p == null || p.length() < 2) continue;
+                float x = (float) p.optDouble(0), y = (float) p.optDouble(1);
+                float dx = Math.max(Math.max(bx0 - x, 0f), x - bx1);
+                float dy = Math.max(Math.max(by0 - y, 0f), y - by1);
+                float d = Math.max(dx, dy);
+                if (d < best) { best = d; mx = x; my = y; }
+            }
+            if (mx < 0 || best > 0.06f) return rs;
+            float[] box = medalBox(mx, my);
+            if (box == null) return rs;
+            // لو الدايرة جوّه البلوك خلاص، مفيش حاجة نضيفها.
+            for (float[] r : rs) {
+                if (box[0] >= r[0] - 0.001f && box[2] <= r[2] + 0.001f
+                        && box[1] >= r[1] - 0.001f && box[3] <= r[3] + 0.001f) return rs;
+            }
+            float[][] out = new float[rs.length + 1][];
+            System.arraycopy(rs, 0, out, 0, rs.length);
+            out[rs.length] = connect(rs, box);
+            return out;
+        }
+
+        /** حدود الدايرة حوالين نقطة العلامة: الدايرة نحو ٦٠×٧٥ بكسل وبتتوسط نقطة
+         *  العلامة أفقياً (يمين على صفحة وشمال على صفحة تانية) وبتنزل تحتها.
+         *  لو الملطقة كلها حبر (زخرفة) يبقى مفيش دايرة هنا (صفحة ١ مفيهاش دايرة ٤)
+         *  وبنرجّع null عشان ما نلوّنش على الزخرفة. */
+        private float[] medalBox(float fx, float fy) {
+            int W = page.getWidth(), H = page.getHeight();
+            int cx = Math.round(fx * W), cy = Math.round(fy * H);
+            int px0 = Math.max(0, cx - 46), py0 = Math.max(0, cy + 1);
+            int px1 = Math.min(W - 1, cx + 66), py1 = Math.min(H - 1, cy + 80);
+            int w = px1 - px0 + 1, h = py1 - py0 + 1;
+            if (w <= 8 || h <= 8) return null;
+            int[] px = new int[w * h];
+            try {
+                page.getPixels(px, 0, w, px0, py0, w, h);
+            } catch (Throwable t) {
+                return null;
+            }
+            int inked = 0;
+            for (int v : px) if ((v >>> 24) > 40) inked++;
+            if (inked > px.length * 65 / 100) return null;
+            return new float[]{px0 / (float) W, py0 / (float) H,
+                    (px1 + 1) / (float) W, (py1 + 1) / (float) H};
+        }
+
+        /** الدايرة لازم تلمس البلوك عشان يفضلوا شكل واحد متصل، مش مستطيل صغير لوحده. */
+        private float[] connect(float[][] rs, float[] box) {
+            for (float[] r : rs) {
+                boolean ox = box[0] < r[2] && box[2] > r[0];
+                boolean oy = box[1] < r[3] && box[3] > r[1];
+                if (ox && oy) return box;
+            }
+            // مفيش تقاطع: نمدّ الدايرة ناحية أقرب مستطيل لحد ما تلمسه.
+            float[] near = rs[0];
+            float best = 9f;
+            for (float[] r : rs) {
+                float d = Math.max(Math.max(r[0] - box[2], box[0] - r[2]),
+                        Math.max(r[1] - box[3], box[1] - r[3]));
+                if (d < best) { best = d; near = r; }
+            }
+            float top = Math.min(box[1], near[1] + (near[3] - near[1]) * 0.5f);
+            float bot = Math.max(box[3], near[1] + (near[3] - near[1]) * 0.5f);
+            return new float[]{box[0], top, box[2], bot};
         }
 
         /**

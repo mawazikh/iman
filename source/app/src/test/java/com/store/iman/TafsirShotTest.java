@@ -65,4 +65,10 @@ public class TafsirShotTest {
     public void ayahAlKursi() throws Exception {
         shot("tafsir-2-255", 42, 2, 255);
     }
+
+    /** كل آية في الفاتحة لوحدها: نتأكد إن دايرة رقمها جوّه التظليل. */
+    @Test
+    public void fatihaAll() throws Exception {
+        for (int a = 1; a <= 7; a++) shot("fatiha-" + a, 1, 1, a);
+    }
 }
