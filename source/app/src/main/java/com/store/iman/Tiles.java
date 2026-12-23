@@ -52,14 +52,93 @@ public class Tiles {
         }
     }
 
-    /** أكبر مقاس يدخل في المساحة المحجوزة للنص — يصغر درجة درجة بدل ما يدخل على الأيقونة. */
-    public static void autoFit(TextView tv, float maxSp, int maxLines) {
+    /**
+     * الاسم كامل دايمًا: بنقيس عرض النص بالمقاس الأصلي، ولو مش داخل بنصغّر لحد ما يدخل
+     * في سطر واحد، ولو لسه مش داخل بننزّله سطرين. مفيش قص ومفيش «…» في أي اسم.
+     */
+    public static void autoFit(final TextView tv, final float maxSp, final int maxLines) {
+        tv.setSingleLine(maxLines == 1);
         tv.setMaxLines(maxLines);
-        int hi = Math.max(6, Math.round(maxSp));
-        int lo = Math.max(5, Math.round(maxSp * 0.72f));
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            tv.setAutoSizeTextTypeUniformWithConfiguration(
-                    lo, hi, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        tv.setEllipsize(null);
+        tv.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b,
+                                       int ol, int ot, int or, int ob) {
+                int avail = tv.getWidth() - tv.getPaddingLeft() - tv.getPaddingRight();
+                if (avail > 0) fit(tv, maxSp, avail, maxLines);
+            }
+        });
+    }
+
+    private static void fit(TextView tv, float maxSp, int availPx, int maxLines) {
+        CharSequence txt = tv.getText();
+        if (txt == null || txt.length() == 0) return;
+        float density = tv.getResources().getDisplayMetrics().density;
+        android.text.TextPaint p = new android.text.TextPaint(tv.getPaint());
+        final float minSp = Math.max(6f, maxSp * 0.5f);
+        float chosen = -1f;
+        for (float sp = maxSp; sp >= minSp; sp -= 0.5f) {
+            p.setTextSize(sp * density);
+            if (p.measureText(txt, 0, txt.length()) * 1.35f <= availPx) { chosen = sp; break; }
+        }
+        if (chosen > 0f) {
+            tv.setSingleLine(true);
+            tv.setMaxLines(1);
+            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, chosen);
+            return;
+        }
+        if (maxLines < 2) { // مفيش سطر تاني مسموح — أصغر مقاس ممكن
+            tv.setSingleLine(true);
+            tv.setMaxLines(1);
+            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, minSp);
+            return;
+        }
+        // مش داخل في سطر: ننزله سطرين، ونكبره على قد ما السطرين يستحملوا
+        tv.setSingleLine(false);
+        tv.setMaxLines(2);
+        float two = minSp;
+        for (float sp = maxSp; sp >= minSp; sp -= 0.5f) {
+            p.setTextSize(sp * density);
+            if (p.measureText(txt, 0, txt.length()) * 1.35f <= availPx * 1.9f) { two = sp; break; }
+        }
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, two);
+    }
+
+    /** نص بيقيس نفسه وقت القياس نفسه: يدخل في سطر واحد بأكبر مقاس، ولو مش داخل ينزل سطرين. */
+    public static class FitText extends TextView {
+        float maxSp;
+        int fitLines = 1;
+
+        public FitText(Context c) { super(c); }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            int w = MeasureSpec.getSize(wSpec);
+            if (maxSp > 0f && w > 0) {
+                int avail = w - getPaddingLeft() - getPaddingRight();
+                if (avail > 0) fit(this, maxSp, avail, fitLines);
+            }
+            super.onMeasure(wSpec, hSpec);
+        }
+    }
+
+    /** البلاطة نفسها: بتدّي النص عرضه الحقيقي قبل القياس، عشان التصغير واللف يحسبوا على المساحة الصح. */
+    public static class TileBox extends FrameLayout {
+        TextView label;
+        int sideMarginPx;
+
+        public TileBox(Context c) { super(c); }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            int w = MeasureSpec.getSize(wSpec);
+            if (label != null && w > 0 && label.getLayoutParams() != null) {
+                int avail = Math.max(1, w - 2 * sideMarginPx);
+                label.getLayoutParams().width = avail;
+                int lh = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+                label.measure(MeasureSpec.makeMeasureSpec(avail, MeasureSpec.EXACTLY), lh);
+            }
+            super.onMeasure(wSpec, hSpec);
         }
     }
 
@@ -113,7 +192,7 @@ public class Tiles {
     public static View tile(Context c, String label, int icon, float labelPx, int height,
                             boolean vertical, boolean pinOnIcon, int iconBoxDp,
                             View.OnClickListener click) {
-        FrameLayout t = new FrameLayout(c);
+        TileBox t = new TileBox(c);
         t.setClipChildren(false);
         t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         t.setBackground(bg(c));
@@ -164,18 +243,23 @@ public class Tiles {
             t.addView(iv, ip);
         }
 
-        TextView tv = Ui.text(c, label, sp(c, labelPx), 0xFFE5DFB6, true);
+        FitText tv = new FitText(c);
+        tv.setText(label);
+        tv.setTextSize(sp(c, labelPx));
+        tv.setTextColor(0xFFE5DFB6);
+        tv.setTypeface(null, android.graphics.Typeface.BOLD);
+        tv.maxSp = sp(c, labelPx);
         plex(c, tv, 600);
         FrameLayout.LayoutParams tp;
         if (vertical) {
-            tv.setSingleLine(true);
             tv.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
             tp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             tp.topMargin = dpx(c, 16) + drawH + dpx(c, 4);
             tp.leftMargin = dpx(c, 6);
             tp.rightMargin = dpx(c, 6);
-            autoFit(tv, sp(c, labelPx), 1);
+            tv.fitLines = 2;
+            tv.setMaxLines(2);
         } else {
             // الاسم في سطر واحد: لو ضاق المكان بيصغر شوية بدل ما يتقطع سطرين
             tv.setSingleLine(true);
@@ -185,9 +269,12 @@ public class Tiles {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             tp.rightMargin = dpx(c, iconEdge) + drawW + dpx(c, textGap);
             tp.leftMargin = dpx(c, textEdge);
-            autoFit(tv, sp(c, labelPx), 1);
+            tv.fitLines = 1;
+            tv.setMaxLines(1);
         }
         t.addView(tv, tp);
+        t.label = tv;
+        t.sideMarginPx = vertical ? dpx(c, 6) : dpx(c, textEdge);
 
         if (click != null) t.setOnClickListener(click);
         t.setLayoutParams(new LinearLayout.LayoutParams(0, height, 1f));

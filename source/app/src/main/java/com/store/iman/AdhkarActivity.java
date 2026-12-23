@@ -107,8 +107,12 @@ public class AdhkarActivity extends BaseActivity {
         // البلاطة وحدة واحدة بتكبر مع بعضها: الارتفاع والأيقونة والاسم بنفس نسبة الرئيسية.
         final float k = TILE_H / 76f;
         int tileH = Tiles.dpx(this, TILE_H);
-        int iconBox = Math.round(61 * k);
-        float labelPx = 20f * k;
+        // عرض البلاطة ثابت (نص الشاشة) — الطول بس هو اللي بيكبر، فالأيقونة والاسم ليهم سقف
+        // عشان الاسم ما يتقصّش ولا الأيقونة تاكل مكانه.
+        float designW = getResources().getDisplayMetrics().widthPixels / Tiles.designScale(this);
+        final float tileWDesign = (designW - 28f - 13f) / 2f;
+        int iconBox = Math.min(Math.round(61 * k), Math.round(tileWDesign * 0.34f));
+        float labelPx = Math.min(20f * k, tileWDesign * 0.10f);
         int gap = Tiles.dpx(this, 13);
         int pad = Tiles.dpx(this, 14);
         body.setPadding(pad, gap, pad, gap);
