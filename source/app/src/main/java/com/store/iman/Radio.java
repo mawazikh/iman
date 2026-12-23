@@ -120,10 +120,14 @@ public class Radio {
     /** هل في رجوع مستني بعد التنبيه؟ (للتست والرِندرات) */
     static boolean resumePending() { return resumePending; }
 
+    /** طابع الوقت: من أول طلب تشغيل لحد أول صوت فعلي — قياس بس، من غير أي تغيير في السلوك. */
+    private static long timingT0 = 0;
+
     private static void open(final Context c) {
         if (idx >= queue.size()) { setState(ERROR); return; }
         setState(LOADING);
         try {
+            if (timingT0 == 0) timingT0 = android.os.SystemClock.elapsedRealtime();
             MediaPlayer p = new MediaPlayer();
             p.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -135,6 +139,11 @@ public class Radio {
                     try {
                         player.start();
                         setState(PLAYING);
+                        if (timingT0 != 0) {
+                            AlarmLog.note(c, "الراديو: أول صوت بعد "
+                                    + (android.os.SystemClock.elapsedRealtime() - timingT0) + "ms");
+                            timingT0 = 0;
+                        }
                     } catch (Throwable t) {
                         idx++;
                         open(c);

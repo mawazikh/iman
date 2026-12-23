@@ -168,6 +168,7 @@ public class AdhanActivity extends BaseActivity {
         }
         stopPreview();
         previewId = a.id;
+        previewT0 = android.os.SystemClock.elapsedRealtime();
         try {
             // نفس ترتيب التشغيل الحقيقي: مضمّن ← منزّل على الجهاز ← بث.
             AdhanCatalog.Source src = AdhanCatalog.sourceFor(this, a.id, PrayerTimes.DHUHR);
@@ -208,6 +209,7 @@ public class AdhanActivity extends BaseActivity {
             if (src.isBundled()) {
                 // MediaPlayer.create بيجهّز بس مبيبدأش، ومن غير start() الصوت مابيتسمعش والزرار يفضل معلّق.
                 preview.start();
+                markPreviewSound("مضمّن");
             } else {
                 preview.setOnPreparedListener(startWhenReady());
                 if (src.isStream()) {
@@ -232,11 +234,22 @@ public class AdhanActivity extends BaseActivity {
                 .build();
     }
 
+    /** طابع الوقت لمعاينة «اسمع»: من الدوسة لحد أول صوت. قياس بس. */
+    private long previewT0 = 0;
+
+    private void markPreviewSound(String how) {
+        if (previewT0 == 0) return;
+        AlarmLog.note(this, "المعاينة (" + how + "): أول صوت بعد "
+                + (android.os.SystemClock.elapsedRealtime() - previewT0) + "ms");
+        previewT0 = 0;
+    }
+
     private android.media.MediaPlayer.OnPreparedListener startWhenReady() {
         return new android.media.MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(android.media.MediaPlayer p) {
                 p.start();
+                markPreviewSound("من الشبكة أو الملف");
             }
         };
     }
