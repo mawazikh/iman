@@ -168,10 +168,40 @@ public class MainActivity extends Activity {
                 + " — بطارية_مستثنى=" + ((alertsMissing() & MISS_BATTERY) == 0)
                 + " — شاشة_كاملة=" + fullScreenAllowed(this));
         SuhoorCatalog.syncSeason(prefs);
+        requestExactAlarmsIfNeeded();
         PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.START);
         AlarmKeeperService.ensure(this);
         checkDistance();
         clockHandler.post(clockTick);
+    }
+
+    /**
+     * صلاحية المنبهات الدقيقة (أندرويد ١٢+): لو مسحوبة، setAlarmClock وsetExact بيرموا
+     * SecurityException فمفيش أذان خالص. بنطلبها مرة واحدة عند أول فتح بدل ما نفضل ساكتين،
+     * وبنسجّل النتيجة في سجل المنبهات عشان تبقى ظاهرة.
+     */
+    private void requestExactAlarmsIfNeeded() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 31) return;
+            android.app.AlarmManager am =
+                    (android.app.AlarmManager) getSystemService(android.content.Context.ALARM_SERVICE);
+            if (am == null) return;
+            if (am.canScheduleExactAlarms()) return;
+            android.content.SharedPreferences sp =
+                    getSharedPreferences("islami_prefs", android.content.Context.MODE_PRIVATE);
+            boolean asked = sp.getBoolean("asked_exact_alarms", false);
+            if (asked) {
+                AlarmLog.note(this, "صلاحية المنبهات الدقيقة لسه مرفوضة — مفيش أذان دقيق لحد ما تتفعّل");
+                return;
+            }
+            sp.edit().putBoolean("asked_exact_alarms", true).apply();
+            AlarmLog.note(this, "طلب صلاحية المنبهات الدقيقة (Alarms & reminders)");
+            startActivity(new android.content.Intent(
+                    android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    android.net.Uri.parse("package:" + getPackageName())));
+        } catch (Throwable t) {
+            AlarmLog.note(this, "طلب صلاحية المنبهات الدقيقة فشل: " + t.getClass().getSimpleName());
+        }
     }
 
     /** كارت الموقع: المدينة اللي المواقيت محسوبة عليها + زرار تحديث + تحذير لو بعيد. */
