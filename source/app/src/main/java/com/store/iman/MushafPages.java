@@ -18,8 +18,8 @@ public class MushafPages {
     /** عدد صفحات المصحف. */
     public static final int COUNT = 604;
     /** مقاس الصورة المضمّنة (للتوثيق وحساب النسب). */
-    public static final int WIDTH = 1614;
-    public static final int HEIGHT = 2579;
+    public static final int WIDTH = 1816;
+    public static final int HEIGHT = 2609;
     /** مسار الصفحة داخل assets. */
     public static String assetPath(int page) {
         return ASSET_DIR + "/" + String.format(Locale.US, PATTERN, page);
