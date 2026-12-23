@@ -4,7 +4,9 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.view.Gravity;
 import android.view.View;
@@ -194,7 +196,7 @@ public class TafsirActivity extends BaseActivity {
         }
     }
 
-    /** صفحة المصحف + إطار على الآية المختارة، بنفس مقاس الصفحة المرسومة. */
+    /** صفحة المصحف + تظليل الآية المختارة، بنفس مقاس الصفحة المرسومة. */
     static class PageLayer extends View {
         int pageNo = 1;
         private final ImageView page;
@@ -208,18 +210,22 @@ public class TafsirActivity extends BaseActivity {
             box.setOrientation(LinearLayout.VERTICAL);
             page = new ImageView(c);
             page.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            Bitmap bmp = null;
             try {
                 InputStream in = c.getAssets().open(String.format(java.util.Locale.US,
                         "mushaf_mumtaz/p%03d.webp", pageNo));
-                Bitmap b = BitmapFactory.decodeStream(in);
+                bmp = BitmapFactory.decodeStream(in);
                 in.close();
-                page.setImageBitmap(b);
+                page.setImageBitmap(bmp);
             } catch (Exception ignored) {
             }
-            hl = new Highlight(c);
-            box.addView(page, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            // الصورة نفسها بتتادي للتظليل عشان يقص المستطيل على حدود حبر الآية.
+            hl = new Highlight(c, bmp);
+            // التظليل بيتحط تحت صورة الصفحة زي شاشة القراءة: الحبر بيتفضل فوقه
+            // فمايبهتش. لما كان فوقها كان بيلوّن الحروف ويبهتها.
             box.addView(hl, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            box.addView(page, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
 
@@ -249,48 +255,114 @@ public class TafsirActivity extends BaseActivity {
         }
     }
 
-    /** إطار ذهبي شفاف حوالين الآية المختارة. */
+    /**
+     * تظليل الآية المختارة بنفس قواعد شاشة القراءة المعتمدة:
+     * تعبئة بس من غير أي إطار، المستطيلات من ملف مربعات الكلمات زي ما هي
+     * (من غير توسيع)، والآية اللي على أكتر من سطر بتتـرسم مسار واحد متصل
+     * فتبقى بلوك واحد من غير خطوط فاصلة جواه.
+     */
     static class Highlight extends View {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private RectF[] rects;
+        private final Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Matrix map = new Matrix();
+        private final Path block = new Path();
+        private final Path drawn = new Path();
+        private final Bitmap page;
+        private float[][] rects;
 
-        Highlight(android.content.Context c) {
+        Highlight(android.content.Context c, Bitmap pageBmp) {
             super(c);
-            fill.setColor(0x33D9BA74);
-            stroke.setColor(0xFFD9BA74);
-            stroke.setStyle(Paint.Style.STROKE);
-            stroke.setStrokeWidth(2.5f * c.getResources().getDisplayMetrics().density);
+            page = pageBmp;
+            float dn = c.getResources().getDisplayMetrics().density;
+            fill.setStyle(Paint.Style.FILL);
+            // ذهبي شفاف: الصفحة في الشاشة دي غامقة، فتلوين شاشة القراءة (فيروزي)
+            // مش بيبان عليها. نفس الشفافية ونفس القاعدة: تحت الحبر.
+            fill.setColor(0x3DD9BA74);
+            halo.setStyle(Paint.Style.STROKE);
+            halo.setStrokeJoin(Paint.Join.ROUND);
+            halo.setStrokeWidth(6f * dn);   // نصه بره الحد ونصه جوه = حافة ناعمة
+            halo.setColor(0x14D9BA74);
         }
 
         void setRects(JSONObject pages, int page, int surah, int ayah) {
-            if (pages == null) return;
-            JSONObject pg = pages.optJSONObject(String.valueOf(page));
-            if (pg == null) return;
-            JSONArray arr = pg.optJSONArray(surah + ":" + ayah);
-            if (arr == null) return;
-            RectF[] out = new RectF[arr.length()];
-            for (int i = 0; i < arr.length(); i++) {
-                JSONArray r = arr.optJSONArray(i);
-                if (r == null || r.length() < 4) continue;
-                out[i] = new RectF((float) r.optDouble(0), (float) r.optDouble(1),
-                        (float) r.optDouble(2), (float) r.optDouble(3));
+            float[][] out = new float[0][];
+            JSONObject pg = pages == null ? null : pages.optJSONObject(String.valueOf(page));
+            JSONArray arr = pg == null ? null : pg.optJSONArray(surah + ":" + ayah);
+            if (arr != null) {
+                int n = 0;
+                float[][] tmp = new float[arr.length()][];
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONArray r = arr.optJSONArray(i);
+                    if (r == null || r.length() < 4) continue;
+                    tmp[n++] = new float[]{(float) r.optDouble(0), (float) r.optDouble(1),
+                            (float) r.optDouble(2), (float) r.optDouble(3)};
+                }
+                out = new float[n][];
+                for (int i = 0; i < n; i++) out[i] = clipToInk(tmp[i]);
             }
             rects = out;
             invalidate();
         }
 
+        /**
+         * المستطيل في الملف بعرض عمود النص، وآيات زي الفاتحة قصيرة وموضوعة في النص
+         * فالشريط بيطلع بره الكلام على الزخرفة. هنا بنقص المستطيل على أول وآخر حبر
+         * فعلي في سطره (بما فيهم دايرة رقم الآية)، بنفس قاعدة شاشة القراءة: حدود الحبر.
+         */
+        private float[] clipToInk(float[] r) {
+            if (page == null || r[2] <= r[0] || r[3] <= r[1]) return r;
+            int W = page.getWidth(), H = page.getHeight();
+            // نص ارتفاع السطر بس: السطور في المصحف متراكبة، ولو خدنا الحدود كلها
+            // حبر السطر اللي فوق أو تحت هو اللي هيحدد العرض.
+            int y0 = Math.max(0, (int) ((r[1] + (r[3] - r[1]) * 0.18f) * H));
+            int y1 = Math.min(H - 1, (int) ((r[3] - (r[3] - r[1]) * 0.18f) * H));
+            int x0 = Math.max(0, (int) (r[0] * W));
+            int x1 = Math.min(W - 1, (int) (r[2] * W));
+            int w = x1 - x0 + 1, h = y1 - y0 + 1;
+            if (w <= 0 || h <= 0) return r;
+            int[] px = new int[w * h];
+            try {
+                page.getPixels(px, 0, w, x0, y0, w, h);
+            } catch (Throwable t) {
+                return r;
+            }
+            int first = -1, last = -1;
+            for (int cx = 0; cx < w; cx++) {
+                int n = 0;
+                for (int cy = 0; cy < h; cy += 2) {
+                    if (((px[cy * w + cx] >>> 24) > 60) && (++n) >= 2) break;
+                }
+                if (n >= 2) {
+                    if (first < 0) first = cx;
+                    last = cx;
+                }
+            }
+            if (first < 0 || last <= first) return r;
+            float pad = 3f;
+            float nl = Math.max(r[0], (x0 + first - pad) / (float) W);
+            float nr = Math.min(r[2], (x0 + last + 1 + pad) / (float) W);
+            if (nr <= nl) return r;
+            return new float[]{nl, r[1], nr, r[3]};
+        }
+
         @Override
         protected void onDraw(Canvas c) {
-            if (rects == null) return;
+            if (rects == null || rects.length == 0) return;
             float w = getWidth(), h = getHeight();
-            for (RectF r : rects) {
-                if (r == null) continue;
-                RectF d = new RectF(r.left * w, r.top * h, r.right * w, r.bottom * h);
-                d.inset(-4f, -6f);
-                c.drawRoundRect(d, 8f, 8f, fill);
-                c.drawRoundRect(d, 8f, 8f, stroke);
+            if (w <= 0 || h <= 0) return;
+            // المستطيلات نسبة من الصفحة، والـ View بنفس مقاس الصفحة المرسومة.
+            block.reset();
+            for (float[] r : rects) {
+                Path one = new Path();
+                one.addRect(r[0], r[1], r[2], r[3], Path.Direction.CW);
+                if (block.isEmpty()) block.set(one);
+                else block.op(one, Path.Op.UNION);
             }
+            map.setScale(w, h);
+            drawn.set(block);
+            drawn.transform(map);
+            c.drawPath(drawn, halo);
+            c.drawPath(drawn, fill);
         }
     }
 }
