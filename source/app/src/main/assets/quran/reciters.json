@@ -589,7 +589,9 @@
    "name": "أيمن سويّد",
    "mode": "ayah",
    "base": "https://everyayah.com/data/Ayman_Sowaid_64kbps/",
-   "basmala": "001001.mp3"
+   "basmala": "001001.mp3",
+   "surah_base": "https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1/",
+   "surah_pattern": "%03d.mp3"
   },
   {
    "id": "islam_sobhi",
