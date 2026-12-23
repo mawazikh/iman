@@ -149,14 +149,17 @@ public class MushafActivity extends Activity {
         LinearLayout chrome = new LinearLayout(this);
         chrome.setOrientation(LinearLayout.VERTICAL);
         topBarView = topBar();
-        chrome.addView(topBarView);
+        chrome.addView(topBarView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         View spacer = new View(this);
         chrome.addView(spacer, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         playerBarView = playerBar();
-        chrome.addView(playerBarView);
+        chrome.addView(playerBarView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         bottomBarView = bottomBar();
-        chrome.addView(bottomBarView);
+        chrome.addView(bottomBarView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(chrome, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -175,9 +178,11 @@ public class MushafActivity extends Activity {
     private View topBar() {
         LinearLayout bar = Ui.row(this);
         bar.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
-        bar.setPadding(dp(12), dp(10), dp(12), dp(10));
+        bar.setPadding(dp(16), dp(10), dp(16), dp(10));
 
         TextView back = Ui.text(this, "‹ رجوع", 15f, Ui.PRIMARY, true);
+        back.setSingleLine(true);
+        back.setPadding(dp(6), 0, dp(6), 0);
         back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1778,9 +1783,11 @@ public class MushafActivity extends Activity {
         wrap.addView(Ui.divider(this));
 
         LinearLayout bar = Ui.row(this);
-        bar.setPadding(dp(14), dp(8), dp(14), dp(8));
+        bar.setPadding(dp(16), dp(8), dp(16), dp(8));
 
         TextView prevBtn = Ui.text(this, "› السابقة", 14f, Ui.PRIMARY, true);
+        prevBtn.setSingleLine(true);
+        prevBtn.setPadding(dp(8), 0, dp(8), 0);
         prevBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1801,6 +1808,8 @@ public class MushafActivity extends Activity {
         bar.addView(mid);
 
         TextView nextBtn = Ui.text(this, "التالية ‹", 14f, Ui.PRIMARY, true);
+        nextBtn.setSingleLine(true);
+        nextBtn.setPadding(dp(8), 0, dp(8), 0);
         nextBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
