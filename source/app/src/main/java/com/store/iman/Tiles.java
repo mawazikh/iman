@@ -120,6 +120,7 @@ public class Tiles {
     public static View tile(Context c, String label, int icon, float labelPx, int height,
                             boolean vertical, boolean pinOnIcon, int iconBoxDp, boolean centerLabel,
                             View.OnClickListener click) {
+        if (centerLabel) return centeredGroup(c, label, icon, labelPx, height, iconBoxDp, click);
         FrameLayout t = new FrameLayout(c);
         t.setClipChildren(false);
         t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -191,6 +192,49 @@ public class Tiles {
         }
         t.addView(tv, tp);
 
+        if (click != null) t.setOnClickListener(click);
+        t.setLayoutParams(new LinearLayout.LayoutParams(0, height, 1f));
+        return t;
+    }
+
+    /**
+     * بلاطة عريضة: الأيقونة والاسم لازقين في بعض كمجموعة واحدة في وسط البلاطة —
+     * نفس علاقة الاسم بالأيقونة في الرئيسية، من غير الفراغ اللي كان في النص.
+     */
+    static View centeredGroup(Context c, String label, int icon, float labelPx, int height,
+                              int iconBoxDp, View.OnClickListener click) {
+        FrameLayout t = new FrameLayout(c);
+        t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        t.setBackground(bg(c));
+
+        LinearLayout group = new LinearLayout(c);
+        group.setOrientation(LinearLayout.HORIZONTAL);
+        group.setGravity(Gravity.CENTER_VERTICAL);
+        // الأيقونة على حرف البلاطة اليمين والاسم لازق فيها — بالحرف زي الرئيسية
+        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        glp.rightMargin = dpx(c, 18);
+        group.setLayoutParams(glp);
+
+        android.graphics.drawable.Drawable dr = c.getResources().getDrawable(icon);
+        int srcW = Math.max(1, dr.getIntrinsicWidth());
+        int srcH = Math.max(1, dr.getIntrinsicHeight());
+        float fit = Math.min(dpx(c, iconBoxDp) / (float) srcW, dpx(c, iconBoxDp) / (float) srcH);
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setScaleType(ImageView.ScaleType.FIT_XY);
+        group.addView(iv, new LinearLayout.LayoutParams(Math.round(srcW * fit), Math.round(srcH * fit)));
+
+        TextView tv = Ui.text(c, label, sp(c, labelPx), 0xFFE5DFB6, true);
+        plex(c, tv, 600);
+        tv.setSingleLine(true);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tp.rightMargin = dpx(c, 10);
+        group.addView(tv, tp);
+
+        t.addView(group);
         if (click != null) t.setOnClickListener(click);
         t.setLayoutParams(new LinearLayout.LayoutParams(0, height, 1f));
         return t;

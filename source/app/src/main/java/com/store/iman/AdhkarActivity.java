@@ -104,19 +104,24 @@ public class AdhkarActivity extends BaseActivity {
         int pad = Tiles.dpx(this, 14);
         body.setPadding(pad, gap, pad, gap);
 
+        int tileH = Tiles.dpx(this, 76);
         for (int r = 0; r < ROWS.length; r++) {
+            // المساحة الفاضية بتتوزّع بين الصفوف، مش جوه البلاطة
+            View spacer = new View(this);
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            body.addView(spacer);
             int[] spec = ROWS[r];
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-            if (r > 0) rlp.topMargin = gap;
+                    ViewGroup.LayoutParams.MATCH_PARENT, tileH);
             row.setLayoutParams(rlp);
             for (int c = 0; c < spec.length; c++) {
                 final int index = spec[c];
                 View tile = Tiles.tile(this, AdhkarSections.LABELS[index], TILE_ICONS[index],
-                        26f, ViewGroup.LayoutParams.MATCH_PARENT, false, false, 115,
+                        20f, ViewGroup.LayoutParams.MATCH_PARENT, false, false, 61,
                         spec.length == 1,
                         new View.OnClickListener() {
                             @Override
@@ -133,6 +138,10 @@ public class AdhkarActivity extends BaseActivity {
             }
             body.addView(row);
         }
+        View tail = new View(this);
+        tail.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        body.addView(tail);
     }
 
     private void openSection(int index) {
