@@ -285,10 +285,10 @@ public class TafsirActivity extends BaseActivity {
         public boolean onTouchEvent(android.view.MotionEvent e) {
             if (e.getAction() == android.view.MotionEvent.ACTION_UP && tapSink != null && words != null) {
                 int w = getWidth(), h = getHeight();
-                int pw = w, ph = Math.round(w * 2609f / 1816f);
+                int pw = w, ph = Math.round(w * 2579f / 1614f);
                 if (ph > h) {
                     ph = h;
-                    pw = Math.round(h * 1816f / 2609f);
+                    pw = Math.round(h * 1614f / 2579f);
                 }
                 float fx = (e.getX() - (w - pw) / 2f) / pw;
                 float fy = (e.getY() - (h - ph) / 2f) / ph;
@@ -353,10 +353,10 @@ public class TafsirActivity extends BaseActivity {
         protected void onLayout(boolean changed, int l, int t, int r, int b) {
             box.layout(0, 0, getWidth(), getHeight());
             int w = getWidth(), h = getHeight();
-            int pw = w, ph = Math.round(w * 2609f / 1816f);
+            int pw = w, ph = Math.round(w * 2579f / 1614f);
             if (ph > h) {
                 ph = h;
-                pw = Math.round(h * 1816f / 2609f);
+                pw = Math.round(h * 1614f / 2579f);
             }
             int ox = (w - pw) / 2, oy = (h - ph) / 2;
             page.layout(ox, oy, ox + pw, oy + ph);

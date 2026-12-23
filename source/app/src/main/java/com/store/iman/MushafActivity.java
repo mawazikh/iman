@@ -241,7 +241,7 @@ public class MushafActivity extends Activity {
     /** أول الصفحة من الشمال: بيدخل فيها هامش علامة الجزء/الحزب المطبوعة. */
     private static final float LEFT_MARGIN = 0.0f;
     /** مقاس صورة الصفحة الطبيعي (كل صفحات المصحف بنفس المقاس). */
-    private static final float PAGE_W = 1816f, PAGE_H = 2609f;
+    private static final float PAGE_W = 1614f, PAGE_H = 2579f;
     /** أقل حد سفلي للقص: آخر ٣٪ من الصفحة تفضل ظاهرة (رقم الصفحة المطبوع). */
     private static final float PAGE_BOTTOM_FLOOR = 0.97f;
     /** أمان سفلي نسبي بعد آخر حبر (٢٪ من الصفحة) — عشان الرقم ما يبقاش ملزوق في الحافة. */
@@ -2105,7 +2105,7 @@ public class MushafActivity extends Activity {
 
     /** إطار الصفحة بنسبة أبعاد الصورة الأصلية. */
     private static class MushafFrame extends FrameLayout {
-        private static final float RATIO = 1824f / 1185f;
+        private static final float RATIO = 2579f / 1614f;
 
         MushafFrame(android.content.Context c) {
             super(c);
