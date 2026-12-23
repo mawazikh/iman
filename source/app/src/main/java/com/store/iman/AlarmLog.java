@@ -125,7 +125,8 @@ public class AlarmLog {
                 if (ST_PLAYING.equals(stage) || ST_PLAYER_PREPARED.equals(stage)
                         || ST_SERVICE_STARTED.equals(stage) || ST_SERVICE_CREATED.equals(stage)) {
                     best = Math.max(best, 2);
-                } else if (ST_RECEIVED.equals(stage) || ST_REQUEST_SERVICE.equals(stage)) {
+                } else if (ST_RECEIVED.equals(stage) || ST_REQUEST_SERVICE.equals(stage)
+                        || ST_FIRED_ON_TIME.equals(stage) || ST_FIRED_LATE.equals(stage)) {
                     best = Math.max(best, 1);
                 }
             }
@@ -200,6 +201,10 @@ public class AlarmLog {
     public static final String ST_SCHEDULED = "اتجدول";
     public static final String ST_CANCELED = "اتلغى";
     public static final String ST_RECEIVED = "التطبيق استقبل المنبه";
+    /** التنبيه ضرب في وقته (تأخير ٥ ثواني أو أقل). */
+    public static final String ST_FIRED_ON_TIME = "ضرب في وقته";
+    /** التنبيه ضرب بس متأخر — التأخير مكتوب في التفصيل. */
+    public static final String ST_FIRED_LATE = "ضرب متأخر";
     public static final String ST_REQUEST_SERVICE = "طلب تشغيل الخدمة";
     public static final String ST_SERVICE_CREATED = "الخدمة اتعملت";
     public static final String ST_SERVICE_STARTED = "الخدمة بدأت";
@@ -291,6 +296,78 @@ public class AlarmLog {
         if (p.length > 3 && !p[3].trim().isEmpty()) sb.append(" — ").append(p[3]);
         if (p.length > 4 && !p[4].trim().isEmpty()) sb.append("   (").append(p[4]).append(")");
         return sb.toString();
+    }
+
+    /** آخر سطر إعادة بناء (من أحداث النظام) — عشان الشاشة تقول آخر مرة اتسلّحت امتى وبكام. */
+    public static String lastRebuild(Context context) {
+        try {
+            SharedPreferences sp = context.getSharedPreferences(STORE, Context.MODE_PRIVATE);
+            SimpleDateFormat f = new SimpleDateFormat("dd/MM HH:mm", Locale.US);
+            for (String s : sp.getString(KEY_EVENTS, "").split("\n")) {
+                if (s == null || s.trim().isEmpty()) continue;
+                String[] p = s.split("\\|");
+                if (p.length < 4 || !ST_SYSTEM.equals(p[2])) continue;
+                if (p[3] == null || p[3].indexOf("اتجدول") < 0) continue;
+                long at;
+                try {
+                    at = Long.parseLong(p[0]);
+                } catch (Throwable t) {
+                    continue;
+                }
+                return "آخر إعادة بناء " + f.format(new Date(at)) + " — " + p[3];
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /**
+     * الخطة المسلّحة فعلًا دلوقتي: كل منبه لسه جاي وحالته «اتجدول»، بوقته بالظبط،
+     * مجمّع باليوم. دي الحاجة اللي كانت ناقصة على الشاشة: السجل كان بيعرض اللي ضرب بس،
+     * فسقوط منبه كان بيدوب من غير أثر.
+     * كل صف: [0] = "day" لعنوان اليوم أو "row" لسطر منبه، [1] = النص.
+     */
+    public static List<String[]> planRows(Context context) {
+        List<String[]> out = new ArrayList<String[]>();
+        try {
+            long now = System.currentTimeMillis();
+            java.util.TreeMap<Integer, List<com.store.iman.sched.AlarmEntry>> byDay =
+                    new java.util.TreeMap<Integer, List<com.store.iman.sched.AlarmEntry>>();
+            for (com.store.iman.sched.AlarmEntry e : new com.store.iman.PrefsAlarmLedger(context).entries()) {
+                if (e.state() != com.store.iman.sched.AlarmState.SCHEDULED
+                        && e.state() != com.store.iman.sched.AlarmState.SCHEDULE_FAILED) continue;
+                if (e.scheduledAt() < now) continue;
+                List<com.store.iman.sched.AlarmEntry> list = byDay.get(e.key().day());
+                if (list == null) {
+                    list = new ArrayList<com.store.iman.sched.AlarmEntry>();
+                    byDay.put(e.key().day(), list);
+                }
+                list.add(e);
+            }
+            SimpleDateFormat hm = new SimpleDateFormat("h:mm a", new Locale("ar", "EG"));
+            SimpleDateFormat dayF = new SimpleDateFormat("EEEE d MMM", new Locale("ar", "EG"));
+            for (Integer day : byDay.keySet()) {
+                List<com.store.iman.sched.AlarmEntry> list = byDay.get(day);
+                java.util.Collections.sort(list, new java.util.Comparator<com.store.iman.sched.AlarmEntry>() {
+                    @Override
+                    public int compare(com.store.iman.sched.AlarmEntry a, com.store.iman.sched.AlarmEntry b) {
+                        return a.scheduledAt() == b.scheduledAt() ? 0
+                                : (a.scheduledAt() < b.scheduledAt() ? -1 : 1);
+                    }
+                });
+                String head = dayF.format(new Date(list.get(0).scheduledAt()))
+                        + " — " + list.size() + " منبه";
+                out.add(new String[]{"day", head});
+                for (com.store.iman.sched.AlarmEntry e : list) {
+                    out.add(new String[]{"row", hm.format(new Date(e.scheduledAt())) + "  —  "
+                            + com.store.iman.AndroidAlarmGateway.label(e.key())
+                            + (e.state() == com.store.iman.sched.AlarmState.SCHEDULE_FAILED
+                            ? "   (النظام رفض تسجيله)" : "")});
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
     }
 
     /** الأحداث مجمّعة بالمعرّف، الأحدث الأول، وكل تنبيه بخطواته بالترتيب الزمني. */

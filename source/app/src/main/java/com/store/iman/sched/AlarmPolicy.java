@@ -18,6 +18,27 @@ public final class AlarmPolicy {
     public static final long AUDIBLE_GRACE_MS = 10L * 60L * 1000L;
 
     /**
+     * نافذة التشغيل المتأخر للتنبيهات المسموعة (أذان، إقامة، شروق، سحور): دقيقة واحدة بس،
+     * زي قاعدة المستخدم «مفيش حاجة تتأخر أكتر من دقيقة». بعد كده التنبيه بيتسجل «فات»
+     * وبيتعرض إشعار واضح، وما بيتشغّلش بعد وقته خالص.
+     */
+    public static final long LATE_PLAY_MS = 60_000L;
+
+    /** نافذة التشغيل المتأخر لنوع التنبيه: دقيقة للمسموع، ١٠ دقايق للتذكيرات. */
+    public static long latePlayWindowMs(AlarmKind kind) {
+        if (kind == null) return LATE_PLAY_MS;
+        switch (kind) {
+            case ADHAN:
+            case IQAMA:
+            case SUNRISE:
+            case SUHOOR:
+                return LATE_PLAY_MS;
+            default:
+                return AUDIBLE_GRACE_MS;
+        }
+    }
+
+    /**
      * الوصول المبكر المسموح وقت الضرب: ٥ دقايق.
      * (المنبه مش المفروض يوصل بدري، لكن ساعة الجهاز ممكن تفرق شوية.)
      */

@@ -28,6 +28,8 @@ public class PrayerScheduler {
     public static final String ACTION_FASTING = "com.store.iman.FASTING";
     public static final String ACTION_ADHKAR = "com.store.iman.ADHKAR";
     public static final String ACTION_PRAYER_ADHKAR = "com.store.iman.PRAYER_ADHKAR";
+    /** فحص ساكت قبل التنبيه: بيتأكد إن التنبيه الجاي متسجل، وبعيد التسليح لو مش متسجل. */
+    public static final String ACTION_PREFLIGHT = "com.store.iman.PREFLIGHT";
     /** بعد الأذان بكام دقيقة يطلع تذكير الأذكار. */
     public static final int ADHKAR_MINUTES = 20;
     /** منتصف الليل: بداية يوم جديد — إعادة بناء اليوم كله من السجل. */

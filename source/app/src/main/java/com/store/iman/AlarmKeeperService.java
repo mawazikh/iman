@@ -27,19 +27,25 @@ public class AlarmKeeperService extends JobService {
     private static final long EVERY = 30L * 60L * 1000L;
     /** هامش ٥ دقايق: النظام يجمّع التشغيل بدل ما يصحّي الجهاز في نفس اللحظة كل مرة. */
     private static final long FLEX = 5L * 60L * 1000L;
+    /** أقل أفق مقبول: لو أبعد منبه مسلّح أقرب من كده، الخطة اتقصّرت ولازم تتبني من جديد. */
+    private static final long MIN_HORIZON_MS = 5L * 24L * 60L * 60L * 1000L;
 
     @Override
     public boolean onStartJob(JobParameters params) {
         try {
             List<String> missing = PrayerScheduler.audit(this);
-            if (missing.isEmpty()) {
-                AlarmLog.note(this, "AlarmKeeper: كل المنبهات موجودة — مفيش لمس للجدولة");
+            // الأفق: الحارس كان بيسأل «المنبهات اللي في السجل لسه موجودة؟» وخلاص.
+            // فلو الخطة اتقصّرت (منبه منتصف الليل ضاع يومين) ماكانش بيسأل «فاضل كام يوم مسلّح؟».
+            boolean horizonShort = horizonShort(this);
+            if (missing.isEmpty() && !horizonShort) {
+                AlarmLog.note(this, "AlarmKeeper: كل المنبهات موجودة والأفق ممتد — مفيش لمس للجدولة");
             } else {
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < missing.size(); i++) {
                     if (i > 0) sb.append(" · ");
                     sb.append(missing.get(i));
                 }
+                if (missing.isEmpty()) sb.append("الأفق اتقصّر — الخطة مش ممتدة لآخر الأسبوع");
                 AlarmLog.note(this, "AlarmKeeper: ناقص " + missing.size() + " منبه (" + sb + ") — بنعيد الجدولة"
                         + " · " + Notifications.scheduleRiskReason(this));
                 PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.KEEPER);
@@ -71,6 +77,20 @@ public class AlarmKeeperService extends JobService {
     public boolean onStopJob(JobParameters params) {
         // لو النظام وقفها: خلّيه يعيدها، مش هنخسر الجدولة.
         return true;
+    }
+
+    /** أبعد منبه مسلّح أقرب من ٥ أيام؟ (يعني الخطة مش متجددة زي المفروض) */
+    static boolean horizonShort(Context context) {
+        try {
+            long now = System.currentTimeMillis();
+            long furthest = 0L;
+            for (com.store.iman.sched.AlarmEntry e : Alarms.sync(context).pending(now)) {
+                if (e.scheduledAt() > furthest) furthest = e.scheduledAt();
+            }
+            return furthest < now + MIN_HORIZON_MS;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** بيسجّل المهمة الدورية لو مش مجدولة بالمدى الجديد. نداء متكرر آمن. */

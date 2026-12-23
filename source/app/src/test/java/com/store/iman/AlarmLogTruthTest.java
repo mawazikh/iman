@@ -92,23 +92,31 @@ public class AlarmLogTruthTest {
     }
 
     /**
-     * أذان العصر اللي المستخدم سمعه ومكانش في السجل: منبه متأخر أكتر من ٦٠ ثانية،
-     * صوته بيطلع من الاحتياطي — والسطر بقى بيتكتب.
+     * قاعدة المستخدم: مفيش تنبيه يتأخر أكتر من دقيقة. أذان متأخر ٥ دقايق
+     * ما بيتشغّلش خالص، وبيتسجل «فات» في السجل — من غير سطر تشغيل كداب.
      */
     @Test
-    public void lateAudibleAlarmIsWrittenToTheLog() {
+    public void adhanMoreThanOneMinuteLateIsRecordedNotPlayed() {
         long at = System.currentTimeMillis() - 5L * 60L * 1000L;
         Intent i = new Intent(ctx, AlertReceiver.class)
                 .setAction(PrayerScheduler.ACTION_ADHAN)
                 .putExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.ASR)
                 .putExtra(PrayerScheduler.EXTRA_TIME, at);
-        new AlertReceiver().onReceive(ctx, i);
+        assertFalse("٥ دقايق متأخر = مفيش تشغيل", Alarms.accept(ctx, i, com.store.iman.sched.AlarmKind.ADHAN));
+        assertEquals("مفيش سطر تشغيل", 0, log().size());
+        assertTrue("السجل فيه سطر فوات", AlarmLog.eventsDump(ctx).indexOf(AlarmLog.ST_MISSED) >= 0);
+    }
 
-        List<AlarmLog.Entry> es = log();
-        assertEquals("سمع أذان = سطر في السجل: " + AlarmLog.recent(ctx), 1, es.size());
-        assertEquals(Notifications.KIND_ADHAN, es.get(0).kind);
-        assertEquals(PrayerTimes.ASR, es.get(0).prayer);
-        assertEquals(AlarmLog.VIA_FALLBACK, es.get(0).via);
+    /** أذان متأخر ثواني (أقل من دقيقة) لسه بيضرب — التأخير بيتسجل مش بيبلع. */
+    @Test
+    public void adhanSecondsLateStillPlays() {
+        long at = System.currentTimeMillis() - 20_000L;
+        Intent i = new Intent(ctx, AlertReceiver.class)
+                .setAction(PrayerScheduler.ACTION_ADHAN)
+                .putExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.ASR)
+                .putExtra(PrayerScheduler.EXTRA_TIME, at);
+        assertTrue("٢٠ ثانية متأخر = لسه بيضرب",
+                Alarms.accept(ctx, i, com.store.iman.sched.AlarmKind.ADHAN));
     }
 
     /** السطر مش بيتكرر لما الخدمة والاحتياطي يشتغلوا لنفس التنبيه. */

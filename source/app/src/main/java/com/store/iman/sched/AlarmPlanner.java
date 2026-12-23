@@ -16,6 +16,9 @@ public final class AlarmPlanner implements AlarmSync.Planner {
     /** قدّام كام يوم بنسجّل: أسبوع كامل قدام — السجل دايمًا فيه الأسبوع الجاي. */
     public static final int HORIZON_DAYS = 7;
 
+    /** الفحص اللي قبل التنبيه بكام دقيقة: بيتأكد إن التنبيه الجاي متسجل فعلًا. */
+    public static final int PREFLIGHT_MIN = 5;
+
     /** أذكار الصلاة بعد الإقامة بكام دقيقة. */
     public static final int PRAYER_ADHKAR_AFTER_IQAMA_MIN = 10;
     /** أذكار الصلاة بعد الأذان بكام دقيقة لو تنبيه الإقامة مقفول للصلاة دي. */
@@ -69,6 +72,19 @@ public final class AlarmPlanner implements AlarmSync.Planner {
         long sunrise = times.at(PrayerTimes.SUNRISE);
         if (prefs.sunriseEnabled() && sunrise > 0L) {
             add(out, AlarmKind.SUNRISE, PrayerTimes.SUNRISE, day, sunrise, 0L, until);
+            addPreflight(out, PrayerTimes.SUNRISE, day, sunrise, until);
+        }
+        // فحص قبل كل صلاة بـ٥ دقايق: بيتأكد إن التنبيه الجاي متسجل، ولو مش متسجل
+        // بيعيد تسليحه قبل وقته بدل ما الصلاة تفوت. الحساب على أول تنبيه مفعّل للصلاة.
+        for (int p = 0; p < 6; p++) {
+            if (p == PrayerTimes.SUNRISE) continue;
+            long at = times.at(p);
+            if (at <= 0L) continue;
+            if (prefs.adhanEnabled(p)) {
+                addPreflight(out, p, day, at, until);
+            } else if (prefs.iqamaEnabled(p)) {
+                addPreflight(out, p, day, at + prefs.iqamaMinutes(p) * 60_000L, until);
+            }
         }
         if (prefs.suhoorEnabled()) {
             long fajr = times.at(PrayerTimes.FAJR);
@@ -111,6 +127,12 @@ public final class AlarmPlanner implements AlarmSync.Planner {
             add(out, AlarmKind.DAILY, AlarmKey.PRAYER_NONE, day,
                     atHour(day, prefs.dailyHour(), tz), 0L, until);
         }
+    }
+
+    /** فحص ساكت قبل التنبيه بـPREFLIGHT_MIN دقيقة. */
+    private void addPreflight(List<AlarmRequest> out, int prayer, int day, long alertAt, long until) {
+        if (alertAt <= 0L) return;
+        add(out, AlarmKind.PREFLIGHT, prayer, day, alertAt - PREFLIGHT_MIN * 60_000L, 0L, until);
     }
 
     private void add(List<AlarmRequest> out, AlarmKind kind, int prayer, int day,

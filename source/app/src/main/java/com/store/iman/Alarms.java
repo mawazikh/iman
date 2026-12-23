@@ -118,6 +118,12 @@ public final class Alarms {
     /** لو التأخير لحد ١٠ دقايق، الصوت بيطلع متأخر بدل ما يضيع خالص. الرقم في AlarmPolicy. */
     static final long LATE_AUDIBLE_MS = com.store.iman.sched.AlarmPolicy.AUDIBLE_GRACE_MS;
 
+    /**
+     * حد «ضرب في وقته»: ٥ ثواني. أي تأخير لحد دقيقة بيتسجل «ضرب متأخر» بتأخيره،
+     * وأكتر من دقيقة التنبيه المسموع ما بيتشغّلش خالص — بيتسجل «فات» ويطلع إشعار واضح.
+     */
+    static final long ON_TIME_MS = 5L;
+
     public static boolean accept(Context context, Intent intent, AlarmKind kind) {
         return accept(context, intent, kind, false);
     }
@@ -156,8 +162,10 @@ public final class Alarms {
         long delay = (now - at) / 1000L;
         switch (outcome) {
             case FIRED:
+                // التأخير بيبان في السطر: «في وقته» أو «متأخر كذا ثانية».
                 AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
-                        AlarmLog.ST_RECEIVED, "الحدث " + key.id() + " — تأخير " + delay + "ث");
+                        delay <= ON_TIME_MS ? AlarmLog.ST_FIRED_ON_TIME : AlarmLog.ST_FIRED_LATE,
+                        "الحدث " + key.id() + " — " + (delay <= ON_TIME_MS ? "في وقته" : "تأخير " + delay + "ث"));
                 return true;
             case MISSED:
                 if (reminder) {
@@ -182,7 +190,7 @@ public final class Alarms {
                 // السكوت المطلق ممنوع: الصلاة ما تختفيش من غير أثر. تأخير بسيط → الصوت
                 // بيطلع متأخر بدل ما يضيع، وتأخير كبير → إشعار صامت بإن الوقت فات.
                 try {
-                    if (delay * 1000L <= LATE_AUDIBLE_MS) {
+                    if (delay * 1000L <= com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind)) {
                         AlarmLog.note(app, "فات متأخر " + delay + "ث — بنشغّل الصوت متأخر");
                         Notifications.fallbackAudible(app, kindName(kind), prayer, at, id);
                     } else {
@@ -233,6 +241,26 @@ public final class Alarms {
     /** بعد أي تنبيه: إعادة بناء الجدولة من السجل. */
     public static void afterAlert(Context context) {
         rebuild(context, AlarmSync.Reason.AFTER_ALERT);
+    }
+
+    /**
+     * تعليم حدث إنه اتنفّذ من غير ما يعدّي على بوابة الصوت (زي الفحص قبل الصلاة):
+     * من غير كده إعادة البناء اللي بعده كانت هتحسبه «فات ومضربش».
+     */
+    static void markHandled(Context context, String keyId) {
+        try {
+            AlarmKey key = AlarmKey.parse(keyId);
+            if (key == null) return;
+            Context app = context.getApplicationContext();
+            AlarmSync sync = sync(app);
+            AlarmEntry entry = sync.ledger().get(key);
+            if (entry == null) return;
+            sync.ledger().put(new AlarmEntry(key, AlarmState.FIRED, entry.scheduledAt(),
+                    entry.generation(), System.currentTimeMillis(), "فحص قبل الصلاة"));
+            sync.ledger().flush();
+        } catch (Throwable t) {
+            AlarmLog.note(context, "تعليم حدث الفحص فشل: " + t.getClass().getSimpleName());
+        }
     }
 
     private static String kindName(AlarmKind kind) {

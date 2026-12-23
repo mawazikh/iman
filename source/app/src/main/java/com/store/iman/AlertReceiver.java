@@ -73,6 +73,10 @@ public class AlertReceiver extends BroadcastReceiver {
     /** بوابة الحسم → تشغيل الخدمة → إعادة الجدولة. */
     static void handle(Context context, Intent intent, AlarmKind kind) {
         if (kind == null || intent == null) return;
+        if (kind == AlarmKind.PREFLIGHT) {
+            handlePreflight(context, intent);
+            return;
+        }
         if (kind == AlarmKind.FASTING) {
             handleFasting(context, intent);
             return;
@@ -134,6 +138,60 @@ public class AlertReceiver extends BroadcastReceiver {
         if (PrayerScheduler.ACTION_SUNRISE.equals(action)) return AlarmKind.SUNRISE;
         if (PrayerScheduler.ACTION_SUHOOR.equals(action)) return AlarmKind.SUHOOR;
         if (PrayerScheduler.ACTION_FASTING.equals(action)) return AlarmKind.FASTING;
+        if (PrayerScheduler.ACTION_PREFLIGHT.equals(action)) return AlarmKind.PREFLIGHT;
         return null;
+    }
+
+    /**
+     * الفحص اللي قبل الصلاة بخمس دقايق: بيسأل سؤالين — التنبيه الجاي موجود في السجل؟
+     * ومتسجل فعلاً عند النظام؟ ولو مش متسجل بيعيد تسليحه في اللحظة دي، قبل وقته.
+     * مفيش صوت ومفيش إشعار — السطر في السجل هو اللي بيبان.
+     */
+    static void handlePreflight(Context context, Intent intent) {
+        int prayer = intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
+        if (prayer < 0 || prayer >= PrayerTimes.NAMES.length) prayer = PrayerTimes.FAJR;
+        String name = PrayerTimes.NAMES[prayer];
+        try {
+            Alarms.markHandled(context, intent.getStringExtra(AndroidAlarmGateway.EXTRA_KEY));
+            com.store.iman.sched.AlarmSync sync = Alarms.sync(context);
+            long now = System.currentTimeMillis();
+            com.store.iman.sched.AlarmEntry next = null;
+            for (com.store.iman.sched.AlarmEntry e : sync.pending(now)) {
+                if (e.key().kind() == AlarmKind.PREFLIGHT) continue;
+                if (e.key().prayer() != prayer) continue;
+                if (e.scheduledAt() < now - com.store.iman.sched.AlarmPolicy.TOLERANCE_MS) continue;
+                if (next == null || e.scheduledAt() < next.scheduledAt()) next = e;
+            }
+            if (next == null) {
+                AlarmLog.note(context, "فحص قبل " + name + ": مفيش تنبيه جاي في السجل — بنعيد البناء");
+                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": مفيش تنبيه جاي — إعادة بناء");
+                PrayerScheduler.rescheduleAll(context, com.store.iman.sched.AlarmSync.Reason.KEEPER);
+                return;
+            }
+            boolean there = AndroidAlarmGateway.exists(context, next.key(),
+                    AndroidAlarmGateway.codeFor(next.key()),
+                    AndroidAlarmGateway.receiverFor(next.key().kind()),
+                    AndroidAlarmGateway.actionFor(next.key().kind()));
+            // وجود الـPendingIntent مش دليل إن المنبه نفسه متسجل: النظام بيسيب الـPendingIntent
+            // ويرمي المنبه. فالسؤال الحقيقي: النظام نفسه شايف منبه ساعة جاي؟
+            long systemNext = AndroidAlarmGateway.nextAlarmClockAt(context);
+            boolean confirmed = AndroidAlarmGateway.alarmClockArmedAt(context, next.scheduledAt());
+            if (!there || systemNext <= 0L) {
+                AlarmLog.note(context, "فحص قبل " + name + ": "
+                        + AndroidAlarmGateway.label(next.key()) + " مش متسجل عند النظام — بنعيد تسليحه");
+                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": مش متسجل — إعادة تسليح");
+                PrayerScheduler.rescheduleAll(context, com.store.iman.sched.AlarmSync.Reason.KEEPER);
+            } else if (confirmed) {
+                AlarmLog.note(context, "فحص قبل " + name + ": "
+                        + AndroidAlarmGateway.label(next.key()) + " متسجل ومؤكد من النظام — تمام");
+                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": تمام (مؤكد من النظام)");
+            } else {
+                AlarmLog.note(context, "فحص قبل " + name + ": "
+                        + AndroidAlarmGateway.label(next.key()) + " متسجل بس مش مؤكد (منبه النظام الجاي مش هو) — تمام");
+                AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "فحص قبل " + name + ": تمام (مش مؤكد من النظام)");
+            }
+        } catch (Throwable t) {
+            AlarmLog.note(context, "فحص قبل " + name + " فشل: " + t.getClass().getSimpleName());
+        }
     }
 }

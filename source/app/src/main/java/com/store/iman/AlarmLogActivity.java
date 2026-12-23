@@ -24,6 +24,10 @@ public class AlarmLogActivity extends BaseActivity {
 
     @Override
     protected void build(LinearLayout body) {
+        // الخطة قبل أي حاجة: دي اللي بتقول إيه المتسلّح فعلًا دلوقتي. من غيرها
+        // السجل كان بيورّي اللي ضرب بس، ومنبه ضاع كان بيدوب في السكوت.
+        body.addView(planCard());
+
         List<AlarmLog.Entry> list = AlarmLog.entries(this);
 
         if (list.isEmpty()) {
@@ -63,6 +67,26 @@ public class AlarmLogActivity extends BaseActivity {
             card.addView(Ui.note(this, timing));
             body.addView(card);
         }
+    }
+
+    /** «الخطة المسلّحة»: سطر لكل منبه مسلّح بوقته، مجمّع باليوم، وسطر آخر إعادة بناء بعددها. */
+    private LinearLayout planCard() {
+        LinearLayout card = Ui.card(this);
+        card.addView(Ui.text(this, "الخطة المسلّحة", 15.5f, Ui.TEXT, true));
+        String last = AlarmLog.lastRebuild(this);
+        card.addView(Ui.note(this, last == null ? "لسه مفيش إعادة بناء مسجّلة." : last));
+        List<String[]> rows = AlarmLog.planRows(this);
+        if (rows.isEmpty()) {
+            card.addView(Ui.note(this, "مفيش أي منبه مسلّح دلوقتي — دي مشكلة في حد ذاتها."));
+            return card;
+        }
+        for (String[] r : rows) {
+            boolean head = "day".equals(r[0]);
+            TextView t = Ui.text(this, r[1], head ? 14f : 13f, head ? Ui.PRIMARY : Ui.MUTED, head);
+            t.setPadding(0, Ui.dp(this, head ? 10 : 4), 0, 0);
+            card.addView(t);
+        }
+        return card;
     }
 
     /** مستثنى من تحسين البطارية؟ (نفس الفحص اللي في الإشعار). */

@@ -190,7 +190,8 @@ public final class AlarmSync {
                 if (AlarmPolicy.decide(request.atMillis(), now) == AlarmPolicy.Decision.MISS) {
                     // كان متسجل ومجاش (ريستارت / قتل عملية) وفي نافذة المتأخر المسموع → نبّلغ عنه.
                     if (entry != null && entry.state() == AlarmState.SCHEDULED
-                            && AlarmPolicy.delayMs(request.atMillis(), now) <= AlarmPolicy.AUDIBLE_GRACE_MS) {
+                            && AlarmPolicy.delayMs(request.atMillis(), now)
+                            <= AlarmPolicy.latePlayWindowMs(request.key().kind())) {
                         lateMissed.add(request);
                     }
                     ledger.put(new AlarmEntry(request.key(), AlarmState.MISSED, request.atMillis(),

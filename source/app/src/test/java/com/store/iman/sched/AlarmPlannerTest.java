@@ -45,6 +45,9 @@ public class AlarmPlannerTest {
     private static final class FixedDays implements DayProvider {
         @Override
         public DayTimes day(int dayOffset, TimeZone tz) {
+            // تلات أيام بس: الحساب بيرجع نفس مواقيت DAY3 لأي يوم بعده، وده كان بيكرّر
+            // أحداث اليوم التالت في الخطة ويخلي الأعداد مش حقيقية.
+            if (dayOffset > 2) return null;
             int day = dayOffset == 0 ? DAY1 : (dayOffset == 1 ? DAY2 : DAY3);
             return new FixedTimes(day);
         }
@@ -207,7 +210,29 @@ public class AlarmPlannerTest {
         long now = morning(DAY1);
 
         List<AlarmRequest> plan = planner.plan(now, now + 86_400_000L, CAIRO);
-        assertEquals("كل حاجة مقفولة = صفر", 0, plan.size());
+        // كل الأصوات مقفولة. أذكار بعد كل صلاة مش مربوطة بمفتاح الأذكار (الصباح/المساء)،
+        // فهي بتفضل متجدولة — بنتأكد إن مفيش ولا تنبيه صوتي ولا فحص في الخطة.
+        assertEquals("أذان مقفول", 0, count(plan, AlarmKind.ADHAN));
+        assertEquals("إقامة مقفولة", 0, count(plan, AlarmKind.IQAMA));
+        assertEquals("شروق مقفول", 0, count(plan, AlarmKind.SUNRISE));
+        assertEquals("يومي مقفول", 0, count(plan, AlarmKind.DAILY));
+        assertEquals("فحص مقفول مع التنبيه", 0, count(plan, AlarmKind.PREFLIGHT));
+    }
+
+    @Test
+    public void preflightSitsFiveMinutesBeforeEveryPrayer() {
+        Toggles toggles = new Toggles();
+        AlarmPlanner planner = new AlarmPlanner(new FixedDays(), toggles);
+        long now = morning(DAY1);
+
+        List<AlarmRequest> plan = planner.plan(now, now + 86_400_000L, CAIRO);
+        AlarmRequest fajr = find(plan, AlarmKind.PREFLIGHT, PrayerTimes.FAJR, DAY1);
+        AlarmRequest isha = find(plan, AlarmKind.PREFLIGHT, PrayerTimes.ISHA, DAY1);
+        assertTrue("فحص الفجر", fajr != null);
+        assertTrue("فحص العشاء", isha != null);
+        assertEquals("قبل الفجر بـ٥ دقايق", at(DAY1, 4, 55), fajr.atMillis());
+        assertEquals("قبل العشاء بـ٥ دقايق", at(DAY1, 19, 25), isha.atMillis());
+        assertTrue("فحص الشروق", find(plan, AlarmKind.PREFLIGHT, PrayerTimes.SUNRISE, DAY1) != null);
     }
 
     @Test

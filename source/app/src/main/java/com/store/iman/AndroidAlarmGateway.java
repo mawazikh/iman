@@ -52,7 +52,7 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         boolean ok = setExact(am, request.atMillis(), pi, label(request.key()));
         // سطر «اتجدول» في السجل: عشان نعرف نفرّق «مااتجدولش» من «اتجدول وضاع»
         if (ok) {
-            AlarmLog.event(context, null, AlarmLog.ST_SCHEDULED, label(request.key()) + " — "
+            AlarmLog.event(context, request.key().id(), AlarmLog.ST_SCHEDULED, label(request.key()) + " — "
                     + Text.time(request.atMillis(), TimeZone.getDefault()));
         }
         return ok;
@@ -112,8 +112,30 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         }
     }
 
-    /** الوقت اللي منبه منتصف الليل متسلّح عليه، أو 0 لو مااتسجلش ولا مرة. */
-    public static long heartbeatArmedAt(Context context) {
+    /**
+     * تأكيد من النظام نفسه: هل منبه الساعة الجاي عند النظام هو الوقت ده بالظبط؟
+     * وجود الـPendingIntent مش دليل إن المنبه نفسه متسجل — النظام بيسيب الـPendingIntent
+     * ويرمي المنبه. فبنقارن بالوقت اللي النظام نفسه بيقوله.
+     */
+    public static boolean alarmClockArmedAt(Context context, long at) {
+        long next = nextAlarmClockAt(context);
+        return next > 0L && Math.abs(next - at) <= 1500L;
+    }
+
+    /** وقت منبه الساعة الجاي عند النظام (0 = مفيش ولا واحد). */
+    public static long nextAlarmClockAt(Context context) {
+        try {
+            AlarmManager am = (AlarmManager) context.getApplicationContext()
+                    .getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return 0L;
+            AlarmManager.AlarmClockInfo info = am.getNextAlarmClock();
+            return info == null ? 0L : info.getTriggerTime();
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    /** الوقت اللي منبه منتصف الليل متسلّح عليه، أو 0 لو مااتسجلش ولا مرة. */    public static long heartbeatArmedAt(Context context) {
         try {
             return context.getApplicationContext()
                     .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -168,6 +190,7 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         if (kind == AlarmKind.DAILY) return DailyAlarm.ACTION_DAILY;
         if (kind == AlarmKind.ADHKAR) return PrayerScheduler.ACTION_ADHKAR;
         if (kind == AlarmKind.PRAYER_ADHKAR) return PrayerScheduler.ACTION_PRAYER_ADHKAR;
+        if (kind == AlarmKind.PREFLIGHT) return PrayerScheduler.ACTION_PREFLIGHT;
         if (kind == AlarmKind.SUHOOR) return PrayerScheduler.ACTION_SUHOOR;
         return PrayerScheduler.ACTION_IQAMA;
     }
@@ -273,7 +296,9 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         return flags;
     }
 
-    private static String label(AlarmKey key) {
+    /** اسم التنبيه بالعربي للعرض في السجل — عام عشان شاشة السجل ترسم الخطة بنفس الأسامي. */
+    public static String label(AlarmKey key) {
+        if (key == null) return "?";
         int prayer = Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, key.prayer()));
         switch (key.kind()) {
             case ADHAN:
@@ -286,6 +311,8 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
                 return "السحور";
             case FASTING:
                 return "تذكير الصيام";
+            case PREFLIGHT:
+                return "فحص قبل " + PrayerTimes.NAMES[prayer];
             default:
                 return "آية وحديث اليوم";
         }
