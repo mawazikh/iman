@@ -177,14 +177,15 @@ public class Tiles {
             tp.rightMargin = dpx(c, 6);
             autoFit(tv, sp(c, labelPx), 1);
         } else {
-            tv.setSingleLine(false);
-            tv.setMaxLines(2);
+            // الاسم في سطر واحد: لو ضاق المكان بيصغر شوية بدل ما يتقطع سطرين
+            tv.setSingleLine(true);
+            tv.setMaxLines(1);
             tv.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
             tp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             tp.rightMargin = dpx(c, iconEdge) + drawW + dpx(c, textGap);
             tp.leftMargin = dpx(c, textEdge);
-            autoFit(tv, sp(c, labelPx), 2);
+            autoFit(tv, sp(c, labelPx), 1);
         }
         t.addView(tv, tp);
 

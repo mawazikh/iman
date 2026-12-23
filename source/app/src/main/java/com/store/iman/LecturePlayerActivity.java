@@ -79,7 +79,7 @@ public class LecturePlayerActivity extends BaseActivity {
         blp.topMargin = dp(12);
         box.setLayoutParams(blp);
 
-        notice = Ui.text(this, "بيتشغّل هنا…", 12f, 0xFF9FBDB4, false);
+        notice = Ui.text(this, "", 12f, 0xFF9FBDB4, false);
         notice.setGravity(Gravity.CENTER);
         box.addView(notice, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -107,10 +107,6 @@ public class LecturePlayerActivity extends BaseActivity {
         });
         body.addView(open);
 
-        TextView hint = Ui.note(this, "التشغيل بمشغل يوتيوب الرسمي. لو الفيديو مش بيسمح بالتضمين، هيتفتح في يوتيوب.");
-        hint.setPadding(0, dp(8), 0, 0);
-        body.addView(hint);
-
         load();
     }
 
@@ -123,9 +119,14 @@ public class LecturePlayerActivity extends BaseActivity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        // يوتيوب بيرفض يشغّل التضمين لو الـreferer/الـorigin مش صح أو لو الـUA مش معروف
+        s.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 "
+                + "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "AndroidPlayer");
@@ -166,9 +167,11 @@ public class LecturePlayerActivity extends BaseActivity {
                 + "<script src=\"https://www.youtube.com/iframe_api\"></script>"
                 + "<script>var pl;function onYouTubeIframeAPIReady(){pl=new YT.Player('p',{"
                 + "videoId:'" + videoId + "',playerVars:{autoplay:1,playsinline:1,rel:0,"
-                + "modestbranding:1},events:{onReady:function(){try{AndroidPlayer.onReady();}catch(e){}},"
+                + "modestbranding:1,origin:'https://www.youtube.com',enablejsapi:1},events:{onReady:function(){try{AndroidPlayer.onReady();}catch(e){}},"
                 + "onError:function(e){try{AndroidPlayer.onError(e.data);}catch(x){}}}}});}</script>"
                 + "</body></html>";
+        java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
+        headers.put("Referer", "https://www.youtube.com/");
         web.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null);
     }
 
