@@ -1,0 +1,20 @@
+{
+  "note": "قنوات قسم خطب ودروس. الأسماء بالحرف زي ما هي في LecturesActivity.",
+  "channels": [
+    {"name": "الأزهر الشريف", "id": "UC9rl8fUlMM0BxTQKKGP5YzQ", "kind": "official"},
+    {"name": "دار الإفتاء المصرية", "id": "UCScGoaiJ7oNtJAnzaj5QVVA", "kind": "official"},
+    {"name": "الشعراوي", "id": "UCijSEIUA72pyzSNOf_lx5ng", "kind": "sheikh"},
+    {"name": "عمر عبد الكافي", "id": "UCKUOmGXE9Ytlc2EzpGqimtw", "kind": "sheikh"},
+    {"name": "علي جمعة", "id": "UC_Ki0lMY7HUOSKVTAEd3WLA", "kind": "sheikh"},
+    {"name": "مصطفى حسني", "id": "UCwttCEi9Fq1DgTd5Anil6rQ", "kind": "sheikh"},
+    {"name": "محمود الحسنات", "id": "UCTsAN8CeCY5zJ_SA8kekTXg", "kind": "sheikh"},
+    {"name": "حازم شومان", "id": "UCPuLTQ4ftEgpxfdSlN3Guhg", "kind": "sheikh"},
+    {"name": "محمود المصري", "id": "UCQLs3IFVvJ1eFBpA2DDzv-A", "kind": "sheikh"},
+    {"name": "عبدالله رشدي", "id": "UCqycGFKkmlZGKTMokwqUlyQ", "kind": "lessons_only"},
+    {"name": "أسامة الأزهري", "id": "UCefCJYVgTZjUo6feYGmtqyA", "kind": "sheikh"},
+    {"name": "صالح المغامسي", "id": "UCfpli4VHoS12syPkPxHl7XA", "kind": "sheikh"},
+    {"name": "محمد راتب النابلسي", "id": "UC7naRnmAOTwDPu738W2SljQ", "kind": "sheikh"},
+    {"name": "نبيل العوضي", "id": "UCpPZKwayH_pWPF20Ls0hgVw", "kind": "sheikh"},
+    {"name": "عائض القرني", "id": "UCeFb4KW80fOV2ltjU31uznA", "kind": "sheikh"}
+  ]
+}

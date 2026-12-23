@@ -57,8 +57,12 @@ public class SheikhShotTest {
     @Test
     public void threeSheikhPages() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
-        String[] names = {"الشعراوي", "دار الإفتاء المصرية", "حازم شومان"};
-        String[] files = {"1-sharawi.png", "2-daralifta.png", "3-shouman.png"};
+        // ملف الفيد زي ما بينزل من النت (نفس محتوى اللي جوه التطبيق)
+        java.nio.file.Files.copy(java.nio.file.Paths.get("app/src/main/assets/lectures_feed.json"),
+                SheikhActivity.cacheFile(c).toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        String[] names = {"الشعراوي", "دار الإفتاء المصرية", "حازم شومان", "علي جمعة", "أسامة الأزهري"};
+        String[] files = {"1-sharawi.png", "2-daralifta.png", "3-shouman.png", "4-gomaa.png", "5-azhari.png"};
         for (int i = 0; i < names.length; i++) {
             Intent it = new Intent(c, SheikhActivity.class).putExtra(SheikhActivity.EXTRA_NAME, names[i]);
             SheikhActivity a = Robolectric.buildActivity(SheikhActivity.class, it).setup().get();
