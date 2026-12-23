@@ -105,21 +105,21 @@ public class TafsirActivity extends BaseActivity {
 
         // نص الآية سطرين كحد أقصى: الصفحة فوق فيها الآية كاملة متظللة،
         // والمكان هنا للتفسير نفسه — قبل كده كان النص بياخد اللوحة كلها والتفسير يختفي.
+        // نص الآية كامل من غير أي قطع: بيتسكرول هو والتفسير مع بعض.
         ayahText = Ui.text(this, "", 15f, 0xFFE5DFB6, true);
-        ayahText.setMaxLines(2);
-        ayahText.setEllipsize(android.text.TextUtils.TruncateAt.END);
         ayahText.setPadding(0, dp(6), 0, dp(6));
         ayahText.setLineSpacing(dp(4), 1f);
-        wrap.addView(ayahText);
-
-        wrap.addView(Ui.divider(this));
 
         ScrollView sc = new ScrollView(this);
         sc.setVerticalScrollBarEnabled(false);
+        LinearLayout inner = Ui.column(this);
+        inner.addView(ayahText);
+        inner.addView(Ui.divider(this));
         tafsirText = Ui.text(this, "", 14.5f, Ui.TEXT, false);
         tafsirText.setLineSpacing(dp(7), 1f);
         tafsirText.setPadding(0, dp(8), 0, dp(6));
-        sc.addView(tafsirText);
+        inner.addView(tafsirText);
+        sc.addView(inner);
         wrap.addView(sc, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
