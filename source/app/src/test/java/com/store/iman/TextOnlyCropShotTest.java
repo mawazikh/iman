@@ -46,13 +46,21 @@ public class TextOnlyCropShotTest {
             int outH = Math.round(crop.getHeight() * (outW / (float) crop.getWidth()));
             // مقاس شاشة الموبايل: العرض بعرض الشاشة، والفراغ فوق وتحت بلون الورق
             // (نفس اللي التطبيق بيعمله في وضع «النص فقط»).
+            // لون الورق: بنركّب القص على أبيض وناخد أكتر لون موجود (الورق)، وبعدها
+            // بنلوّن الكانفس كله باللون ده قبل ما نرسم — لون واحد، مفيش مستطيلات.
+            int paper = paperColor(crop);
+            Bitmap flat = Bitmap.createBitmap(crop.getWidth(), crop.getHeight(), Bitmap.Config.ARGB_8888);
+            Canvas fc = new Canvas(flat);
+            fc.drawColor(paper);
+            fc.drawBitmap(crop, 0, 0, new Paint(Paint.FILTER_BITMAP_FLAG));
+            crop = flat;
             int phoneH = Math.round(outW * 2400f / 1080f);
             int margin = Math.round(outW * 3f / 1080f);
             int fitW = outW - 2 * margin;
             int fitH = Math.round(outH * (fitW / (float) outW));
             Bitmap out = Bitmap.createBitmap(outW, Math.max(phoneH, fitH), Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(out);
-            c.drawColor(Color.rgb(252, 248, 238));
+            c.drawColor(paper);
             Paint pt = new Paint(Paint.FILTER_BITMAP_FLAG);
             int top = Math.max(0, (out.getHeight() - fitH) / 2);
             c.drawBitmap(crop, null, new android.graphics.Rect(margin, top, margin + fitW, top + fitH), pt);
@@ -97,5 +105,29 @@ public class TextOnlyCropShotTest {
             os.close();
             System.out.println("SHOT|" + f.getAbsolutePath() + "|" + out.getWidth() + "x" + out.getHeight() + "|fit=" + fitW + "x" + fitH);
         }
+    }
+
+    /** أكتر لون في الصورة بعد تركيبها على أبيض — ده لون ورق الصفحة زي ما بيظهر. */
+    private static int paperColor(Bitmap src) {
+        Bitmap flat = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(flat);
+        c.drawColor(Color.WHITE);
+        c.drawBitmap(src, 0, 0, new Paint(Paint.FILTER_BITMAP_FLAG));
+        java.util.HashMap<Integer, Integer> count = new java.util.HashMap<Integer, Integer>();
+        int best = Color.WHITE, bestN = 0;
+        for (int y = 0; y < flat.getHeight(); y += 4) {
+            for (int x = 0; x < flat.getWidth(); x += 4) {
+                int p = flat.getPixel(x, y) | 0xFF000000;
+                Integer n = count.get(p);
+                int v = n == null ? 1 : n + 1;
+                count.put(p, v);
+                if (v > bestN) {
+                    bestN = v;
+                    best = p;
+                }
+            }
+        }
+        flat.recycle();
+        return best;
     }
 }
