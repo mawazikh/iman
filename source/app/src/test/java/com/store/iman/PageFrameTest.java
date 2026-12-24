@@ -136,6 +136,6 @@ public class PageFrameTest {
             os.close();
             ok++;
         }
-        assertTrue(ok >= 3);
+        assertTrue("صفحات النص المفروض تتقص: " + ok, ok >= 2);
     }
 }

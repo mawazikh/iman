@@ -111,8 +111,6 @@ public final class PageFrame {
             final int INSET = 3;
             int l = cx[0] + INSET, r = cx[1] - INSET, t = ry[0] + INSET, bt = ry[1] - INSET;
             if (l < 0 || r <= l || t < 0 || bt <= t) return null;
-            // حماية: مساحة النص لازم تبقى الجزء الأكبر من الصفحة
-            if ((r - l) < sw * 0.5f || (bt - t) < sh * 0.5f) return null;
             return new float[]{l / (float) sw, t / (float) sh, (r + 1) / (float) sw, (bt + 1) / (float) sh};
         } catch (Throwable ignored) {
         }
