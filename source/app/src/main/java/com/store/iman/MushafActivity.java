@@ -651,6 +651,9 @@ public class MushafActivity extends Activity {
                 // لو القياس مش مضمون (صفحة زخرفتها للحواف) بنكمّل بالوضع القديم زي ما هو.
                 Bitmap srcBox = (img != null) ? img.getPage() : null;
                 box = srcBox == null ? null : textBox(page, srcBox);
+                // القاعدة (قرار المالك): الفريم الخارجي بس هو اللي بيتشال.
+                // كل اللي جوه الإطار — شرايط أسماء السور وأرقام الآيات والنص — بيفضل
+                // زي ما هو مطبوع، ومفيش استثناء ولا صفحة بتفضل بإطارها.
                 if (box != null) {
                     l = box[0];
                     t = box[1];
@@ -659,8 +662,11 @@ public class MushafActivity extends Activity {
                 }
             }
             if (box != null) {
-                s = Math.min(w / Math.max(1f, (r - l) * PAGE_W),
-                        (h - 2 * padV) / Math.max(1f, (b - t) * PAGE_H));
+                // «النص فقط»: العرض بيعرّض السطر على عرض الشاشة (قرار المالك: السطر
+                // يكون بعرض الشاشة)، والفراغ اللي فوق وتحت بيتلوّن بلون الورق.
+                // مفيش تمديد ومفيش قص: النسبة محفوظة، والارتفاع بيطلع من العرض.
+                int side = dp(3);   // نص مللي تقريبًا من كل ناحية
+                s = (w - 2 * side) / Math.max(1f, (r - l) * PAGE_W);
             } else if (fsMode == 1) {
                 // أقصى عرض بيخلّي الصفحة كاملة: هامش جانبي fsMargin بكسل بالظبط.
                 s = (w - 2 * fsMargin) / Math.max(1f, (r - l) * PAGE_W);

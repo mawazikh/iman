@@ -31,7 +31,7 @@ public class TextOnlyCropShotTest {
     @Test
     public void croppedPageFillsWidth() throws Exception {
         Activity a = Robolectric.buildActivity(AdhkarActivity.class).setup().get();
-        for (int p : new int[]{3, 50}) {
+        for (int p : new int[]{3, 604}) {
             InputStream in = a.getAssets().open(String.format(java.util.Locale.US, "mushaf_mumtaz/p%03d.webp", p));
             Bitmap b = BitmapFactory.decodeStream(in);
             in.close();
@@ -44,11 +44,18 @@ public class TextOnlyCropShotTest {
             Bitmap crop = Bitmap.createBitmap(b, x0, y0, x1 - x0, y1 - y0);
             int outW = 1080;
             int outH = Math.round(crop.getHeight() * (outW / (float) crop.getWidth()));
-            Bitmap out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
+            // مقاس شاشة الموبايل: العرض بعرض الشاشة، والفراغ فوق وتحت بلون الورق
+            // (نفس اللي التطبيق بيعمله في وضع «النص فقط»).
+            int phoneH = Math.round(outW * 2400f / 1080f);
+            int margin = Math.round(outW * 3f / 1080f);
+            int fitW = outW - 2 * margin;
+            int fitH = Math.round(outH * (fitW / (float) outW));
+            Bitmap out = Bitmap.createBitmap(outW, Math.max(phoneH, fitH), Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(out);
-            c.drawColor(Color.rgb(14, 43, 38));
+            c.drawColor(Color.rgb(252, 248, 238));
             Paint pt = new Paint(Paint.FILTER_BITMAP_FLAG);
-            c.drawBitmap(crop, null, new android.graphics.Rect(0, 0, outW, outH), pt);
+            int top = Math.max(0, (out.getHeight() - fitH) / 2);
+            c.drawBitmap(crop, null, new android.graphics.Rect(margin, top, margin + fitW, top + fitH), pt);
             try {
                 InputStream ri2 = a.getAssets().open("mushaf_ayah_rects.json");
                 java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
@@ -63,7 +70,7 @@ public class TextOnlyCropShotTest {
                     hl.setColor(0x55D9BA74);
                     // آية واحدة بس زي التلاوة: كل الآيات كانت بتتظلل مع بعض في الصورة،
                     // فالصورة ماكانتش بتوضّح حاجة عن تظليل آية واحدة.
-                    String want = p == 3 ? "2:7" : (p == 50 ? "3:3" : null);
+                    String want = p == 3 ? "2:7" : (p == 50 ? "3:3" : (p == 604 ? "112:2" : null));
                     java.util.Iterator<String> it = pg.keys();
                     while (it.hasNext()) {
                         String key = it.next();
@@ -88,7 +95,7 @@ public class TextOnlyCropShotTest {
             FileOutputStream os = new FileOutputStream(f);
             out.compress(Bitmap.CompressFormat.PNG, 100, os);
             os.close();
-            System.out.println("SHOT|" + f.getAbsolutePath() + "|" + outW + "x" + outH);
+            System.out.println("SHOT|" + f.getAbsolutePath() + "|" + out.getWidth() + "x" + out.getHeight() + "|fit=" + fitW + "x" + fitH);
         }
     }
 }

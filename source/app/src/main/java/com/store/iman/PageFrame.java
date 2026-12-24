@@ -111,6 +111,9 @@ public final class PageFrame {
             final int INSET = 3;
             int l = cx[0] + INSET, r = cx[1] - INSET, t = ry[0] + INSET, bt = ry[1] - INSET;
             if (l < 0 || r <= l || t < 0 || bt <= t) return null;
+            // حماية: مساحة النص لازم تبقى الجزء الأكبر من الصفحة (صفحة الفاتحة مثلاً
+            // زخرفتها بتوصل لحواف الورقة، فقياسها مش نص — بنرجع للوضع العادي).
+            if ((r - l) < sw * 0.5f || (bt - t) < sh * 0.5f) return null;
             return new float[]{l / (float) sw, t / (float) sh, (r + 1) / (float) sw, (bt + 1) / (float) sh};
         } catch (Throwable ignored) {
         }
@@ -166,6 +169,8 @@ public final class PageFrame {
         int lastStart = lastEnd;
         while (lastStart - 1 >= 0 && band[lastStart - 1]) lastStart--;
         if (firstEnd + 1 >= lastStart) return null;
+        // أعلى المستطيل = بعد أول شريط: الشريط العلوي هو إطار الصفحة العلوي،
+        // ولو دخل القص بيرجّع الفريم اللي المفروض يتشال.
         return new int[]{firstEnd + 1, lastStart - 1};
     }
 }

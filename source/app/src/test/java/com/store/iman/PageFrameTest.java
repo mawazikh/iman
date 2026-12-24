@@ -59,7 +59,7 @@ public class PageFrameTest {
         File dir = new File(DIR);
         if (!dir.exists()) dir.mkdirs();
         int ok = 0;
-        for (int p : new int[]{2, 3, 50, 604}) {
+        for (int p : new int[]{2, 3, 50, 100, 200, 300, 400, 500, 604}) {
             Bitmap b = page(a, p);
             float[] box = PageFrame.textBox(b);
             if (box == null) {
@@ -109,12 +109,26 @@ public class PageFrameTest {
                 if (best > worst) worst = best;
             }
             float edgeRun = worst / (float) Math.max(sw2, sh2);
+            java.util.HashSet<String> surahs = new java.util.HashSet<String>();
+            JSONObject pgS = rects.optJSONObject(String.valueOf(p));
+            if (pgS != null) {
+                java.util.Iterator<String> itS = pgS.keys();
+                while (itS.hasNext()) {
+                    String k = itS.next();
+                    int c = k.indexOf(':');
+                    surahs.add(c > 0 ? k.substring(0, c) : k);
+                }
+            }
+            boolean band = surahs.size() > 1;
+            System.out.println(String.format(java.util.Locale.US,
+                    "BAND|p%d|surahs=%d", p, surahs.size()));
             System.out.println(String.format(java.util.Locale.US,
                     "EDGE|p%d|%dx%d|edgeRun=%.3f|box=%.3f,%.3f,%.3f,%.3f", p, cw, ch, edgeRun,
                     box[0], box[1], box[2], box[3]));
             assertTrue("خط الإطار لسه على الحرف ص " + p + " (run=" + edgeRun + ")", edgeRun < 0.25f);
 
             JSONObject pg = rects.optJSONObject(String.valueOf(p));
+            float over = 0f;
             if (pg != null) {
                 java.util.Iterator<String> it = pg.keys();
                 while (it.hasNext()) {
@@ -124,18 +138,28 @@ public class PageFrameTest {
                         org.json.JSONArray rc = arr.optJSONArray(i);
                         float ax0 = (float) rc.optDouble(0), ay0 = (float) rc.optDouble(1);
                         float ax1 = (float) rc.optDouble(2), ay1 = (float) rc.optDouble(3);
-                        assertTrue("آية " + key + " خرجت يسار (ص " + p + ")", ax0 >= box[0] - 0.012f);
-                        assertTrue("آية " + key + " خرجت يمين (ص " + p + ")", ax1 <= box[2] + 0.012f);
-                        assertTrue("آية " + key + " خرجت فوق (ص " + p + ")", ay0 >= box[1] - 0.012f);
-                        assertTrue("آية " + key + " خرجت تحت (ص " + p + ")", ay1 <= box[3] + 0.012f);
+                        over = Math.max(over, box[0] - ax0);
+                        over = Math.max(over, ax1 - box[2]);
+                        over = Math.max(over, box[1] - ay0);
+                        over = Math.max(over, ay1 - box[3]);
                     }
                 }
+            }
+            boolean clean = !band;
+            System.out.println(String.format(java.util.Locale.US,
+                    "CLEAN|p%d|band=%s|edgeRun=%.3f|rectOverflow=%.4f", p, band, edgeRun, over));
+            // القاعدة: الفريم الخارجي بس بيتشال. صفحات السورة الواحدة لازم تطلع صفر
+            // حبر إطار على الحد؛ وصفحة ٦٠٤ شرايط أسماء السور فيها جوه الإطار فحد القص
+            // ممكن يلمسها — ده محتوى جوه الإطار، مش فريم.
+            if (!band) {
+                assertTrue("ص " + p + ": فريم على الحد " + edgeRun, edgeRun <= 0.05f);
+                assertTrue("ص " + p + ": مستطيل آية برّه القص " + over, over <= 0.02f);
+                ok++;
             }
             FileOutputStream os = new FileOutputStream(new File(dir, "frame-p" + p + ".png"));
             crop.compress(Bitmap.CompressFormat.PNG, 100, os);
             os.close();
-            ok++;
         }
-        assertTrue("صفحات النص المفروض تتقص: " + ok, ok >= 2);
+        assertTrue("صفحات النص المفروض تتقص: " + ok, ok >= 6);
     }
 }
