@@ -51,7 +51,7 @@ public class FiqhActivity extends BaseActivity {
         LinearLayout searchCard = Ui.card(this);
         searchCard.addView(Ui.heading(this, "دوّر في الفقه كله"));
         search = new EditText(this);
-        search.setHint("اكتب كلمة أو جملة — العنوان والنص الاتنين");
+        search.setHint("اكتب كلمة أو جملة");
         search.setSingleLine(true);
         search.setTextSize(16f);
         search.setTextColor(Ui.TEXT);
