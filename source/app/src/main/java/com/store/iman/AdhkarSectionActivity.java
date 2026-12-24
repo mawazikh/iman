@@ -456,12 +456,12 @@ public class AdhkarSectionActivity extends BaseActivity {
 
     private String[] extraText(Item it) {
         if (PREVIEW_KEY != null && (PREVIEW_KEY.equals("*") || PREVIEW_KEY.equals(it.contentKey))) {
-            return new String[]{PREVIEW_BODY == null ? "" : PREVIEW_BODY, "فضل الذكر",
+            return new String[]{PREVIEW_BODY == null ? "" : PREVIEW_BODY, "",
                     PREVIEW_SRC == null ? "" : PREVIEW_SRC};
         }
         org.json.JSONObject o = it.contentKey == null ? null : extraOf(it.contentKey);
         // البوكس في كل كارت: العنوان موجود حتى لو مفيش نص فضل ولا مصدر
-        if (o == null) return new String[]{"", "فضل الذكر",
+        if (o == null) return new String[]{"", "",
                 it.reference == null ? "" : it.reference};
         String fadl = clean(o.isNull("fadl") ? "" : o.optString("fadl", ""));
         String src = clean(o.isNull("fadl_source") ? "" : o.optString("fadl_source", ""));
@@ -469,13 +469,13 @@ public class AdhkarSectionActivity extends BaseActivity {
         String timeRef = clean(o.isNull("time_ref") ? "" : o.optString("time_ref", ""));
         // في أبواب الفضل نص الفضل هو نفسه نص الذكر: نعتبره مفيش فضل ونستخدم وقت القول
         if (fadl.length() > 0 && sameText(fadl, it.text)) fadl = "";
-        if (fadl.length() > 0) return new String[]{fadl, "فضل الذكر", src};
-        // القاعدة: العنوان «فضل الذكر» في كل كارت — مفيش عنوان تاني
+        if (fadl.length() > 0) return new String[]{fadl, "", src};
+        // مفيش عنوان في الكارت: المالك طلب شيل سطر «فضل الذكر» من كل الكروت في كل الأقسام
         // مفيش فضل → وقت القول الحقيقي من الحديث، وتحته المرجع زي سطر المصدر
-        if (time.length() > 0) return new String[]{time, "فضل الذكر", timeRef};
+        if (time.length() > 0) return new String[]{time, "", timeRef};
         // لحد ما ملف المحتوى الجديد يوصل: عنوان الباب القديم زي ما هو
         String ctx = clean(o.isNull("context") ? "" : o.optString("context", ""));
-        if (ctx.length() > 0) return new String[]{ctx, "فضل الذكر", ""};
+        if (ctx.length() > 0) return new String[]{ctx, "", ""};
         // مفيش فضل ولا وقت: لو المرجع نفسه فيه نص حديث بين علامتي تنصيص وبعده الإسناد،
         // بنفصلهم: نص الفضل أبيض والإسناد دهبي — من غير ما نتغيّر كلمة.
         String ref = it.reference == null ? "" : it.reference;
@@ -484,10 +484,10 @@ public class AdhkarSectionActivity extends BaseActivity {
             String hadith = ref.substring(0, q + 1).trim();
             String cite = ref.substring(q + 1).trim();
             if (hadith.length() > 20 && cite.length() > 0 && cite.length() < 40) {
-                return new String[]{hadith, "فضل الذكر", cite};
+                return new String[]{hadith, "", cite};
             }
         }
-        return new String[]{"", "فضل الذكر", ref};
+        return new String[]{"", "", ref};
     }
 
     /** قيم JSON الفاضية بترجع "null" كنص — بنشيلها. */
@@ -890,7 +890,7 @@ public class AdhkarSectionActivity extends BaseActivity {
         row.addView(card, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        // العنوان موجود في كل الكروت — حتى «المرجع بس»
+        // مفيش عنوان خالص دلوقتي: النص والمصدر بس جوه المربع
         if (title.length() > 0) {
             TextView h = Ui.text(this, "\u2726 " + title, 12.5f, GOLD, true);
             h.setGravity(Gravity.CENTER);
