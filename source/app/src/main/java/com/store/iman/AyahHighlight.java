@@ -237,17 +237,23 @@ public class AyahHighlight extends View {
             bx0 = Math.min(bx0, r[0]); by0 = Math.min(by0, r[1]);
             bx1 = Math.max(bx1, r[2]); by1 = Math.max(by1, r[3]);
         }
+        // الدايرة بتاعة الآية دي بس: اللي على سطر آخر مستطيل (آخر سطر للآية)
+        // وفي نهايته (أقصى الشمال في RTL). القاعدة القديمة كانت بتاخد أقرب دايرة
+        // لأي حد من حدود الآية، فكانت بتاخد دايرة الآية اللي قبلها على السطر المجاور.
+        float[] last = rs[0];
+        for (float[] r : rs) if (r[3] > last[3]) last = r;
+        final float yTol = 0.006f;
         float best = 9f, mx = -1f, my = -1f;
         for (int i = 0; i < m.length(); i++) {
             JSONArray p = m.optJSONArray(i);
             if (p == null || p.length() < 2) continue;
             float x = (float) p.optDouble(0), y = (float) p.optDouble(1);
-            float dx = Math.max(Math.max(bx0 - x, 0f), x - bx1);
-            float dy = Math.max(Math.max(by0 - y, 0f), y - by1);
-            float d = Math.max(dx, dy);
+            if (y < last[1] - yTol || y > last[3] + yTol) continue;
+            if (x < last[0] - 0.03f || x > last[2] + 0.03f) continue;
+            float d = Math.abs(x - last[0]);
             if (d < best) { best = d; mx = x; my = y; }
         }
-        if (mx < 0 || best > 0.06f) return rs;
+        if (mx < 0) return rs;
         float[] box = medalBox(mx, my);
         if (box == null) return rs;
         for (float[] r : rs) {
