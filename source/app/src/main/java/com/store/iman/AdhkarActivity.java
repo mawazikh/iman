@@ -128,6 +128,7 @@ public class AdhkarActivity extends BaseActivity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            row.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, tileH);
             if (r > 0) rlp.topMargin = gap;
@@ -143,8 +144,12 @@ public class AdhkarActivity extends BaseActivity {
                             }
                         });
                 tile.setContentDescription(AdhkarSections.LABELS[index]);
-                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-                        0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                // الصلاة لوحدها في صف بعرض الشاشة: بلاطة بمقاس بلاطة عادية ومتوسّطة في الصف،
+                // فالاسم والأيقونة يبقوا في النص بنفس ترتيب ومسافات باقي البلاطات.
+                LinearLayout.LayoutParams tlp = spec.length == 1
+                        ? new LinearLayout.LayoutParams(Tiles.dpx(this, Math.round(tileWDesign)),
+                            ViewGroup.LayoutParams.MATCH_PARENT)
+                        : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
                 if (c > 0) tlp.setMarginStart(gap);
                 tile.setLayoutParams(tlp);
                 row.addView(tile);
