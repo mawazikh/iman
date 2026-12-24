@@ -7,21 +7,10 @@ import android.widget.TextView;
 /** المناسبات الإسلامية: التواريخ الهجرية ومقابلها الميلادي للسنة الحالية. */
 public class IslamicEventsActivity extends BaseActivity {
 
-    private static final String[][] EVENTS = {
-            {"١", "محرم", "رأس السنة الهجرية"},
-            {"١٠", "محرم", "يوم عاشوراء"},
-            {"١٢", "ربيع الأول", "المولد النبوي"},
-            {"٢٧", "رجب", "الإسراء والمعراج"},
-            {"١", "رمضان", "أول رمضان"},
-            {"٢٧", "رمضان", "ليلة القدر (تُتحرّى في العشر الأواخر)"},
-            {"١", "شوال", "عيد الفطر"},
-            {"٩", "ذو الحجة", "يوم عرفة"},
-            {"١٠", "ذو الحجة", "عيد الأضحى"}
-    };
+    /** نفس الجدول اللي تنبيه الليلة اللي قبل المناسبة بيقرا منه. */
+    private static final String[][] EVENTS = Occasions.EVENTS;
 
-    private static final int[][] DATES = {
-            {1, 1}, {1, 10}, {3, 12}, {7, 27}, {9, 1}, {9, 27}, {10, 1}, {12, 9}, {12, 10}
-    };
+    private static final int[][] DATES = Occasions.DATES;
 
     @Override
     protected String screenTitle() {

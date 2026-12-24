@@ -313,6 +313,7 @@
                 <action android:name="com.store.iman.SUNRISE" />
                 <action android:name="com.store.iman.SUHOOR" />
                 <action android:name="com.store.iman.FASTING" />
+                <action android:name="com.store.iman.OCCASION" />
             </intent-filter>
         </receiver>
 

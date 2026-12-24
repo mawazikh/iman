@@ -628,6 +628,15 @@ public class Prefs {
         sp.edit().putBoolean("fasting_white_days", v).apply();
     }
 
+    /** تنبيه كل أيام رمضان — شغال افتراضيًا زي ما المستخدم طلب. */
+    public boolean isFastingRamadan() {
+        return sp.getBoolean("fasting_ramadan", true);
+    }
+
+    public void setFastingRamadan(boolean v) {
+        sp.edit().putBoolean("fasting_ramadan", v).apply();
+    }
+
     public int getFastingHour() {
         return sp.getInt("fasting_hour", 20);
     }

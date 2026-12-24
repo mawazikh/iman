@@ -19,6 +19,9 @@ public final class AlarmPlanner implements AlarmSync.Planner {
     /** الفحص اللي قبل التنبيه بكام دقيقة: بيتأكد إن التنبيه الجاي متسجل فعلًا. */
     public static final int PREFLIGHT_MIN = 5;
 
+    /** ساعة تنبيه المناسبة في الليلة اللي قبلها (٢٠ = ٨ مساءً). */
+    public static final int OCCASION_HOUR = 20;
+
     /** أذكار الصلاة بعد الإقامة بكام دقيقة. */
     public static final int PRAYER_ADHKAR_AFTER_IQAMA_MIN = 10;
     /** أذكار الصلاة بعد الأذان بكام دقيقة لو تنبيه الإقامة مقفول للصلاة دي. */
@@ -122,6 +125,11 @@ public final class AlarmPlanner implements AlarmSync.Planner {
                 when = at + PRAYER_ADHKAR_AFTER_ADHAN_MIN * 60_000L;
             }
             add(out, AlarmKind.PRAYER_ADHKAR, p, day, when, 0L, until);
+        }
+        // المناسبة الإسلامية: تنبيه الساعة ٨ مساءً في الليلة اللي قبل يوم المناسبة.
+        long occAt = atHour(day, OCCASION_HOUR, tz);
+        if (occAt > 0L && com.store.iman.Occasions.nameAt(occAt + 86400000L) != null) {
+            add(out, AlarmKind.OCCASION, AlarmKey.PRAYER_NONE, day, occAt, 0L, until);
         }
         if (prefs.dailyEnabled()) {
             add(out, AlarmKind.DAILY, AlarmKey.PRAYER_NONE, day,

@@ -53,6 +53,9 @@ public class Notifications {
     /** إشعار إن منبهات التطبيق بتتلغي من النظام أكتر من مرة. */
     public static final int ID_SCHEDULE_DROP = 4244;
     public static final String CHANNEL_FASTING = "fasting";
+    /** تنبيه المناسبة الإسلامية في الليلة اللي قبلها. */
+    public static final String CHANNEL_OCCASION = "occasions_v1";
+    public static final int ID_OCCASION = 1007;
     public static final String CHANNEL_DAILY = "daily_verse_v1";
     /** قناة مستقلة لأذكار الصباح والمساء: أهمية عادية وصوت إشعار عادي. */
     public static final String CHANNEL_ADHKAR = "adhkar_morning_evening_v1";
@@ -176,6 +179,14 @@ public class Notifications {
 
         if (nm.getNotificationChannel("sunrise") != null) nm.deleteNotificationChannel("sunrise");
 
+        if (nm.getNotificationChannel(CHANNEL_OCCASION) == null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL_OCCASION, "المناسبات الإسلامية",
+                    NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("تنبيه بالمناسبة الإسلامية في الليلة اللي قبلها");
+            ch.setSound(notificationSound(), notificationAudioAttributes());
+            ch.enableVibration(true);
+            nm.createNotificationChannel(ch);
+        }
         if (nm.getNotificationChannel(CHANNEL_PLAYBACK) == null) {
             NotificationChannel ch = new NotificationChannel(CHANNEL_PLAYBACK, "تشغيل الصوت", NotificationManager.IMPORTANCE_DEFAULT);
             ch.setDescription("إشعار وقت تشغيل الأذان والإقامة وتلاوة الشروق");
@@ -916,6 +927,19 @@ public class Notifications {
                 .setContentIntent(screenIntent(context, FastingActivity.class, 7201));
         applyPreO(context, b, defaultSound());
         notify(context, ID_FASTING, b);
+    }
+
+    /** مناسبة إسلامية بكرة: إشعار بس، في الليلة اللي قبلها. */
+    public static void showOccasion(Context context, String name) {
+        ensureChannels(context, AdhanCatalog.DEFAULT_ID);
+        Notification.Builder b = builder(context, CHANNEL_OCCASION);
+        b.setSmallIcon(android.R.drawable.ic_popup_reminder)
+                .setContentTitle("بكرة: " + name)
+                .setContentText("مناسبة إسلامية بكرة — اضغط لتفاصيل المناسبات")
+                .setAutoCancel(true)
+                .setContentIntent(screenIntent(context, IslamicEventsActivity.class, 7202));
+        applyPreO(context, b, defaultSound());
+        notify(context, ID_OCCASION, b);
     }
 
     private static Uri rawSound(Context context, String name) {

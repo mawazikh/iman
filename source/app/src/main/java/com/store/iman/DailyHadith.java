@@ -104,19 +104,36 @@ public class DailyHadith {
         return fittingForMillis(System.currentTimeMillis(), maxChars);
     }
 
-    /** نفس الاختيار لكن لتاريخ محدّد — للاختبار على أيام مختلفة. */
-    public static Item fittingForMillis(long millis, int maxChars) {
-        List<Item> items = all();
-        if (items.isEmpty()) return null;
-        Item start = forMillis(millis);
-        if (start == null) return null;
-        int idx = items.indexOf(start);
-        if (idx < 0) return start;
-        for (int i = 0; i < items.size(); i++) {
-            Item it = items.get(Math.floorMod(idx + i, items.size()));
-            if (it.text != null && it.text.length() <= maxChars) return it;
+    /** الأحاديث اللي نصها يدخل في الكارت — بتتبني مرة واحدة. */
+    private static List<Item> sFit = null;
+    private static int sFitMax = -1;
+
+    private static synchronized List<Item> fitItems(int maxChars) {
+        if (sFit != null && sFitMax == maxChars) return sFit;
+        List<Item> out = new ArrayList<Item>();
+        for (Item it : all()) {
+            if (it.text != null && it.text.length() <= maxChars) out.add(it);
         }
-        return start;
+        sFit = out;
+        sFitMax = maxChars;
+        return sFit;
+    }
+
+    /** رقم اليوم المطلق — يوم واحد بيزيد بواحد كل يوم. */
+    static int dayKey(long millis) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(millis);
+        return c.get(Calendar.YEAR) * 400 + c.get(Calendar.DAY_OF_YEAR);
+    }
+
+    /**
+     * حديث اليوم القصير: بنختار من الأحاديث اللي تدخل في الكارت بالتاريخ،
+     * فالحديث بيتغيّر كل يوم فعلاً — بدل ما المشي على الترتيب يوقف على نفس الحديث أيام.
+     */
+    public static Item fittingForMillis(long millis, int maxChars) {
+        List<Item> fit = fitItems(maxChars);
+        if (fit == null || fit.size() < 2) return forMillis(millis);
+        return fit.get(Math.floorMod(dayKey(millis), fit.size()));
     }
 
     public static Item forMillis(long millis) {

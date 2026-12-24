@@ -81,6 +81,10 @@ public class AlertReceiver extends BroadcastReceiver {
             handleFasting(context, intent);
             return;
         }
+        if (kind == AlarmKind.OCCASION) {
+            handleOccasion(context, intent);
+            return;
+        }
         if (!Alarms.accept(context, intent, kind)) return;
         String kindName = kindName(kind);
         int prayer = intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
@@ -102,14 +106,32 @@ public class AlertReceiver extends BroadcastReceiver {
             Prefs prefs = new Prefs(context);
             boolean monThu = prefs.isFastingMondayThursday();
             boolean white = prefs.isFastingWhiteDays();
-            if (!monThu && !white) return;
+            boolean ramadan = prefs.isFastingRamadan();
+            if (!monThu && !white && !ramadan) return;
             String reason = FastingActivity.reasonToFast(System.currentTimeMillis() + 86400000L);
             if (reason == null) return;
-            boolean isWhite = reason.indexOf("أبيض") >= 0;
-            if (isWhite ? !white : !monThu) return;
+            if (reason.indexOf("رمضان") >= 0) {
+                if (!ramadan) return;
+            } else {
+                boolean isWhite = reason.indexOf("أبيض") >= 0;
+                if (isWhite ? !white : !monThu) return;
+            }
             Notifications.showFasting(context, reason);
             // التسجيل بعد ما الإشعار اتنشر فعلًا، مش قبله
             AlarmLog.record(context, "fasting", PrayerTimes.FAJR, System.currentTimeMillis());
+        } finally {
+            afterAlertSafely(context);
+        }
+    }
+
+    /** تنبيه المناسبة: إشعار بس، في الليلة اللي قبل يوم المناسبة. */
+    private static void handleOccasion(Context context, Intent intent) {
+        try {
+            if (!Alarms.accept(context, intent, AlarmKind.OCCASION)) return;
+            String name = Occasions.nameAt(System.currentTimeMillis() + 86400000L);
+            if (name == null) return;
+            Notifications.showOccasion(context, name);
+            AlarmLog.record(context, "occasion", PrayerTimes.FAJR, System.currentTimeMillis());
         } finally {
             afterAlertSafely(context);
         }
@@ -138,6 +160,7 @@ public class AlertReceiver extends BroadcastReceiver {
         if (PrayerScheduler.ACTION_SUNRISE.equals(action)) return AlarmKind.SUNRISE;
         if (PrayerScheduler.ACTION_SUHOOR.equals(action)) return AlarmKind.SUHOOR;
         if (PrayerScheduler.ACTION_FASTING.equals(action)) return AlarmKind.FASTING;
+        if (PrayerScheduler.ACTION_OCCASION.equals(action)) return AlarmKind.OCCASION;
         if (PrayerScheduler.ACTION_PREFLIGHT.equals(action)) return AlarmKind.PREFLIGHT;
         return null;
     }

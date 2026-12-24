@@ -50,28 +50,50 @@ public class DailyVerse {
         return fittingForMillis(System.currentTimeMillis(), maxPlainChars);
     }
 
-    /** نفس الاختيار لكن لتاريخ محدّد — للاختبار على أيام مختلفة. */
-    public static int[] fittingForMillis(long millis, int maxPlainChars) {
-        int[] t = forMillis(millis);
+    /** قائمة الآيات القصيرة اللي تدخل في الكارت: [سورة، آية، سورة، آية…] — بتتبني مرة واحدة. */
+    private static int[] sFit = null;
+    private static int sFitMax = -1;
+
+    private static synchronized int[] fitList(int maxPlainChars) {
+        if (sFit != null && sFitMax == maxPlainChars) return sFit;
         QuranData data = QuranData.get();
-        if (data == null || !data.isLoaded()) return t;
-        int s = t[0], a = t[1];
-        for (int i = 0; i < 1000; i++) {
-            String body = text(s, a);
-            if (body != null && plainLen(body) <= maxPlainChars) return new int[]{s, a};
+        if (data == null || !data.isLoaded()) return null;
+        java.util.ArrayList<Integer> out = new java.util.ArrayList<Integer>();
+        for (int s = 1; s <= 114; s++) {
             QuranData.Surah su = data.surah(s);
-            if (su == null || su.count <= 0) return t;
-            a++;
-            if (a > su.count) {
-                s++;
-                a = 1;
-                if (s > 114) {
-                    s = 1;
-                    a = 1;
+            if (su == null || su.count <= 0) continue;
+            for (int a = 1; a <= su.count; a++) {
+                String body = text(s, a);
+                if (body != null && plainLen(body) <= maxPlainChars) {
+                    out.add(s);
+                    out.add(a);
                 }
             }
         }
-        return t;
+        int[] arr = new int[out.size()];
+        for (int i = 0; i < arr.length; i++) arr[i] = out.get(i);
+        sFit = arr;
+        sFitMax = maxPlainChars;
+        return sFit;
+    }
+
+    /** رقم اليوم المطلق — يوم واحد بيزيد بواحد كل يوم. */
+    static int dayKey(long millis) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(millis);
+        return c.get(Calendar.YEAR) * 400 + c.get(Calendar.DAY_OF_YEAR);
+    }
+
+    /**
+     * آية اليوم القصيرة: بنختار من قائمة الآيات اللي تدخل في الكارت بالتاريخ،
+     * فالآية بتتغيّر كل يوم فعلاً — بدل ما المشي على الترتيب يوقف على نفس الآية القصيرة أيام.
+     */
+    public static int[] fittingForMillis(long millis, int maxPlainChars) {
+        int[] list = fitList(maxPlainChars);
+        int n = list == null ? 0 : list.length / 2;
+        if (n < 2) return forMillis(millis);
+        int idx = Math.floorMod(dayKey(millis), n);
+        return new int[]{list[2 * idx], list[2 * idx + 1]};
     }
 
     /** طول النص من غير التشكيل وعلامات الوقف — أقرب لعرضه الفعلي على السطر. */

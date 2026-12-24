@@ -42,6 +42,16 @@ public class FastingActivity extends BaseActivity {
         });
         card.addView(white);
 
+        CheckBox ramadan = check("تذكيري بكل أيام رمضان", prefs.isFastingRamadan());
+        ramadan.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                prefs.setFastingRamadan(checked);
+                PrayerScheduler.rescheduleAll(FastingActivity.this);
+            }
+        });
+        card.addView(ramadan);
+
         card.addView(Ui.note(this, "يصل التنبيه في الساعة " + hourWord(prefs.getFastingHour()) + (prefs.getFastingHour() < 12 ? " صباحًا" : " مساءً") + " من اليوم السابق ليوم الصيام."));
         body.addView(card);
 
@@ -74,6 +84,10 @@ public class FastingActivity extends BaseActivity {
         c.setTimeInMillis(millis);
         int dow = c.get(Calendar.DAY_OF_WEEK);
         int[] parts = HijriDate.parts(millis);
+        // رمضان: كل يوم صيام، مش بس الاثنين والخميس والأيام البيض.
+        if (parts[1] == 9) {
+            return "رمضان";
+        }
         if (parts[2] == 13 || parts[2] == 14 || parts[2] == 15) {
             return "يوم أبيض";
         }

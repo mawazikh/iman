@@ -43,7 +43,8 @@ public final class AndroidAlarmPrefs implements AlarmPrefs {
 
     @Override
     public boolean fastingEnabled() {
-        return prefs.isFastingMondayThursday() || prefs.isFastingWhiteDays();
+        return prefs.isFastingMondayThursday() || prefs.isFastingWhiteDays()
+                || prefs.isFastingRamadan();
     }
 
     @Override

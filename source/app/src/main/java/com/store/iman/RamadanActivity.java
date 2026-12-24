@@ -1,5 +1,6 @@
 package com.store.iman;
 
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -69,31 +70,38 @@ public class RamadanActivity extends BaseActivity {
         card.addView(Ui.valueRow(this, "العشاء", pt.formatted(PrayerTimes.ISHA)));
         body.addView(card);
 
-        // الإمساكية: الشهر كله (٢٩ أو ٣٠ يوم) مش أول ٧ أيام بس.
-        // parts بترجّع [السنة، الشهر، اليوم]
+        // الإمساكية: جدول الشهر كله — يوم في كل صف بنفس أعمدة الإمساكية المطبوعة:
+        // اليوم، التاريخ الهجري، الفجر، الشروق، السحور، الظهر، العصر، المغرب، العشاء.
         int[] ramadan = HijriDate.parts(ramadanStart);
         int days = HijriDate.daysInMonth(ramadan[0], ramadan[1]);
         String todayKey = HijriDate.todayKey();
 
         LinearLayout table = Ui.card(this);
-        table.addView(Ui.heading(this, "إمساكية رمضان " + Text.num(ramadan[0])));
+        table.setPadding(dp(6), dp(8), dp(6), dp(8));
+        table.addView(Ui.heading(this, "إمساكية رمضان " + Text.num(ramadan[0]) + " هـ"));
+
+        // الأعمدة بتتحسب من العرض المتاح بالبكسل فعلاً (بعد هامش الصفحة وهامش الكارت)،
+        // عشان الجدول ما يخرجش عن الشاشة على أي جهاز.
+        int avail = getResources().getDisplayMetrics().widthPixels - 2 * dp(14) - 2 * dp(6);
+        COL_DAY = Math.round(avail * 0.125f);
+        COL_DATE = Math.round(avail * 0.135f);
+        COL_TIME = (avail - COL_DAY - COL_DATE) / 7;
+
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        grid.addView(headerRow());
         for (int i = 0; i < days; i++) {
             long day = ramadanStart + (long) i * 86400000L;
             Calendar d = Calendar.getInstance();
             d.setTimeInMillis(day);
             PrayerTimes p = PrayerTimes.compute(d, prefs.getLat(), prefs.getLon());
-            boolean isToday = todayKey.equals(HijriDate.key(day));
-            table.addView(Ui.divider(this));
-            LinearLayout row = Ui.row(this);
-            TextView left = Ui.text(this, Text.num(i + 1) + " رمضان", 13f,
-                    isToday ? Ui.PRIMARY : Ui.TEXT, isToday);
-            left.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            TextView right = Ui.text(this, "فجر " + p.formatted(PrayerTimes.FAJR)
-                    + " — مغرب " + p.formatted(PrayerTimes.MAGHRIB), 12f, Ui.PRIMARY, false);
-            row.addView(left);
-            row.addView(right);
-            table.addView(row);
+            grid.addView(dayRow(d, i + 1, p, todayKey.equals(HijriDate.key(day))));
         }
+        table.addView(grid);
+
+        table.addView(Ui.note(this, "عمود السحور = الفجر ناقص " + Text.num(prefs.getSuhoorMinutes())
+                + " دقيقة (إعداد السحور في التطبيق)."));
 
         // المواعيد دي حساب، مش تأكيد رؤية.
         table.addView(Ui.divider(this));
@@ -105,6 +113,74 @@ public class RamadanActivity extends BaseActivity {
         table.addView(note);
         body.addView(table);
 
+    }
+
+    /** عرض الأعمدة بالمقاس التصميمي (٦٧٢ = عرض الشاشة). */
+    private int COL_DAY = 74;
+    private int COL_DATE = 80;
+    private int COL_TIME = 63;
+    private static final int GREEN = 0xFF17544D;
+    private static final int CREAM = 0xFFE5DFB6;
+    private static final int GOLD = 0xFFD9BA74;
+
+    private static final String[] WEEKDAYS = {
+            "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"
+    };
+
+    private static final String[] TIME_COLUMNS = {
+            "الفجر", "الشروق", "السحور", "الظهر", "العصر", "المغرب", "العشاء"
+    };
+
+    private TextView cell(String text, int widthPx, float sp, int color, boolean bold, int lines) {
+        TextView tv = Ui.text(this, text, sp, color, bold);
+        tv.setLayoutParams(new LinearLayout.LayoutParams(widthPx,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        tv.setGravity(android.view.Gravity.CENTER);
+        tv.setMaxLines(lines);
+        tv.setSingleLine(lines == 1);
+        tv.setEllipsize(null);
+        return tv;
+    }
+
+    /** صف العناوين: أخضر التطبيق ونص كريمي/ذهبي. */
+    private View headerRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setBackgroundColor(GREEN);
+        row.setPadding(0, dp(6), 0, dp(6));
+        row.addView(cell("اليوم", COL_DAY, 10f, CREAM, true, 1));
+        row.addView(cell("التاريخ الهجري", COL_DATE, 9f, CREAM, true, 2));
+        for (String h : TIME_COLUMNS) {
+            row.addView(cell(h, COL_TIME, 10f, GOLD, true, 1));
+        }
+        return row;
+    }
+
+    /** صف يوم: الفجر، الشروق، السحور، الظهر، العصر، المغرب، العشاء. */
+    private View dayRow(Calendar d, int ramadanDay, PrayerTimes p, boolean isToday) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setPadding(0, dp(5), 0, dp(5));
+        if (isToday) {
+            row.setBackgroundColor(0x33D9BA74);
+        }
+        int textColor = isToday ? 0xFFFFFFFF : CREAM;
+        int timeColor = isToday ? 0xFFFFFFFF : GOLD;
+
+        String weekday = WEEKDAYS[Math.floorMod(d.get(Calendar.DAY_OF_WEEK) - 1, 7)];
+        row.addView(cell(weekday, COL_DAY, 10f, textColor, isToday, 1));
+        row.addView(cell(Text.num(ramadanDay) + " رمضان", COL_DATE, 10f, textColor, isToday, 1));
+
+        long suhoor = p.timeMillis[PrayerTimes.FAJR] - prefs.getSuhoorMinutes() * 60000L;
+        int[] order = {PrayerTimes.FAJR, PrayerTimes.SUNRISE, -1, PrayerTimes.DHUHR,
+                PrayerTimes.ASR, PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
+        for (int idx : order) {
+            String value = idx < 0 ? Text.time(suhoor, p.timeZone) : p.formatted(idx);
+            row.addView(cell(value, COL_TIME, 9.5f, timeColor, false, 1));
+        }
+        return row;
     }
 
     private Calendar nextDay(Calendar base) {

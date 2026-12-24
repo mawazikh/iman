@@ -26,6 +26,7 @@ public class PrayerScheduler {
     public static final String ACTION_SUNRISE = "com.store.iman.SUNRISE";
     public static final String ACTION_REFRESH = "com.store.iman.REFRESH";
     public static final String ACTION_FASTING = "com.store.iman.FASTING";
+    public static final String ACTION_OCCASION = "com.store.iman.OCCASION";
     public static final String ACTION_ADHKAR = "com.store.iman.ADHKAR";
     public static final String ACTION_PRAYER_ADHKAR = "com.store.iman.PRAYER_ADHKAR";
     /** فحص ساكت قبل التنبيه: بيتأكد إن التنبيه الجاي متسجل، وبعيد التسليح لو مش متسجل. */
