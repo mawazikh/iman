@@ -11,5 +11,13 @@
    "sha256": "0cad07a042cbce2c40d4cdc19bf25496e9d54ccf35e51a8c5280131230f1538e"
   }
  ],
- "patches": []
+ "patches": [
+  {
+   "from_versionCode": 134,
+   "url": "https://github.com/mawazikh/iman/releases/download/v136/patch-134-to-136.gz",
+   "sha256": "e57780aed1e87d5566bd0793a673f2cb9643b5433a9a30acd7fc36df943861e4",
+   "size": 1221328,
+   "result_sha256": "0cad07a042cbce2c40d4cdc19bf25496e9d54ccf35e51a8c5280131230f1538e"
+  }
+ ]
 }
