@@ -1,8 +1,15 @@
 {
- "versionCode": 134,
- "versionName": "4.06",
- "changelog": "صفحتا الفاتحة والبقرة بقوا بالثيم الدهبي المتناظر زي باقي المصحف، وإحداثيات التظليل والدوس اتحوّلت معاهم.",
- "sha256": "980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23",
- "parts": [{"file":"iman-v134.apk","url":"https://github.com/mawazikh/iman/releases/download/v134/iman-v134.apk","bytes":201000456,"sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"}],
- "patches": [{"from_versionCode":133,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-133-to-134.gz","sha256":"7c13192b13728f3104ede80632460c06c86b8c5072a3b158144dbb2f8a0f3065","size":6635216,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"},{"from_versionCode":132,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-132-to-134.gz","sha256":"3d06d1782057aa12661410894d67f0ecc986534a5ca9e7cb413d2ac627dd8dc3","size":6694293,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"},{"from_versionCode":131,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-131-to-134.gz","sha256":"8f96007083f38e7b1fdac136f384e8321992fe033c972e6f9d5a7f434ccddf64","size":6694996,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"},{"from_versionCode":127,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-127-to-134.gz","sha256":"814e75ad5a97c6c75319ee862b0b9942884499833bf9e27df7104a4998f7e48b","size":71939844,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"}]
+ "versionCode": 136,
+ "versionName": "4.08",
+ "changelog": "الجديد في ٤٫٠٨:\n• كروت الأذكار بقت كلها على شاشة واحدة: السبعة بيدخلوا مع بعض، وكارت الصلاة بقى عريض.\n• جدول الإمساكية بقى ٩ أعمدة: اليوم والهجري والميلادي والفجر والشروق والظهر والعصر والمغرب والعشاء.\n• تنبيه المناسبات قبلها بيوم الساعة ٨ بالليل.\n• إشعارات الصيام اليومية في رمضان.\n• آية وحديث اليوم بيتغيّروا لوحدهم كل يوم.",
+ "sha256": "0cad07a042cbce2c40d4cdc19bf25496e9d54ccf35e51a8c5280131230f1538e",
+ "parts": [
+  {
+   "file": "iman-v136.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v136/iman-v136.apk",
+   "bytes": 200918536,
+   "sha256": "0cad07a042cbce2c40d4cdc19bf25496e9d54ccf35e51a8c5280131230f1538e"
+  }
+ ],
+ "patches": []
 }
