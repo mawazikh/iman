@@ -151,10 +151,8 @@ public class QasasChapterActivity extends BaseActivity {
 
     @Override
     protected void goBack() {
-        if (page > 0) {
-            showPage(page - 1);
-            return;
-        }
+        // الرجوع بيرجع لقايمة القصص على طول من أي صفحة،
+        // التنقل بين الصفحات بالسابق والتالي بس.
         finish();
     }
 }
