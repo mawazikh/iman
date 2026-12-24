@@ -49,29 +49,10 @@ public class RamadanActivity extends BaseActivity {
         }
         body.addView(head);
 
-        Calendar cal = Calendar.getInstance();
-        PrayerTimes pt = PrayerTimes.compute(cal, prefs.getLat(), prefs.getLon());
-
-        LinearLayout card = Ui.card(this);
-        card.addView(Ui.heading(this, "اليوم"));
-        card.addView(Ui.valueRow(this, "السحور (قبل الفجر بـ" + Text.num(prefs.getSuhoorMinutes()) + " دقيقة)",
-                Text.time(pt.timeMillis[PrayerTimes.FAJR] - prefs.getSuhoorMinutes() * 60000L, pt.timeZone)));
-        card.addView(Ui.divider(this));
-        card.addView(Ui.valueRow(this, "الفجر", pt.formatted(PrayerTimes.FAJR)));
-        card.addView(Ui.divider(this));
-        card.addView(Ui.valueRow(this, "الشروق", pt.formatted(PrayerTimes.SUNRISE)));
-        card.addView(Ui.divider(this));
-        card.addView(Ui.valueRow(this, "الظهر", pt.formatted(PrayerTimes.DHUHR)));
-        card.addView(Ui.divider(this));
-        card.addView(Ui.valueRow(this, "العصر", pt.formatted(PrayerTimes.ASR)));
-        card.addView(Ui.divider(this));
-        card.addView(Ui.valueRow(this, "المغرب (الإفطار)", pt.formatted(PrayerTimes.MAGHRIB)));
-        card.addView(Ui.divider(this));
-        card.addView(Ui.valueRow(this, "العشاء", pt.formatted(PrayerTimes.ISHA)));
-        body.addView(card);
+        // الشاشة دي هي جدول الشهر بس — مفيش كارت «اليوم».
 
         // الإمساكية: جدول الشهر كله — يوم في كل صف بنفس أعمدة الإمساكية المطبوعة:
-        // اليوم، التاريخ الهجري، الفجر، الشروق، السحور، الظهر، العصر، المغرب، العشاء.
+        // اليوم، التاريخ الهجري، التاريخ الميلادي، الفجر، الشروق، الظهر، العصر، المغرب، العشاء.
         int[] ramadan = HijriDate.parts(ramadanStart);
         int days = HijriDate.daysInMonth(ramadan[0], ramadan[1]);
         String todayKey = HijriDate.todayKey();
@@ -83,25 +64,25 @@ public class RamadanActivity extends BaseActivity {
         // الأعمدة بتتحسب من العرض المتاح بالبكسل فعلاً (بعد هامش الصفحة وهامش الكارت)،
         // عشان الجدول ما يخرجش عن الشاشة على أي جهاز.
         int avail = getResources().getDisplayMetrics().widthPixels - 2 * dp(14) - 2 * dp(6);
-        COL_DAY = Math.round(avail * 0.125f);
-        COL_DATE = Math.round(avail * 0.135f);
-        COL_TIME = (avail - COL_DAY - COL_DATE) / 7;
+        COL_DAY = Math.round(avail * 0.12f);
+        COL_DATE = Math.round(avail * 0.13f);
+        COL_GREG = Math.round(avail * 0.20f);
+        COL_TIME = (avail - COL_DAY - COL_DATE - COL_GREG) / 6;
 
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         grid.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         grid.addView(headerRow());
         for (int i = 0; i < days; i++) {
-            long day = ramadanStart + (long) i * 86400000L;
+            // التاريخ الميلادي لكل يوم من التقويم الهجري نفسه (بالرؤية الشرعية)،
+            // عشان لو المستخدم غيّر فرق الرؤية الصف كله يتحرك معاه.
+            long day = HijriDate.hijriToMillis(ramadan[0], 9, i + 1);
             Calendar d = Calendar.getInstance();
             d.setTimeInMillis(day);
             PrayerTimes p = PrayerTimes.compute(d, prefs.getLat(), prefs.getLon());
             grid.addView(dayRow(d, i + 1, p, todayKey.equals(HijriDate.key(day))));
         }
         table.addView(grid);
-
-        table.addView(Ui.note(this, "عمود السحور = الفجر ناقص " + Text.num(prefs.getSuhoorMinutes())
-                + " دقيقة (إعداد السحور في التطبيق)."));
 
         // المواعيد دي حساب، مش تأكيد رؤية.
         table.addView(Ui.divider(this));
@@ -118,6 +99,7 @@ public class RamadanActivity extends BaseActivity {
     /** عرض الأعمدة بالمقاس التصميمي (٦٧٢ = عرض الشاشة). */
     private int COL_DAY = 74;
     private int COL_DATE = 80;
+    private int COL_GREG = 110;
     private int COL_TIME = 63;
     private static final int GREEN = 0xFF17544D;
     private static final int CREAM = 0xFFE5DFB6;
@@ -128,8 +110,11 @@ public class RamadanActivity extends BaseActivity {
     };
 
     private static final String[] TIME_COLUMNS = {
-            "الفجر", "الشروق", "السحور", "الظهر", "العصر", "المغرب", "العشاء"
+            "الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"
     };
+
+    private static final String[] GREG_MONTHS = {"يناير", "فبراير", "مارس", "أبريل", "مايو",
+            "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"};
 
     private TextView cell(String text, int widthPx, float sp, int color, boolean bold, int lines) {
         TextView tv = Ui.text(this, text, sp, color, bold);
@@ -151,13 +136,14 @@ public class RamadanActivity extends BaseActivity {
         row.setPadding(0, dp(6), 0, dp(6));
         row.addView(cell("اليوم", COL_DAY, 10f, CREAM, true, 1));
         row.addView(cell("التاريخ الهجري", COL_DATE, 9f, CREAM, true, 2));
+        row.addView(cell("التاريخ الميلادي", COL_GREG, 9f, CREAM, true, 2));
         for (String h : TIME_COLUMNS) {
             row.addView(cell(h, COL_TIME, 10f, GOLD, true, 1));
         }
         return row;
     }
 
-    /** صف يوم: الفجر، الشروق، السحور، الظهر، العصر، المغرب، العشاء. */
+    /** صف يوم: التاريخ الميلادي والفجر والشروق والظهر والعصر والمغرب والعشاء. */
     private View dayRow(Calendar d, int ramadanDay, PrayerTimes p, boolean isToday) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -172,13 +158,13 @@ public class RamadanActivity extends BaseActivity {
         String weekday = WEEKDAYS[Math.floorMod(d.get(Calendar.DAY_OF_WEEK) - 1, 7)];
         row.addView(cell(weekday, COL_DAY, 10f, textColor, isToday, 1));
         row.addView(cell(Text.num(ramadanDay) + " رمضان", COL_DATE, 10f, textColor, isToday, 1));
+        row.addView(cell(Text.num(d.get(Calendar.DAY_OF_MONTH)) + " "
+                + GREG_MONTHS[d.get(Calendar.MONTH)], COL_GREG, 9.5f, textColor, isToday, 1));
 
-        long suhoor = p.timeMillis[PrayerTimes.FAJR] - prefs.getSuhoorMinutes() * 60000L;
-        int[] order = {PrayerTimes.FAJR, PrayerTimes.SUNRISE, -1, PrayerTimes.DHUHR,
+        int[] order = {PrayerTimes.FAJR, PrayerTimes.SUNRISE, PrayerTimes.DHUHR,
                 PrayerTimes.ASR, PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
         for (int idx : order) {
-            String value = idx < 0 ? Text.time(suhoor, p.timeZone) : p.formatted(idx);
-            row.addView(cell(value, COL_TIME, 9.5f, timeColor, false, 1));
+            row.addView(cell(p.formatted(idx), COL_TIME, 9.5f, timeColor, false, 1));
         }
         return row;
     }

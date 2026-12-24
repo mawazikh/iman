@@ -95,14 +95,40 @@ public class RamadanTableShotTest {
         assertTrue("عدد أيام الشهر ٢٩ أو ٣٠", rows == 29 || rows == 30);
 
         LinearLayout today = (LinearLayout) grid.getChildAt(1);
-        String fajr = ((TextView) today.getChildAt(2)).getText().toString();
-        String suhoor = ((TextView) today.getChildAt(4)).getText().toString();
-        System.out.println("DBG|lat=" + new Prefs(a).getLat() + "|lon=" + new Prefs(a).getLon()
-                + "|hijri=" + java.util.Arrays.toString(HijriDate.parts(System.currentTimeMillis()))
-                + "|heading=" + ((TextView) ((LinearLayout) ((LinearLayout) today.getParent())
-                    .getParent()).getChildAt(0)).getText());
-        System.out.println("CHECK|rows=" + rows + "|fajr=" + fajr + "|suhoor=" + suhoor
-                + "|offset=" + new Prefs(a).getSuhoorMinutes());
+        String hijri = ((TextView) today.getChildAt(1)).getText().toString();
+        String greg = ((TextView) today.getChildAt(2)).getText().toString();
+        String fajr = ((TextView) today.getChildAt(3)).getText().toString();
+        System.out.println("CHECK|rows=" + rows + "|hijri=" + hijri + "|greg=" + greg
+                + "|fajr=" + fajr + "|offsetDays=" + HijriDate.offsetDays());
+
+        new Prefs(a).setHijriOffset(new Prefs(a).getHijriOffset() + 1);
+        Activity b = Robolectric.buildActivity(RamadanActivity.class).setup().get();
+        idle(200);
+        View root2 = b.getWindow().getDecorView();
+        for (int k = 0; k < 3; k++) {
+            root2.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            root2.layout(0, 0, W, H);
+            idle(60);
+        }
+        List<View> all2 = new ArrayList<View>();
+        collect(root2, all2);
+        LinearLayout grid2 = null;
+        for (View v : all2) {
+            if (!(v instanceof LinearLayout)) continue;
+            LinearLayout g = (LinearLayout) v;
+            if (g.getChildCount() < 28) continue;
+            View f = g.getChildAt(0);
+            if (f instanceof LinearLayout && ((LinearLayout) f).getChildCount() == 9) { grid2 = g; break; }
+        }
+        assertTrue(grid2 != null);
+        LinearLayout row2 = (LinearLayout) grid2.getChildAt(1);
+        String greg2 = ((TextView) row2.getChildAt(2)).getText().toString();
+        String hijri2 = ((TextView) row2.getChildAt(1)).getText().toString();
+        System.out.println("SHIFT|offsetDays=" + HijriDate.offsetDays() + "|hijri=" + hijri2
+                + "|greg=" + greg2);
+        assertTrue("التاريخ الميلادي اتحرك مع فرق الرؤية", !greg.equals(greg2));
+        new Prefs(b).clearManualHijriOffset();
 
         grid.measure(View.MeasureSpec.makeMeasureSpec(grid.getWidth(), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
