@@ -330,8 +330,17 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
                 return "مناسبة بكرة";
             case PREFLIGHT:
                 return "فحص قبل " + PrayerTimes.NAMES[prayer];
-            default:
+            case ADHKAR:
+                // أذكار الصباح مربوطة بالفجر، وأذكار المساء بالعصر (AlarmPlanner).
+                return key.prayer() == PrayerTimes.ASR ? "أذكار المساء" : "أذكار الصباح";
+            case PRAYER_ADHKAR:
+                return "أذكار بعد " + PrayerTimes.NAMES[prayer];
+            case DAILY:
                 return "آية وحديث اليوم";
+            default:
+                // أي نوع جديد لازم ياخد اسمه — ممنوع يورث اسم «آية وحديث اليوم»،
+                // كان بيلبّس السجل: كل الأذكار كانت بتظهر باسم الآية والحديث.
+                return key.kind().code();
         }
     }
 }
