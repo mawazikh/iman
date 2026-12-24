@@ -17,16 +17,20 @@ FEED = 'https://www.youtube.com/feeds/videos.xml?channel_id='
 BLOCK = ('تلاوة', 'سورة', 'نشيد', 'أنشودة', 'اذان', 'أذان', 'ميدلي')
 
 
-def fetch(cid, tries=3):
+DEADLINE = 85.0  # ثانية — عشان التحديث ما يعلّقش لساعات لو يوتيوب واقع
+T0 = time.monotonic()
+
+
+def fetch(cid, tries=2):
     last = None
     for i in range(tries):
         try:
             req = urllib.request.Request(FEED + cid, headers={'User-Agent': 'iman-feeds/1.0'})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=12) as r:
                 return r.read()
         except Exception as e:  # 503 مؤقتة من يوتيوب — نجرّب تاني
             last = e
-            time.sleep(3 * (i + 1))
+            time.sleep(2)
     raise last
 
 
@@ -55,7 +59,13 @@ def main():
         prev = {}
     out = {'channels': {}}
     failed = []
-    for ch in cfg['channels']:
+    for i, ch in enumerate(cfg['channels']):
+        if time.monotonic() - T0 > DEADLINE:
+            failed.append(ch['name'])
+            if ch['name'] in prev:
+                out['channels'][ch['name']] = prev[ch['name']]
+            print('وقت خلص', ch['name'], '— الفيد القديم اتحفظ')
+            continue
         try:
             title, items = parse(fetch(ch['id']), ch.get('kind') == 'lessons_only')
         except Exception as e:
