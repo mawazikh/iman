@@ -1,0 +1,88 @@
+package com.store.iman;
+
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
+/** لقطة لما بيبان فعلًا في «النص فقط»: الصفحة مقصوصة على منطقة النص ومكبّرة لعرض الشاشة. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33, qualifiers = "w360dp-h640dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class TextOnlyCropShotTest {
+
+    private static final String DIR = "/tmp/mushaf-text/";
+
+    @Test
+    public void croppedPageFillsWidth() throws Exception {
+        Activity a = Robolectric.buildActivity(AdhkarActivity.class).setup().get();
+        for (int p : new int[]{3, 50}) {
+            InputStream in = a.getAssets().open(String.format(java.util.Locale.US, "mushaf_mumtaz/p%03d.webp", p));
+            Bitmap b = BitmapFactory.decodeStream(in);
+            in.close();
+            float[] box = PageFrame.textBox(b);
+            assertTrue("القياس نجح ص " + p, box != null);
+            int x0 = Math.round(box[0] * b.getWidth());
+            int y0 = Math.round(box[1] * b.getHeight());
+            int x1 = Math.round(box[2] * b.getWidth());
+            int y1 = Math.round(box[3] * b.getHeight());
+            Bitmap crop = Bitmap.createBitmap(b, x0, y0, x1 - x0, y1 - y0);
+            int outW = 1080;
+            int outH = Math.round(crop.getHeight() * (outW / (float) crop.getWidth()));
+            Bitmap out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            c.drawColor(Color.rgb(14, 43, 38));
+            Paint pt = new Paint(Paint.FILTER_BITMAP_FLAG);
+            c.drawBitmap(crop, null, new android.graphics.Rect(0, 0, outW, outH), pt);
+            try {
+                InputStream ri2 = a.getAssets().open("mushaf_ayah_rects.json");
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n2;
+                while ((n2 = ri2.read(buf)) > 0) bo.write(buf, 0, n2);
+                ri2.close();
+                org.json.JSONObject all = new org.json.JSONObject(new String(bo.toByteArray(), "UTF-8"));
+                org.json.JSONObject pg = all.optJSONObject(String.valueOf(p));
+                if (pg != null) {
+                    Paint hl = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    hl.setColor(0x55D9BA74);
+                    java.util.Iterator<String> it = pg.keys();
+                    while (it.hasNext()) {
+                        org.json.JSONArray arr = pg.optJSONArray(it.next());
+                        for (int i = 0; i < arr.length(); i++) {
+                            org.json.JSONArray rc = arr.optJSONArray(i);
+                            float hx0 = (float) ((rc.optDouble(0) - box[0]) / (box[2] - box[0]) * outW);
+                            float hy0 = (float) ((rc.optDouble(1) - box[1]) / (box[3] - box[1]) * outH);
+                            float hx1 = (float) ((rc.optDouble(2) - box[0]) / (box[2] - box[0]) * outW);
+                            float hy1 = (float) ((rc.optDouble(3) - box[1]) / (box[3] - box[1]) * outH);
+                            c.drawRect(hx0, hy0, hx1, hy1, hl);
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            File f = new File(DIR + "crop-p" + p + ".png");
+            File d = f.getParentFile();
+            if (d != null && !d.exists()) d.mkdirs();
+            FileOutputStream os = new FileOutputStream(f);
+            out.compress(Bitmap.CompressFormat.PNG, 100, os);
+            os.close();
+            System.out.println("SHOT|" + f.getAbsolutePath() + "|" + outW + "x" + outH);
+        }
+    }
+}

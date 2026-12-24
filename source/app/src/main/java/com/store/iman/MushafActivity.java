@@ -296,6 +296,8 @@ public class MushafActivity extends Activity {
     private int fsMargin = 20;
     /** حدّي الإطار الداخلي (نسب من العرض) — الشريط المزخرف الجانبي كله برّه الاتنين. */
     private float[] innerSides;
+    /** منطقة النص المقاسة من الصورة (للنص فقط) — كاش لكل صفحة. */
+    private final java.util.HashMap<Integer, float[]> textBoxCache = new java.util.HashMap<>();
     private final java.util.HashMap<Integer, float[]> innerSideCache = new java.util.HashMap<>();
     private final java.util.HashMap<Integer, float[]> frameSideCache = new java.util.HashMap<Integer, float[]>();
     /** إزاحة الصورة جوه الحاوية (قبل التكبير) ومقاس الحاوية — لتحويل اللمس. */
@@ -642,7 +644,24 @@ public class MushafActivity extends Activity {
         // ثابت على كل الصفحات. الصفحات الأضيق بتطلع أضيق من الشاشة والفراغ حوالينها كريمي.
         int fullH = h - 2 * padV;
         if (chromeHidden) {
-            if (fsMode == 1) {
+            float[] box = null;
+            if (fsMode == 3) {
+                // «النص فقط»: القص على منطقة النص المقاسة من الصورة — الإطار المطبوع كله
+                // برّه الشاشة، والنص بيملا أكبر مساحة من غير ما يتقص منه حرف.
+                // لو القياس مش مضمون (صفحة زخرفتها للحواف) بنكمّل بالوضع القديم زي ما هو.
+                Bitmap srcBox = (img != null) ? img.getPage() : null;
+                box = srcBox == null ? null : textBox(page, srcBox);
+                if (box != null) {
+                    l = box[0];
+                    t = box[1];
+                    r = box[2];
+                    b = box[3];
+                }
+            }
+            if (box != null) {
+                s = Math.min(w / Math.max(1f, (r - l) * PAGE_W),
+                        (h - 2 * padV) / Math.max(1f, (b - t) * PAGE_H));
+            } else if (fsMode == 1) {
                 // أقصى عرض بيخلّي الصفحة كاملة: هامش جانبي fsMargin بكسل بالظبط.
                 s = (w - 2 * fsMargin) / Math.max(1f, (r - l) * PAGE_W);
             } else if (fsMode == 2 && innerSides != null) {
@@ -852,6 +871,15 @@ public class MushafActivity extends Activity {
      * حدّا الإطار الداخلي: بعد ما الشريط المزخرف الجانبي بيخلص والنص بيبدأ.
      * بيرجع {يسار, يمين} كنسب من العرض، أو null لو الصفحة مش متأطّرة.
      */
+    /** منطقة النص في الصفحة (الإطار المطبوع برّه) — أو null لو القياس مش مضمون. */
+    private float[] textBox(int p, Bitmap b) {
+        float[] hit = textBoxCache.get(p);
+        if (hit != null) return hit;
+        float[] box = PageFrame.textBox(b);
+        if (box != null) textBoxCache.put(p, box);
+        return box;
+    }
+
     private float[] measureInnerSides(int p, Bitmap b) {
         float[] hit = innerSideCache.get(p);
         if (hit != null) return hit;
