@@ -34,7 +34,11 @@ public class TafsirActivity extends BaseActivity {
     public static final String EXTRA_PAGE = "page";
     public static final String EXTRA_SURAH = "surah";
     public static final String EXTRA_AYAH = "ayah";
-    private static final String PREVIEW = "tafsir_preview.json";
+    /** تفسير السعدي الكامل (تيسير الكريم الرحمن) — النص منقول بالحرف من المورد العربي. */
+    private static final String TAFSIR = "tafsir_saddi.json";
+    /** سطر المصدر اللي بيتعرض تحت التفسير. */
+    private static final String SOURCE_LINE =
+            "تفسير السعدي — تيسير الكريم الرحمن في تفسير كلام المنان، عبد الرحمن بن ناصر السعدي";
     private int page = 1;
 
     private JSONObject tafsir;
@@ -63,7 +67,7 @@ public class TafsirActivity extends BaseActivity {
     @Override
     protected void build(LinearLayout body) {
         body.setPadding(0, 0, 0, 0);
-        tafsir = readAsset(PREVIEW);
+        tafsir = readAsset(TAFSIR);
 
         // ==== فوق: الصفحة ====
         LinearLayout top = Ui.column(this);
@@ -128,8 +132,11 @@ public class TafsirActivity extends BaseActivity {
         inner.addView(Ui.divider(this));
         tafsirText = Ui.text(this, "", 14.5f, Ui.TEXT, false);
         tafsirText.setLineSpacing(dp(7), 1f);
-        tafsirText.setPadding(0, dp(8), 0, dp(6));
+        tafsirText.setPadding(0, dp(8), 0, dp(2));
         inner.addView(tafsirText);
+        TextView src = Ui.note(this, SOURCE_LINE);
+        src.setPadding(0, 0, 0, dp(6));
+        inner.addView(src);
         sc.addView(inner);
         wrap.addView(sc, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -218,8 +225,10 @@ public class TafsirActivity extends BaseActivity {
     }
 
     private void move(int d) {
-        int n = tafsir == null ? 0 : tafsir.length();
-        if (n == 0) return;
+        QuranData qd = QuranData.get();
+        QuranData.Surah sInfo = qd != null && qd.isLoaded() ? qd.surah(surah) : null;
+        int n = sInfo != null ? sInfo.count : 0;
+        if (n <= 0) return;
         int v = ayah + d;
         if (v < 1 || v > n) return;
         ayah = v;
@@ -240,7 +249,7 @@ public class TafsirActivity extends BaseActivity {
         ayahLabel.setText(Text.ar((sInfo != null ? sInfo.name : "الفاتحة") + " " + ayah));
         if (o == null) {
             ayahText.setText("");
-            tafsirText.setText("مفيش تفسير محفوظ للآية دي في نسخة المعاينة.");
+            tafsirText.setText("التفسير غير متوفر لهذه الآية في هذه النسخة.");
         } else {
             ayahText.setText(o.optString("text"));
             tafsirText.setText(o.optString("tafsir"));
