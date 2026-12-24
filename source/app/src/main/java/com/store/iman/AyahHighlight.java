@@ -254,9 +254,22 @@ public class AyahHighlight extends View {
             if (box[0] >= r[0] - 0.001f && box[2] <= r[2] + 0.001f
                     && box[1] >= r[1] - 0.001f && box[3] <= r[3] + 0.001f) return rs;
         }
+        // الوصل بين الدايرة والبلوك على نفس السطر بس: من غير ما ياخد من سطر تاني.
+        float[] near = rs[0];
+        float bestD = 9f;
+        for (float[] r : rs) {
+            float dy = Math.max(Math.max(box[1] - r[3], r[1] - box[3]), 0f);
+            float dx = Math.max(Math.max(box[0] - r[2], r[0] - box[2]), 0f);
+            float d = Math.max(dx, dy);
+            if (d < bestD) { bestD = d; near = r; }
+        }
+        float top = Math.max(box[1], near[1]);
+        float bot = Math.min(box[3], near[3]);
+        if (bot - top < 0.004f) return rs;
         float[][] out = new float[rs.length + 1][];
         System.arraycopy(rs, 0, out, 0, rs.length);
-        out[rs.length] = connect(rs, box);
+        out[rs.length] = new float[]{Math.min(box[0], near[0]), top,
+                Math.max(box[2], near[2]), bot};
         return out;
     }
 
@@ -319,8 +332,10 @@ public class AyahHighlight extends View {
         }
         if (lines == null || lines.length == 0) return;
         // احتياطي: شريط السطر من شبكة الـ15 سطر.
-        float top0 = MushafActivity.topFrac() * h;
-        float span = (MushafActivity.botFrac() - MushafActivity.topFrac()) * h / 15f;
+        float mh = ih > 0 ? ih : h;
+        float my0 = ih > 0 ? oy : 0f;
+        float top0 = MushafActivity.topFrac() * mh + my0;
+        float span = (MushafActivity.botFrac() - MushafActivity.topFrac()) * mh / 15f;
         for (int line : lines) {
             float t = top0 + span * (line - 1);
             c.drawRect(0, t, w, t + span, fill);

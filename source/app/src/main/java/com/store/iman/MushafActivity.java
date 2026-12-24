@@ -739,7 +739,8 @@ public class MushafActivity extends Activity {
         cropW = imgW;
         cropH = imgH;
         if (hlUnder instanceof AyahHighlight) {
-            ((AyahHighlight) hlUnder).setPageBox(offX, offY, imgW, imgH);
+            // نفس مصفوفة رسم الصفحة بالحرف: مقاسات float مش int مقرّبة
+            ((AyahHighlight) hlUnder).setPageBox(offX, offY, PAGE_W * s, PH * s * stretch);
         }
         shownBoxW = boxW;
         shownBoxH = boxH;
