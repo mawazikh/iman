@@ -44,7 +44,7 @@ public class FiqhTopicsActivity extends BaseActivity {
         body.addView(head);
 
         final EditText search = new EditText(this);
-        search.setHint("دوّر في مواضيع الباب");
+        search.setHint("ابحث");
         search.setTextSize(14f);
         search.setSingleLine(true);
         search.setTextColor(Ui.TEXT);
