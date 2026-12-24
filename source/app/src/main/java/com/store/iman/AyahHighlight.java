@@ -122,7 +122,9 @@ public class AyahHighlight extends View {
         }
         float[][] rs = new float[n][];
         for (int i = 0; i < n; i++) rs[i] = clipToInk(tmp[i]);
-        rs = mainGroup(rs);
+        // كل مستطيلات الآية بتتظلل: الآية اللي على أكتر من سطر ليها مستطيل لكل سطر،
+        // وكانت mainGroup بتحتفظ بالمجموعة المتصلة اللي فيها أوسع مستطيل بس،
+        // فسطور الآية التانية كانت بتضيع من التظليل.
         rs = withMedallion(rs);
         for (float[] r : rs) {
             Path one = new Path();

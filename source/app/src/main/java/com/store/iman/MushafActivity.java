@@ -689,12 +689,16 @@ public class MushafActivity extends Activity {
                 if (sH < s) s = sH;
             }
         }
+        // ارتفاع الصفحة الفعلي: صفحات ١ و٢ ‏٢٦٠٨ بكسل والباقي ٢٦٠٩، والثابت PAGE_H
+        // كان بيخلي تحويل التظليل يزيد بكسل على الصفحتين دول.
+        Bitmap curBmp = (img != null) ? img.getPage() : null;
+        final float PH = (curBmp != null && curBmp.getHeight() > 0) ? curBmp.getHeight() : PAGE_H;
         int boxW = Math.round((r - l) * PAGE_W * s);
-        int boxH = Math.round((b - t) * PAGE_H * s);
+        int boxH = Math.round((b - t) * PH * s);
         float stretch = 1f;
         float winL = l * PAGE_W;
-        int imgW = Math.round(PAGE_W * s), imgH = Math.round(PAGE_H * s * stretch);
-        int offX = -Math.round(winL * s), offY = -Math.round(t * PAGE_H * s * stretch);
+        int imgW = Math.round(PAGE_W * s), imgH = Math.round(PH * s * stretch);
+        int offX = -Math.round(winL * s), offY = -Math.round(t * PH * s * stretch);
         // الحاوية بتاخد المساحة كلها؛ الصورة بتتحط بمقاسها الكامل وبإزاحة،
         // والمناطق اللي برّه الإطار بتلوّن بلون الخلفية فمفيش مستطيل أبيض.
         // ممكن يبقى الصندوق أعرض من الشاشة ببكسلات (أوسع صفحة): بنوسّطه، فالزيادة
@@ -721,7 +725,7 @@ public class MushafActivity extends Activity {
             // مش على الصندوق، لأن الصندوق بيمتد فراغ تحت الرقم فالصفحة تبان مايلة لفوق.
             float cb = Math.min(b, 0.941f);
             float yc = (t + Math.max(t, cb)) / 2f;
-            mT = Math.round(h / 2f - (yc - t) * PAGE_H * s * stretch);
+            mT = Math.round(h / 2f - (yc - t) * PH * s * stretch);
         }
         // الطبقة بتبقى بمقاس منطقة القص بالظبط، والصورة جواها بإزاحة سالبة — فالصورة
         // بتتقص على حدود الطبقة، ومستحيل يبان أي حبر برّه الصندوق.
