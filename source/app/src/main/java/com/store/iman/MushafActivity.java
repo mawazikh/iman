@@ -659,6 +659,18 @@ public class MushafActivity extends Activity {
                     t = box[1];
                     r = box[2];
                     b = box[3];
+                    // الورق اللي جوه شريط مطبوع شفافيته منخفضة، وبيبان كظل مستطيل
+                    // على لون الورق. بنقصّ أي شفافية أقل من ٠٫٣٥ لصفر (الحبر شفافيته
+                    // عالية، فالحروف ما بتتأثرش) — ده بيمسح الظل من غير ما نلمس الحد.
+                    if (img != null) {
+                        android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
+                        cm.set(new float[]{
+                                1, 0, 0, 0, 0,
+                                0, 1, 0, 0, 0,
+                                0, 0, 1, 0, 0,
+                                0, 0, 0, 1.545f, -139f});
+                        img.setColorFilterOf(new ColorMatrixColorFilter(cm));
+                    }
                 }
             }
             if (box != null) {
