@@ -1,70 +1,8 @@
 {
-  "versionCode": 127,
-  "versionName": "4.05",
-  "changelog": "الشاشة الرئيسية: خلفية كاملة جديدة وترويسة أخف، توسيط شريط إذاعة القرآن بين الكارتين، وأيقونات شاشات القرآن الناقصة. المصحف: تظليل الآية بقى على حدود الحبر بالظبط، وأجزاء الآية اللي على أكتر من مقطع بقت متوصلة في بلوك واحد. الصوت: تصحيح تلاوة خليفة الطنيجي لسورة إبراهيم — ٥٢ آية بملفات مضبوطة، ومقطع الآية ١ والآية ٥١ مقصوصين بدقة.",
-  "sha256": "d914de7f504062ff521a0333f3b52a9e8873c5df5f5d3f2c960af72bba548a53",
-  "parts": [
-    {
-      "file": "iman-v127-part0",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part0",
-      "bytes": 24000000,
-      "sha256": "3ebed6695fb29887365bf6ccd0901688debfba59c7c60366b3d1789a7f6a2d16"
-    },
-    {
-      "file": "iman-v127-part1",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part1",
-      "bytes": 24000000,
-      "sha256": "430e290ab787a4544df76ed752e1174fe05aea3d8a063fed90df8fc9fe45eb23"
-    },
-    {
-      "file": "iman-v127-part2",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part2",
-      "bytes": 24000000,
-      "sha256": "8d2657d20a79f647abf7c8559960853178b7a471880eb85d389deaf60a4c712f"
-    },
-    {
-      "file": "iman-v127-part3",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part3",
-      "bytes": 24000000,
-      "sha256": "5a74c5bb85e7d6feb16ea69f8ef72ea21c9b90f1d4938e5184823aa0cb9a46d7"
-    },
-    {
-      "file": "iman-v127-part4",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part4",
-      "bytes": 24000000,
-      "sha256": "d0c1113aa71adf6cc25677b185e8cf2a62cbad0f22a1ece9d665ef87d054ffe4"
-    },
-    {
-      "file": "iman-v127-part5",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part5",
-      "bytes": 24000000,
-      "sha256": "1395421d9dcac838fd72513fed222f864222bf664f117927e0c39b83a94d7f39"
-    },
-    {
-      "file": "iman-v127-part6",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part6",
-      "bytes": 24000000,
-      "sha256": "a3914c2a29e6215680d36b6edabd544c2ea0231ac6b6e5188ae3baab02724f58"
-    },
-    {
-      "file": "iman-v127-part7",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part7",
-      "bytes": 24000000,
-      "sha256": "651f0de1f8efb58facc31dc89677d02452121126b41d1ffadccae4e36b72ccfa"
-    },
-    {
-      "file": "iman-v127-part8",
-      "url": "https://github.com/mawazikh/iman/releases/download/v127/iman-v127-part8",
-      "bytes": 7492608,
-      "sha256": "6e7c1c47f4ad4f881fb6610a3b631f4b237f8647cc57fa445e32fabc3be51f23"
-    }
-  ],
-  "patches": [],
-  "radio": {
-    "streams": [
-      "https://stream.radiojar.com/8s5u5tpdtwzuv",
-      "https://qurango.net/radio/tarateel",
-      "https://backup.qurango.net/radio/tarateel"
-    ]
-  }
+ "versionCode": 134,
+ "versionName": "4.06",
+ "changelog": "صفحتا الفاتحة والبقرة بقوا بالثيم الدهبي المتناظر زي باقي المصحف، وإحداثيات التظليل والدوس اتحوّلت معاهم.",
+ "sha256": "980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23",
+ "parts": [],
+ "patches": [{"from_versionCode":133,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-133-to-134.gz","sha256":"7c13192b13728f3104ede80632460c06c86b8c5072a3b158144dbb2f8a0f3065","size":6635216,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"},{"from_versionCode":132,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-132-to-134.gz","sha256":"3d06d1782057aa12661410894d67f0ecc986534a5ca9e7cb413d2ac627dd8dc3","size":6694293,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"}]
 }
