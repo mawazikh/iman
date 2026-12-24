@@ -1,7 +1,6 @@
 package com.store.iman;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -14,21 +13,22 @@ import java.util.List;
 /**
  * تسلسل رقم الآية اللي بيوصل لشاشة المصحف أثناء التلاوة.
  *
- * السؤال: هل الشاشة بتستقبل ١،٢،٣،٤… (سليم) ولا ١،٣،٥،٧… (بتنطّ آية)؟
- * المعادلة اللي بيستخدمها الخدمة: ayahNo = firstAyah + index - prepend،
- * حيث prepend = ١ لو في ملف بسملة منفصل في أول الطابور (العنصر ٠).
- * الاختبار بيمشي على نفس الطابور اللي بيتبني لصفحة ٧٧: بسملة + الآيات ١..٦.
+ * المشكلة اللي المستخدم شافها: التظليل بيمشي على الآية اللي بعد اللي بتتلا (واحد قدّام).
+ * السبب كان حساب ayahNo = firstAyah + index - prepend بالطرح: أي اختلاف بين prepend
+ * والطابور الحقيقي بيزيح التظليل آية كاملة. دلوقتي الرقم بياخده من خريطة الطابور نفسها
+ * (ayahForIndex) — العنصر ٠ في ملف البسملة بيتسجل ٠، وكل آية بتتسجل برقمها.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)
 public class PlaybackIndexSequenceTest {
 
-    /** يمشي الطابور زي advance() بالظبط ويرجّع أرقام الآيات اللي الشاشة بتستقبلها. */
-    private static List<Integer> walk(int firstAyah, int prepend, int urlsSize, int endAyah) {
+    /** اللي الشاشة بتستقبله لكل خطوة، من الخريطة (زي الخدمة بالظبط). */
+    private static List<Integer> walk(int[] map, int fallbackFirst, int urlsSize, int endAyah) {
         List<Integer> out = new ArrayList<Integer>();
         int index = 0;
         for (int step = 0; step < 10; step++) {
-            int ayahNo = firstAyah + index - prepend;   // نفس سطر onPrepared
+            int ayahNo = QuranPlaybackService.ayahForIndex(map, index,
+                    fallbackFirst + index);
             out.add(ayahNo);
             int kind = QuranPlaybackService.stepKind(index, urlsSize, 4, ayahNo, 4, endAyah, true);
             System.out.println("SEQ step=" + step + " index=" + index
@@ -40,27 +40,37 @@ public class PlaybackIndexSequenceTest {
     }
 
     @Test
-    public void withBasmalaPrependTheAyahsAreConsecutive() {
-        // صفحة ٧٧: بسملة + ٦ آيات (٤:١ … ٤:٦)
-        List<Integer> seq = walk(1, 1, 7, 6);
+    public void pageWithSeparateBasmalaEmitsZeroThenOneTwoThree() {
+        // صفحة ٧٧: بسملة منفصلة + الآيات ٤:١ … ٤:٦
+        int[] map = new int[]{0, 1, 2, 3, 4, 5, 6};
+        List<Integer> seq = walk(map, 1, map.length, 6);
         System.out.println("SEQ withBasmala=" + seq);
-        // العنصر ٠ هو ملف البسملة: مش آية، فبيطلع ٠ (ومفيش تظليل ليه).
-        assertEquals(Integer.valueOf(0), seq.get(0));
-        List<Integer> ayahs = seq.subList(1, seq.size());
-        for (int i = 1; i < ayahs.size(); i++) {
-            assertEquals("الآية بعد " + ayahs.get(i - 1) + " مش اللي بعدها: " + ayahs,
-                    ayahs.get(i - 1) + 1, (int) ayahs.get(i));
+        assertEquals("البسملة مش آية: لازم ٠", Integer.valueOf(0), seq.get(0));
+        for (int i = 1; i < seq.size(); i++) {
+            assertEquals("الآية اللي وصلت للشاشة بعد " + seq.get(i - 1) + ": " + seq,
+                    seq.get(i - 1) + 1, (int) seq.get(i));
         }
-        assertTrue("التسلسل قصير: " + ayahs, ayahs.size() >= 6);
+        assertEquals(Integer.valueOf(6), seq.get(seq.size() - 1));
     }
 
     @Test
-    public void withoutBasmalaTheAyahsAreConsecutive() {
-        List<Integer> seq = walk(1, 0, 6, 6);
+    public void pageWithoutBasmalaEmitsOneTwoThree() {
+        int[] map = new int[]{1, 2, 3, 4, 5, 6};
+        List<Integer> seq = walk(map, 1, map.length, 6);
         System.out.println("SEQ withoutBasmala=" + seq);
+        assertEquals(Integer.valueOf(1), seq.get(0));
         for (int i = 1; i < seq.size(); i++) {
-            assertEquals("الآية بعد " + seq.get(i - 1) + " مش اللي بعدها: " + seq,
+            assertEquals("الآية اللي وصلت للشاشة بعد " + seq.get(i - 1) + ": " + seq,
                     seq.get(i - 1) + 1, (int) seq.get(i));
         }
+    }
+
+    @Test
+    public void startingMidSurahKeepsTheRealAyahNumbers() {
+        // تشغيل من ٤:٥ لحد ٤:٩ — مفيش بسملة، والأرقام تفضل أرقام السورة نفسها.
+        int[] map = new int[]{5, 6, 7, 8, 9};
+        List<Integer> seq = walk(map, 5, map.length, 9);
+        System.out.println("SEQ midSurah=" + seq);
+        assertEquals(java.util.Arrays.asList(5, 6, 7, 8, 9), seq);
     }
 }

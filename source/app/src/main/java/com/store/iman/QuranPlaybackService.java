@@ -84,6 +84,14 @@ public class QuranPlaybackService extends Service {
     private String sessionReciter;
     /** عدد العناصر المضافة قبل الآيات في الطابور (ملف البسملة). */
     private int prepend;
+    /**
+     * رقم الآية لكل عنصر في الطابور (٠ = ملف البسملة المنفصلة، مش آية).
+     * بدل حساب ayahNo = firstAyah + index - prepend بالطرح، اللي كان بيطلع الشاشة
+     * آية قبل أو بعد اللي بتتلا لو prepend ما طابقش الطابور فعليًا.
+     */
+    private int[] urlAyah = new int[0];
+    /** بناء urlAyah أثناء تجهيز الطابور. */
+    private final java.util.List<Integer> ayahMap = new java.util.ArrayList<Integer>();
     /** حاولنا نجيب بديل البسملة (001001) للسورة دي؟ */
     private boolean basmalaFallbackTried;
     /** رقم المصدر المستخدم لكل عنصر في الطابور: 0 = الأساسي، 1.. = البدائل بالترتيب. */
@@ -456,6 +464,7 @@ public class QuranPlaybackService extends Service {
             return;
         }
         urls.clear();
+        ayahMap.clear();
         srcIdx.clear();
         srcLabel.clear();
         prepared = false;
@@ -482,6 +491,7 @@ public class QuranPlaybackService extends Service {
                 String b = data.basmalaUrl(rec, surah);
                 if (b != null) {
                     urls.add(b);
+                    ayahMap.add(0);
                     prepend = 1;
                 }
             }
@@ -489,13 +499,17 @@ public class QuranPlaybackService extends Service {
             // في وضع السورة الكاملة بنستخدم مصدر السورة (مش ملف الآية ١).
             String u = wantSurah ? data.surahFileUrl(rec, surah)
                     : (local != null ? local : data.audioUrl(rec, surah, 1));
-            if (u != null) urls.add(u);
+            if (u != null) {
+                urls.add(u);
+                ayahMap.add(1);
+            }
         } else {
             // بسملة منفصلة (بعض المصادر بتحطها في ملف لوحدها): تتشغّل قبل الآية ١.
             if (ayah <= 1) {
                 String b = data.basmalaUrl(rec, surah);
                 if (b != null) {
                     urls.add(b);
+                    ayahMap.add(0);
                     prepend = 1;
                 }
             }
@@ -511,8 +525,11 @@ public class QuranPlaybackService extends Service {
                     break;
                 }
                 urls.add(u);
+                ayahMap.add(a);
             }
         }
+        urlAyah = new int[ayahMap.size()];
+        for (int i = 0; i < urlAyah.length; i++) urlAyah[i] = ayahMap.get(i);
         if (urls.isEmpty()) {
             stopSelf();
             return;
@@ -776,6 +793,15 @@ public class QuranPlaybackService extends Service {
                 ? sessionReciter : new Prefs(this).getQuranPlayerReciter());
     }
 
+    /**
+     * رقم الآية اللي العنصر idx بيمثلها حسب خريطة الطابور نفسها — مفيش أي طرح.
+     * بيرجع fallback لو الخريطة مش متظبطة (مسار قديم).
+     */
+    static int ayahForIndex(int[] map, int idx, int fallback) {
+        if (map == null || idx < 0 || idx >= map.length) return fallback;
+        return map[idx];
+    }
+
     /** رقم الآية اللي العنصر idx بيمثلها (وضع السورة الكاملة = ١). */
     private int ayahOf(int idx) {
         if (singleFile) return 1;
@@ -854,7 +880,7 @@ public class QuranPlaybackService extends Service {
                 playing = true;
                 setVolume(duckedVolume);
                 PlayTiming.mark(PlayTiming.PREPARED);
-                ayahNo = firstAyah + index - prepend;
+                ayahNo = ayahForIndex(urlAyah, index, firstAyah + index - prepend);
                 prepareNext();
                 publish();
             }
@@ -862,6 +888,11 @@ public class QuranPlaybackService extends Service {
         player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
             @Override
             public void onCompletion(MediaPlayer mp) {
+                // مشغّل مش هو الحالي (اتبدّل أو اتقفل): مايقدّمش الطابور.
+                // من غير الحارس ده، وصول onCompletion متأخر من مشغّل قديم كان بيزوّد
+                // index مرتين على الآية الواحدة، فالشاشة كانت تتنطّ آية ورا آية
+                // (٤:١ ← ٤:٣ ← ٤:٥) والصوت يفضل متصل.
+                if (mp != player) return;
                 advance();
             }
         });
@@ -1002,7 +1033,8 @@ public class QuranPlaybackService extends Service {
             completed = true;
             playing = false;
             publish();
-            if (reachedPageEnd(endSurah, endAyah, surahNo, firstAyah + index)) stopSelf();
+            if (reachedPageEnd(endSurah, endAyah, surahNo,
+                    ayahForIndex(urlAyah, index, firstAyah + index - prepend))) stopSelf();
             return;
         }
         index++;
@@ -1026,6 +1058,7 @@ public class QuranPlaybackService extends Service {
             player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override
                 public void onCompletion(MediaPlayer mp) {
+                    if (mp != player) return;   // نفس الحارس: تقدّم واحد لكل آية
                     advance();
                 }
             });
@@ -1041,7 +1074,7 @@ public class QuranPlaybackService extends Service {
             try {
                 player.start();
                 playing = true;
-                ayahNo = firstAyah + index - prepend;
+                ayahNo = ayahForIndex(urlAyah, index, firstAyah + index - prepend);
                 prepareNext();
                 publish();
                 return;
