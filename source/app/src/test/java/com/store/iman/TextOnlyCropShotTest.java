@@ -61,9 +61,15 @@ public class TextOnlyCropShotTest {
                 if (pg != null) {
                     Paint hl = new Paint(Paint.ANTI_ALIAS_FLAG);
                     hl.setColor(0x55D9BA74);
+                    // آية واحدة بس زي التلاوة: كل الآيات كانت بتتظلل مع بعض في الصورة،
+                    // فالصورة ماكانتش بتوضّح حاجة عن تظليل آية واحدة.
+                    String want = p == 3 ? "2:7" : (p == 50 ? "3:3" : null);
                     java.util.Iterator<String> it = pg.keys();
                     while (it.hasNext()) {
-                        org.json.JSONArray arr = pg.optJSONArray(it.next());
+                        String key = it.next();
+                        if (want != null && !want.equals(key)) continue;
+                        if (want == null) break;
+                        org.json.JSONArray arr = pg.optJSONArray(key);
                         for (int i = 0; i < arr.length(); i++) {
                             org.json.JSONArray rc = arr.optJSONArray(i);
                             float hx0 = (float) ((rc.optDouble(0) - box[0]) / (box[2] - box[0]) * outW);
