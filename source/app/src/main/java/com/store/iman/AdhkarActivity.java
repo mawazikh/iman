@@ -95,6 +95,15 @@ public class AdhkarActivity extends BaseActivity {
      */
     public static int TILE_H = 250;
 
+    /** أقل ارتفاع للبلاطة بالمقاس التصميمي — تحت كده الاسم والأيقونة بيتلخبطوا. */
+    private static final int TILE_MIN_H = 120;
+
+    /** مسافة الصفوف ببعضها بالمقاس التصميمي. */
+    private static final int GAP = 13;
+
+    private int gapPx;
+    private int lastTileH = -1;
+
     @Override
     protected void build(LinearLayout body) {
         Hisn.load(this);
@@ -104,18 +113,51 @@ public class AdhkarActivity extends BaseActivity {
         android.view.ViewParent rp = scroll.getParent();
         if (rp instanceof LinearLayout) ((LinearLayout) rp).addView(bottomBar());
 
+        gapPx = Tiles.dpx(this, GAP);
+        int pad = Tiles.dpx(this, 14);
+        body.setPadding(pad, gapPx, pad, gapPx);
+
+        // السبعة بلاطات لازم يبانوا كلهم من غير تمرير ومفيش حاجة مستخبية تحت الشريط السفلي:
+        // ارتفاع الصف بيتحسب من ارتفاع منطقة التمرير الفعلي (بعد الشريط العلوي والسفلي)،
+        // وسقفه TILE_H. أول رسمة بتتحسب بمقاس الشاشة وبعد أول تخطيط بتتصحّح على المقاس الحقيقي.
+        final LinearLayout bodyRef = body;
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(
+                new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        fitRows(bodyRef);
+                    }
+                });
+        fillRows(body, Tiles.dpx(this, TILE_H));
+    }
+
+    /** ارتفاع الصف على قد المساحة المتاحة بالظبط، وبسقف TILE_H. */
+    private void fitRows(LinearLayout body) {
+        int vh = scroll.getHeight();
+        if (vh <= 0) return;
+        int avail = vh - body.getPaddingTop() - body.getPaddingBottom()
+                - (ROWS.length - 1) * gapPx;
+        int cap = Tiles.dpx(this, TILE_H);
+        int th = Math.min(avail / ROWS.length, cap);
+        th = Math.max(th, Math.min(cap, Tiles.dpx(this, TILE_MIN_H)));
+        if (th == lastTileH) return;
+        lastTileH = th;
+        fillRows(body, th);
+    }
+
+    /** بيعيد بناء الصفوف بارتفاع صف معيّن بالبكسل. */
+    private void fillRows(LinearLayout body, int tileH) {
+        body.removeAllViews();
+
         // البلاطة وحدة واحدة بتكبر مع بعضها: الارتفاع والأيقونة والاسم بنفس نسبة الرئيسية.
-        final float k = TILE_H / 76f;
-        int tileH = Tiles.dpx(this, TILE_H);
+        final float k = tileH / Tiles.designScale(this) / 76f;
         // عرض البلاطة ثابت (نص الشاشة) — الطول بس هو اللي بيكبر، فالأيقونة والاسم ليهم سقف
         // عشان الاسم ما يتقصّش ولا الأيقونة تاكل مكانه.
         float designW = getResources().getDisplayMetrics().widthPixels / Tiles.designScale(this);
-        final float tileWDesign = (designW - 28f - 13f) / 2f;
+        final float tileWDesign = (designW - 28f - GAP) / 2f;
         int iconBox = Math.min(Math.round(61 * k), Math.round(tileWDesign * 0.34f));
         float labelPx = Math.min(20f * k, tileWDesign * 0.10f);
-        int gap = Tiles.dpx(this, 13);
-        int pad = Tiles.dpx(this, 14);
-        body.setPadding(pad, gap, pad, gap);
+        final int gap = gapPx;
 
         // المجموعة متوسّطة رأسيًا: فراغ واحد فوق وواحد تحت، والصفوف ملزوقة بمسافة الرئيسية.
         View top = new View(this);
@@ -135,20 +177,23 @@ public class AdhkarActivity extends BaseActivity {
             row.setLayoutParams(rlp);
             for (int c = 0; c < spec.length; c++) {
                 final int index = spec[c];
-                View tile = Tiles.tile(this, AdhkarSections.LABELS[index], TILE_ICONS[index],
-                        labelPx, ViewGroup.LayoutParams.MATCH_PARENT, false, false, iconBox,
-                        new View.OnClickListener() {
-                            @Override
-                            public void onClick(View v) {
-                                openSection(index);
-                            }
-                        });
+                View.OnClickListener clk = new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openSection(index);
+                    }
+                };
+                // الصلاة لوحدها في صف بعرض الشاشة: بلاطة عريضة بعرض الصف كله،
+                // والأيقونة والاسم متوسّطين جواها.
+                View tile = spec.length == 1
+                        ? Tiles.tileWide(this, AdhkarSections.LABELS[index], TILE_ICONS[index],
+                            labelPx, ViewGroup.LayoutParams.MATCH_PARENT, iconBox, clk)
+                        : Tiles.tile(this, AdhkarSections.LABELS[index], TILE_ICONS[index],
+                            labelPx, ViewGroup.LayoutParams.MATCH_PARENT, false, false, iconBox, clk);
                 tile.setContentDescription(AdhkarSections.LABELS[index]);
-                // الصلاة لوحدها في صف بعرض الشاشة: بلاطة بمقاس بلاطة عادية ومتوسّطة في الصف،
-                // فالاسم والأيقونة يبقوا في النص بنفس ترتيب ومسافات باقي البلاطات.
                 LinearLayout.LayoutParams tlp = spec.length == 1
-                        ? new LinearLayout.LayoutParams(Tiles.dpx(this, Math.round(tileWDesign)),
-                            ViewGroup.LayoutParams.MATCH_PARENT)
+                        ? new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                         : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
                 if (c > 0) tlp.setMarginStart(gap);
                 tile.setLayoutParams(tlp);

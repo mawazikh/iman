@@ -182,6 +182,69 @@ public class Tiles {
 
         private static final int ICON_BOX = 61;
 
+    /**
+     * بلاطة بعرض الصف كله (زي بلاطة الصلاة في الأذكار): الأيقونة والاسم ورا بعض
+     * في نص البلاطة بالظبط، بنفس مقاسات أي بلاطة تانية.
+     */
+    public static View tileWide(Context c, String label, int icon, float labelPx, int height,
+                                int iconBoxDp, View.OnClickListener click) {
+        TileBox t = new TileBox(c);
+        t.setClipChildren(false);
+        t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        t.setBackground(bg(c));
+
+        final float k = iconBoxDp / 61f;
+        final int textGap = Math.round(10f * k);
+        final int edge = Math.round(14f * k);
+
+        android.graphics.drawable.Drawable dr = c.getResources().getDrawable(icon);
+        int srcW = Math.max(1, dr.getIntrinsicWidth());
+        int srcH = Math.max(1, dr.getIntrinsicHeight());
+        float fit = Math.min(dpx(c, iconBoxDp) / (float) srcW, dpx(c, iconBoxDp) / (float) srcH);
+        final int drawW = Math.round(srcW * fit);
+        final int drawH = Math.round(srcH * fit);
+
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setGravity(Gravity.CENTER);
+        row.setPadding(dpx(c, edge), 0, dpx(c, edge), 0);
+
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setScaleType(ImageView.ScaleType.FIT_XY);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(drawW, drawH);
+        Integer vs = ICON_VSHIFT.get(icon);
+        if (vs != null) ip.topMargin = dpx(c, vs);
+        ip.setMarginEnd(dpx(c, textGap));
+        row.addView(iv, ip);
+
+        FitText tv = new FitText(c);
+        tv.setText(label);
+        tv.setTextSize(sp(c, labelPx));
+        tv.setTextColor(0xFFE5DFB6);
+        tv.setTypeface(null, android.graphics.Typeface.BOLD);
+        tv.maxSp = sp(c, labelPx);
+        plex(c, tv, 600);
+        tv.setSingleLine(true);
+        tv.setMaxLines(1);
+        tv.fitLines = 1;
+        tv.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(tv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        t.addView(row, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // مش بنسلّم النص لـ TileBox: ده بيمدّد عرضه على البلاطة كلها (عشان أيقونة على جنب
+        // واسم على الجنب التاني)، وهنا عايزين الأيقونة والاسم مجموعة واحدة في النص.
+        t.label = null;
+        t.sideMarginPx = dpx(c, edge);
+
+        if (click != null) t.setOnClickListener(click);
+        t.setLayoutParams(new LinearLayout.LayoutParams(0, height, 1f));
+        return t;
+    }
+
     /** بلاطة قسم: أيقونة على اليمين والنص على شمالها (RTL)، أو أيقونة فوق والنص تحتها. */
     public static View tile(Context c, String label, int icon, float labelPx, int height,
                             boolean vertical, boolean pinOnIcon, View.OnClickListener click) {
