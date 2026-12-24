@@ -48,7 +48,7 @@ public class QiblaCompassView extends View implements SensorEventListener {
     private double longitude = 31.2357;
     private boolean hasSensor = false;
     /** لما الاتجاه يبقى مضبوط على القبلة (فرق أقل من ٦ درجات) البوصلة بتنوّر. */
-    private static final float ALIGN_TOLERANCE = 6f;
+    private static final float ALIGN_TOLERANCE = 3f;
     private boolean aligned = false;
     private Runnable onAlignedChange;
 
@@ -254,22 +254,17 @@ public class QiblaCompassView extends View implements SensorEventListener {
         needlePaint.setColor(aligned ? COLOR_ACCENT : COLOR_PRIMARY);
         canvas.drawPath(needlePath, needlePaint);
 
-        // العلامة اللي فوق عند اتجاه القبلة: مولّعة لما الاتجاه يبقى صح، باهتة لو لأ.
-        // العلامة جوه الدايرة (مش برّاها) عشان السهم كله يفضل جوه البوصلة
-        float[] mark = point(cx, cy, qa, radius - dp(2f));
-        float[] markL = point(cx, cy, qa - 90f, dp(5f));
-        float[] markR = point(cx, cy, qa + 90f, dp(5f));
-        float[] markBase = point(cx, cy, qa, radius - dp(12f));
-        Path top = new Path();
-        top.moveTo(mark[0], mark[1]);
-        top.lineTo(markL[0], markL[1]);
-        top.lineTo(markBase[0], markBase[1]);
-        top.lineTo(markR[0], markR[1]);
-        top.close();
-        needlePaint.setColor(aligned ? COLOR_ACCENT : COLOR_MUTED);
-        needlePaint.setAlpha(aligned ? 255 : 90);
-        canvas.drawPath(top, needlePaint);
-        needlePaint.setAlpha(255);
+        // الكعبة على القرص عند اتجاه القبلة: بتنوّر لما الاتجاه يبقى مضبوط.
+        float[] kaaba = point(cx, cy, qa, radius - dp(30f));
+        if (aligned) {
+            RadialGradient glow = new RadialGradient(kaaba[0], kaaba[1], dp(40f),
+                    new int[]{0x88FFD976, 0x33FFD976, 0x00FFD976},
+                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+            needlePaint.setShader(glow);
+            canvas.drawCircle(kaaba[0], kaaba[1], dp(40f), needlePaint);
+            needlePaint.setShader(null);
+        }
+        drawKaabaAt(canvas, kaaba[0], kaaba[1], dp(26f));
 
         if (aligned) {
             // هالة حول الكعبة
@@ -293,8 +288,11 @@ public class QiblaCompassView extends View implements SensorEventListener {
             needlePaint.setStyle(Paint.Style.FILL);
         }
 
-        // الكعبة في نص البوصلة
-        drawKaaba(canvas, cx, cy);
+        // نقطة نص البوصلة — الكعبة نفسها بقت على القرص عند اتجاه القبلة
+        needlePaint.setColor(COLOR_MUTED);
+        needlePaint.setAlpha(aligned ? 140 : 90);
+        canvas.drawCircle(cx, cy, dp(3f), needlePaint);
+        needlePaint.setAlpha(255);
     }
 
     /**
@@ -302,7 +300,11 @@ public class QiblaCompassView extends View implements SensorEventListener {
      * وباب ذهبي. لما الاتجاه يبقى مضبوط الحزام والباب بيلمعوا أكتر.
      */
     private void drawKaaba(Canvas canvas, float cx, float cy) {
-        float side = dp(46f);
+        drawKaabaAt(canvas, cx, cy, dp(46f));
+    }
+
+    /** نفس رسم الكعبة بأي مقاس — بيتستخدم في نص البوصلة وعلى القرص. */
+    private void drawKaabaAt(Canvas canvas, float cx, float cy, float side) {
         float half = side / 2f;
         float left = cx - half;
         float top = cy - half * 0.86f;
