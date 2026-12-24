@@ -3,6 +3,6 @@
  "versionName": "4.06",
  "changelog": "صفحتا الفاتحة والبقرة بقوا بالثيم الدهبي المتناظر زي باقي المصحف، وإحداثيات التظليل والدوس اتحوّلت معاهم.",
  "sha256": "980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23",
- "parts": [],
+ "parts": [{"file":"iman-v134.apk","url":"https://github.com/mawazikh/iman/releases/download/v134/iman-v134.apk","bytes":201000456,"sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"}],
  "patches": [{"from_versionCode":133,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-133-to-134.gz","sha256":"7c13192b13728f3104ede80632460c06c86b8c5072a3b158144dbb2f8a0f3065","size":6635216,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"},{"from_versionCode":132,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-132-to-134.gz","sha256":"3d06d1782057aa12661410894d67f0ecc986534a5ca9e7cb413d2ac627dd8dc3","size":6694293,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"},{"from_versionCode":127,"url":"https://github.com/mawazikh/iman/releases/download/v134/patch-127-to-134.gz","sha256":"814e75ad5a97c6c75319ee862b0b9942884499833bf9e27df7104a4998f7e48b","size":71939844,"result_sha256":"980f89b16034908c00e238bbe692a5ca86464b53fac9d7e2077c32abfbc21d23"}]
 }
