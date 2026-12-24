@@ -35,7 +35,7 @@ public class TextOnlyCropShotTest {
             InputStream in = a.getAssets().open(String.format(java.util.Locale.US, "mushaf_mumtaz/p%03d.webp", p));
             Bitmap b = BitmapFactory.decodeStream(in);
             in.close();
-            float[] box = PageFrame.textBox(b);
+            float[] box = PageFrame.frameBox(p);
             assertTrue("القياس نجح ص " + p, box != null);
             int x0 = Math.round(box[0] * b.getWidth());
             int y0 = Math.round(box[1] * b.getHeight());

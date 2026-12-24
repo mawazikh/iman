@@ -26,6 +26,25 @@ public final class PageFrame {
     private PageFrame() {
     }
 
+    /**
+     * القص الثابت لوضع «النص فقط»: الفريم المطبوع واحد على كل الصفحات، وفيه قالبين
+     * بيتبادلوا مع رقم الصفحة (اتقاسوا من قناة الشفافية: أي عمود/صف مطبوع لأكتر من
+     * ٥٠٪ من الصفحة = شريط إطار). اتأكدنا على ٨٧ صفحة (كل سابعة من ٣ لـ٦٠٤): كل
+     * صفحة فردية على القالب الأول وكل زوجية على التاني، مفيش استثناء.
+     * مفيش أي قياس حبر لكل صفحة، فمفيش ظل شريط ولا شريط فريم بيفضل على الحد.
+     */
+    private static final float[] BOX_ODD = {0.1520f, 0.1556f, 0.7665f, 0.8444f};
+    private static final float[] BOX_EVEN = {0.2329f, 0.1556f, 0.8480f, 0.8444f};
+
+    /**
+     * مستطيل القص لصفحة: ثابت حسب نوع القالب. صفحتا الفاتحة والبقرة (١ و٢) بالثيم
+     * الدهبي وحالتهم مختلفة — بيرجع null وبيتعاملوا زي ما هما.
+     */
+    public static float[] frameBox(int page) {
+        if (page <= 2) return null;
+        return (page % 2 == 1) ? BOX_ODD.clone() : BOX_EVEN.clone();
+    }
+
     /** حدود النص {left, top, right, bottom} كنسب، أو null. */
     public static float[] textBox(Bitmap b) {
         if (b == null) return null;

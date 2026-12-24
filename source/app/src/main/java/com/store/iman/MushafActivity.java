@@ -881,7 +881,8 @@ public class MushafActivity extends Activity {
     private float[] textBox(int p, Bitmap b) {
         float[] hit = textBoxCache.get(p);
         if (hit != null) return hit;
-        float[] box = PageFrame.textBox(b);
+        // مستطيل ثابت حسب قالب الصفحة (فردي/زوجي) — مش قياس حبر.
+        float[] box = PageFrame.frameBox(p);
         if (box != null) textBoxCache.put(p, box);
         return box;
     }
