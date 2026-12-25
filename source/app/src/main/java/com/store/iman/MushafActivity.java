@@ -605,6 +605,7 @@ public class MushafActivity extends Activity {
     /** قفل التفسير: الصفحة ترجع لحجمها الكامل. */
     private void hideTafsir() {
         if (tafsirPanel != null) tafsirPanel.setVisibility(View.GONE);
+        if (playerBarView != null) playerBarView.setVisibility(View.VISIBLE);
         markS = 0;
         markA = 0;
         updateHighlight();
@@ -613,6 +614,13 @@ public class MushafActivity extends Activity {
             vlp.height = ViewGroup.LayoutParams.MATCH_PARENT;
             pageView.setLayoutParams(vlp);
         }
+        if (pageAreaView != null) pageAreaView.post(new Runnable() {
+            @Override public void run() {
+                show(false);
+                applyPageCrop();
+                placePageNumber();
+            }
+        });
     }
 
     /** الضغط على آية في وضع المفسر: نفتح تفسيرها في نفس الشاشة. */
@@ -632,20 +640,28 @@ public class MushafActivity extends Activity {
                     ? "التفسير غير متوفر لهذه الآية في هذه النسخة." : t);
         }
         // الشاشة بتتقسم: الصفحة تصغر من فوق والتفسير ياخد الجزء اللي تحت.
-        int h = getResources().getDisplayMetrics().heightPixels;
-        int panelH = Math.round(h * 0.42f);
+        int h = (pageAreaView != null && pageAreaView.getHeight() > 0)
+                ? pageAreaView.getHeight() : getResources().getDisplayMetrics().heightPixels;
+        int panelH = Math.round(h * 0.52f);
         if (tafsirPanel.getLayoutParams() instanceof LinearLayout.LayoutParams) {
             LinearLayout.LayoutParams plp = (LinearLayout.LayoutParams) tafsirPanel.getLayoutParams();
             plp.height = panelH;
             plp.weight = 0f;
             tafsirPanel.setLayoutParams(plp);
         }
-        // الصفحة نفسها مش بتتصغّر: اللوحة بتطفو فوق الجزء السفلي منها (زي الأشرطة)،
-        // فالقص والمقاس والتظليل بيفضلوا زي الوضع العادي بالظبط — الصفحة مالية العرض
-        // ومفيش فراغ أخضر حواليها، واللي بيتغطى هو الجزء السفلي بس.
+        // تقسيم حقيقي: المشغل بيتشال خالص، والصفحة تاخد الجزء العلوي كامل وتظهر
+        // كاملة (fit على الارتفاع والعرض)، والتفسير ياخد الجزء السفلي.
+        if (playerBarView != null) playerBarView.setVisibility(View.GONE);
+        if (pageView != null && pageView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams vlp = (FrameLayout.LayoutParams) pageView.getLayoutParams();
+            vlp.height = Math.max(dp(160), h - panelH);
+            pageView.setLayoutParams(vlp);
+        }
         tafsirPanel.setVisibility(View.VISIBLE);
         if (pageAreaView != null) pageAreaView.post(new Runnable() {
             @Override public void run() {
+                show(false);
+                applyPageCrop();
                 placePageNumber();
             }
         });
