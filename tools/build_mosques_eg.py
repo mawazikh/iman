@@ -21,7 +21,12 @@ CODE = re.compile(r"^[A-Z0-9_]{6,}$")
 def clean(s):
     s = (s or "").strip()
     s = re.sub(r"\s+", " ", s)
-    return s.strip(" ,;:()|")
+    s = s.strip(" ,;:()|")
+    # تصحيحات إملائية بسيطة ومحدودة: حرف زايد بعد «مسجد»، و«مسجد» ملزوقة بالاسم.
+    s = re.sub(r"^مسجدظ", "مسجد", s)
+    s = re.sub(r"^مسجدال", "مسجد ال", s)
+    s = re.sub(r"^مسجد([^\s])", r"مسجد \1", s) if s.startswith("مسجد") and not s.startswith("مسجد ") else s
+    return s
 
 
 def main():
