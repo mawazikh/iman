@@ -2,6 +2,7 @@ package com.store.iman;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 import android.content.Context;
@@ -107,6 +108,40 @@ public class RadioServiceTest {
 
         s.onStartCommand(new Intent(ctx, RadioService.class).setAction(RadioService.ACTION_STOP), 0, 2);
         assertEquals("الإيقاف بيرجّع الحالة لواقف", Radio.IDLE, Radio.state());
+    }
+
+    /**
+     * التجهيز المسبق: لما شريط الراديو يترسم بنحضّر المشغّل من غير صوت،
+     * والضغطة بعدها بتشغّل من غير أي اتصال جديد (صفر نداءات تحويل إضافية).
+     */
+    @Test
+    public void prewarmPreparesAndStartIsInstant() throws Exception {
+        final int[] resolves = {0};
+        RadioService.resolver = new RadioService.Resolver() {
+            @Override public String resolve(String url) {
+                resolves[0]++;
+                return FINAL;
+            }
+        };
+        RadioService s = Robolectric.buildService(RadioService.class).create().get();
+        s.onStartCommand(new Intent(ctx, RadioService.class).setAction(RadioService.ACTION_PREPARE), 0, 1);
+        for (int i = 0; i < 40 && resolves[0] == 0; i++) {
+            Thread.sleep(25);
+            idle(50);
+        }
+        idle(200);
+        System.out.println("RADIO_PREWARM|resolves=" + resolves[0] + " state=" + Radio.state());
+        assertEquals("مفيش صوت قبل الضغطة", Radio.IDLE, Radio.state());
+        assertEquals("اتصل مرة واحدة في التجهيز", 1, resolves[0]);
+
+        long t0 = System.nanoTime();
+        s.onStartCommand(new Intent(ctx, RadioService.class).setAction(RadioService.ACTION_START), 0, 2);
+        long ms = (System.nanoTime() - t0) / 1000000;
+        idle(50);
+        System.out.println("RADIO_PREWARM|start_ms=" + ms + " state=" + Radio.state() + " resolves=" + resolves[0]);
+        assertEquals("التشغيل من المشغّل المتحضّر", Radio.PLAYING, Radio.state());
+        assertEquals("مفيش اتصال جديد عند الضغط", 1, resolves[0]);
+        assertTrue("الضغطة نفسها أقل من ١٠٠ مللي", ms < 100);
     }
 
     /** الأذان: الراديو يقف فورًا ويرجع بعد التنبيه — نفس السلوك القديم، بس من الخدمة. */

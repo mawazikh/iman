@@ -10,7 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * وجهة الاستماع: اختيار بالسورة أو بالجزء، وتغيير القارئ.
+ * وجهة الاستماع: اختيار بالسورة بس (الجزء اتشال بقرار المالك)، وتغيير القارئ.
  * نفس شكل شاشة القراءة بالحرف: نفس الخلفية والمربعات والكارت، والفرق بس إن الكارت بيقول القارئ الحالي.
  */
 public class QuranListenActivity extends BaseActivity {
@@ -19,6 +19,7 @@ public class QuranListenActivity extends BaseActivity {
     private static final int CREAM_SOFT = 0xCCE5DFB6;
 
     private TextView reciterValue;
+    private LinearLayout listBox;
 
     @Override
     protected void onCreate(android.os.Bundle b) {
@@ -104,36 +105,106 @@ public class QuranListenActivity extends BaseActivity {
 
     @Override
     protected void build(LinearLayout body) {
-        LinearLayout row = Ui.row(this);
-
-        LinearLayout surah = tile(R.drawable.iman_read_surah, "سورة", 50, 150);
-        surah.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                open(QuranIndexActivity.MODE_LISTEN, QuranIndexActivity.BROWSE_SURAH);
-            }
-        });
-        row.addView(surah);
-
-        LinearLayout juz = tile(R.drawable.iman_read_juz2, "جزء", 50, 150);
-        juz.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                open(QuranIndexActivity.MODE_LISTEN, QuranIndexActivity.BROWSE_JUZ);
-            }
-        });
-        row.addView(juz);
-
-        body.addView(row);
+        // الترتيب المعتمد من المالك: كارت القارئ فوق، وبعده مربع البحث، وبعده قايمة السور.
         body.addView(reciterCard());
+
+        final android.widget.EditText search = new android.widget.EditText(this);
+        search.setHint("ابحث باسم السورة");
+        search.setTextColor(CREAM);
+        search.setHintTextColor(CREAM_SOFT);
+        search.setTextSize(15f);
+        search.setSingleLine(true);
+        search.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        search.setBackground(tileBg());
+        search.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 14));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = Ui.dp(this, 12);
+        body.addView(search, slp);
+
+        listBox = Ui.column(this);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        llp.topMargin = Ui.dp(this, 12);
+        body.addView(listBox, llp);
+
+        final QuranData data = QuranData.get();
+        if (data != null && data.isLoaded()) {
+            fillSurahs(data, "");
+        } else {
+            listBox.addView(Ui.note(this, "بجهّز الفهرس…"));
+            QuranData.preload(this, new QuranData.Ready() {
+                @Override public void onReady(boolean ok) {
+                    if (isFinishing() || listBox == null) return;
+                    listBox.removeAllViews();
+                    if (!ok || QuranData.get() == null) {
+                        listBox.addView(Ui.note(QuranListenActivity.this, "تعذر تحميل الفهرس."));
+                        return;
+                    }
+                    fillSurahs(QuranData.get(), search.getText().toString());
+                }
+            });
+        }
+
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable e) {
+                QuranData d = QuranData.get();
+                if (d != null && d.isLoaded()) fillSurahs(d, e.toString());
+            }
+        });
 
         refreshReciter();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refreshReciter();
+    /** قايمة السور الـ١١٤ من الفاتحة، ومفلترة بالبحث لو فيه نص. */
+    private void fillSurahs(QuranData data, String query) {
+        if (listBox == null) return;
+        listBox.removeAllViews();
+        String q = ArabicNormalize.normalize(query == null ? "" : query).trim();
+        int shown = 0;
+        for (QuranData.Surah su : data.surahs()) {
+            if (!q.isEmpty() && !ArabicNormalize.normalize(su.name).contains(q)
+                    && !String.valueOf(su.n).equals(q)) {
+                continue;
+            }
+            shown++;
+            listBox.addView(surahRow(su));
+        }
+        if (shown == 0) listBox.addView(Ui.note(this, "مفيش سورة بالاسم ده."));
+    }
+
+    /** صف السورة: رقم في دايرة ذهبية، الاسم، وتحته النوع وعدد الآيات. */
+    private View surahRow(final QuranData.Surah su) {
+        LinearLayout card = Ui.row(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(tileBg());
+        card.setClickable(true);
+        int hp = Ui.dp(this, 16);
+        card.setPadding(hp, Ui.dp(this, 12), hp, Ui.dp(this, 12));
+
+        LinearLayout texts = Ui.column(this);
+        texts.addView(Ui.text(this, "سورة " + su.name, 16.5f, CREAM, true));
+        TextView meta = Ui.text(this, su.type + " · " + Text.num(su.count) + " آية", 12.5f, CREAM_SOFT, false);
+        meta.setPadding(0, Ui.dp(this, 4), 0, 0);
+        texts.addView(meta);
+        card.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        card.addView(Ui.text(this, Text.num(su.n), 16f, Ui.PRIMARY, true));
+
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Intent i = new Intent(QuranListenActivity.this, QuranPlayerActivity.class);
+                i.putExtra(QuranPlayerActivity.EXTRA_SURAH, su.n);
+                startActivity(i);
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = Ui.dp(this, 8);
+        card.setLayoutParams(lp);
+        return card;
     }
 
     private void refreshReciter() {

@@ -31,13 +31,19 @@ public class RadioService extends Service {
 
     static final String ACTION_START = "com.store.iman.RADIO_START";
     static final String ACTION_STOP = "com.store.iman.RADIO_STOP";
+    /** تجهيز مسبق: نفتح الاتصال ونحضّر المشغّل قبل ما المستخدم يدوس، عشان أول صوت يبقى فوري. */
+    static final String ACTION_PREPARE = "com.store.iman.RADIO_PREPARE";
 
     private static final int NOTIF_ID = 2201;
     private static final String CHANNEL = "radio_live";
     /** مهلة حل التحويل: لو السيرفر اتأخر نسلّم المشغّل اللينك الأصلي زي الأول. */
     private static final int RESOLVE_TIMEOUT_MS = 1500;
     /** إعادة اتصال بنفس اللينك قبل ما نعدّي للاحتياطي. */
-    private static final int RETRY_DELAY_MS = 700;
+    private static final int RETRY_DELAY_MS = 200;
+    /** لو التهزيء طول أكتر من كده، الاتصال اعتبر ميت ونعيده فورًا. */
+    private static final int STALL_MS = 2000;
+    /** صلاحية اللينك المحلول (توكن radiojar ٥ ثواني). */
+    private static final long RESOLVED_TTL_MS = 4000;
 
     private MediaPlayer mp;
     private java.util.List<String> queue;
@@ -46,6 +52,20 @@ public class RadioService extends Service {
     private int retries;
     private boolean pausedByFocus;
     private long startedAt;
+    /** مشغّل متحضّر ومستني ضغطة المستخدم. */
+    private boolean prepared;
+    private String resolvedUrl;
+    private int resolvedIdx = -1;
+    private long resolvedAt;
+    private boolean autoStart = true;
+    private final Runnable stallCheck = new Runnable() {
+        @Override public void run() {
+            if (mp != null && Radio.state() != Radio.PLAYING) {
+                note("الراديو: تهزيء طول — بنعيد الاتصال فورًا");
+                reconnectNow();
+            }
+        }
+    };
 
     private PowerManager.WakeLock wake;
     private android.media.AudioFocusRequest focusRequest;
@@ -102,6 +122,25 @@ public class RadioService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (ACTION_PREPARE.equals(action)) {
+            prepareAhead();
+            return START_NOT_STICKY;
+        }
+        // فيه مشغّل متحضّر؟ التشغيل فوري من غير أي اتصال جديد.
+        if (prepared && mp != null) {
+            try {
+                startedAt = android.os.SystemClock.elapsedRealtime();
+                acquireWake();
+                mp.start();
+                requestFocus();
+                prepared = false;
+                Radio.setState(Radio.PLAYING);
+                note("الراديو: أول صوت بعد " + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms (متحضّر)");
+                return START_NOT_STICKY;
+            } catch (Throwable ignored) {
+                prepared = false;
+            }
+        }
         if (Radio.state() == Radio.PLAYING && mp != null) return START_NOT_STICKY;
         startRadio();
         return START_NOT_STICKY;
@@ -123,11 +162,23 @@ public class RadioService extends Service {
 
     // ===== التشغيل =====
 
+    /** تجهيز مسبق: نحل التحويل ونحضّر المشغّل من غير ما نبدأ صوت. */
+    private void prepareAhead() {
+        if (prepared && mp != null) return;
+        if (Radio.state() == Radio.PLAYING || Radio.state() == Radio.LOADING) return;
+        if (queue == null || queue.isEmpty()) queue = Radio.streams(this);
+        if (queue == null || queue.isEmpty()) return;
+        idx = 0;
+        autoStart = false;
+        openCurrent();
+    }
+
     private void startRadio() {
         queue = Radio.streams(this);
         idx = 0;
         retries = 0;
         pausedByFocus = false;
+        autoStart = true;
         if (queue == null || queue.isEmpty()) {
             Radio.setState(Radio.ERROR);
             stopAll();
@@ -152,11 +203,20 @@ public class RadioService extends Service {
         }
         final String raw = queue.get(idx);
         final int g = ++gen;
+        // لينك اتحل من أقل من ٤ ثواني (نفس المصدر)؟ بنستخدمه على طول بدل رحلة ٣٠٢ تانية.
+        if (resolvedIdx == idx && resolvedUrl != null
+                && android.os.SystemClock.elapsedRealtime() - resolvedAt < RESOLVED_TTL_MS) {
+            play(resolvedUrl);
+            return;
+        }
         Radio.setState(Radio.LOADING);
         Thread t = new Thread(new Runnable() {
             @Override
             public void run() {
                 final String u = resolver.resolve(raw);
+                resolvedUrl = u;
+                resolvedIdx = idx;
+                resolvedAt = android.os.SystemClock.elapsedRealtime();
                 main.post(new Runnable() {
                     @Override
                     public void run() {
@@ -187,6 +247,14 @@ public class RadioService extends Service {
             p.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer player) {
+                    main.removeCallbacks(stallCheck);
+                    if (!autoStart) {
+                        // متحضّر ومستني الضغطة: مفيش صوت، والاتصال مفتوح والـbuffer جاهز.
+                        prepared = true;
+                        Radio.setState(Radio.IDLE);
+                        note("الراديو: المشغّل اتجهّز مسبقًا");
+                        return;
+                    }
                     try {
                         player.start();
                     } catch (Throwable t) {
@@ -194,6 +262,7 @@ public class RadioService extends Service {
                         return;
                     }
                     retries = 0;
+                    prepared = false;
                     Radio.setState(Radio.PLAYING);
                     requestFocus();
                     long ms = android.os.SystemClock.elapsedRealtime() - startedAt;
@@ -220,8 +289,14 @@ public class RadioService extends Service {
                 @Override
                 public boolean onInfo(MediaPlayer player, int what, int extra) {
                     // التهزيء بيبان هنا؛ بنسجّله عشان يبقى في دليل في سجل التطبيق.
-                    if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) note("الراديو: بيحمّل (تهزيء)");
-                    else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) note("الراديو: رجع يشتغل");
+                    if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
+                        note("الراديو: بيحمّل (تهزيء)");
+                        main.removeCallbacks(stallCheck);
+                        main.postDelayed(stallCheck, STALL_MS);
+                    } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
+                        main.removeCallbacks(stallCheck);
+                        note("الراديو: رجع يشتغل");
+                    }
                     return false;
                 }
             });
@@ -262,6 +337,20 @@ public class RadioService extends Service {
         }, RETRY_DELAY_MS);
     }
 
+    /** إعادة اتصال فورية بنفس اللينك المحلول (بدون رحلة ٣٠٢) — لما الصوت يقطع. */
+    private void reconnectNow() {
+        main.removeCallbacks(stallCheck);
+        releasePlayer();
+        prepared = false;
+        Radio.setState(Radio.LOADING);
+        autoStart = true;
+        if (resolvedUrl != null && resolvedIdx == idx) {
+            play(resolvedUrl);
+        } else {
+            openCurrent();
+        }
+    }
+
     private void releasePlayer() {
         final MediaPlayer p = mp;
         mp = null;
@@ -279,6 +368,8 @@ public class RadioService extends Service {
     /** وقف نهائي: المشغّل والـwake lock والتركيز والإشعار. */
     private void stopAll() {
         gen++;
+        main.removeCallbacks(stallCheck);
+        prepared = false;
         releasePlayer();
         abandonFocus();
         releaseWake();

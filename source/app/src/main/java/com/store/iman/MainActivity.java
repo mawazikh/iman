@@ -603,6 +603,8 @@ public class MainActivity extends Activity {
         bar.setPadding(dpx(12), 0, dpx(12), 0);
         radioBarBox = bar;
         fillRadioBar(bar);
+        // تجهيز مسبق: بنفتح الاتصال ونحضّر المشغّل بدل ما نستنى الضغطة.
+        Radio.prewarm(this);
         Radio.setListener(new Runnable() {
             @Override public void run() {
                 if (radioBarBox != null) fillRadioBar(radioBarBox);

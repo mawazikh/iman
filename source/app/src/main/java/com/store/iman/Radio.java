@@ -96,6 +96,17 @@ public class Radio {
         send(c, RadioService.ACTION_START);
     }
 
+    /**
+     * تجهيز مسبق: بيتنادى لما شريط الراديو يترسم — بنفتح الاتصال ونحضّر المشغّل،
+     * فلما المستخدم يدوس الصوت يبدأ في أقل من ثانية (مفيش اتصال جديد ولا انتظار buffer).
+     */
+    static void prewarm(Context c) {
+        if (c == null) return;
+        appCtx = c.getApplicationContext();
+        if (state == PLAYING || state == LOADING) return;
+        send(c, RadioService.ACTION_PREPARE);
+    }
+
     /** إيقاف: الحالة تتظبط فورًا (الشاشة ما تستناش الخدمة)، والخدمة تقفل نفسها. */
     static void stop(Context c) {
         resumePending = false;
