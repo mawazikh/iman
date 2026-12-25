@@ -27,24 +27,79 @@ public class RuqyaActivity extends BaseActivity {
             return;
         }
 
-        // كل قسم في كارت واحد: العنوان ونصوصه جوّاه. «طريقة الرقية» بيقفل كارت القسم
-        // بسطر المصدر بتاعه (القرآن والتخريج) — المستخدم طلب القسم بمصدره.
+        // المالك: «الرقية تبقى طريقة مرتبة — خطوات مرقّمة، وفي كل خطوة أقول إيه».
+        // كل ذكر بقى كارت مستقل برقمه (١، ٢، ٣…) والنص الشرعي زي ما هو والمصدر تحته.
         List<Ruqya.Group> groups = Ruqya.groups();
+        int step = 0;
         for (Ruqya.Group g : groups) {
-            LinearLayout card = Ui.card(this);
             String label = "method".equals(g.id) ? "طريقة الرقية" : g.label;
-            card.addView(Ui.heading(this, label + " — " + Text.num(g.items.size())));
+            TextView head = Ui.heading(this, label);
+            head.setPadding(0, dp(14), 0, dp(6));
+            body.addView(head);
             for (Ruqya.Item it : g.items) {
-                card.addView(block(it));
+                step++;
+                body.addView(stepCard(step, it));
             }
             if ("method".equals(g.id)) {
                 String src = Ruqya.hadithSource();
-                if (src.length() > 0) card.addView(Ui.note(this, "المصدر: " + src));
                 String qs = Ruqya.quranSource();
-                if (qs.length() > 0) card.addView(Ui.note(this, "النص القرآني: " + qs));
+                if (src.length() > 0 || qs.length() > 0) {
+                    LinearLayout card = Ui.card(this);
+                    if (src.length() > 0) card.addView(Ui.note(this, "المصدر: " + src));
+                    if (qs.length() > 0) card.addView(Ui.note(this, "النص القرآني: " + qs));
+                    body.addView(card);
+                }
             }
-            body.addView(card);
         }
+    }
+
+    /** كارت خطوة واحدة: رقمها في دايرة دهبي على اليمين، وتحتها النص والمصدر. */
+    private LinearLayout stepCard(int n, Ruqya.Item it) {
+        LinearLayout card = Ui.card(this);
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+        TextView num = Ui.text(this, Text.ar(String.valueOf(n)), 14f, Ui.PRIMARY, true);
+        num.setGravity(android.view.Gravity.CENTER);
+        int d = dp(30);
+        android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+        ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        ring.setColor(0x00000000);
+        ring.setStroke(Math.max(1, dp(1)), 0xFFD9BA74);
+        num.setBackground(ring);
+        num.setLayoutParams(new LinearLayout.LayoutParams(d, d));
+        head.addView(num);
+
+        if (it.title.length() > 0) {
+            TextView t = Ui.text(this, it.title, 15f, Ui.PRIMARY, true);
+            t.setPadding(dp(10), 0, 0, 0);
+            t.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            head.addView(t);
+        }
+        card.addView(head);
+
+        TextView text = Ui.text(this, it.text, 17f, Ui.TEXT, false);
+        text.setLineSpacing(dp(8), 1.1f);
+        text.setPadding(0, dp(10), 0, dp(6));
+        card.addView(text);
+
+        StringBuilder meta = new StringBuilder();
+        if (it.repeat.length() > 0) meta.append(it.repeat);
+        if (it.usage.length() > 0) {
+            if (meta.length() > 0) meta.append(" — ");
+            meta.append(it.usage);
+        }
+        if (meta.length() > 0) card.addView(Ui.note(this, meta.toString()));
+
+        if (it.reference.length() > 0) {
+            TextView ref = Ui.text(this, fixReference(it.reference), 12f, Ui.MUTED, false);
+            ref.setPadding(0, dp(4), 0, 0);
+            card.addView(ref);
+        }
+        if (it.chapter.length() > 0) card.addView(Ui.note(this, it.chapter));
+        return card;
     }
 
     /**

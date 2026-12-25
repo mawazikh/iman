@@ -141,6 +141,16 @@ public class V150ShotsTest {
 
         call(a, "showTafsir", new Class<?>[]{int.class, int.class}, 3, 10);
         idle(400);
+        java.lang.reflect.Field fpa = MushafActivity.class.getDeclaredField("pageAreaView");
+        fpa.setAccessible(true);
+        android.view.View pa = (android.view.View) fpa.get(a);
+        java.lang.reflect.Field fpv = MushafActivity.class.getDeclaredField("pageView");
+        fpv.setAccessible(true);
+        android.view.View pv = (android.view.View) fpv.get(a);
+        java.lang.reflect.Field fps = MushafActivity.class.getDeclaredField("pageScale"); fps.setAccessible(true); System.out.println("SCALE=" + fps.get(a));
+        java.lang.reflect.Field fpl = MushafActivity.class.getDeclaredField("pageLayer"); fpl.setAccessible(true); android.view.View pl = (android.view.View) fpl.get(a); System.out.println("LAYER w=" + pl.getWidth() + " h=" + pl.getHeight() + " x=" + pl.getLeft() + " y=" + pl.getTop());
+        System.out.println("AREA w=" + (pa == null ? -1 : pa.getWidth()) + " h=" + (pa == null ? -1 : pa.getHeight())
+                + " pageView w=" + (pv == null ? -1 : pv.getWidth()) + " h=" + (pv == null ? -1 : pv.getHeight()));
         shot(a, "tafsir-2-panel", 1080, 1920);
 
         // «الآية التالية» لحد آخر الصفحة: لازم الصفحة تقلب عند آخر آية.

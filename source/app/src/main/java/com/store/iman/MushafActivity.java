@@ -161,6 +161,18 @@ public class MushafActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
         pageView = pageArea();
+        // أي تغيّر في مقاس حاوية الصفحة (فتح/غلق لوحة التفسير، دوران الشاشة) بيعيد
+        // حساب القص والمقياس على المقاس الجديد — من غير أي رقم ارتفاع مكتوب في الكود.
+        pageView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View v, int l, int t, int r, int b,
+                                                 int ol, int ot, int orr, int ob) {
+                if ((r - l) != (orr - ol) || (b - t) != (ob - ot)) {
+                    show(false);
+                    applyPageCrop();
+                    placePageNumber();
+                }
+            }
+        });
         if (tafsirMode) {
             // وضع المفسر: تقسيم تصريحي بـweights — الصفحة فوق (وزن ١) والتفسير تحت
             // (وزن ثابت)، ومفيش أي حساب ارتفاع بالكود. النظام بيوزّع المساحة، فالصفحة
@@ -178,11 +190,14 @@ public class MushafActivity extends Activity {
             tafsirPanel.setVisibility(View.GONE);
             split.addView(tafsirPanel, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.85f));
-            playerBarView = playerBar();
-            playerBarView.setVisibility(View.GONE);
+            // مفيش شريط مشغل خالص في وضع المفسر: مش بننشئه أصلًا، فمش بيتحسب في
+            // ارتفاع الأشرطة ومش بيرجع يظهر مع تبديل الشاشة الكاملة.
+            playerBarView = null;
+            playBtn = playSurah = playReciter = null;
+            // الشريط السفلي (تنقّل الصفحات) مش موجود في وضع المفسر: التنقّل بقى
+            // «الآية السابقة/التالية» في اللوحة، ورقم الصفحة مطبوع في الصفحة نفسها.
             bottomBarView = bottomBar();
-            split.addView(bottomBarView, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            bottomBarView.setVisibility(View.GONE);
             setContentView(root);
             show(false);
             refreshPlayer();
@@ -671,13 +686,16 @@ public class MushafActivity extends Activity {
         }
         // التقسيم في الـlayout نفسه (weights) — هنا بس بنظهر اللوحة ونعيد القص.
         tafsirPanel.setVisibility(View.VISIBLE);
-        if (pageAreaView != null) pageAreaView.post(new Runnable() {
-            @Override public void run() {
-                show(false);
-                applyPageCrop();
-                placePageNumber();
-            }
-        });
+        if (pageAreaView != null) {
+            pageAreaView.requestLayout();
+            pageAreaView.postDelayed(new Runnable() {
+                @Override public void run() {
+                    show(false);
+                    applyPageCrop();
+                    placePageNumber();
+                }
+            }, 60);
+        }
         tafsirS = s;
         tafsirA = a;
         // التظليل يفضل على الآية المختارة.
@@ -960,6 +978,17 @@ public class MushafActivity extends Activity {
                 float sH = availH / Math.max(1f, (b - t) * PAGE_H);
                 if (sH < s) s = sH;
             }
+        }
+        // وضع المفسر: الورقة كلها (بهامشها حوالين الإطار) هي اللي بتتحط في الجزء
+        // العلوي زي المرجع — القص على حدود الورقة مش على حدود الحبر، والتحجيم على
+        // الارتفاع المتاح فالصفحة تبان كاملة ومتوسّطة.
+        if (tafsirMode) {
+            l = 0f; r = 1f; t = 0f; b = 1f;
+            int availT = h;
+            if (topBarView != null && topBarView.getVisibility() == View.VISIBLE)
+                availT -= topBarView.getHeight();
+            if (availT > 0) s = Math.min(s, availT / PAGE_H);
+            s = availT > 0 ? Math.min(availT / PAGE_H, w / PAGE_W) : s;
         }
         // ارتفاع الصفحة الفعلي: صفحات ١ و٢ ‏٢٦٠٨ بكسل والباقي ٢٦٠٩، والثابت PAGE_H
         // كان بيخلي تحويل التظليل يزيد بكسل على الصفحتين دول.
