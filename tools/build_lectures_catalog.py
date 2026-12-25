@@ -32,6 +32,35 @@ DATE_YMD = re.compile(r"(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})")
 YEAR_ONLY = re.compile(r"(?<!\d)(19\d{2}|20\d{2})(?!\d)")
 
 
+URL_ID = re.compile(r"(?:v=|youtu\.be/|/embed/|/shorts/|/v/)([A-Za-z0-9_-]{6,})")
+
+
+def video_id(v):
+    """معرّف الفيديو: من الحقل لو موجود، وإلا من الرابط نفسه (كل الملفات بتدي رابط)."""
+    vid = (v.get("video_id") or "").strip()
+    if vid:
+        return vid
+    m = URL_ID.search((v.get("video_url") or "").strip())
+    return m.group(1) if m else ""
+
+
+def seconds(v):
+    """المدة بالثواني: duration_seconds لو موجودة، وإلا من نص زي 84:58 أو 11:03."""
+    n = v.get("duration_seconds")
+    if isinstance(n, int) and n > 0:
+        return n
+    txt = (v.get("duration") or "").strip()
+    if not txt:
+        return 0
+    parts = [p for p in txt.split(":") if p.strip().isdigit()]
+    if not parts:
+        return 0
+    total = 0
+    for p in parts:
+        total = total * 60 + int(p)
+    return total
+
+
 def title_date(title):
     """تاريخ من العنوان لو موجود: dd-mm-yyyy أو yyyy-mm-dd، وإلا سنة لوحدها.
 
@@ -68,7 +97,11 @@ def main():
     sections = load("sections.json")
     sheikhs = load("sheikhs.json")
     sec_by_name = {s["name"]: s for s in sections}
-    sh_by_name = {s["name"]: s for s in sheikhs}
+    sh_by_name = {}
+    for s in sheikhs:
+        sh_by_name[s["name"]] = s
+        for a in s.get("aliases") or []:
+            sh_by_name[a] = s
 
     # بيانات القنوات والحالة من ملفات الأقسام — الشيوخ اللي مالهومش محتوى بيفضلوا في الجدول بحالتهم.
     info = {}
@@ -90,9 +123,15 @@ def main():
                 sys.exit(f"شيخ غير معتمد في {os.path.basename(path)}: {name!r}")
             sh = sh_by_name[name]
             cat = rec.get("category")
+            vids = rec.get("videos") or []
+            # سجل من غير قسم مقبول لو مالهوش فيديوهات (زي سجل «مالهوش محتوى» في قسم)؛
+            # لكن فيديو من غير قسم معروف = خطأ بنوقف عليه.
             if cat not in sec_by_name:
-                sys.exit(f"قسم غير معروف في {os.path.basename(path)}: {cat!r}")
-            sec = sec_by_name[cat]
+                if vids:
+                    sys.exit(f"قسم غير معروف في {os.path.basename(path)}: {cat!r}")
+                sec = None
+            else:
+                sec = sec_by_name[cat]
             ch = rec.get("channel") or {}
             # نفس الشيخ ممكن ييجي في أكتر من ملف: سجل واحد بس، وأي محتوى في أي قسم
             # بيخلّي حالته has_content مهما كان الملف التاني بيقول.
@@ -120,13 +159,13 @@ def main():
                         cur[k] = v
                 if ch.get("verified"):
                     cur["channel_verified"] = 1
-            for v in rec.get("videos") or []:
-                vid = (v.get("video_id") or "").strip()
+            for v in vids:
+                vid = video_id(v)
                 if not vid:
-                    sys.exit(f"فيديو من غير video_id عند {name}: {v.get('title')!r}")
+                    sys.exit(f"فيديو من غير معرّف ولا رابط صالح عند {name}: {v.get('title')!r}")
                 if vid in seen:
                     row = seen[vid]
-                    if sec["id"] not in row["sections"]:
+                    if sec is not None and sec["id"] not in row["sections"]:
                         row["sections"].append(sec["id"])
                     continue
                 sname = (v.get("series") or "").strip()
@@ -152,11 +191,13 @@ def main():
                     "channel_url": (v.get("channel_url") or ch.get("url") or "").strip(),
                     "series_id": sid,
                     "episode": v.get("episode_number") or 0,
-                    "duration": int(v.get("duration_seconds") or 0),
+                    "duration": seconds(v),
                     "published": pub, "date_src": dsrc,
                     "platform": (v.get("platform") or "YouTube").strip(),
-                    "src_ok": 1 if v.get("channel_official") else 0,
-                    "link_ok": 1 if v.get("link_checked") else 0,
+                    # الملفات القديمة: channel_official/link_checked.
+                    # الملفات الجديدة: source_verified (تحقق oEmbed + قناة رسمية).
+                    "src_ok": 1 if (v.get("channel_official") or v.get("source_verified")) else 0,
+                    "link_ok": 1 if (v.get("link_checked") or v.get("source_verified")) else 0,
                     "complete": 1 if v.get("full_video_verified") else 0,
                     "embed": (v.get("embedding_status") or "unknown").strip().lower(),
                     "notes": (v.get("notes") or "").strip(),

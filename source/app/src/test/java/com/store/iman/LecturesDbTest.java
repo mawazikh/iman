@@ -34,17 +34,32 @@ public class LecturesDbTest {
         System.out.println("COUNTS " + db.counts());
         assertEquals("أقسام", 15, db.count("sections"));
         assertEquals("شيوخ", 33, db.count("sheikhs"));
-        assertEquals("فيديوهات", 171, db.count("videos"));
-        assertEquals("ربط أقسام", 171, db.count("video_sections"));
-        assertEquals("بحث FTS", 171, db.count("video_fts"));
+        assertEquals("فيديوهات", 4210, db.count("videos"));
+        assertEquals("ربط أقسام", 4519, db.count("video_sections"));
+        assertEquals("بحث FTS", 4210, db.count("video_fts"));
+        assertEquals("سلاسل", 408, db.count("series"));
 
         int has = 0, none = 0;
         for (LecturesDb.Sheikh s : db.sheikhs()) {
             if ("has_content".equals(s.status)) has++; else none++;
         }
         System.out.println("SHEIKHS has_content=" + has + " no_content=" + none);
-        assertEquals("اللي عندهم محتوى", 19, has);
-        assertEquals("اللي مالهمش", 14, none);
+        assertEquals("اللي عندهم محتوى", 29, has);
+        assertEquals("اللي مالهمش", 4, none);
+
+        // فيديو من غير تاريخ نشر لازم يعدي من غير مشاكل (بيتعرض بالمدة والشيخ بس).
+        int noDate = 0;
+        for (LecturesDb.Section sec : db.sections()) {
+            for (LecturesDb.Video v : db.videosBySection(sec.id, 2000)) {
+                if (v.published == null || v.published.isEmpty()) {
+                    noDate++;
+                    assertTrue("فيديو من غير تاريخ لازم يبقى له مدة أو عنوان", v.duration > 0 || v.title.length() > 0);
+                    break;
+                }
+            }
+        }
+        System.out.println("SECTIONS_WITH_NO_DATE " + noDate);
+        assertTrue("فيه أقسام فيها فيديوهات من غير تاريخ", noDate > 0);
 
         List<LecturesDb.Section> secs = db.sections();
         assertEquals("اسم أول قسم", "خطب الجمعة والخطب العامة", secs.get(0).name);

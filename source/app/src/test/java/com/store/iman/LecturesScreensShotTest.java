@@ -101,6 +101,43 @@ public class LecturesScreensShotTest {
         shot(a, "lectures-search-empty");
     }
 
+    private static <T extends View> T find(View root, Class<T> type) {
+        if (type.isInstance(root)) return type.cast(root);
+        if (root instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                T hit = find(g.getChildAt(i), type);
+                if (hit != null) return hit;
+            }
+        }
+        return null;
+    }
+
+    @Test
+    public void lecturesSearchResults() throws Exception {
+        buildDb();
+        Activity a = Robolectric.buildActivity(LecturesSearchActivity.class).setup().get();
+        idle();
+        android.widget.EditText input = find(a.getWindow().getDecorView(), android.widget.EditText.class);
+        android.widget.Button go = find(a.getWindow().getDecorView(), android.widget.Button.class);
+        input.setText("خطبة الجمعة");
+        go.performClick();
+        shot(a, "lectures-search-results");
+    }
+
+    @Test
+    public void lecturesBigSection() throws Exception {
+        buildDb();
+        Context c = RuntimeEnvironment.getApplication();
+        LecturesDb db = new LecturesDb(c);
+        int id = 9, n = 0;
+        for (LecturesDb.Section s : db.sections()) if (s.count > n) { n = s.count; id = s.id; }
+        Intent i = new Intent(c, LecturesSectionActivity.class);
+        i.putExtra(LecturesSectionActivity.EXTRA_SECTION, id);
+        Activity a = Robolectric.buildActivity(LecturesSectionActivity.class, i).setup().get();
+        shot(a, "lectures-big-section");
+    }
+
     @Test
     public void lecturesPlayer() throws Exception {
         buildDb();
