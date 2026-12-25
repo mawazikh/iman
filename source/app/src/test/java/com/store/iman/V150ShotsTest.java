@@ -56,6 +56,24 @@ public class V150ShotsTest {
         root.layout(0, 0, w, h);
     }
 
+    /** لقطة واحدة بعد layout واحد — من غير دورات idle إضافية تغيّر الحالة المقاسة. */
+    private static void shotNow(Activity a, String name, int w, int h) throws Exception {
+        // دورتين layout بعد القص: تغيير LayoutParams بيطلب pass جديد، والرسم بيحصل بعده
+        for (int k = 0; k < 4; k++) {
+            layout(a, w, h);
+            idle(80);
+        }
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        a.getWindow().getDecorView().draw(new Canvas(bmp));
+        File dir = new File(DIR);
+        dir.mkdirs();
+        File out = new File(dir, name + ".png");
+        FileOutputStream fo = new FileOutputStream(out);
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, fo);
+        fo.close();
+        System.out.println("SHOT " + out.getAbsolutePath());
+    }
+
     private static void shot(Activity a, String name, int w, int h) throws Exception {
         for (int k = 0; k < 6; k++) {
             idle(150);
@@ -140,7 +158,12 @@ public class V150ShotsTest {
         int before = a.currentPageForTest();
 
         call(a, "showTafsir", new Class<?>[]{int.class, int.class}, 3, 10);
-        idle(400);
+        // الجهاز بيعمل layout الأول وبعدها القص بيتحسب؛ الهارنس لازم يمشي نفس الترتيب
+        idle(200);
+        layout(a, 1080, 1920);
+        idle(200);
+        call(a, "applyPageCrop", new Class<?>[]{});
+        idle(200);
         java.lang.reflect.Field fpa = MushafActivity.class.getDeclaredField("pageAreaView");
         fpa.setAccessible(true);
         android.view.View pa = (android.view.View) fpa.get(a);
@@ -151,7 +174,7 @@ public class V150ShotsTest {
         java.lang.reflect.Field fpl = MushafActivity.class.getDeclaredField("pageLayer"); fpl.setAccessible(true); android.view.View pl = (android.view.View) fpl.get(a); System.out.println("LAYER w=" + pl.getWidth() + " h=" + pl.getHeight() + " x=" + pl.getLeft() + " y=" + pl.getTop());
         System.out.println("AREA w=" + (pa == null ? -1 : pa.getWidth()) + " h=" + (pa == null ? -1 : pa.getHeight())
                 + " pageView w=" + (pv == null ? -1 : pv.getWidth()) + " h=" + (pv == null ? -1 : pv.getHeight()));
-        shot(a, "tafsir-2-panel", 1080, 1920);
+        shotNow(a, "tafsir-2-panel", 1080, 1920);
 
         // «الآية التالية» لحد آخر الصفحة: لازم الصفحة تقلب عند آخر آية.
         int after = before, steps = 0;

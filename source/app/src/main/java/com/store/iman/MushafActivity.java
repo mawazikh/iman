@@ -188,8 +188,9 @@ public class MushafActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
             tafsirPanel = tafsirPanel();
             tafsirPanel.setVisibility(View.GONE);
+            // المالك: «صغرت أوي كده ليه، التفسير كبرها شوية» — اللوحة بقت ~٣٨٪ والصفحة بتاخد الباقي
             split.addView(tafsirPanel, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.85f));
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.6f));
             // مفيش شريط مشغل خالص في وضع المفسر: مش بننشئه أصلًا، فمش بيتحسب في
             // ارتفاع الأشرطة ومش بيرجع يظهر مع تبديل الشاشة الكاملة.
             playerBarView = null;
@@ -573,7 +574,7 @@ public class MushafActivity extends Activity {
 
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
         sc.setVerticalScrollBarEnabled(false);
-        tafsirBody = Ui.text(this, "", 14f, Ui.TEXT, false);
+        tafsirBody = Ui.text(this, "", 15f, Ui.TEXT, false);
         tafsirBody.setLineSpacing(dp(7), 1.05f);
         tafsirBody.setPadding(0, dp(10), 0, dp(6));
         sc.addView(tafsirBody);
@@ -981,8 +982,12 @@ public class MushafActivity extends Activity {
         // الارتفاع المتاح فالصفحة تبان كاملة ومتوسّطة.
         if (tafsirMode) {
             l = 0f; r = 1f; t = 0f; b = 1f;
+            // الشريط العلوي بيتخصم من المساحة بس لما يكون جوه منطقة الصفحة نفسها.
+            // في وضع المفسر الشريط شقيق للصفحة في التقسيم (مش جواها)، فخصمه كان
+            // بيضيّع ١٧١ بكسل ارتفاع والصفحة تطلع أصغر من المساحة المتاحة.
             int availT = h;
-            if (topBarView != null && topBarView.getVisibility() == View.VISIBLE)
+            if (topBarView != null && topBarView.getVisibility() == View.VISIBLE
+                    && topBarView.getParent() == pageAreaView)
                 availT -= topBarView.getHeight();
             if (availT > 0) s = Math.min(s, availT / PAGE_H);
             s = availT > 0 ? Math.min(availT / PAGE_H, w / PAGE_W) : s;
@@ -1008,12 +1013,17 @@ public class MushafActivity extends Activity {
         if (chromeHidden) {
             mT = padV + Math.max(0, (fullH - boxH) / 2);
         } else {
-            int topH = (topBarView != null && topBarView.getVisibility() == View.VISIBLE)
-                    ? topBarView.getHeight() : 0;
+            // نفس القاعدة: بنخصم بس الأشرطة اللي جوه منطقة الصفحة. الأشرطة اللي
+            // برّاها (زي شريط المشغل والشريط السفلي) مش بتاكل من مساحتها، وخصمها
+            // كان بيزحزح الصفحة لتحت فيتقطع آخرها عند حد اللوحة.
+            int topH = (topBarView != null && topBarView.getVisibility() == View.VISIBLE
+                    && topBarView.getParent() == pageAreaView) ? topBarView.getHeight() : 0;
             int botH = 0;
-            if (playerBarView != null && playerBarView.getVisibility() == View.VISIBLE)
+            if (playerBarView != null && playerBarView.getVisibility() == View.VISIBLE
+                    && playerBarView.getParent() == pageAreaView)
                 botH += playerBarView.getHeight();
-            if (bottomBarView != null && bottomBarView.getVisibility() == View.VISIBLE)
+            if (bottomBarView != null && bottomBarView.getVisibility() == View.VISIBLE
+                    && bottomBarView.getParent() == pageAreaView)
                 botH += bottomBarView.getHeight();
             int avail = h - topH - botH;
             mT = topH + Math.max(0, Math.round((avail - boxH) / 2f));
