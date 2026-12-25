@@ -70,6 +70,8 @@ public class MushafActivity extends Activity {
     private TextView pageNo;
     /** اسم السورة والجزء فوق الإطار، ورقم الصفحة تحته — نص من التطبيق بدل بكسلات المطبوع. */
     private TextView hdrSurah, hdrJuz, hdrNum;
+    /** شرايط الهامش في وضع «النص فقط»: اسم السورة يسار، الجزء يمين، ورقم الصفحة في النص تحت. */
+    private TextView marginSurah, marginJuz, marginNum;
     /** تحويل الصفحة الحالي (بكسل صفحة ← بكسل شاشة) عشان النص يتحط مكان المطبوع بالظبط. */
     private float pageScale = 0f, pageOffX = 0f, pageOffY = 0f;
     /** حالة كل عنصر مطبوع: ٠ = مفيش حبر (مكانه فاضي)، ١ = اتشال، ٢ = فيه حبر تابع للإطار فمش بنلمسه. */
@@ -800,6 +802,8 @@ public class MushafActivity extends Activity {
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
             pageLayer.setLayoutParams(lp);
         }
+        // شرايط الهامش (اسم السورة/الجزء فوق، ورقم الصفحة تحت) في وضع «النص فقط».
+        placeMarginLabels(w, h, boxH, mT);
         // «النص فقط»: الفراغ حوالين الصفحة المقصوصة بلون ورقها مش لون الثيم.
         if (pageAreaView != null) {
             if (chromeHidden && fsMode == 3) {
@@ -2348,6 +2352,81 @@ public class MushafActivity extends Activity {
         } catch (Throwable ignored) {
         }
         return t;
+    }
+
+    /**
+     * شرايط الهامش في وضع «النص فقط»: الفراغ اللي فوق الصفحة بياخد اسم السورة (يسار)
+     * والجزء (يمين)، والفراغ اللي تحت بياخد رقم الصفحة في النص — زي طبعة المصحف.
+     * بتتحط في منطقة الصفحة مش جوه الطبقة المقصوصة، فمستحيل تيجي فوق الصفحة.
+     */
+    private void placeMarginLabels(int w, int h, int boxH, int mT) {
+        ensureMarginLabels();
+        boolean on = chromeHidden && fsMode == 3 && pageAreaView != null;
+        int vis = on ? View.VISIBLE : View.GONE;
+        if (marginSurah == null) return;
+        marginSurah.setVisibility(vis);
+        marginJuz.setVisibility(vis);
+        marginNum.setVisibility(vis);
+        if (!on) return;
+        marginSurah.setText(surahName[page] == null ? "" : surahName[page]);
+        marginJuz.setText(juzName[page] == null ? "" : juzName[page]);
+        marginNum.setText(Text.num(page));
+        int topBand = Math.max(0, mT);
+        int botTop = mT + boxH;
+        int botBand = Math.max(0, h - botTop);
+        int side = dp(22);
+        int half = Math.max(0, w / 2 - side);
+        marginBox(marginSurah, side, 0, half, topBand, Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        marginBox(marginJuz, w / 2, 0, half, topBand, Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        marginBox(marginNum, 0, botTop, w, botBand, Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
+    }
+
+    private void ensureMarginLabels() {
+        if (marginSurah != null || pageAreaView == null) return;
+        marginSurah = marginLabel();
+        marginJuz = marginLabel();
+        marginNum = marginLabel();
+        pageAreaView.addView(marginSurah, new FrameLayout.LayoutParams(0, 0));
+        pageAreaView.addView(marginJuz, new FrameLayout.LayoutParams(0, 0));
+        pageAreaView.addView(marginNum, new FrameLayout.LayoutParams(0, 0));
+    }
+
+    private TextView marginLabel() {
+        TextView t = new TextView(this);
+        t.setTextColor(GOLD_INK);
+        t.setSingleLine(true);
+        t.setIncludeFontPadding(false);
+        t.setClickable(false);
+        t.setFocusable(false);
+        t.setTextSize(13f);   // sp — نفس مقاس الشرايط الصغيرة
+        t.setVisibility(View.GONE);
+        try {
+            t.setTypeface(getResources().getFont(R.font.naskh_regular));
+        } catch (Throwable ignored) {
+        }
+        return t;
+    }
+
+    private void marginBox(TextView t, int left, int top, int width, int height, int gravity) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) t.getLayoutParams();
+        int g = Gravity.TOP | Gravity.LEFT;
+        int l = left, tp = top;
+        if ((gravity & Gravity.RIGHT) != 0) {
+            l = left;
+        } else if ((gravity & Gravity.CENTER_HORIZONTAL) != 0) {
+            l = left;
+        }
+        if (lp.width == Math.max(0, width) && lp.height == Math.max(0, height)
+                && lp.leftMargin == l && lp.topMargin == tp && lp.gravity == g) {
+            return;   // نفس الحراسة: مفيش نداء من غير تغيير
+        }
+        lp.width = Math.max(0, width);
+        lp.height = Math.max(0, height);
+        lp.leftMargin = l;
+        lp.topMargin = tp;
+        lp.gravity = g;
+        t.setGravity(gravity);
+        t.setLayoutParams(lp);
     }
 
     /** بيحط اسم السورة والجزء ورقم الصفحة في مكانهم المطبوع بالظبط، بمقاس متساوي مع الصفحة. */

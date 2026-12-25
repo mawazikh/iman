@@ -30,6 +30,19 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
 
     private static final String SCHEME = "iman-alarm";
 
+    /** منبه احتياطي بعد ٩٠ ثانية من الموعد: لو الأساسي ضاع (بث مقطوع/جهاز نايم) يضرب هو. */
+    public static final long BACKUP_DELAY_MS = 90_000L;
+    /** إزاحة رقم الطلب للاحتياطي — عشان يبقى PendingIntent تاني مش نفس الأساسي. */
+    static final int BACKUP_CODE_OFFSET = 5000;
+    /** علامة على الـIntent إن ده الاحتياطي (للسجل والتست). */
+    public static final String EXTRA_BACKUP = "backup_alarm";
+
+    /** التنبيهات اللي صوتها مهم — دي اللي بتاخد احتياطي. */
+    static boolean needsBackup(AlarmKind kind) {
+        return kind == AlarmKind.ADHAN || kind == AlarmKind.IQAMA
+                || kind == AlarmKind.SUNRISE || kind == AlarmKind.SUHOOR;
+    }
+
     /** عشان منبعتش إشعار «الأذان مش هيشتغل» أكتر من مرة في نفس تشغيل التطبيق. */
     private static boolean blockedNotified;
 
@@ -50,12 +63,49 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
             return false;
         }
         boolean ok = setExact(am, request.atMillis(), pi, label(request.key()));
+        // احتياطي +٩٠ ثانية للتنبيهات المسموعة: الأساسي لو ضاع، الاحتياطي بيضرب.
+        // التكرار ممنوع من السجل (AlarmSync بيرجّع IGNORED_DUPLICATE لنفس المفتاح).
+        if (ok && needsBackup(request.key().kind())) {
+            scheduleBackup(am, request, generation);
+        }
         // سطر «اتجدول» في السجل: عشان نعرف نفرّق «مااتجدولش» من «اتجدول وضاع»
         if (ok) {
             AlarmLog.event(context, request.key().id(), AlarmLog.ST_SCHEDULED, label(request.key()) + " — "
                     + Text.time(request.atMillis(), TimeZone.getDefault()));
         }
         return ok;
+    }
+
+    /** يحط المنبه الاحتياطي بعد ٩٠ ثانية، ويسجّل إنه اتحط. */
+    private void scheduleBackup(AlarmManager am, AlarmRequest request, int generation) {
+        try {
+            long at = request.atMillis() + BACKUP_DELAY_MS;
+            PendingIntent bp = backupPendingIntent(context, request.key(), at, request.meta(), generation);
+            if (bp == null) return;
+            boolean ok = setExact(am, at, bp, label(request.key()) + " احتياطي");
+            if (ok) {
+                AlarmLog.note(context, "احتياطي: " + label(request.key()) + " +٩٠ث");
+            } else {
+                AlarmLog.note(context, "احتياطي: " + label(request.key()) + " مااتحطش");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static PendingIntent backupPendingIntent(Context context, AlarmKey key, long at,
+                                                     long meta, int generation) {
+        try {
+            Intent intent = intentFor(context, key, at, meta, generation);
+            // data مختلف عشان PendingIntent مختلف (نفس البيانات = نفس الـPI)
+            intent.setData(Uri.parse(SCHEME + "://" + key.kind().code() + "/" + key.prayer()
+                    + "/" + key.day() + "/b"));
+            intent.putExtra(EXTRA_BACKUP, true);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    ? PendingIntent.FLAG_IMMUTABLE : 0);
+            return PendingIntent.getBroadcast(context, codeFor(key) + BACKUP_CODE_OFFSET, intent, flags);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     @Override
@@ -67,6 +117,17 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         if (pi == null) return;
         am.cancel(pi);
         pi.cancel();
+        // الاحتياطي كمان بيتلغي — وإلا كان هيضرب بعد ما المستخدم لغى التنبيه.
+        PendingIntent backup = PendingIntent.getBroadcast(context,
+                codeFor(key) + BACKUP_CODE_OFFSET,
+                intentFor(context, key, 0L, 0L, 0).setData(Uri.parse(SCHEME + "://"
+                        + key.kind().code() + "/" + key.prayer() + "/" + key.day() + "/b")),
+                PendingIntent.FLAG_NO_CREATE | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        ? PendingIntent.FLAG_IMMUTABLE : 0));
+        if (backup != null) {
+            am.cancel(backup);
+            backup.cancel();
+        }
         AlarmLog.event(context, null, AlarmLog.ST_CANCELED, key.id());
     }
 

@@ -277,6 +277,16 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- حراسة الأذان: خدمة أمامية صامتة بتمنع النظام يقفل التطبيق في الخلفية -->
+        <service
+            android:name=".AlarmGuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="prayer_alarm_reliability" />
+        </service>
+
         <service
             android:name=".QuranPlaybackService"
             android:exported="false"

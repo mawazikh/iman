@@ -18,6 +18,7 @@ import java.util.List;
 public class SettingsActivity extends BaseActivity {
 
     private TextView status;
+    private android.widget.CheckBox guardBox;
     private TextView countryValue;
     private TextView govValue;
     private TextView cityValue;
@@ -313,6 +314,19 @@ public class SettingsActivity extends BaseActivity {
             }
         });
         card.addView(notifBox);
+
+        // حراسة الأذان: خدمة صامتة بتمنع النظام يقفل التطبيق في الخلفية.
+        guardBox = check("حراسة الأذان (منع إغلاق التطبيق)", prefs.isGuardEnabled());
+        guardBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                prefs.setGuardEnabled(checked);
+                if (checked) AlarmGuardService.startIfEnabled(SettingsActivity.this);
+                else AlarmGuardService.stop(SettingsActivity.this);
+                AlarmLog.note(SettingsActivity.this, "حراسة الأذان: " + (checked ? "مفتوحة" : "مقفولة"));
+            }
+        });
+        card.addView(guardBox);
 
 
         android.widget.Button about = Ui.button(this, "عن التطبيق");

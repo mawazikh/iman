@@ -3,6 +3,7 @@ package com.store.iman;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.PowerManager;
 
 import com.store.iman.sched.AlarmKind;
 
@@ -28,10 +29,34 @@ public class AlertReceiver extends BroadcastReceiver {
         run(context, intent, kindOf(action), pending);
     }
 
+    /** قفل صحوة ١٢٠ ثانية — سقف أمان، والشغل عادة بيخلص في ثواني. */
+    static PowerManager.WakeLock takeWakeLock(Context c) {
+        try {
+            PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return null;
+            PowerManager.WakeLock w = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "iman:alert-rx");
+            w.setReferenceCounted(false);
+            w.acquire(120_000L);
+            return w;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    static void releaseWakeLock(PowerManager.WakeLock w) {
+        try {
+            if (w != null && w.isHeld()) w.release();
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** الشغل كله بره الـmain thread، والـPendingResult بيتقفل في الآخر. */
     static void run(final Context context, final Intent intent, final AlarmKind kind,
                     final PendingResult pending) {
         final Context app = context.getApplicationContext();
+        // قفل صحوة من الريسيفر نفسه: بين ما الإشعار يوصل وبين ما الخدمة تصحى الجهاز
+        // ممكن ينام تاني والمنبه يضيع. القفل ده بيتشال بعد ما الشغل يخلص.
+        final PowerManager.WakeLock lock = takeWakeLock(app);
         if (SYNC_FOR_TESTS) {
             try {
                 handle(app, intent, kind);
@@ -45,6 +70,7 @@ public class AlertReceiver extends BroadcastReceiver {
                     } catch (Throwable ignored) {
                     }
                 }
+                releaseWakeLock(lock);
             }
             return;
         }
@@ -57,6 +83,7 @@ public class AlertReceiver extends BroadcastReceiver {
                     AlarmLog.note(app, "استقبال " + (kind == null ? "?" : kind.code())
                             + " فشل (" + t2.getClass().getSimpleName() + ")");
                 } finally {
+                    releaseWakeLock(lock);
                     if (pending != null) {
                         try {
                             pending.finish();

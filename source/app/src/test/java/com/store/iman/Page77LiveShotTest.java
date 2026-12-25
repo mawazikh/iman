@@ -101,17 +101,43 @@ public class Page77LiveShotTest {
             Method crop = MushafActivity.class.getDeclaredMethod("applyPageCrop");
             crop.setAccessible(true);
             crop.invoke(a);
-            mark("cropped");
+            Object ms = field(a, "marginSurah");
+            Object mj = field(a, "marginJuz");
+            Object mn = field(a, "marginNum");
+            StringBuilder dbg = new StringBuilder();
+            for (Object o : new Object[]{ms, mj, mn}) {
+                if (o instanceof android.widget.TextView) {
+                    android.widget.TextView tv = (android.widget.TextView) o;
+                    android.view.ViewGroup.LayoutParams lp = tv.getLayoutParams();
+                    dbg.append("[").append(tv.getText()).append(" vis=").append(tv.getVisibility())
+                       .append(" w=").append(lp == null ? -1 : lp.width)
+                       .append(" h=").append(lp == null ? -1 : lp.height)
+                       .append(" top=").append(lp instanceof android.widget.FrameLayout.LayoutParams
+                               ? ((android.widget.FrameLayout.LayoutParams) lp).topMargin : -9)
+                       .append("]");
+                } else dbg.append("[null]");
+            }
+            mark("cropped boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH") + " " + dbg);
             // مفيش idle() هنا: toggleChrome بيبعت runnable بيعيد جدولة نفسه، فتفريغ
             // الطابور بيلفّ للأبد. الرسم نفسه بيحسب الهندسة في onLayout/onDraw.
             Thread.sleep(150);
             mark("after toggle");
 
             View root = a.getWindow().getDecorView();
+            // تخطيط بمقاس مختلف شوية الأول، وبعدين المقاس النهائي: القص بيغيّر
+            // بارامترات الطبقة، والتخطيط لازم يتحسب من جديد فعلًا مش يفضل على القديم.
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H - 2, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, W, H - 2);
             root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
             root.layout(0, 0, W, H);
-            mark("laid out");
+            // التخطيط بيرجّع الصفحة لحالة تانية (الصورة بتتحمّل من جديد)، فبنعيد القص
+            // بعد التخطيط — في التطبيق الحقيقي ده بيحصل لوحده مع أول رسم.
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, W, H);
+            mark("laid out boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH"));
             Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
             root.draw(new Canvas(bmp));
             mark("drawn");

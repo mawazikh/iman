@@ -799,6 +799,15 @@ public class Prefs {
         sp.edit().putBoolean("quran_continuous", v).apply();
     }
 
+    /** حراسة الأذان (خدمة دائمة صامتة) — شغّالة افتراضيًا. */
+    public boolean isGuardEnabled() {
+        return sp.getBoolean("alarm_guard", true);
+    }
+
+    public void setGuardEnabled(boolean v) {
+        sp.edit().putBoolean("alarm_guard", v).apply();
+    }
+
     public void setQuranPlayerReciter(String id) {
         sp.edit().putString("quran_player_reciter", id).apply();
     }

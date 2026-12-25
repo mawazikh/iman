@@ -9,5 +9,7 @@ public class ImanApp extends Application {
     public void onCreate() {
         super.onCreate();
         Strict.install(this);
+        // حراسة الأذان: خدمة أمامية صامتة بتمنع النظام يقفل التطبيق وهو نايم.
+        AlarmGuardService.startIfEnabled(this);
     }
 }

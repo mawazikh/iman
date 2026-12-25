@@ -19,9 +19,14 @@ public class PermsFlow {
     public static final String STEP_NOTIF = "notif";
     public static final String STEP_EXACT = "exact";
     public static final String STEP_BATTERY = "battery";
+    /** خطوة حماية التطبيق من القتل على هواتف Honor/Huawei وغيرها. */
+    public static final String STEP_OEM = "oem";
 
     /** الترتيب المعتمد. */
-    public static final String[] ORDER = {STEP_NOTIF, STEP_EXACT, STEP_BATTERY};
+    public static final String[] ORDER = {STEP_NOTIF, STEP_EXACT, STEP_BATTERY, STEP_OEM};
+
+    /** مفتاح «عرضنا الخطوة دي خلاص» — عشان ما تتسألش مرتين. */
+    static final String KEY_OEM_DONE = "oem_done";
 
     static final String PREFS = "islami_perms_flow";
     private static final String KEY_ASKED_VC = "asked_vc_";
@@ -68,11 +73,60 @@ public class PermsFlow {
         }
     }
 
+    /** الهواتف اللي فيها مدير بدء تشغيل بيقتل التطبيقات في الخلفية. */
+    static boolean oemNeedsStep(Context c) {
+        return oemNeedsStepFor(Build.MANUFACTURER);
+    }
+
+    /** نفس الحكم بس على اسم مُصنّع جاي من برّه (للتست). */
+    static boolean oemNeedsStepFor(String manufacturer) {
+        try {
+            String m = manufacturer == null ? "" : manufacturer.toLowerCase(java.util.Locale.ROOT);
+            return m.contains("honor") || m.contains("huawei") || m.contains("xiaomi")
+                    || m.contains("redmi") || m.contains("poco") || m.contains("oppo")
+                    || m.contains("vivo") || m.contains("realme") || m.contains("oneplus")
+                    || m.contains("samsung") || m.contains("meizu") || m.contains("asus")
+                    || m.contains("letv") || m.contains("nokia");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** الخطوة اتعرضت قبل كده؟ أو الجهاز مش محتاجها؟ */
+    static boolean hasOem(Context c) {
+        try {
+            if (!oemNeedsStep(c)) return true;
+            return prefs(c).getBoolean(KEY_OEM_DONE, false);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     static boolean has(Context c, String step) {
         if (STEP_NOTIF.equals(step)) return hasNotif(c);
         if (STEP_EXACT.equals(step)) return hasExact(c);
         if (STEP_BATTERY.equals(step)) return hasBattery(c);
+        if (STEP_OEM.equals(step)) return hasOem(c);
         return true;
+    }
+
+    /** أول مكوّن موجود لشاشة «التطبيقات المحمية» — أو null لو مفيش. */
+    static android.content.ComponentName oemComponent(Context c) {
+        String[][] targets = {
+                {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                {"com.hihonor.systemmanager", "com.hihonor.systemmanager.appcontrol.activity.StartupAppControlActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity"},
+        };
+        for (String[] t : targets) {
+            try {
+                android.content.ComponentName cn = new android.content.ComponentName(t[0], t[1]);
+                Intent probe = new Intent().setComponent(cn);
+                if (c.getPackageManager().resolveActivity(probe, 0) != null) return cn;
+            } catch (Throwable ignored) {
+            }
+        }
+        return null;
     }
 
     // ===== الشاشة التوضيحية =====
@@ -82,6 +136,7 @@ public class PermsFlow {
         if (STEP_NOTIF.equals(step)) return "الإشعارات";
         if (STEP_EXACT.equals(step)) return "المنبهات الدقيقة";
         if (STEP_BATTERY.equals(step)) return "البطارية";
+        if (STEP_OEM.equals(step)) return "حماية من الإغلاق";
         return "";
     }
 
@@ -96,6 +151,9 @@ public class PermsFlow {
         if (STEP_BATTERY.equals(step)) {
             return "لكي يبقى الأذان يعمل والتطبيق مغلق في الخلفية.";
         }
+        if (STEP_OEM.equals(step)) {
+            return "هاتفك بيقفل التطبيقات اللي في الخلفية، فالأذان ما بيضربش. فعّل «إيمان» في قايمة التطبيقات المحمية.";
+        }
         return "";
     }
 
@@ -108,6 +166,7 @@ public class PermsFlow {
         if (STEP_NOTIF.equals(step)) return "السماح بالإشعارات";
         if (STEP_EXACT.equals(step)) return "فتح الإعدادات";
         if (STEP_BATTERY.equals(step)) return "فتح الإعدادات";
+        if (STEP_OEM.equals(step)) return "فتح القائمة";
         return "متابعة";
     }
 
@@ -192,8 +251,10 @@ public class PermsFlow {
         if (!notif) miss.append("الإشعارات ");
         if (!exact) miss.append("المنبهات الدقيقة ");
         if (!battery) miss.append("استثناء البطارية ");
+        boolean oem = hasOem(a);
+        if (!oem) miss.append("حماية من الإغلاق ");
         if (miss.length() == 0) {
-            AlarmLog.note(a, "الصلاحيات: التلاتة اتفعّلوا (إشعارات + منبهات دقيقة + بطارية)");
+            AlarmLog.note(a, "الصلاحيات: كلها اتفعّلت (إشعارات + منبهات دقيقة + بطارية + حماية)");
         } else {
             AlarmLog.note(a, "الصلاحيات: ناقص — " + miss.toString().trim()
                     + " — التطبيق شغال والجدولة مكمّلة");
@@ -223,6 +284,22 @@ public class PermsFlow {
             if (STEP_BATTERY.equals(step)) {
                 a.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                         .setData(Uri.parse("package:" + a.getPackageName())));
+                return;
+            }
+            if (STEP_OEM.equals(step)) {
+                // بنسجّل إننا عرضناها قبل ما نفتح: الشاشة دي مش بترجّع نتيجة،
+                // فلو ما سجّلناش كانت هتتطلب كل مرة.
+                prefs(a).edit().putBoolean(KEY_OEM_DONE, true).apply();
+                android.content.ComponentName cn = oemComponent(a);
+                if (cn != null) {
+                    a.startActivity(new Intent().setComponent(cn)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    AlarmLog.note(a, "الصلاحيات: فتحنا قايمة التطبيقات المحمية (" + cn.getPackageName() + ")");
+                } else {
+                    a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + a.getPackageName())));
+                    AlarmLog.note(a, "الصلاحيات: مفيش شاشة حماية معروفة — فتحنا إعدادات التطبيق");
+                }
             }
         } catch (Throwable t) {
             AlarmLog.note(a, "الصلاحيات: فتح شاشة " + title(step) + " فشل ("
