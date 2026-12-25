@@ -15,6 +15,7 @@
 """
 import glob
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -59,6 +60,11 @@ def load(name):
 
 
 def main():
+    global CONTENT, ASSET, REVIEW
+    args = sys.argv[1:]
+    if args and args[0] == "--content":
+        CONTENT = os.path.abspath(args[1])
+        REVIEW = os.path.join(CONTENT, "catalog.json")
     sections = load("sections.json")
     sheikhs = load("sheikhs.json")
     sec_by_name = {s["name"]: s for s in sections}
@@ -70,9 +76,11 @@ def main():
     seen = {}
     series = []
     series_key = {}
-    files = sorted(glob.glob(os.path.join(CONTENT, "section[0-9]*.json")))
+    skip = {"sections.json", "sheikhs.json", "catalog.json"}
+    files = sorted(f for f in glob.glob(os.path.join(CONTENT, "*.json"))
+                   if os.path.basename(f) not in skip)
     if not files:
-        sys.exit("مفيش ملفات محتوى في content/lectures/")
+        sys.exit("مفيش ملفات محتوى في " + CONTENT)
 
     for path in files:
         data = json.load(open(path, encoding="utf-8"))
@@ -86,15 +94,32 @@ def main():
                 sys.exit(f"قسم غير معروف في {os.path.basename(path)}: {cat!r}")
             sec = sec_by_name[cat]
             ch = rec.get("channel") or {}
-            info[sh["id"]] = {
-                "status": rec.get("status") or ("has_content" if rec.get("videos") else "no_content"),
-                "note": (rec.get("note") or "").strip(),
-                "channel_name": ch.get("name") or "",
-                "channel_url": ch.get("url") or "",
-                "channel_verified": 1 if ch.get("verified") else 0,
-                "channel_subs": ch.get("subs") or "",
-                "channel_evidence": (ch.get("evidence") or "").strip(),
-            }
+            # نفس الشيخ ممكن ييجي في أكتر من ملف: سجل واحد بس، وأي محتوى في أي قسم
+            # بيخلّي حالته has_content مهما كان الملف التاني بيقول.
+            cur = info.get(sh["id"])
+            status = rec.get("status") or ("has_content" if rec.get("videos") else "no_content")
+            if rec.get("videos"):
+                status = "has_content"
+            if cur is None:
+                info[sh["id"]] = {
+                    "status": status,
+                    "note": (rec.get("note") or "").strip(),
+                    "channel_name": ch.get("name") or "",
+                    "channel_url": ch.get("url") or "",
+                    "channel_verified": 1 if ch.get("verified") else 0,
+                    "channel_subs": ch.get("subs") or "",
+                    "channel_evidence": (ch.get("evidence") or "").strip(),
+                }
+            else:
+                if status == "has_content":
+                    cur["status"] = "has_content"
+                    cur["note"] = ""
+                for k, v in (("channel_name", ch.get("name")), ("channel_url", ch.get("url")),
+                             ("channel_subs", ch.get("subs")), ("channel_evidence", ch.get("evidence"))):
+                    if not cur.get(k) and v:
+                        cur[k] = v
+                if ch.get("verified"):
+                    cur["channel_verified"] = 1
             for v in rec.get("videos") or []:
                 vid = (v.get("video_id") or "").strip()
                 if not vid:
@@ -151,8 +176,12 @@ def main():
             "channel_evidence": d.get("channel_evidence", ""),
         })
 
+    # بصمة المحتوى: التطبيق بيقارنها باللي في قاعدته، ولو اتغيرت بيبني القاعدة تاني
+    # أول ما يفتح — كده أي قسم جديد يدخل بالاستيراد من غير ما نغيّر رقم النسخة في الكود.
+    digest = hashlib.sha1(json.dumps(videos, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
     out = {
         "version": 1,
+        "build": digest,
         "generated": "2026-12-25",
         "source": "قنوات الشيوخ الرسمية على يوتيوب (سحب مباشر + تحقق من كل رابط)",
         "sections": sections,
@@ -170,7 +199,16 @@ def main():
     print("أقسام:", len(sections), "· شيوخ:", len(sheikhs), f"(فيهم محتوى {has} · بدون {len(sheikhs)-has})",
           "· سلاسل:", len(series), "· فيديوهات:", len(videos),
           "· ربط أقسام:", sum(len(v["sections"]) for v in videos))
+    print("بصمة المحتوى:", digest)
     print("الحجم:", os.path.getsize(ASSET), "بايت مضغوط")
+    per = {}
+    for v in videos:
+        for sid in v["sections"]:
+            per[sid] = per.get(sid, 0) + 1
+    for sec in sections:
+        n = per.get(sec["id"], 0)
+        if n:
+            print("  ·", sec["name"], "→", n)
 
 
 if __name__ == "__main__":

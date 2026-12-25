@@ -89,6 +89,25 @@ public class LecturesDb {
         return ctx.getDatabasePath(FILE);
     }
 
+    /** بصمة المحتوى اللي في الملف اللي في الـassets — بتتغيّر مع أي قسم جديد. */
+    public static String assetBuild(android.content.Context c) {
+        java.io.InputStream raw = null;
+        try {
+            raw = c.getAssets().open(ASSET);
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(new GZIPInputStream(new BufferedInputStream(raw, 8192)), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = in.readLine()) != null) sb.append(line);
+            in.close();
+            return new JSONObject(sb.toString()).optString("build");
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            if (raw != null) try { raw.close(); } catch (Throwable ignored) { }
+        }
+    }
+
     public boolean isReady() {
         File f = file();
         if (!f.exists() || f.length() < 1024) return false;
@@ -98,6 +117,13 @@ public class LecturesDb {
             Cursor c = db.rawQuery("SELECT v FROM meta WHERE k='ready'", null);
             boolean ok = c.moveToFirst() && String.valueOf(VERSION).equals(c.getString(0));
             c.close();
+            if (ok) {
+                Cursor b = db.rawQuery("SELECT v FROM meta WHERE k='build'", null);
+                String have = b.moveToFirst() ? b.getString(0) : "";
+                b.close();
+                String want = assetBuild(ctx);
+                ok = want.isEmpty() || want.equals(have);
+            }
             return ok;
         } catch (Throwable t) {
             return false;
@@ -171,6 +197,8 @@ public class LecturesDb {
 
             db.beginTransaction();
             try {
+                db.execSQL("INSERT INTO meta(k,v) VALUES('build',?)",
+                        new Object[]{root.optString("build")});
                 db.execSQL("INSERT INTO meta(k,v) VALUES('generated',?)",
                         new Object[]{root.optString("generated")});
                 db.execSQL("INSERT INTO meta(k,v) VALUES('source',?)",
