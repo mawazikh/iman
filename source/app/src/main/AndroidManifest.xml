@@ -96,6 +96,28 @@
             android:name=".LecturesActivity"
             android:exported="false"
             android:label="خطب ودروس" />
+        <activity
+            android:name=".LecturesSectionActivity"
+            android:exported="false"
+            android:label="خطب ودروس" />
+        <activity
+            android:name=".LecturesSheikhsActivity"
+            android:exported="false"
+            android:label="الشيوخ" />
+        <activity
+            android:name=".LecturesSheikhActivity"
+            android:exported="false"
+            android:label="الشيخ" />
+        <activity
+            android:name=".LecturesSearchActivity"
+            android:exported="false"
+            android:label="بحث" />
+        <activity
+            android:name=".LecturesPlayerActivity"
+            android:exported="false"
+            android:label="الدرس"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
 
 
 
