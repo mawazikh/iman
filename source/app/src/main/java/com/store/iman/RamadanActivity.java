@@ -79,7 +79,9 @@ public class RamadanActivity extends BaseActivity {
             long day = HijriDate.hijriToMillis(ramadan[0], 9, i + 1);
             Calendar d = Calendar.getInstance();
             d.setTimeInMillis(day);
-            PrayerTimes p = PrayerTimes.compute(d, prefs.getLat(), prefs.getLon());
+            // نفس طريقة الحساب اللي كارت الصلاة بيستخدمها: طريقة المستخدم ومذهب العصر.
+            PrayerTimes p = PrayerTimes.compute(d, prefs.getLat(), prefs.getLon(),
+                    PrayerTimes.method(prefs.getPrayerMethod()), prefs.isHanafiAsr());
             grid.addView(dayRow(d, i + 1, p, todayKey.equals(HijriDate.key(day))));
         }
         table.addView(grid);
