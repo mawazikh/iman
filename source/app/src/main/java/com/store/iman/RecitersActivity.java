@@ -202,7 +202,12 @@ public class RecitersActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 if (onlyFull()) prefs.setQuranReadReciter(r.id);
-                else prefs.setQuranReciter(r.id);
+                else {
+                    prefs.setQuranReciter(r.id);
+                    // في تلاوة شغالة؟ تتغير للقارئ الجديد على طول، في نفس الشاشة،
+                    // من غير ما المستخدم يفتح شاشة استماع تانية.
+                    if (QuranPlaybackService.active) QuranPlaybackService.setReciter(RecitersActivity.this, r.id);
+                }
                 finish();
             }
         });

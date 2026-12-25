@@ -282,6 +282,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- إذاعة القرآن: خدمة أمامية عشان تكمّل بعد ما يخرج من التطبيق وما تهزّش -->
+        <service
+            android:name=".RadioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <activity
             android:name=".RecitersActivity"
             android:exported="false"

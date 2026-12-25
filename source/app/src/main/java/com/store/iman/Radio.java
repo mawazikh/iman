@@ -1,15 +1,22 @@
 package com.store.iman;
 
 import android.content.Context;
-import android.media.AudioAttributes;
-import android.media.MediaPlayer;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
 /**
- * إذاعة القرآن: مشغل بسيط على ستريم الميديا (مش Alarm).
- * بيتوقف أول ما أذان أو إقامة يشتغل، وميرجعش لوحده بعدها.
- * اللينكات بتيجي من ملف التحديث ({"radio":{"streams":[...]}}) — مش هاردكود.
+ * إذاعة القرآن: الواجهة اللي الشاشات بتكلّمها (تشغيل/إيقاف/الحالة).
+ *
+ * التشغيل نفسه بقى في {@link RadioService} — خدمة أمامية، عشان:
+ * ١) الصوت يفضل شغال لما يخرج من التطبيق،
+ * ٢) الشاشة تقفل والمعالج ماينامش (مفيش تهزيء)،
+ * ٣) الإيقاف وقت الأذان يبقى فوري،
+ * ٤) أول صوت يجي أسرع (الخدمة بتحل تحويل اللينك قبل ما تسلّمه للمشغّل).
+ *
+ * الحالة بتتظبط هنا فورًا عند الطلب، والخدمة بتأكّدها بعد كده (PLAYING/ERROR)،
+ * فالشاشة بتستجيب للضغطة من غير ما تستنى الشبكة.
  */
 public class Radio {
 
@@ -18,13 +25,12 @@ public class Radio {
     private static final String SP = "radio";
     private static final String K_STREAMS = "radio_streams";
 
-    private static MediaPlayer mp;
     private static int state = IDLE;
-    private static java.util.List<String> queue = new java.util.ArrayList<String>();
-    private static int idx = 0;
     private static Runnable onChange;
     /** الراديو كان شغال لحظة التنبيه → يرجع بعد ما التنبيه يخلص. */
     private static boolean resumePending;
+    /** سياق التطبيق: الإيقاف وقت التنبيه بييجي من غير Context، والخدمة محتاجة واحد. */
+    private static Context appCtx;
     private static final Handler H = new Handler(Looper.getMainLooper());
 
     /** للرِندر بس: -1 = الحالة الحقيقية. */
@@ -34,7 +40,7 @@ public class Radio {
     static void setDemo(int s) { demoState = s; }
     static void setListener(Runnable r) { onChange = r; }
 
-    private static void setState(int s) {
+    static void setState(int s) {
         state = s;
         if (onChange != null) H.post(onChange);
     }
@@ -65,6 +71,7 @@ public class Radio {
 
     /** بيتنادى وقت قراءة version.json: {"radio":{"streams":["...","..."]}}. */
     static void absorb(org.json.JSONObject o, Context c) {
+        if (c != null) appCtx = c.getApplicationContext();
         try {
             org.json.JSONObject r = o == null ? null : o.optJSONObject("radio");
             if (r == null) return;
@@ -77,22 +84,48 @@ public class Radio {
     }
 
     static void toggle(Context c) {
-        if (state == PLAYING || state == LOADING) stop();
+        if (state == PLAYING || state == LOADING) stop(c);
         else start(c);
     }
 
     static void start(Context c) {
-        stopPlayer();
-        queue = streams(c);
-        idx = 0;
-        if (queue.isEmpty()) { setState(ERROR); return; }
-        open(c);
+        if (c == null) return;
+        appCtx = c.getApplicationContext();
+        if (streams(c).isEmpty()) { setState(ERROR); return; }
+        setState(LOADING);
+        send(c, RadioService.ACTION_START);
     }
 
-    static void stop() {
+    /** إيقاف: الحالة تتظبط فورًا (الشاشة ما تستناش الخدمة)، والخدمة تقفل نفسها. */
+    static void stop(Context c) {
         resumePending = false;
-        stopPlayer();
         setState(IDLE);
+        send(c, RadioService.ACTION_STOP);
+    }
+
+    /** نسخة من غير Context: الإيقاف جاي من مسار التنبيه. */
+    static void stop() {
+        stop(appCtx);
+    }
+
+    private static void send(Context c, String action) {
+        Context ctx = c == null ? appCtx : c;
+        if (ctx == null) return;
+        Intent i = new Intent(ctx, RadioService.class).setAction(action);
+        try {
+            if (RadioService.ACTION_START.equals(action) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ctx.startForegroundService(i);
+            } else {
+                ctx.startService(i);
+            }
+        } catch (Throwable t) {
+            // التطبيق في الخلفية والنظام رافض يشغّل خدمة؟ بنقفلها مباشرة.
+            try {
+                ctx.stopService(new Intent(ctx, RadioService.class));
+            } catch (Throwable ignored) {
+            }
+            if (RadioService.ACTION_START.equals(action)) setState(ERROR);
+        }
     }
 
     /**
@@ -101,8 +134,8 @@ public class Radio {
      */
     static void stopForAlert() {
         boolean wasPlaying = (state == PLAYING || state == LOADING);
-        stopPlayer();
         setState(IDLE);
+        send(null, RadioService.ACTION_STOP);
         resumePending = wasPlaying;
     }
 
@@ -119,65 +152,4 @@ public class Radio {
 
     /** هل في رجوع مستني بعد التنبيه؟ (للتست والرِندرات) */
     static boolean resumePending() { return resumePending; }
-
-    /** طابع الوقت: من أول طلب تشغيل لحد أول صوت فعلي — قياس بس، من غير أي تغيير في السلوك. */
-    private static long timingT0 = 0;
-
-    private static void open(final Context c) {
-        if (idx >= queue.size()) { setState(ERROR); return; }
-        setState(LOADING);
-        try {
-            if (timingT0 == 0) timingT0 = android.os.SystemClock.elapsedRealtime();
-            MediaPlayer p = new MediaPlayer();
-            p.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build());
-            p.setDataSource(queue.get(idx));
-            p.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
-                @Override public void onPrepared(MediaPlayer player) {
-                    try {
-                        player.start();
-                        setState(PLAYING);
-                        if (timingT0 != 0) {
-                            AlarmLog.note(c, "الراديو: أول صوت بعد "
-                                    + (android.os.SystemClock.elapsedRealtime() - timingT0) + "ms");
-                            timingT0 = 0;
-                        }
-                    } catch (Throwable t) {
-                        idx++;
-                        open(c);
-                    }
-                }
-            });
-            p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-                @Override public boolean onError(MediaPlayer player, int what, int extra) {
-                    stopPlayer();
-                    idx++;
-                    open(c);
-                    return true;
-                }
-            });
-            p.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                @Override public void onCompletion(MediaPlayer player) { stop(); }
-            });
-            mp = p;
-            p.prepareAsync();
-        } catch (Throwable t) {
-            stopPlayer();
-            idx++;
-            open(c);
-        }
-    }
-
-    private static void stopPlayer() {
-        try {
-            if (mp != null) {
-                if (mp.isPlaying()) mp.stop();
-                mp.release();
-            }
-        } catch (Throwable ignored) {
-        }
-        mp = null;
-    }
 }

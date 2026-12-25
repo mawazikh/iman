@@ -20,7 +20,8 @@ public class QuranPlayerActivity extends BaseActivity {
     public static final String EXTRA_JUZ = "listen_juz";
 
     private TextView nowPlaying, reciterText, elapsedText, remainText;
-    private android.widget.ProgressBar bar;
+    private android.widget.SeekBar bar;
+    private boolean dragging;
     private LinearLayout nowBox;
     private ImageView playBtn;
     private TextView emptyText;
@@ -80,14 +81,44 @@ public class QuranPlayerActivity extends BaseActivity {
         nowPlaying.setGravity(android.view.Gravity.CENTER);
         reciterText = Ui.text(this, "", 14f, Ui.MUTED, false);
         reciterText.setGravity(android.view.Gravity.CENTER);
+        // اسم القارئ نفسه بيفتح اختيار القارئ: تغيير القارئ بيحصل في نفس الشاشة
+        // (الشاشة بتفضل هي، والتلاوة بتكمل بالقارئ الجديد من نفس المكان).
+        reciterText.setPadding(Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6));
+        reciterText.setContentDescription("تغيير القارئ");
+        reciterText.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(QuranPlayerActivity.this, RecitersActivity.class));
+            }
+        });
         nowBox.addView(nowPlaying);
         nowBox.addView(reciterText);
 
         LinearLayout times = Ui.row(this);
         elapsedText = Ui.text(this, "00:00", 12f, Ui.MUTED, false);
         remainText = Ui.text(this, "00:00", 12f, Ui.MUTED, false);
-        bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar = new android.widget.SeekBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(1000);
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                int dur = Math.max(0, QuranPlaybackService.durationMs);
+                int pos = (int) (dur * (progress / 1000f));
+                elapsedText.setText(clock(pos));
+                remainText.setText("\u200E-" + clock(Math.max(0, dur - pos)));
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar sb) { dragging = true; }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar sb) {
+                dragging = false;
+                int dur = Math.max(0, QuranPlaybackService.durationMs);
+                QuranPlaybackService.seekTo(QuranPlayerActivity.this, (int) (dur * (sb.getProgress() / 1000f)));
+            }
+        });
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         blp.leftMargin = Ui.dp(this, 8);
@@ -181,6 +212,40 @@ public class QuranPlayerActivity extends BaseActivity {
         return row;
     }
 
+    /**
+     * دوسة مطوّلة على زرار التقديم/التأخير = تنقّل مستمر: كل ٢٥٠ مللي ١٠ ثواني،
+     * وبيقف أول ما الإصبع يتشال. الدوسة العادية لسه ١٠ ثواني مرة واحدة.
+     */
+    private void holdToSeek(View v, final int deltaMs) {
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable[] tick = new Runnable[1];
+        tick[0] = new Runnable() {
+            @Override
+            public void run() {
+                QuranPlaybackService.seekBy(QuranPlayerActivity.this, deltaMs);
+                refresh();
+                h.postDelayed(tick[0], 250);
+            }
+        };
+        v.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View x) {
+                h.post(tick[0]);
+                return true;
+            }
+        });
+        v.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View x, android.view.MotionEvent e) {
+                int a = e.getAction();
+                if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) {
+                    h.removeCallbacks(tick[0]);
+                }
+                return false;
+            }
+        });
+    }
+
     private View controls() {
         LinearLayout row = Ui.row(this);
         // في RTL أول عنصر بيتحط على اليمين: السابق يمين، التالي شمال.
@@ -192,14 +257,16 @@ public class QuranPlayerActivity extends BaseActivity {
                         refresh();
                     }
                 }));
-        row.addView(iconButton(R.drawable.ic_back10, "\u062a\u0623\u062e\u064a\u0631 \u0661\u0660 \u062b\u0648\u0627\u0646\u064a",
+        View back10 = iconButton(R.drawable.ic_back10, "\u062a\u0623\u062e\u064a\u0631 \u0661\u0660 \u062b\u0648\u0627\u0646\u064a",
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         QuranPlaybackService.seekBy(QuranPlayerActivity.this, -10000);
                         refresh();
                     }
-                }));
+                });
+        holdToSeek(back10, -10000);
+        row.addView(back10);
         playBtn = iconButton(R.drawable.ic_player_play, "\u062a\u0634\u063a\u064a\u0644",
                 new View.OnClickListener() {
                     @Override
@@ -222,14 +289,16 @@ public class QuranPlayerActivity extends BaseActivity {
                     }
                 });
         row.addView(playBtn);
-        row.addView(iconButton(R.drawable.ic_fwd10, "\u062a\u0642\u062f\u064a\u0645 \u0661\u0660 \u062b\u0648\u0627\u0646\u064a",
+        View fwd10 = iconButton(R.drawable.ic_fwd10, "\u062a\u0642\u062f\u064a\u0645 \u0661\u0660 \u062b\u0648\u0627\u0646\u064a",
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         QuranPlaybackService.seekBy(QuranPlayerActivity.this, 10000);
                         refresh();
                     }
-                }));
+                });
+        holdToSeek(fwd10, 10000);
+        row.addView(fwd10);
         row.addView(iconButton(R.drawable.ic_media_next, "\u0627\u0644\u062a\u0627\u0644\u064a",
                 new View.OnClickListener() {
                     @Override
@@ -256,6 +325,27 @@ public class QuranPlayerActivity extends BaseActivity {
         // لحد ما تدوس زر — وده اللي كان بيخلي اسم السورة يفضل على اللي قبلها.
         ui.removeCallbacks(tick);
         ui.post(tick);
+        // رجع من اختيار القارئ؟ التلاوة الشغالة تتغير للقارئ الجديد في نفس الشاشة
+        // (كان قبل كده لازم يخرج ويفتح شاشة الاستماع تاني عشان يسمع بالقارئ الجديد).
+        syncReciter();
+    }
+
+    /** القارئ اللي الشاشة شافته آخر مرة — التغيير بيقارن بيه، مش بالقارئ الشغال. */
+    private String reciterSeen = "";
+
+    /** يطبّق القارئ المختار على التشغيل الشغال، من غير شاشة تانية. */
+    private void syncReciter() {
+        String want = prefs.getQuranReciter();
+        if (want == null) want = "";
+        if (reciterSeen.length() == 0) {
+            reciterSeen = want;
+            return;
+        }
+        if (want.equals(reciterSeen)) return;
+        reciterSeen = want;
+        if (!QuranPlaybackService.active || want.length() == 0) return;
+        if (want.equals(QuranPlaybackService.reciterId)) return;
+        QuranPlaybackService.setReciter(this, want);
     }
 
     @Override
@@ -383,7 +473,7 @@ public class QuranPlayerActivity extends BaseActivity {
         int pos = Math.max(0, Math.min(QuranPlaybackService.positionMs, dur));
         elapsedText.setText(clock(pos));
         remainText.setText("\u200E-" + clock(Math.max(0, dur - pos)));
-        bar.setProgress(dur > 0 ? (int) (1000L * pos / dur) : 0);
+        if (!dragging) bar.setProgress(dur > 0 ? (int) (1000L * pos / dur) : 0);
         showPlayState(QuranPlaybackService.playing);
     }
 }

@@ -28,9 +28,12 @@ public class QuranPlaybackService extends Service {
     public static final String ACTION_STOP = "com.store.iman.QURAN_STOP";
     /** تقديم/تأخير جوه الملف (ms موجبة أو سالبة). */
     public static final String ACTION_SEEK = "com.store.iman.QURAN_SEEK";
+    public static final String ACTION_SEEK_TO = "com.store.iman.QURAN_SEEK_TO";
     public static final String EXTRA_SEEK_MS = "seek_ms";
     /** استبدال طابور التشغيل (إضافة/حذف سور) من غير ما نبدأ من الأول. */
     public static final String ACTION_SET_QUEUE = "com.store.iman.QURAN_SET_QUEUE";
+    /** تغيير القارئ وإحنا شغالين: نفس السورة/الآية ونفس الثانية، من غير شاشة تانية. */
+    public static final String ACTION_SET_RECITER = "com.store.iman.QURAN_SET_RECITER";
 
     private static final String EXTRA_SURAH = "surah";
     /** حدود الصفحة المعروضة: التشغيل يقف عند آخر آية فيها (٠ = من غير حد). */
@@ -51,6 +54,8 @@ public class QuranPlaybackService extends Service {
     public static volatile int surahNo = 1;
     public static volatile int ayahNo = 1;
     public static volatile String reciterName = "";
+    /** معرّف القارئ اللي بيتلا دلوقتي فعلاً (مش المختار في الإعدادات). */
+    public static volatile String reciterId = "";
     public static volatile String surahName = "";
     /** مصدر الصوت اللي شغّال فعلاً: ملف سورة كاملة أو آية بآية. */
     public static volatile String sourceLabel = "";
@@ -92,6 +97,8 @@ public class QuranPlaybackService extends Service {
     private int[] urlAyah = new int[0];
     /** بناء urlAyah أثناء تجهيز الطابور. */
     private final java.util.List<Integer> ayahMap = new java.util.ArrayList<Integer>();
+    /** الثانية اللي نرجع لها بعد ما المشغّل يجهز (تبديل القارئ) — ٠ = مفيش. */
+    private int pendingSeekMs;
     /** حاولنا نجيب بديل البسملة (001001) للسورة دي؟ */
     private boolean basmalaFallbackTried;
     /** رقم المصدر المستخدم لكل عنصر في الطابور: 0 = الأساسي، 1.. = البدائل بالترتيب. */
@@ -262,7 +269,23 @@ public class QuranPlaybackService extends Service {
                 .putExtra(EXTRA_PLAYLIST, queue));
     }
 
+    /** يروح لموضع مطلق جوه الملف الحالي (سحب شريط التقدّم). */
+    public static void seekTo(Context c, int ms) {
+        start(c, new Intent(c, QuranPlaybackService.class).setAction(ACTION_SEEK_TO)
+                .putExtra(EXTRA_SEEK_MS, Math.max(0, ms)));
+    }
+
     /** تقديم/تأخير جوه الملف الحالي. deltaMs سالبة = تأخير. */
+    /**
+     * يبدّل القارئ من غير ما يفتح شاشة تانية: نفس السورة/الآية، ونفس الثانية في ملف
+     * السورة الكاملة. الشاشة اللي فتحت اختيار القارئ بتناديها وخلاص.
+     */
+    public static void setReciter(Context c, String reciterId) {
+        start(c, new Intent(c, QuranPlaybackService.class)
+                .setAction(ACTION_SET_RECITER)
+                .putExtra(EXTRA_RECITER, reciterId == null ? "" : reciterId));
+    }
+
     public static void seekBy(Context c, int deltaMs) {
         start(c, new Intent(c, QuranPlaybackService.class).setAction(ACTION_SEEK)
                 .putExtra(EXTRA_SEEK_MS, deltaMs));
@@ -381,6 +404,21 @@ public class QuranPlaybackService extends Service {
             seekBy(intent == null ? 0 : intent.getIntExtra(EXTRA_SEEK_MS, 0));
             return START_NOT_STICKY;
         }
+        if (ACTION_SET_RECITER.equals(action)) {
+            switchReciter(intent == null ? "" : intent.getStringExtra(EXTRA_RECITER));
+            return START_NOT_STICKY;
+        }
+        if (ACTION_SEEK_TO.equals(action)) {
+            int to = intent == null ? 0 : intent.getIntExtra(EXTRA_SEEK_MS, 0);
+            if (player != null) {
+                try {
+                    player.seekTo(Math.max(0, Math.min(to, duration())));
+                    publish();
+                } catch (Throwable ignored) {
+                }
+            }
+            return START_NOT_STICKY;
+        }
         int surah = intent == null ? surahNo : intent.getIntExtra(EXTRA_SURAH, surahNo);
         int ayah = intent == null ? 1 : intent.getIntExtra(EXTRA_AYAH, 1);
         endSurah = intent == null ? 0 : intent.getIntExtra(EXTRA_END_SURAH, 0);
@@ -403,9 +441,31 @@ public class QuranPlaybackService extends Service {
         }
         String rid = intent == null ? null : intent.getStringExtra(EXTRA_RECITER);
         sessionReciter = rid == null ? "" : rid;
+        pendingSeekMs = 0;
         PlayTiming.begin();
         startSurah(surah, Math.max(1, ayah));
         return START_NOT_STICKY;
+    }
+
+    /**
+     * تبديل القارئ في نفس المكان. مش بنعيد الشاشة ولا بنفتح واحدة تانية: بنعيد
+     * تحميل نفس السورة/الآية بالقارئ الجديد، وبعد ما يجهز بنرجع لنفس الثانية
+     * (في ملف السورة الكاملة؛ في وضع الآية بنبدأ الآية الحالية من أولها).
+     */
+    private void switchReciter(String rid) {
+        if (!active) return;
+        String want = rid == null ? "" : rid;
+        if (want.equals(reciterId)) return;
+        int at = positionMs;
+        if (at <= 0 && player != null) {
+            try {
+                at = player.getCurrentPosition();
+            } catch (Throwable ignored) {
+            }
+        }
+        pendingSeekMs = Math.max(0, at);
+        sessionReciter = want;
+        startSurah(surahNo, Math.max(1, ayahNo));
     }
 
     /** تقديم/تأخير جوه الملف الحالي بمقدار ms (سالب = تأخير). */
@@ -476,6 +536,7 @@ public class QuranPlaybackService extends Service {
         // الكاتالوج المزدوج: نفس القارئ عنده نسختين. الوضع المختار بيحدد الطابور.
         boolean wantSurah = wantsSurahFile(rec, endSurah, endAyah, fullFiles, data.hasSurahFile(rec));
         singleFile = !rec.isAyahMode() || wantSurah;
+        reciterId = rec.id;
         sourceLabel = singleFile ? "سورة كاملة" : "آية بآية";
         // في السجل: أنهي مصدر اشتغل للسورة دي ومع أي قارئ.
         try {
@@ -879,6 +940,17 @@ public class QuranPlaybackService extends Service {
                 mp.start();
                 playing = true;
                 setVolume(duckedVolume);
+                // تبديل القارئ: نرجع لنفس الثانية اللي كنا فيها في ملف السورة الكاملة.
+                if (pendingSeekMs > 0 && singleFile) {
+                    try {
+                        int dur = mp.getDuration();
+                        int to = dur > 0 ? Math.min(pendingSeekMs, dur) : pendingSeekMs;
+                        mp.seekTo(to);
+                        positionMs = to;
+                    } catch (Throwable ignored) {
+                    }
+                }
+                pendingSeekMs = 0;
                 PlayTiming.mark(PlayTiming.PREPARED);
                 ayahNo = ayahForIndex(urlAyah, index, firstAyah + index - prepend);
                 prepareNext();

@@ -1,0 +1,443 @@
+package com.store.iman;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.PowerManager;
+
+/**
+ * إذاعة القرآن: التشغيل نفسه بقى في خدمة أمامية.
+ *
+ * قبل كده كان مشغّل ساكن جوه العملية بتاعة الشاشة، وكان فيه تلات مشاكل حقيقية:
+ * ١) أول صوت كان بيتأخر: لينك الراديو بيرد ٣٠٢ على سيرفر تاني بتوكن ٥ ثواني،
+ *    والـMediaPlayer كان بيعمل الرحلة دي بنفسه (اتصال + هيدرز + اتصال تاني) قبل
+ *    ما يبدأ. هنا بنحل التحويل بنفسنا على خيط لوحده ونسلّم المشغّل اللينك النهائي.
+ * ٢) الصوت كان بيتهزّ لما الشاشة تقفل: مفيش wake lock، والمعالج بينام.
+ * ٣) كان بيقف لما يخرج من التطبيق: مفيش خدمة أمامية، فالنظام كان بيقتل العملية.
+ *
+ * كل ده في خدمة واحدة، والحالة لسه بتتقرأ من {@link Radio} عشان الشاشات ما تتغيرش.
+ */
+public class RadioService extends Service {
+
+    static final String ACTION_START = "com.store.iman.RADIO_START";
+    static final String ACTION_STOP = "com.store.iman.RADIO_STOP";
+
+    private static final int NOTIF_ID = 2201;
+    private static final String CHANNEL = "radio_live";
+    /** مهلة حل التحويل: لو السيرفر اتأخر نسلّم المشغّل اللينك الأصلي زي الأول. */
+    private static final int RESOLVE_TIMEOUT_MS = 1500;
+    /** إعادة اتصال بنفس اللينك قبل ما نعدّي للاحتياطي. */
+    private static final int RETRY_DELAY_MS = 700;
+
+    private MediaPlayer mp;
+    private java.util.List<String> queue;
+    private int idx;
+    /** محاولات إعادة الاتصال بنفس اللينك (بث مباشر بيقطع لحظة، مش لازم يعدّي للاحتياطي فورًا). */
+    private int retries;
+    private boolean pausedByFocus;
+    private long startedAt;
+
+    private PowerManager.WakeLock wake;
+    private android.media.AudioFocusRequest focusRequest;
+    private boolean focusHeld;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    /** رقم الجلسة: أي رد متأخر من خيط حل التحويل بيتشال لو الجلسة اتغيرت. */
+    private int gen;
+
+    /** حل تحويل اللينك — مفصولة عشان التست يقدر يستبدلها. */
+    interface Resolver {
+        String resolve(String url);
+    }
+
+    /** التنفيذ الحقيقي: اتصال واحد بيتبع التحويل ويرجّع اللينك النهائي. */
+    static Resolver resolver = new Resolver() {
+        @Override
+        public String resolve(String raw) {
+            try {
+                java.net.HttpURLConnection c =
+                        (java.net.HttpURLConnection) new java.net.URL(raw).openConnection();
+                c.setInstanceFollowRedirects(true);
+                c.setConnectTimeout(RESOLVE_TIMEOUT_MS);
+                c.setReadTimeout(RESOLVE_TIMEOUT_MS);
+                c.setRequestProperty("Icy-MetaData", "0");
+                c.connect();
+                String out = c.getURL() == null ? raw : c.getURL().toString();
+                try {
+                    c.disconnect();
+                } catch (Throwable ignored) {
+                }
+                return out;
+            } catch (Throwable t) {
+                return raw;
+            }
+        }
+    };
+
+    // ===== دورة الحياة =====
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent == null ? null : intent.getAction();
+        // من أندرويد ٨: startForegroundService لازم يتبعه startForeground خلال ٥ ثواني.
+        // بنرفع الإشعار قبل أي حاجة، حتى لو الأمر «إيقاف».
+        foreground();
+        if (ACTION_STOP.equals(action)) {
+            stopAll();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (Radio.state() == Radio.PLAYING && mp != null) return START_NOT_STICKY;
+        startRadio();
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        stopAll();
+        super.onDestroy();
+    }
+
+    /** المستخدم شال التطبيق من الحديثة: الإذاعة بتكمّل (هو طلب كده صريح). */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (mp != null || Radio.state() == Radio.PLAYING) return;
+        stopAll();
+        stopSelf();
+    }
+
+    // ===== التشغيل =====
+
+    private void startRadio() {
+        queue = Radio.streams(this);
+        idx = 0;
+        retries = 0;
+        pausedByFocus = false;
+        if (queue == null || queue.isEmpty()) {
+            Radio.setState(Radio.ERROR);
+            stopAll();
+            stopSelf();
+            return;
+        }
+        startedAt = android.os.SystemClock.elapsedRealtime();
+        acquireWake();
+        openCurrent();
+    }
+
+    /**
+     * بيفتح اللينك الحالي: الأول بيحل التحويل (٣٠٢) على خيط لوحده، وبعدين بيسلّم
+     * الـMediaPlayer اللينك النهائي. لو الحل فشل أو اتأخر، بنكمّل باللينك الأصلي.
+     */
+    private void openCurrent() {
+        if (queue == null || idx >= queue.size()) {
+            Radio.setState(Radio.ERROR);
+            stopAll();
+            stopSelf();
+            return;
+        }
+        final String raw = queue.get(idx);
+        final int g = ++gen;
+        Radio.setState(Radio.LOADING);
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String u = resolver.resolve(raw);
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (g != gen) return;
+                        play(u);
+                    }
+                });
+            }
+        }, "radio-resolve");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void play(String url) {
+        releasePlayer();
+        try {
+            MediaPlayer p = new MediaPlayer();
+            p.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            // المعالج يفضل صاحي طول ما البث شغال — ده اللي بيمنع التهزيء لما الشاشة تقفل.
+            try {
+                p.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+            } catch (Throwable ignored) {
+            }
+            p.setDataSource(url);
+            p.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override
+                public void onPrepared(MediaPlayer player) {
+                    try {
+                        player.start();
+                    } catch (Throwable t) {
+                        reconnect();
+                        return;
+                    }
+                    retries = 0;
+                    Radio.setState(Radio.PLAYING);
+                    requestFocus();
+                    long ms = android.os.SystemClock.elapsedRealtime() - startedAt;
+                    note("الراديو: أول صوت بعد " + ms + "ms");
+                }
+            });
+            p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(MediaPlayer player, int what, int extra) {
+                    note("الراديو: خطأ " + what + "/" + extra);
+                    reconnect();
+                    return true;
+                }
+            });
+            p.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer player) {
+                    // بث مباشر خلص = الاتصال اتقطع. بنوصل تاني بدل ما نقف.
+                    note("الراديو: البث قفل — بنعيد الاتصال");
+                    reconnect();
+                }
+            });
+            p.setOnInfoListener(new MediaPlayer.OnInfoListener() {
+                @Override
+                public boolean onInfo(MediaPlayer player, int what, int extra) {
+                    // التهزيء بيبان هنا؛ بنسجّله عشان يبقى في دليل في سجل التطبيق.
+                    if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) note("الراديو: بيحمّل (تهزيء)");
+                    else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) note("الراديو: رجع يشتغل");
+                    return false;
+                }
+            });
+            mp = p;
+            p.prepareAsync();
+        } catch (Throwable t) {
+            reconnect();
+        }
+    }
+
+    /** إعادة اتصال: نفس اللينك مرة، وبعدها اللينك اللي بعده من قايمة الاحتياطي. */
+    private void reconnect() {
+        releasePlayer();
+        Radio.setState(Radio.LOADING);
+        if (retries < 1) {
+            retries++;
+            main.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    openCurrent();
+                }
+            }, RETRY_DELAY_MS);
+            return;
+        }
+        retries = 0;
+        idx++;
+        if (queue == null || idx >= queue.size()) {
+            Radio.setState(Radio.ERROR);
+            stopAll();
+            stopSelf();
+            return;
+        }
+        main.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                openCurrent();
+            }
+        }, RETRY_DELAY_MS);
+    }
+
+    private void releasePlayer() {
+        final MediaPlayer p = mp;
+        mp = null;
+        if (p == null) return;
+        try {
+            if (p.isPlaying()) p.stop();
+        } catch (Throwable ignored) {
+        }
+        try {
+            p.release();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** وقف نهائي: المشغّل والـwake lock والتركيز والإشعار. */
+    private void stopAll() {
+        gen++;
+        releasePlayer();
+        abandonFocus();
+        releaseWake();
+        Radio.setState(Radio.IDLE);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE);
+            else stopForeground(true);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ===== الإشعار (الخدمة الأمامية) =====
+
+    private void foreground() {
+        try {
+            createChannel();
+            startForeground(NOTIF_ID, buildNotification());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void createChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
+        // أهمية منخفضة: إشعار تشغيل دايم، مش تنبيه. من غير صوت ولا اهتزاز.
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "إذاعة القرآن",
+                NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription("شريط تشغيل إذاعة القرآن الكريم");
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        nm.createNotificationChannel(ch);
+    }
+
+    private Notification buildNotification() {
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent stop = PendingIntent.getService(this, 1,
+                new Intent(this, RadioService.class).setAction(ACTION_STOP), flags);
+        PendingIntent open = PendingIntent.getActivity(this, 2,
+                new Intent(this, MainActivity.class), flags);
+        int st = Radio.state();
+        Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(this, CHANNEL)
+                : new Notification.Builder(this);
+        return b.setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentTitle("إذاعة القرآن الكريم")
+                .setContentText(st == Radio.LOADING ? "بيحمّل…" : "مباشر")
+                .setContentIntent(open)
+                .setOngoing(true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .addAction(new Notification.Action.Builder(
+                        android.R.drawable.ic_delete, "إيقاف", stop).build())
+                .build();
+    }
+
+    // ===== wake lock وتركيز الصوت =====
+
+    private void acquireWake() {
+        if (wake != null) return;
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return;
+            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "iman:radio");
+            wake.setReferenceCounted(false);
+            wake.acquire(4 * 60 * 60 * 1000L);   // سقف أمان ٤ ساعات، البث بيفتح ويقفل
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void releaseWake() {
+        try {
+            if (wake != null && wake.isHeld()) wake.release();
+        } catch (Throwable ignored) {
+        }
+        wake = null;
+    }
+
+    private final android.media.AudioManager.OnAudioFocusChangeListener focusListener =
+            new android.media.AudioManager.OnAudioFocusChangeListener() {
+                @Override
+                public void onAudioFocusChange(int change) {
+                    if (change == android.media.AudioManager.AUDIOFOCUS_LOSS) {
+                        // حد تاني خد الصوت (مكالمة/مشغل): الإذاعة تقف.
+                        pausedByFocus = false;
+                        stopAll();
+                        stopSelf();
+                    } else if (change == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                        if (Radio.state() == Radio.PLAYING || Radio.state() == Radio.LOADING) {
+                            pausedByFocus = true;
+                            releasePlayer();
+                            Radio.setState(Radio.IDLE);
+                        }
+                    } else if (change == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                        setVolume(0.2f);
+                    } else if (change == android.media.AudioManager.AUDIOFOCUS_GAIN) {
+                        setVolume(1f);
+                        if (pausedByFocus) {
+                            pausedByFocus = false;
+                            openCurrent();
+                        }
+                    }
+                }
+            };
+
+    private void setVolume(float v) {
+        if (mp == null) return;
+        try {
+            mp.setVolume(v, v);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void requestFocus() {
+        if (focusHeld) return;
+        try {
+            android.media.AudioManager am =
+                    (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                focusRequest = new android.media.AudioFocusRequest.Builder(
+                        android.media.AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                .build())
+                        .setOnAudioFocusChangeListener(focusListener)
+                        .build();
+                am.requestAudioFocus(focusRequest);
+            } else {
+                am.requestAudioFocus(focusListener, android.media.AudioManager.STREAM_MUSIC,
+                        android.media.AudioManager.AUDIOFOCUS_GAIN);
+            }
+            focusHeld = true;
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void abandonFocus() {
+        if (!focusHeld) return;
+        try {
+            android.media.AudioManager am =
+                    (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
+                    am.abandonAudioFocusRequest(focusRequest);
+                } else {
+                    am.abandonAudioFocus(focusListener);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        focusHeld = false;
+    }
+
+    private void note(String s) {
+        try {
+            AlarmLog.note(this, s);
+        } catch (Throwable ignored) {
+        }
+    }
+}
