@@ -101,23 +101,7 @@ public class Page77LiveShotTest {
             Method crop = MushafActivity.class.getDeclaredMethod("applyPageCrop");
             crop.setAccessible(true);
             crop.invoke(a);
-            Object ms = field(a, "marginSurah");
-            Object mj = field(a, "marginJuz");
-            Object mn = field(a, "marginNum");
-            StringBuilder dbg = new StringBuilder();
-            for (Object o : new Object[]{ms, mj, mn}) {
-                if (o instanceof android.widget.TextView) {
-                    android.widget.TextView tv = (android.widget.TextView) o;
-                    android.view.ViewGroup.LayoutParams lp = tv.getLayoutParams();
-                    dbg.append("[").append(tv.getText()).append(" vis=").append(tv.getVisibility())
-                       .append(" w=").append(lp == null ? -1 : lp.width)
-                       .append(" h=").append(lp == null ? -1 : lp.height)
-                       .append(" top=").append(lp instanceof android.widget.FrameLayout.LayoutParams
-                               ? ((android.widget.FrameLayout.LayoutParams) lp).topMargin : -9)
-                       .append("]");
-                } else dbg.append("[null]");
-            }
-            mark("cropped boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH") + " " + dbg);
+            mark("cropped boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH"));
             // مفيش idle() هنا: toggleChrome بيبعت runnable بيعيد جدولة نفسه، فتفريغ
             // الطابور بيلفّ للأبد. الرسم نفسه بيحسب الهندسة في onLayout/onDraw.
             Thread.sleep(150);
@@ -137,33 +121,8 @@ public class Page77LiveShotTest {
             root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
             root.layout(0, 0, W, H);
-            StringBuilder geo = new StringBuilder();
-            for (Object o : new Object[]{field(a,"marginSurah"), field(a,"marginJuz"), field(a,"marginNum")}) {
-                if (o instanceof android.view.View) {
-                    android.view.View v = (android.view.View) o;
-                    String txt = (v instanceof android.widget.TextView)
-                            ? String.valueOf(((android.widget.TextView) v).getText()) : "";
-                    geo.append("[").append(v.getLeft()).append(",").append(v.getTop())
-                       .append(" ").append(v.getWidth()).append("x").append(v.getHeight())
-                       .append(" vis=").append(v.getVisibility())
-                       .append(" shown=").append(v.isShown())
-                       .append(" txt=").append(txt).append("]");
-                }
-            }
-            mark("laid out boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH") + " " + geo);
-            StringBuilder kids = new StringBuilder();
-            Object pa = field(a, "pageAreaView");
-            if (pa instanceof android.view.ViewGroup) {
-                android.view.ViewGroup g = (android.view.ViewGroup) pa;
-                for (int ci = 0; ci < g.getChildCount(); ci++) {
-                    android.view.View ch = g.getChildAt(ci);
-                    kids.append(ci).append(":").append(ch.getClass().getSimpleName())
-                        .append("(").append(ch.getLeft()).append(",").append(ch.getTop())
-                        .append(" ").append(ch.getWidth()).append("x").append(ch.getHeight())
-                        .append(" v=").append(ch.getVisibility()).append(") ");
-                }
-            }
-            mark("children " + kids);
+            mark("laid out boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH"));
+
 
             Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
             root.draw(new Canvas(bmp));

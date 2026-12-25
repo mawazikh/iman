@@ -110,19 +110,47 @@ public class PermsFlow {
         return true;
     }
 
+    /**
+     * شاشات «التطبيقات المحمية» المعروفة، بالترتيب. بنجرّب كل واحدة:
+     * مكوّن صريح، أو أكشن على باكدج معيّن. اللي بيرمي SecurityException بيتخطى.
+     */
+    private static final String[][] OEM_COMPONENTS = {
+            {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.hihonor.systemmanager", "com.hihonor.systemmanager.appcontrol.activity.StartupAppControlActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.bootstart.BootStartActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+            {"com.hihonor.devicemanager", "com.hihonor.devicemanager.ui.MainScreenActivity"},
+    };
+
+    /** أكشنات معروفة كمان (بعض الإصدارات بتفتح بالقصد مش بالمكوّن). */
+    private static final String[][] OEM_ACTIONS = {
+            {"com.huawei.systemmanager", "huawei.intent.action.APP_STARTUP_SETTINGS"},
+    };
+
     /** أول مكوّن موجود لشاشة «التطبيقات المحمية» — أو null لو مفيش. */
     static android.content.ComponentName oemComponent(Context c) {
-        String[][] targets = {
-                {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
-                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
-                {"com.hihonor.systemmanager", "com.hihonor.systemmanager.appcontrol.activity.StartupAppControlActivity"},
-                {"com.huawei.systemmanager", "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity"},
-        };
-        for (String[] t : targets) {
+        for (String[] t : OEM_COMPONENTS) {
             try {
                 android.content.ComponentName cn = new android.content.ComponentName(t[0], t[1]);
-                Intent probe = new Intent().setComponent(cn);
-                if (c.getPackageManager().resolveActivity(probe, 0) != null) return cn;
+                if (c.getPackageManager().resolveActivity(new Intent().setComponent(cn), 0) != null) {
+                    return cn;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return null;
+    }
+
+    /** أول Intent يقدر يفتح شاشة الحماية (مكوّن أو أكشن)، أو null. */
+    static Intent oemIntent(Context c) {
+        android.content.ComponentName cn = oemComponent(c);
+        if (cn != null) return new Intent().setComponent(cn);
+        for (String[] t : OEM_ACTIONS) {
+            try {
+                Intent i = new Intent(t[1]).setPackage(t[0]);
+                if (c.getPackageManager().resolveActivity(i, 0) != null) return i;
             } catch (Throwable ignored) {
             }
         }
@@ -290,15 +318,26 @@ public class PermsFlow {
                 // بنسجّل إننا عرضناها قبل ما نفتح: الشاشة دي مش بترجّع نتيجة،
                 // فلو ما سجّلناش كانت هتتطلب كل مرة.
                 prefs(a).edit().putBoolean(KEY_OEM_DONE, true).apply();
-                android.content.ComponentName cn = oemComponent(a);
-                if (cn != null) {
-                    a.startActivity(new Intent().setComponent(cn)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    AlarmLog.note(a, "الصلاحيات: فتحنا قايمة التطبيقات المحمية (" + cn.getPackageName() + ")");
-                } else {
-                    a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.parse("package:" + a.getPackageName())));
-                    AlarmLog.note(a, "الصلاحيات: مفيش شاشة حماية معروفة — فتحنا إعدادات التطبيق");
+                Intent oem = oemIntent(a);
+                boolean opened = false;
+                if (oem != null) {
+                    try {
+                        a.startActivity(oem.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        opened = true;
+                        AlarmLog.note(a, "الصلاحيات: فتحنا قايمة التطبيقات المحمية");
+                    } catch (Throwable t2) {
+                        // شاشات الشركات دي كتير بترفض الفتح بحماية: بنكمّل للي بعدها.
+                        AlarmLog.note(a, "الصلاحيات: شاشة الحماية رفضت الفتح ("
+                                + t2.getClass().getSimpleName() + ")");
+                    }
+                }
+                if (!opened) {
+                    try {
+                        a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + a.getPackageName())));
+                        AlarmLog.note(a, "الصلاحيات: مفيش شاشة حماية — فتحنا إعدادات التطبيق");
+                    } catch (Throwable ignored) {
+                    }
                 }
             }
         } catch (Throwable t) {

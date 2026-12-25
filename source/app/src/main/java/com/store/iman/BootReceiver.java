@@ -59,6 +59,18 @@ public class BootReceiver extends BroadcastReceiver {
     /** الشغل كله بره الـmain thread: إعادة البناء بتقرا الموقع والمواقيت وبتلمس AlarmManager. */
     static void work(Context context, Intent intent) {
         String action = intent == null ? "intent=null" : String.valueOf(intent.getAction());
+        // قبل فك القفل مفيش وصول لتخزين التطبيق (المواقيت والإعدادات فيه).
+        // بنسجّل الحدث في تخزين محمي بالجهاز (متاح قبل القفل)، والشغل الكامل
+        // بيحصل على BOOT_COMPLETED بعد فك القفل.
+        if (Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
+            try {
+                Context dp = context.createDeviceProtectedStorageContext();
+                dp.getSharedPreferences("iman_boot", Context.MODE_PRIVATE).edit()
+                        .putLong("locked_boot_at", System.currentTimeMillis()).apply();
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
         try {
             AlarmLog.note(context, "BootReceiver اتنادى: " + action);
             AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "إعادة جدولة بسبب: " + action);

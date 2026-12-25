@@ -22,7 +22,14 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
-    <application
+    <!-- أندرويد ١١+: من غير الإعلان ده resolveActivity بترجّع null فشاشة حماية Honor/Huawei ما تتفتحش -->
+    <queries>
+        <package android:name="com.hihonor.systemmanager" />
+        <package android:name="com.huawei.systemmanager" />
+        <package android:name="com.hihonor.devicemanager" />
+    </queries>
+
+<application
         android:name=".ImanApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -331,8 +338,11 @@
         <!-- إعادة الجدولة بعد الريستارت/التحديث/تغيير الوقت + منبه منتصف الليل -->
         <receiver
             android:name=".BootReceiver"
-            android:exported="false">
+            android:exported="false"
+            android:directBootAware="true">
             <intent-filter>
+                <!-- قبل فك قفل الجهاز: بنسجّل بس، والشغل الكامل بيحصل على BOOT_COMPLETED -->
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

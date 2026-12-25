@@ -103,6 +103,19 @@ public class PermsIntroActivity extends BaseActivity {
         }
     }
 
+    /** رجوع من حوار صلاحية الإشعارات (صلاحية وقت التشغيل): نكمّل من غير انتظار onResume. */
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == 8) {
+            rebuild();
+            if (!forceAll && PermsFlow.allGranted(this)) {
+                PermsFlow.finished(this);
+                finish();
+            }
+        }
+    }
+
     private void rebuild() {
         if (body == null) return;
         body.removeAllViews();
