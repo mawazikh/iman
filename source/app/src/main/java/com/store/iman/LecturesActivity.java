@@ -48,6 +48,12 @@ public class LecturesActivity extends BaseActivity {
 
                 holder.addView(LecturesUi.linkRow(LecturesActivity.this, "الشيوخ", "دروس وخطب كل شيخ",
                         LecturesSheikhsActivity.class, null, null));
+                holder.addView(LecturesUi.linkRow(LecturesActivity.this, "المفضلة", "الدروس اللي حفظتها",
+                        LecturesListActivity.class, LecturesListActivity.EXTRA_KIND,
+                        LecturesListActivity.KIND_FAVORITES));
+                holder.addView(LecturesUi.linkRow(LecturesActivity.this, "سجل المشاهدة", "آخر الدروس اللي فتحتها",
+                        LecturesListActivity.class, LecturesListActivity.EXTRA_KIND,
+                        LecturesListActivity.KIND_HISTORY));
 
                 TextView head = Ui.heading(LecturesActivity.this, "الأقسام الموضوعية");
                 head.setPadding(0, dp(10), 0, dp(4));

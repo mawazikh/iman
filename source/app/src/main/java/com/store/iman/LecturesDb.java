@@ -421,6 +421,20 @@ public class LecturesDb {
         return v;
     }
 
+    /** الفيديو بمعرّفه على يوتيوب — بيرجّع null لو مش موجود. */
+    public Video byVid(String vid) {
+        if (vid == null || vid.isEmpty()) return null;
+        SQLiteDatabase db = open();
+        try {
+            Cursor c = db.rawQuery(SELECT_VIDEO + " WHERE v.vid=? LIMIT 1", new String[]{vid});
+            Video v = c.moveToFirst() ? row(c) : null;
+            c.close();
+            return v;
+        } finally {
+            db.close();
+        }
+    }
+
     public List<Video> videosBySection(int sectionId, int limit) {
         SQLiteDatabase db = open();
         List<Video> out = new ArrayList<>();
@@ -478,6 +492,97 @@ public class LecturesDb {
                             + " JOIN video_fts f ON f.docid=v.id WHERE video_fts MATCH ?"
                             + " ORDER BY v.published DESC, v.id DESC LIMIT ?",
                     new String[]{match.toString(), String.valueOf(limit)});
+            while (c.moveToNext()) out.add(row(c));
+            c.close();
+        } finally {
+            db.close();
+        }
+        return out;
+    }
+
+    public static class SeriesRow {
+        public int id;
+        public String name;
+        public int count;
+    }
+
+    public List<SeriesRow> seriesBySheikh(int sheikhId) {
+        SQLiteDatabase db = open();
+        List<SeriesRow> out = new ArrayList<>();
+        try {
+            // السلسلة الحقيقية = أكتر من حلقة. اللي عليها اسم سلسلة وحلقة واحدة بس
+            // بترجع لدروس متفرقة، لأن المصدر بيستخدم حقل السلسلة كوسم واسع كتير.
+            Cursor c = db.rawQuery("SELECT s.id,s.name,count(v.id) AS n FROM series s"
+                    + " JOIN videos v ON v.series_id=s.id WHERE s.sheikh_id=?"
+                    + " GROUP BY s.id HAVING n>=2 ORDER BY n DESC, s.name",
+                    new String[]{String.valueOf(sheikhId)});
+            while (c.moveToNext()) {
+                SeriesRow r = new SeriesRow();
+                r.id = c.getInt(0);
+                r.name = c.getString(1);
+                r.count = c.getInt(2);
+                out.add(r);
+            }
+            c.close();
+        } finally {
+            db.close();
+        }
+        return out;
+    }
+
+    public List<Video> videosBySeries(int seriesId, int limit) {
+        SQLiteDatabase db = open();
+        List<Video> out = new ArrayList<>();
+        try {
+            Cursor c = db.rawQuery(SELECT_VIDEO + " WHERE v.series_id=?"
+                            + " ORDER BY v.episode ASC, v.published ASC, v.id ASC LIMIT ?",
+                    new String[]{String.valueOf(seriesId), String.valueOf(limit)});
+            while (c.moveToNext()) out.add(row(c));
+            c.close();
+        } finally {
+            db.close();
+        }
+        return out;
+    }
+
+    public List<Video> videosWithoutSeries(int sheikhId, int limit) {
+        SQLiteDatabase db = open();
+        List<Video> out = new ArrayList<>();
+        try {
+            Cursor c = db.rawQuery(SELECT_VIDEO + " WHERE v.sheikh_id=?"
+                            + " AND (v.series_id IS NULL OR v.series_id=0 OR v.series_id IN"
+                            + " (SELECT series_id FROM videos WHERE series_id IS NOT NULL AND series_id>0"
+                            + " GROUP BY series_id HAVING count(*)<2))"
+                            + " ORDER BY v.published DESC, v.id DESC LIMIT ?",
+                    new String[]{String.valueOf(sheikhId), String.valueOf(limit)});
+            while (c.moveToNext()) out.add(row(c));
+            c.close();
+        } finally {
+            db.close();
+        }
+        return out;
+    }
+
+    public List<Video> favorites(int limit) {
+        SQLiteDatabase db = open();
+        List<Video> out = new ArrayList<>();
+        try {
+            Cursor c = db.rawQuery(SELECT_VIDEO + " JOIN favorites f ON f.video_id=v.id"
+                    + " ORDER BY f.added_at DESC LIMIT ?", new String[]{String.valueOf(limit)});
+            while (c.moveToNext()) out.add(row(c));
+            c.close();
+        } finally {
+            db.close();
+        }
+        return out;
+    }
+
+    public List<Video> history(int limit) {
+        SQLiteDatabase db = open();
+        List<Video> out = new ArrayList<>();
+        try {
+            Cursor c = db.rawQuery(SELECT_VIDEO + " JOIN history h ON h.video_id=v.id"
+                    + " ORDER BY h.updated_at DESC LIMIT ?", new String[]{String.valueOf(limit)});
             while (c.moveToNext()) out.add(row(c));
             c.close();
         } finally {

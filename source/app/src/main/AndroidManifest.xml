@@ -109,6 +109,15 @@
             android:exported="false"
             android:label="الشيخ" />
         <activity
+            android:name=".LecturesSeriesActivity"
+            android:exported="false"
+            android:label="سلسلة" />
+        <activity
+            android:name=".LecturesListActivity"
+            android:exported="false"
+            android:label="قايمة" />
+
+        <activity
             android:name=".LecturesSearchActivity"
             android:exported="false"
             android:label="بحث" />

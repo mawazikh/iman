@@ -28,8 +28,8 @@ public class LecturesSheikhActivity extends BaseActivity {
         LecturesUi.ensureReady(this, holder, new Runnable() {
             @Override public void run() {
                 holder.removeAllViews();
-                List<LecturesDb.Video> list = new LecturesDb(LecturesSheikhActivity.this)
-                        .videosBySheikh(id, 2000);
+                LecturesDb db = new LecturesDb(LecturesSheikhActivity.this);
+                List<LecturesDb.Video> list = db.videosBySheikh(id, 2000);
                 if (list.isEmpty()) {
                     holder.addView(Ui.text(LecturesSheikhActivity.this, "لسه مفيش دروس.", 14f, Ui.MUTED, false));
                     return;
@@ -38,7 +38,26 @@ public class LecturesSheikhActivity extends BaseActivity {
                         Text.ar(String.valueOf(list.size())) + " فيديو", 13f, Ui.MUTED, false);
                 count.setPadding(0, 0, 0, dp(8));
                 holder.addView(count);
-                for (LecturesDb.Video v : list) holder.addView(LecturesUi.videoRow(LecturesSheikhActivity.this, v));
+
+                // السلاسل الأول بعنوانها، وبعدها الدروس المتفرقة.
+                List<LecturesDb.SeriesRow> series = db.seriesBySheikh(id);
+                if (!series.isEmpty()) {
+                    TextView sh = Ui.heading(LecturesSheikhActivity.this, "السلاسل");
+                    sh.setPadding(0, dp(6), 0, dp(4));
+                    holder.addView(sh);
+                    for (LecturesDb.SeriesRow r : series) {
+                        holder.addView(LecturesUi.linkRow(LecturesSheikhActivity.this, r.name,
+                                Text.ar(String.valueOf(r.count)) + " حلقة", LecturesSeriesActivity.class,
+                                LecturesSeriesActivity.EXTRA_SERIES, String.valueOf(r.id)));
+                    }
+                }
+                List<LecturesDb.Video> loose = db.videosWithoutSeries(id, 2000);
+                if (!loose.isEmpty()) {
+                    TextView lh = Ui.heading(LecturesSheikhActivity.this, "دروس متفرقة");
+                    lh.setPadding(0, dp(10), 0, dp(4));
+                    holder.addView(lh);
+                    for (LecturesDb.Video v : loose) holder.addView(LecturesUi.videoRow(LecturesSheikhActivity.this, v));
+                }
             }
         });
     }

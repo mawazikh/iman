@@ -76,6 +76,30 @@ public class LecturesPlayerActivity extends BaseActivity {
                 + " allowfullscreen></iframe></body></html>";
         web.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null);
 
+        final LecturesDb db = new LecturesDb(this);
+        // سجل المشاهدة: بيتسجل أول ما الدرس يتفتح.
+        LecturesDb.Video me = db.byVid(videoId);
+        final long id = me == null ? 0 : me.id;
+        if (id > 0) {
+            try { db.savePosition(id, 0); } catch (Throwable ignored) { }
+        }
+
+        final TextView fav = Ui.button(this, "");
+        if (id > 0) {
+            fav.setText(db.isFavorite(id) ? "شيل من المفضلة" : "أضف للمفضلة");
+            fav.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    boolean on = !db.isFavorite(id);
+                    db.addFavorite(id, on);
+                    fav.setText(on ? "شيل من المفضلة" : "أضف للمفضلة");
+                }
+            });
+            LinearLayout.LayoutParams flp2 = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            flp2.topMargin = dp(10);
+            body.addView(fav, flp2);
+        }
+
         TextView open = Ui.button(this, "افتح في يوتيوب");
         open.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {

@@ -34,9 +34,9 @@ public class LecturesDbTest {
         System.out.println("COUNTS " + db.counts());
         assertEquals("أقسام", 15, db.count("sections"));
         assertEquals("شيوخ", 33, db.count("sheikhs"));
-        assertEquals("فيديوهات", 4210, db.count("videos"));
-        assertEquals("ربط أقسام", 4519, db.count("video_sections"));
-        assertEquals("بحث FTS", 4210, db.count("video_fts"));
+        assertEquals("فيديوهات", 4251, db.count("videos"));
+        assertEquals("ربط أقسام", 4551, db.count("video_sections"));
+        assertEquals("بحث FTS", 4251, db.count("video_fts"));
         assertEquals("سلاسل", 408, db.count("series"));
 
         int has = 0, none = 0;
