@@ -122,6 +122,7 @@ public class MushafActivity extends Activity {
     private boolean tafsirMode;
     private View pageView;
     private LinearLayout tafsirPanel;
+    private TextView tafsirRef, tafsirSource;
     private TextView tafsirTitle, tafsirAyah, tafsirBody;
     private int tafsirS, tafsirA;
 
@@ -499,53 +500,78 @@ public class MushafActivity extends Activity {
     /** لوحة التفسير: بتفتح فوق شريط المشغّل، ونفس الصفحة تفضل زي ما هي تحتها. */
     private LinearLayout tafsirPanel() {
         LinearLayout wrap = Ui.column(this);
-        wrap.setBackgroundColor(0xF21A4A40);
-        wrap.setPadding(dp(16), dp(10), dp(16), dp(10));
-        wrap.addView(Ui.divider(this));
+        wrap.setBackgroundColor(0xFF104034);
+        wrap.setPadding(dp(16), dp(8), dp(16), dp(8));
 
+        // السطر الأول: اسم التفسير على اليمين، ومرجع الآية و× على الشمال (زي المرجع).
         LinearLayout head = Ui.row(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        tafsirTitle = Ui.text(this, "", 13f, Ui.PRIMARY, true);
-        tafsirTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        tafsirTitle = Ui.text(this, "تفسير السعدي", 15f, Ui.PRIMARY, true);
+        tafsirTitle.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(tafsirTitle);
-        TextView prevA = Ui.text(this, "‹", 18f, Ui.PRIMARY, true);
-        prevA.setTextDirection(View.TEXT_DIRECTION_LTR);
-        prevA.setPadding(dp(10), 0, dp(10), 0);
-        prevA.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { goAyah(-1); }
-        });
-        head.addView(prevA);
-        TextView nextA = Ui.text(this, "›", 18f, Ui.PRIMARY, true);
-        nextA.setTextDirection(View.TEXT_DIRECTION_LTR);
-        nextA.setPadding(dp(10), 0, dp(10), 0);
-        nextA.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { goAyah(1); }
-        });
-        head.addView(nextA);
-        TextView close = Ui.text(this, "إغلاق", 13f, Ui.MUTED, false);
-        close.setPadding(dp(8), 0, dp(8), 0);
+        tafsirRef = Ui.text(this, "", 13f, Ui.PRIMARY, false);
+        tafsirRef.setTextDirection(View.TEXT_DIRECTION_RTL);
+        head.addView(tafsirRef);
+        TextView close = Ui.text(this, "  ×", 20f, Ui.PRIMARY, true);
+        close.setPadding(dp(10), 0, 0, 0);
         close.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                hideTafsir();
-            }
+            @Override public void onClick(View v) { hideTafsir(); }
         });
         head.addView(close);
         wrap.addView(head);
 
-        tafsirAyah = Ui.text(this, "", 13.5f, Ui.TEXT, true);
-        tafsirAyah.setPadding(0, dp(6), 0, 0);
+        // نص الآية المختارة، وبعده خط فاصل، وبعده التفسير.
+        tafsirAyah = Ui.text(this, "", 16f, Ui.TEXT, true);
+        tafsirAyah.setLineSpacing(dp(6), 1.05f);
+        tafsirAyah.setPadding(0, dp(8), 0, dp(8));
         wrap.addView(tafsirAyah);
+        wrap.addView(Ui.divider(this));
 
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
         sc.setVerticalScrollBarEnabled(false);
-        tafsirBody = Ui.text(this, "", 13f, Ui.MUTED, false);
-        tafsirBody.setLineSpacing(dp(6), 1f);
-        tafsirBody.setPadding(0, dp(6), 0, dp(4));
+        tafsirBody = Ui.text(this, "", 14f, Ui.TEXT, false);
+        tafsirBody.setLineSpacing(dp(7), 1.05f);
+        tafsirBody.setPadding(0, dp(10), 0, dp(6));
         sc.addView(tafsirBody);
         sc.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         wrap.addView(sc);
+
+        tafsirSource = Ui.text(this, "تفسير السعدي — تيسير الكريم الرحمن في تفسير كلام المنان",
+                12f, Ui.MUTED, false);
+        tafsirSource.setPadding(0, 0, 0, dp(8));
+        wrap.addView(tafsirSource);
+
+        // زرارين بعرض متساوي: الآية السابقة / الآية التالية.
+        LinearLayout btns = Ui.row(this);
+        TextView prev = stepButton("الآية السابقة");
+        prev.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { goAyah(-1); }
+        });
+        TextView next = stepButton("الآية التالية");
+        next.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { goAyah(1); }
+        });
+        btns.addView(prev, new LinearLayout.LayoutParams(0, dp(44), 1f));
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(44), 1f);
+        lp2.leftMargin = dp(10);
+        btns.addView(next, lp2);
+        wrap.addView(btns);
         return wrap;
+    }
+
+    /** زرار خطوة بعرض متساوي، بإطار دهبي زي باقي أزرار التطبيق. */
+    private TextView stepButton(String label) {
+        TextView b = Ui.text(this, label, 14f, Ui.PRIMARY, true);
+        b.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(10));
+        g.setColor(0x00000000);
+        g.setStroke(Math.max(1, dp(1)), 0xFFD9BA74);
+        b.setBackground(g);
+        return b;
     }
 
     /**
@@ -593,7 +619,8 @@ public class MushafActivity extends Activity {
     private void showTafsir(int s, int a) {
         if (tafsirPanel == null) return;
         String name = TafsirData.surahName(this, s);
-        tafsirTitle.setText(Text.ar("تفسير " + name + " · آية " + a));
+        tafsirTitle.setText("تفسير السعدي");
+        if (tafsirRef != null) tafsirRef.setText(Text.ar(name + " " + a));
         org.json.JSONObject o = TafsirData.of(this, s, a);
         if (o == null) {
             tafsirAyah.setText("");
