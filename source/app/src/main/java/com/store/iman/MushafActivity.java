@@ -619,6 +619,15 @@ public class MushafActivity extends Activity {
             pageView.setLayoutParams(vlp);
         }
         tafsirPanel.setVisibility(View.VISIBLE);
+        // بعد ما ارتفاع الصفحة اتغيّر لازم القص والتحويل يتحسبوا من جديد، وإلا الصفحة
+        // بتفضل بمقاسها القديم جوه مساحة أصغر وتبان صغيرة في النص.
+        if (pageAreaView != null) pageAreaView.post(new Runnable() {
+            @Override public void run() {
+                show(false);
+                applyPageCrop();
+                placePageNumber();
+            }
+        });
         tafsirS = s;
         tafsirA = a;
         // التظليل يفضل على الآية المختارة.
