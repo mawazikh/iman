@@ -10,7 +10,7 @@ import android.widget.TextView;
  * خطب ودروس.
  * القايمة اللي المستخدم اعتمدها بالحرف: جهتين رسميتين فوق (الأزهر ودار الإفتاء)،
  * وتحتهم ١٤ شيخ بالترتيب اللي بعته. مفيش أسماء ولا أقسام زيادة، ومفيش محتوى من عندنا.
- * العفاسي ورشدي مكتوب عليهم «دروس وخطب» — ممنوع تلاوة أو نشيد، زي ما طلب.
+ * رشدي عليه شرط «دروس وخطب» — ممنوع تلاوة أو نشيد، زي ما طلب. العفاسي اتشال خالص.
  */
 public class LecturesActivity extends BaseActivity {
 
@@ -20,7 +20,7 @@ public class LecturesActivity extends BaseActivity {
             "دار الإفتاء المصرية"
     };
 
-    /** الـ١٤ شيخ بالترتيب المعتمد. */
+    /** الـ١٣ شيخ بالترتيب المعتمد — العفاسي اتشال بقرار المالك (٢٤ ديسمبر). */
     static final String[] SHEIKHS = {
             "الشعراوي",
             "عمر عبد الكافي",
@@ -28,7 +28,6 @@ public class LecturesActivity extends BaseActivity {
             "مصطفى حسني",
             "محمود الحسنات",
             "حازم شومان",
-            "مشاري العفاسي",
             "محمود المصري",
             "عبدالله رشدي",
             "أسامة الأزهري",
@@ -40,7 +39,7 @@ public class LecturesActivity extends BaseActivity {
 
     /** اللي عليهم شرط «دروس وخطب بس» — ممنوع تلاوة أو نشيد. */
     private static boolean drsOnly(String name) {
-        return name.equals("مشاري العفاسي") || name.equals("عبدالله رشدي");
+        return name.equals("عبدالله رشدي");
     }
 
     @Override
