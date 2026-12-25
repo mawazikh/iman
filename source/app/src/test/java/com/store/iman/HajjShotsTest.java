@@ -120,6 +120,9 @@ public class HajjShotsTest {
             assertTrue("المصدر مكتوب", contains(sr, "فقه السنة"));
             assertTrue("الخطوة الأولى", contains(sr, steps[0]));
             assertTrue("الخطوة الأخيرة", contains(sr, steps[steps.length - 1]));
+            assertTrue("نص الكتاب مع الصفحة", contains(sr, "فقه السنة — ص"));
+            assertTrue("باب من الكتاب", contains(sr,
+                    "umrah".equals(key) ? "السعي بين الصفا والمروة" : "الوقوف بعرفة"));
             save(sr, "2-" + key + "-top.png", 0);
             save(sr, "3-" + key + "-end.png", contentBottom(sr));
         }
