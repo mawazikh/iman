@@ -1,23 +1,23 @@
 {
- "versionCode": 148,
- "versionName": "4.15",
- "changelog": "الجديد في ٤٫١٥:\n• قسم «خطب ودروس» اتبنى من الأول: ١٥ قسم موضوعي، ٣٣ شيخ، ٥٤٠٣ فيديو، وبحث في العناوين.\n• تصفح بالفيديو من مصدره على يوتيوب: تضمين مدمج، واللي صاحبه قافل التضمين بيفتح في يوتيوب.\n• المفضلة وسجل المشاهدة، وصفحة لكل شيخ بسلاسله ودروسه.\n• التواريخ بتتاخد من عنوان الدرس لو مكتوبة فيه، والفيديو من غير تاريخ بيتعرض بالمدة والشيخ بس.\n• كارت القرآن بالخط الكريمي، وكلمة «دولة التلاوة» بنفس الكريمي.",
- "sha256": "df84725a7f48f94931598acf01384ef0f7e41f13b7faf844fac36c658bafb14c",
+ "versionCode": 149,
+ "versionName": "4.16",
+ "changelog": "الجديد في ٤٫١٦:\n• قسم «خطب ودروس»: ١٥ قسم موضوعي، تدوس على قسم تشوف شيوخه اللي ليهم فيه فيديوهات، وتدوس على الشيخ تشوف دروسه في القسم ده.\n• «دولة التلاوة» رجعت كقناة جوه القسم: ٣ سلاسل و٨٧٤ حلقة، وكارتها في الرئيسية بتفتح صفحة القناة.\n• البحث في عناوين الدروس، والمفضلة وسجل المشاهدة.\n• المساجد القريبة: أسماء منضّفة (تعريب الإنجليزي، واللي ملوش اسم مكتوب «مسجد»)، وخريطة بعلامة ومسافة وزرار «الاتجاهات».",
+ "sha256": "f8f447ad851475a023e5772af755e56651b4bcb9595a86d85132d075382a9d6b",
  "parts": [
   {
-   "file": "iman-v148.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v148/iman-v148.apk",
-   "bytes": 203355846,
-   "sha256": "df84725a7f48f94931598acf01384ef0f7e41f13b7faf844fac36c658bafb14c"
+   "file": "iman-v149.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v149/iman-v149.apk",
+   "bytes": 203400902,
+   "sha256": "f8f447ad851475a023e5772af755e56651b4bcb9595a86d85132d075382a9d6b"
   }
  ],
  "patches": [
   {
-   "from_versionCode": 146,
-   "url": "https://github.com/mawazikh/iman/releases/download/v148/patch-146-to-148.gz",
-   "sha256": "d5ebc4e63d9a3417ee0fe60984173c4f95bfe498c3eed558b7e5152db50ab0ef",
-   "size": 1317013,
-   "result_sha256": "df84725a7f48f94931598acf01384ef0f7e41f13b7faf844fac36c658bafb14c"
+   "from_versionCode": 148,
+   "url": "https://github.com/mawazikh/iman/releases/download/v149/patch-148-to-149.gz",
+   "sha256": "feadd917f49026d7e8a10b6daba82569f1613018adb9fca921d4dfbdef345517",
+   "size": 1367798,
+   "result_sha256": "f8f447ad851475a023e5772af755e56651b4bcb9595a86d85132d075382a9d6b"
   }
  ]
 }
