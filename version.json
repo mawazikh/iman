@@ -1,23 +1,23 @@
 {
- "versionCode": 146,
- "versionName": "4.13",
- "changelog": "الجديد في ٤٫١٣:\n• كارت القرآن: المصحف في نص الكارت وتحته «القرآن الكريم» بخط المالك بالكريمي، والخلفية شفافة.\n• كلمة «دولة التلاوة» بقت بنفس كريمي «القرآن الكريم» بالظبط.\n• قسم خطب ودروس اتمسح بالكامل وبقى شاشة فاضية لحد ما يتبني من الأول.",
- "sha256": "050f3e0942e727644b9e70141f18c47e265e40f7ce92eb18e2c8ff6a51d66533",
+ "versionCode": 148,
+ "versionName": "4.15",
+ "changelog": "الجديد في ٤٫١٥:\n• قسم «خطب ودروس» اتبنى من الأول: ١٥ قسم موضوعي، ٣٣ شيخ، ٥٤٠٣ فيديو، وبحث في العناوين.\n• تصفح بالفيديو من مصدره على يوتيوب: تضمين مدمج، واللي صاحبه قافل التضمين بيفتح في يوتيوب.\n• المفضلة وسجل المشاهدة، وصفحة لكل شيخ بسلاسله ودروسه.\n• التواريخ بتتاخد من عنوان الدرس لو مكتوبة فيه، والفيديو من غير تاريخ بيتعرض بالمدة والشيخ بس.\n• كارت القرآن بالخط الكريمي، وكلمة «دولة التلاوة» بنفس الكريمي.",
+ "sha256": "df84725a7f48f94931598acf01384ef0f7e41f13b7faf844fac36c658bafb14c",
  "parts": [
   {
-   "file": "iman-v146.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v146/iman-v146.apk",
-   "bytes": 202991223,
-   "sha256": "050f3e0942e727644b9e70141f18c47e265e40f7ce92eb18e2c8ff6a51d66533"
+   "file": "iman-v148.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v148/iman-v148.apk",
+   "bytes": 203355846,
+   "sha256": "df84725a7f48f94931598acf01384ef0f7e41f13b7faf844fac36c658bafb14c"
   }
  ],
  "patches": [
   {
-   "from_versionCode": 145,
-   "url": "https://github.com/mawazikh/iman/releases/download/v146/patch-145-to-146.gz",
-   "sha256": "91e1995d3e3e23a21d6179cd1d286aca260c7cba05fdd97c98ef7c6db10eadf0",
-   "size": 1065778,
-   "result_sha256": "050f3e0942e727644b9e70141f18c47e265e40f7ce92eb18e2c8ff6a51d66533"
+   "from_versionCode": 146,
+   "url": "https://github.com/mawazikh/iman/releases/download/v148/patch-146-to-148.gz",
+   "sha256": "d5ebc4e63d9a3417ee0fe60984173c4f95bfe498c3eed558b7e5152db50ab0ef",
+   "size": 1317013,
+   "result_sha256": "df84725a7f48f94931598acf01384ef0f7e41f13b7faf844fac36c658bafb14c"
   }
  ]
 }
