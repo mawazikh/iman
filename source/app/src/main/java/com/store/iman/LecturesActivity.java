@@ -114,11 +114,6 @@ public class LecturesActivity extends BaseActivity {
             }
         });
 
-        if (drsOnly(name)) {
-            TextView sub = Ui.text(this, "دروس وخطب", 12f, Ui.MUTED, false);
-            sub.setPadding(0, dp(3), 0, 0);
-            card.addView(sub);
-        }
         return card;
     }
 }

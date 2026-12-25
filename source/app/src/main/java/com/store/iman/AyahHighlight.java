@@ -125,7 +125,7 @@ public class AyahHighlight extends View {
         // الآية اللي على أكتر من سطر تبقى بلوك واحد متصل: جسر في الفراغ بين السطرين،
         // بعرض تقاطع الشرطين بس — فالفراغ بين السطور هو اللي بيتلوّن، ومستحيل
         // الجسر يوصل لكلمة في آية تانية ولا يخرج عن الإطار.
-        rs = withBridges(rs);
+        rs = withBridges(rs, pageBmp);
         // كل مستطيلات الآية بتتظلل: الآية اللي على أكتر من سطر ليها مستطيل لكل سطر،
         // وكانت mainGroup بتحتفظ بالمجموعة المتصلة اللي فيها أوسع مستطيل بس،
         // فسطور الآية التانية كانت بتضيع من التظليل.
@@ -138,9 +138,15 @@ public class AyahHighlight extends View {
         hasPath = !path.isEmpty();
     }
 
-    /** جسور بين شرايط نفس الآية: تقاطع العرض، وارتفاع الفراغ بين السطرين بالظبط. */
-    static float[][] withBridges(float[][] rs) {
-        if (rs == null || rs.length < 2) return rs;
+    /**
+     * جسور بين شرايط نفس الآية — بشرط إن الجسر يبقى في فراغ نضيف فعلاً:
+     * بنقيس الشريط الأفقي اللي الجسر هيمشي فيه (من أول الشريطين لآخرهما) ونتأكد
+     * إن مفيش ولا بكسل حبر في أي صف من صفوفه، ونبعد عن أي حبر بصفين على الأقل.
+     * لو مفيش فراغ نضيف، مفيش جسر — الكلمات أهم من الشكل.
+     */
+    static float[][] withBridges(float[][] rs, android.graphics.Bitmap page) {
+        if (rs == null || rs.length < 2 || page == null) return rs;
+        int W = page.getWidth(), H = page.getHeight();
         java.util.List<float[]> out = new java.util.ArrayList<float[]>();
         for (float[] r : rs) out.add(r);
         float[][] sorted = rs.clone();
@@ -151,12 +157,40 @@ public class AyahHighlight extends View {
         });
         for (int i = 0; i + 1 < sorted.length; i++) {
             float[] a = sorted[i], b = sorted[i + 1];
-            float gapTop = a[3], gapBot = b[1];
-            if (gapBot - gapTop <= 0.0005f) continue;          // متصلين خلاص
-            if (gapBot - gapTop > 0.030f) continue;            // مش سطرين متتاليين
-            float x0 = Math.max(a[0], b[0]), x1 = Math.min(a[2], b[2]);
-            if (x1 - x0 <= 0.004f) continue;                   // مفيش تقاطع
-            out.add(new float[]{x0, gapTop, x1, gapBot});
+            int rowTop = (int) Math.ceil(a[3] * H);
+            int rowBot = (int) Math.floor(b[1] * H);
+            if (rowBot - rowTop < 3) continue;                  // مفيش فراغ أصلًا
+            if (rowBot - rowTop > (int) (0.030f * H)) continue;  // مش سطرين متتاليين
+            int x0 = Math.round(Math.min(a[0], b[0]) * W);
+            int x1 = Math.round(Math.max(a[2], b[2]) * W);
+            if (x1 - x0 < 8) continue;
+            int w = x1 - x0 + 1;
+            int h = rowBot - rowTop;
+            int[] px = new int[w * h];
+            try {
+                page.getPixels(px, 0, w, x0, rowTop, w, h);
+            } catch (Throwable t) {
+                continue;
+            }
+            int paper = px[0];
+            int bestS = -1, bestE = -1, s0 = -1;
+            for (int y = 0; y < h; y++) {
+                boolean clean = true;
+                for (int x = 0; x < w; x++) {
+                    if (ink(px[y * w + x], paper)) { clean = false; break; }
+                }
+                if (clean) {
+                    if (s0 < 0) s0 = y;
+                    if (bestS < 0 || (y - s0) > (bestE - bestS)) { bestS = s0; bestE = y; }
+                } else {
+                    s0 = -1;
+                }
+            }
+            if (bestS < 0) continue;
+            int yA = rowTop + bestS + 2;          // صفين بعيد عن أي حبر
+            int yB = rowTop + bestE - 1;
+            if (yB - yA < 1) continue;
+            out.add(new float[]{x0 / (float) W, yA / (float) H, (x1 + 1) / (float) W, yB / (float) H});
         }
         return out.toArray(new float[0][]);
     }
