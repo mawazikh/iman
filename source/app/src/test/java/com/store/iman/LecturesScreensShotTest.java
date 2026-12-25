@@ -139,6 +139,33 @@ public class LecturesScreensShotTest {
     }
 
     @Test
+    public void lecturesFavorites() throws Exception {
+        buildDb();
+        Context c = RuntimeEnvironment.getApplication();
+        LecturesDb db = new LecturesDb(c);
+        // نضيف درس للمفضلة وواحد للسجل عشان الشاشة تبان ببيانات حقيقية
+        LecturesDb.Video v = null;
+        for (LecturesDb.Video x : db.videosBySection(1, 3)) { v = x; break; }
+        if (v != null) { db.addFavorite(v.id, true); db.savePosition(v.id, 0); }
+        Intent i = new Intent(c, LecturesListActivity.class);
+        i.putExtra(LecturesListActivity.EXTRA_KIND, LecturesListActivity.KIND_FAVORITES);
+        Activity a = Robolectric.buildActivity(LecturesListActivity.class, i).setup().get();
+        shot(a, "lectures-favorites");
+    }
+
+    @Test
+    public void lecturesHistory() throws Exception {
+        buildDb();
+        Context c = RuntimeEnvironment.getApplication();
+        LecturesDb db = new LecturesDb(c);
+        for (LecturesDb.Video x : db.videosBySection(1, 3)) { db.savePosition(x.id, 0); }
+        Intent i = new Intent(c, LecturesListActivity.class);
+        i.putExtra(LecturesListActivity.EXTRA_KIND, LecturesListActivity.KIND_HISTORY);
+        Activity a = Robolectric.buildActivity(LecturesListActivity.class, i).setup().get();
+        shot(a, "lectures-history");
+    }
+
+    @Test
     public void lecturesPlayer() throws Exception {
         buildDb();
         Intent i = new Intent(RuntimeEnvironment.getApplication(), LecturesPlayerActivity.class);
