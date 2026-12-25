@@ -1,0 +1,113 @@
+package com.store.iman;
+
+import static org.junit.Assert.assertNotNull;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.os.Looper;
+import android.view.View;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
+/**
+ * لقطة من الشاشة الحقيقية: نشاط المصحف نفسه، صفحة ٧٧، بعد الدوس على زرار
+ * «شاشة كاملة» (اللي بقى بيفعّل وضع النص فقط)، وتظليل آية واحدة بس.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33, qualifiers = "w360dp-h640dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class Page77LiveShotTest {
+
+    private static final String DIR = "/tmp/p77-live/";
+    private static final int W = 1080, H = 2400;
+
+    private static void mark(String s) {
+        try {
+            File f = new File(DIR + "progress.txt");
+            File d = f.getParentFile();
+            if (d != null && !d.exists()) d.mkdirs();
+            FileWriter w = new FileWriter(f, true);
+            w.write(System.currentTimeMillis() + " " + s + "\n");
+            w.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void idle() {
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static Object field(Activity a, String name) throws Exception {
+        Field f = MushafActivity.class.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(a);
+    }
+
+    @Test
+    public void liveFullscreenTextOnly() throws Exception {
+        mark("start");
+        for (int ayah : new int[]{5}) {
+            QuranPlaybackService.active = true;
+            QuranPlaybackService.playing = true;
+            QuranPlaybackService.surahNo = 4;
+            QuranPlaybackService.ayahNo = ayah;
+            Intent i = new Intent(RuntimeEnvironment.getApplication(), MushafActivity.class);
+            i.putExtra(MushafActivity.EXTRA_PAGE, 77);
+            mark("build ayah " + ayah);
+            Activity a = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
+            mark("built");
+            Field f = MushafActivity.class.getDeclaredField("img");
+            f.setAccessible(true);
+            MushafActivity.PageView img = (MushafActivity.PageView) f.get(a);
+            for (int k = 0; k < 40 && img.getPage() == null; k++) {
+                idle();
+                if (img.getPage() == null) Thread.sleep(150);
+            }
+            mark("page=" + (img.getPage() != null));
+            assertNotNull("صفحة ٧٧ اتحمّلت", img.getPage());
+
+            // الزرار الحقيقي بتاع الشاشة الكاملة
+            Method toggle = MushafActivity.class.getDeclaredMethod("toggleChrome");
+            toggle.setAccessible(true);
+            toggle.invoke(a);
+            mark("toggled fsMode=" + field(a, "fsMode") + " chrome=" + field(a, "chromeHidden"));
+            // مفيش idle() هنا: toggleChrome بيبعت runnable بيعيد جدولة نفسه، فتفريغ
+            // الطابور بيلفّ للأبد. الرسم نفسه بيحسب الهندسة في onLayout/onDraw.
+            Thread.sleep(150);
+            mark("after toggle");
+
+            View root = a.getWindow().getDecorView();
+            root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, W, H);
+            mark("laid out");
+            Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+            root.draw(new Canvas(bmp));
+            mark("drawn");
+            File out = new File(DIR + "p77-4-" + ayah + ".png");
+            FileOutputStream os = new FileOutputStream(out);
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
+            os.close();
+            mark("saved " + out.getAbsolutePath());
+            a.finish();
+            mark("finished " + ayah);
+        }
+        QuranPlaybackService.active = false;
+        QuranPlaybackService.playing = false;
+    }
+}

@@ -228,6 +228,10 @@ public class MushafActivity extends Activity {
      */
     void toggleChrome() {
         chromeHidden = !chromeHidden;
+        // الشاشة الكاملة = «النص فقط»: الفريم المطبوع بيتشال والنص بيملا الشاشة.
+        // الرجوع من الشاشة الكاملة بيرجّع الصفحة بإطارها. القرار في مكان واحد:
+        // نفس الزرار اللي بيدخل ويخرج، مفيش زرار جديد ومفيش إعداد.
+        fsMode = chromeHidden ? 3 : 0;
         if (pageAreaView != null) {
             pageAreaView.setBackground(themeBg());
         }
