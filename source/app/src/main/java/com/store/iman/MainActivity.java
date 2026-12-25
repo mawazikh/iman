@@ -1279,7 +1279,7 @@ public class MainActivity extends Activity {
         return card;
     }
 
-    /** كارت القرآن: إطار التصميم + العنوان في النص + أيقونة المصحف (من غير جزء ولا نسبة ولا شريط تقدم). */
+    /** كارت القرآن: إطار التصميم زي ما هو، والمصحف في النص وتحته كلمة «القرآن الكريم» من ملف المالك. */
     private View quranCard() {
         FrameLayout card = new FrameLayout(this);
         card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -1288,29 +1288,32 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dpx(154));
         card.setLayoutParams(clp);
 
-        // العنوان في نص المساحة الفاضية على شمال الرسمة (مش نص الكارت كله).
-        TextView title = Ui.text(this, "القرآن الكريم", sp(27), 0xFFE5DFB6, true);
-        plex(title, 600);
-        title.setGravity(android.view.Gravity.CENTER);
-        // العنوان على محور منتصف الكارت بالظبط، فمركزه يقع على نفس محور شعار الكارت اللي تحته.
-        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
+        // المصحف فوق والكلمة تحته، الاتنين في نص الكارت بالظبط.
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(android.view.Gravity.CENTER_HORIZONTAL | android.view.Gravity.CENTER_VERTICAL);
+        FrameLayout.LayoutParams colp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.Gravity.CENTER);
+        colp.topMargin = dpx(12);
+        colp.bottomMargin = dpx(12);
+        card.addView(col, colp);
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.hm_quran);
-        icon.setScaleType(ImageView.ScaleType.FIT_XY);
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(dpx(126), dpx(108),
-                android.view.Gravity.RIGHT | android.view.Gravity.TOP);
-        ip.rightMargin = dpx(22);
-        ip.topMargin = dpx(20);
-        card.addView(icon, ip);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        col.addView(icon, new LinearLayout.LayoutParams(dpx(88), dpx(75)));
 
-        card.addView(title, tlp);
+        // الكلمة نفسها من ملف المالك: الشكل والحروف زي ما هي، والحبر بقى الكريمي بتاع عناوين الكروت.
+        ImageView word = new ImageView(this);
+        word.setImageResource(R.drawable.quran_wordmark);
+        word.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(dpx(200), dpx(66));
+        wlp.topMargin = dpx(4);
+        col.addView(word, wlp);
 
         card.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+            @Override public void onClick(View v) {
                 startActivity(new android.content.Intent(MainActivity.this, QuranHomeActivity.class));
             }
         });
