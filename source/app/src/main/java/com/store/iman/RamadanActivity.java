@@ -142,8 +142,15 @@ public class RamadanActivity extends BaseActivity {
         row.addView(cell("اليوم", COL_DAY, 10f, CREAM, true, 1));
         row.addView(cell("هجري", COL_DATE, 10f, CREAM, true, 1));
         row.addView(cell("ميلادي", COL_GREG, 10f, CREAM, true, 1));
-        for (String h : TIME_COLUMNS) {
-            row.addView(cell(h, COL_TIME, 10f, GOLD, true, 1));
+        // ص/م مرة واحدة في العنوان، وكل عمود وقت بياخد نفس المساحة بالظبط.
+        String[] withSuffix = {"فجر\nص", "شروق\nص", "ظهر\nم", "عصر\nم", "مغرب\nم", "عشاء\nم"};
+        for (String h : withSuffix) {
+            TextView c = cell(h, 0, 9f, GOLD, true, 2);
+            c.setSingleLine(false);
+            c.setMaxLines(2);
+            c.setLayoutParams(new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            row.addView(c);
         }
         return row;
     }
@@ -169,7 +176,12 @@ public class RamadanActivity extends BaseActivity {
         int[] order = {PrayerTimes.FAJR, PrayerTimes.SUNRISE, PrayerTimes.DHUHR,
                 PrayerTimes.ASR, PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
         for (int idx : order) {
-            row.addView(cell(p.formatted(idx), COL_TIME, 9.5f, timeColor, false, 1));
+            // الوقت من غير ص/م (موجودين في العنوان)، وكل عمود بياخد نفس الوزن.
+            String t = p.formatted(idx).replace("\u0635", "").replace("\u0645", "").trim();
+            TextView c = cell(t, 0, 9f, timeColor, false, 1);
+            c.setLayoutParams(new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            row.addView(c);
         }
         return row;
     }

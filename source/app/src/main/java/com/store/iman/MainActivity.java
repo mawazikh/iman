@@ -1259,7 +1259,7 @@ public class MainActivity extends Activity {
         bg.setStroke(Math.max(1, dpx(2)), 0x59E6C98C);
         bar.setBackground(bg);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dpx(66));
+                ViewGroup.LayoutParams.MATCH_PARENT, dpx(88));
         blp.leftMargin = dpx(36);
         blp.rightMargin = dpx(36);
         blp.topMargin = dpx(12);
@@ -1269,16 +1269,23 @@ public class MainActivity extends Activity {
         bar.setClickable(true);
         bar.setContentDescription("دولة التلاوة");
 
+        // شعار القناة نفسه (صورة القناة الرسمية من يوتيوب، مضمّنة في التطبيق).
         ImageView ic = new ImageView(this);
-        ic.setImageResource(R.drawable.ic_listen_waves);
-        ic.setColorFilter(0xFFE5DFB6);
+        ic.setImageResource(R.drawable.dawla_logo);
         ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        bar.addView(ic, new LinearLayout.LayoutParams(dpx(28), dpx(28)));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dpx(56), dpx(40));
+        ilp.leftMargin = dpx(4);
+        bar.addView(ic, ilp);
         View gap = new View(this);
         bar.addView(gap, new LinearLayout.LayoutParams(dpx(10), 1));
 
         TextView t = Ui.text(this, "دولة التلاوة", sp(15), 0xFFE5DFB6, true);
-        bar.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        t.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        t.setSingleLine(true);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        tlp.rightMargin = dpx(12);
+        bar.addView(t, tlp);
 
         TextView go = Ui.text(this, "\u2039", sp(18), 0xFFE6C98C, true);
         go.setTextDirection(View.TEXT_DIRECTION_LTR);
