@@ -58,7 +58,7 @@ public class ChannelActivity extends BaseActivity {
         r.setGravity(Gravity.CENTER_VERTICAL);
 
         LinearLayout col = Ui.column(this);
-        TextView t = Ui.text(this, title, 14.5f, Ui.TEXT, false);
+        TextView t = Ui.text(this, Text.ar(title), 14.5f, Ui.TEXT, false);
         t.setMaxLines(2);
         col.addView(t);
         TextView c = Ui.text(this, Text.num(count) + " حلقة", 11.5f, Ui.MUTED, false);
@@ -81,6 +81,27 @@ public class ChannelActivity extends BaseActivity {
             }
         });
         return card;
+    }
+
+    /** أسماء القنوات اللي عندها قوايم تشغيل، بترتيب الفيد. */
+    static java.util.List<String> channelNames(android.content.Context c) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        try {
+            InputStream in = c.getAssets().open("lectures_playlists.json");
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            in.close();
+            JSONObject ch = new JSONObject(bo.toString("UTF-8")).optJSONObject("channels");
+            if (ch == null) return out;
+            // الترتيب المعتمد للقنوات، والمش موجود منها في الفيد بيتخطى
+            String[] order = {"قناة الناس", "قناة الرحمة", "دولة التلاوة"};
+            for (String name : order) if (ch.optJSONArray(name) != null) out.add(name);
+        } catch (Throwable t) {
+            return out;
+        }
+        return out;
     }
 
     /** قوايم التشغيل من الفيد المجمّع (assets/lectures_playlists.json). */

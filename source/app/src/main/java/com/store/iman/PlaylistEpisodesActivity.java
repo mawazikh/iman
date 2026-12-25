@@ -32,7 +32,7 @@ public class PlaylistEpisodesActivity extends BaseActivity {
 
     @Override
     protected String screenTitle() {
-        return title == null ? "حلقات" : title;
+        return title == null ? "حلقات" : Text.ar(title);
     }
 
     @Override
@@ -58,7 +58,7 @@ public class PlaylistEpisodesActivity extends BaseActivity {
         r.setGravity(Gravity.CENTER_VERTICAL);
 
         LinearLayout col = Ui.column(this);
-        TextView tt = Ui.text(this, t, 14.5f, Ui.TEXT, false);
+        TextView tt = Ui.text(this, Text.ar(t), 14.5f, Ui.TEXT, false);
         tt.setMaxLines(3);
         col.addView(tt);
         TextView d = Ui.text(this, SheikhActivity.arabicDate(date), 11.5f, Ui.MUTED, false);

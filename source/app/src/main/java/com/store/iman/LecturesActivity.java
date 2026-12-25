@@ -58,6 +58,11 @@ public class LecturesActivity extends BaseActivity {
         body.addView(sheikhs);
 
         for (String s : SHEIKHS) body.addView(sheikhRow(s));
+
+        TextView channels = Ui.heading(this, "قنوات");
+        channels.setPadding(0, dp(12), 0, dp(6));
+        body.addView(channels);
+        for (String s : ChannelActivity.channelNames(this)) body.addView(channelRow(s));
     }
 
     /** كارت الجهة الرسمية: أعرض وأثقل شوية من صفوف الشيوخ. */
@@ -90,6 +95,32 @@ public class LecturesActivity extends BaseActivity {
             public void onClick(View v) {
                 android.content.Intent i = new android.content.Intent(LecturesActivity.this, SheikhActivity.class);
                 i.putExtra(SheikhActivity.EXTRA_NAME, name);
+                startActivity(i);
+            }
+        });
+        return card;
+    }
+
+    /** صف القناة: يفتح قوايم التشغيل بتاعتها. */
+    private View channelRow(final String name) {
+        LinearLayout card = Ui.card(this);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView label = Ui.text(this, Text.ar(name), 15f, Ui.TEXT, true);
+        label.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(label);
+
+        TextView go = Ui.text(this, "\u2039", 18f, Ui.PRIMARY, true);
+        go.setTextDirection(View.TEXT_DIRECTION_LTR);
+        row.addView(go);
+        card.addView(row);
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                android.content.Intent i = new android.content.Intent(LecturesActivity.this, ChannelActivity.class);
+                i.putExtra(ChannelActivity.EXTRA_NAME, name);
                 startActivity(i);
             }
         });

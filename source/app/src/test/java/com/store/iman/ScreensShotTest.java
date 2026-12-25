@@ -109,4 +109,22 @@ public class ScreensShotTest {
         Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         shot(a, "home");
     }
+
+    @Test
+    public void channel() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), ChannelActivity.class);
+        i.putExtra(ChannelActivity.EXTRA_NAME, "قناة الناس");
+        Activity a = Robolectric.buildActivity(ChannelActivity.class, i).setup().get();
+        shot(a, "channel");
+    }
+
+    @Test
+    public void playlistEpisodes() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), PlaylistEpisodesActivity.class);
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_PLAYLIST, "PLcjh2otLYJHc");
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_TITLE, "حفل ختام المسابقة العالمية للقرآن الكريم الثالثة والثلاثين");
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_CHANNEL, "قناة الناس");
+        Activity a = Robolectric.buildActivity(PlaylistEpisodesActivity.class, i).setup().get();
+        shot(a, "episodes");
+    }
 }
