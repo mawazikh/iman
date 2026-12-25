@@ -1,12 +1,18 @@
 package com.store.iman;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -14,8 +20,12 @@ import android.widget.TextView;
 
 /**
  * مشغل الدرس: يوتيوب مدمج جوه التطبيق.
- * لو الفيديو صاحبه قافل التضمين، زرار «افتح في يوتيوب» بيفتحه في تطبيق يوتيوب.
- * مفيش أي إعادة رفع ولا نسخ: العرض من مصدره.
+ *
+ * المشغل بيفتح صفحة التضمين نفسها مباشرة (مش iframe جوه صفحة محلية)، وبيقدّم
+ * User-Agent بتاع كروم عادي — الويب فيو الافتراضي بيبعت «; wv» في الـUA ويوتيوب
+ * بيرد عليه بصفحة «الفيديو مش متاح» في فيديوهات كتير سليمة.
+ * والشاشة الكاملة بتاعة يوتيوب متوصّلة بـonShowCustomView، فزرار التكبير بيشتغل
+ * جوه التطبيق بدل ما يبقى ميت.
  */
 public class LecturesPlayerActivity extends BaseActivity {
 
@@ -23,11 +33,22 @@ public class LecturesPlayerActivity extends BaseActivity {
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_SHEIKH = "sheikh";
     public static final String EXTRA_URL = "url";
-    public static final String EXTRA_EMBED = "embed";
+
+    /** UA كروم أندرويد عادي: من غير «; wv» اللي بيخلي يوتيوب يرفض التشغيل. */
+    private static final String UA = "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36"
+            + " (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
 
     private String videoId = "";
     private String watchUrl = "";
     private WebView web;
+    private View topBarView;
+
+    private LinearLayout bodyBox;
+    private FrameLayout playerFrame;
+    private String titleText = "";
+    private FrameLayout fullHolder;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customCallback;
 
     @Override
     protected String screenTitle() {
@@ -37,13 +58,17 @@ public class LecturesPlayerActivity extends BaseActivity {
 
     @Override
     protected void build(LinearLayout body) {
+        bodyBox = body;
         videoId = getIntent().getStringExtra(EXTRA_ID);
         if (videoId == null) videoId = "";
         watchUrl = getIntent().getStringExtra(EXTRA_URL);
         if (watchUrl == null || watchUrl.isEmpty()) {
             watchUrl = "https://www.youtube.com/watch?v=" + videoId;
         }
+        topBarView = topBarOf();
 
+        String t = getIntent().getStringExtra(EXTRA_TITLE);
+        titleText = t == null ? "" : t;
         String sheikh = getIntent().getStringExtra(EXTRA_SHEIKH);
         if (sheikh != null && !sheikh.isEmpty()) {
             TextView s = Ui.text(this, sheikh, 13f, Ui.MUTED, false);
@@ -51,33 +76,49 @@ public class LecturesPlayerActivity extends BaseActivity {
             body.addView(s);
         }
 
-        FrameLayout frame = new FrameLayout(this);
+        final FrameLayout frame = new FrameLayout(this);
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(getResources().getDisplayMetrics().widthPixels * 9f / 16f));
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.round(getResources().getDisplayMetrics().widthPixels * 9f / 16f));
         frame.setLayoutParams(flp);
+        playerFrame = frame;
         frame.setBackgroundColor(0xFF000000);
 
         web = new WebView(this);
         web.setBackgroundColor(0xFF000000);
-        web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setMediaPlaybackRequiresUserGesture(false);
-        web.getSettings().setDomStorageEnabled(true);
+        WebSettings st = web.getSettings();
+        st.setJavaScriptEnabled(true);
+        st.setDomStorageEnabled(true);
+        st.setMediaPlaybackRequiresUserGesture(false);
+        st.setUserAgentString(UA);
+        st.setLoadWithOverviewMode(true);
+        st.setUseWideViewPort(true);
+        st.setSupportZoom(false);
+        st.setBuiltInZoomControls(false);
+        st.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         web.setWebViewClient(new WebViewClient());
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) {
+                enterFullscreen(view, callback);
+            }
+
+            @Override
+            public void onHideCustomView() {
+                exitFullscreen();
+            }
+        });
         frame.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         body.addView(frame);
 
-        String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'>"
-                + "<style>html,body{margin:0;padding:0;background:#000;height:100%}"
-                + "iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style></head><body>"
-                + "<iframe src='https://www.youtube.com/embed/" + videoId
-                + "?autoplay=1&rel=0&playsinline=1' allow='autoplay; encrypted-media; picture-in-picture'"
-                + " allowfullscreen></iframe></body></html>";
-        web.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null);
+        // صفحة التضمين نفسها: مفيش iframe ولا صفحة محلية في النص، فالـreferrer والأصل مضبوطين
+        String url = "https://www.youtube.com/embed/" + videoId
+                + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fwww.youtube.com";
+        web.loadUrl(url);
+        watchForEmbedError();
 
         final LecturesDb db = new LecturesDb(this);
-        // سجل المشاهدة: بيتسجل أول ما الدرس يتفتح.
         LecturesDb.Video me = db.byVid(videoId);
         final long id = me == null ? 0 : me.id;
         if (id > 0) {
@@ -100,6 +141,20 @@ public class LecturesPlayerActivity extends BaseActivity {
             body.addView(fav, flp2);
         }
 
+        TextView full = Ui.button(this, "شاشة كاملة");
+        full.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (web == null) return;
+                web.evaluateJavascript(
+                        "(function(){var b=document.querySelector('.ytp-fullscreen-button');"
+                                + "if(b){b.click();return 'ok';}return 'no';})()", null);
+            }
+        });
+        LinearLayout.LayoutParams fulp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fulp.topMargin = dp(12);
+        body.addView(full, fulp);
+
         TextView open = Ui.button(this, "افتح في يوتيوب");
         open.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -113,10 +168,139 @@ public class LecturesPlayerActivity extends BaseActivity {
         olp.topMargin = dp(12);
         body.addView(open, olp);
 
-        TextView hint = Ui.text(this, "لو الفيديو مش بيشتغل هنا، صاحبه قافل التضمين — دوس الزرار فوق.",
+        TextView hint = Ui.text(this, "التشغيل من مصدره على يوتيوب — مفيش إعادة رفع ولا نسخ.",
                 12f, Ui.MUTED, false);
         hint.setPadding(0, dp(8), 0, 0);
         body.addView(hint);
+    }
+
+    /**
+     * صاحب الفيديو لو قافل التضمين، يوتيوب بيعرض مستطيل خطأ جوه المشغل.
+     * بنبص عليه بعد التحميل: لو ظهر، المشغل بيتشال وبيظهر كارت فيه السبب وطريق يوتيوب.
+     */
+    private void watchForEmbedError() {
+        if (web == null) return;
+        web.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (web == null) return;
+                try {
+                    web.evaluateJavascript(
+                            "(function(){return document.querySelector('.ytp-error')?'err':'';})()",
+                            new ValueCallback<String>() {
+                                @Override public void onReceiveValue(String v) {
+                                    if (v != null && v.contains("err")) showEmbedCard();
+                                }
+                            });
+                } catch (Throwable ignored) {
+                }
+            }
+        }, 6000);
+    }
+
+    /** كارت الفيديو اللي مش بيقبل التضمين — مفيش مشغل فاضي، فيه سبب وطريق واضح. */
+    void showEmbedCard() {
+        if (bodyBox == null) return;
+        if (web != null) {
+            try { web.stopLoading(); } catch (Throwable ignored) { }
+            web.setVisibility(View.GONE);
+        }
+        if (playerFrame != null) playerFrame.setVisibility(View.GONE);
+        LinearLayout card = Ui.card(this);
+        card.addView(Ui.heading(this, "الفيديو مش بيقبل التشغيل جوه تطبيق تاني"));
+        card.addView(Ui.note(this, titleText.isEmpty() ? "الدرس ده" : ("«" + titleText + "»")
+                + " صاحبه قافل التضمين على يوتيوب، فمينفعش يتشغّل جوه التطبيق."));
+        card.addView(Ui.note(this, "دوس «افتح في يوتيوب» تحت — هيفتح على مصدره بالظبط."));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        bodyBox.addView(card, Math.min(bodyBox.getChildCount(), 2), lp);
+    }
+
+    /** الشريط العلوي بتاع الشاشة (أول ابن في جذر BaseActivity) — بيتخفي في الشاشة الكاملة. */
+    private View topBarOf() {
+        ViewGroup content = (ViewGroup) findViewById(android.R.id.content);
+        if (content == null || content.getChildCount() == 0) return null;
+        View root = content.getChildAt(0);
+        if (root instanceof ViewGroup && ((ViewGroup) root).getChildCount() > 0) {
+            return ((ViewGroup) root).getChildAt(0);
+        }
+        return null;
+    }
+
+    /** الشاشة الكاملة: صفحة الفيديو بتتحط فوق كل حاجة، وأشرطة التطبيق والنظام بتختفي. */
+    private void enterFullscreen(View view, WebChromeClient.CustomViewCallback callback) {
+        if (fullHolder != null) {
+            if (callback != null) callback.onCustomViewHidden();
+            return;
+        }
+        customView = view;
+        customCallback = callback;
+        ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+        fullHolder = new FrameLayout(this);
+        fullHolder.setBackgroundColor(Color.BLACK);
+        fullHolder.addView(view, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        decor.addView(fullHolder, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (web != null) web.setVisibility(View.INVISIBLE);
+        Fullscreen.setChrome(true, topBarView);
+        setSystemBarsHidden(true);
+    }
+
+    /** الخروج من الشاشة الكاملة: كل حاجة بترجع زي ما كانت. */
+    private void exitFullscreen() {
+        if (fullHolder != null) {
+            ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+            decor.removeView(fullHolder);
+            fullHolder = null;
+        }
+        if (customView != null && customView.getParent() instanceof ViewGroup) {
+            ((ViewGroup) customView.getParent()).removeView(customView);
+        }
+        customView = null;
+        if (web != null) web.setVisibility(View.VISIBLE);
+        Fullscreen.setChrome(false, topBarView);
+        setSystemBarsHidden(false);
+        if (customCallback != null) {
+            customCallback.onCustomViewHidden();
+            customCallback = null;
+        }
+    }
+
+    private void setSystemBarsHidden(boolean hidden) {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController c = getWindow().getInsetsController();
+                if (c == null) return;
+                if (hidden) {
+                    c.hide(WindowInsets.Type.systemBars());
+                    c.setSystemBarsBehavior(
+                            WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                } else {
+                    c.show(WindowInsets.Type.systemBars());
+                }
+            } else {
+                View decor = getWindow().getDecorView();
+                if (hidden) {
+                    decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+                } else {
+                    decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** رجوع: لو إحنا في الشاشة الكاملة، الخروج منها الأول مش قفل الشاشة. */
+    @Override
+    protected void goBack() {
+        if (customView != null || fullHolder != null) {
+            exitFullscreen();
+            return;
+        }
+        super.goBack();
     }
 
     @Override
@@ -137,6 +321,9 @@ public class LecturesPlayerActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (fullHolder != null) {
+            try { exitFullscreen(); } catch (Throwable ignored) { }
+        }
         if (web != null) {
             try {
                 web.loadUrl("about:blank");

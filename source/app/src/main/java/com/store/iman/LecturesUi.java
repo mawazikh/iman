@@ -109,7 +109,6 @@ public class LecturesUi {
                 i.putExtra(LecturesPlayerActivity.EXTRA_TITLE, v.title);
                 i.putExtra(LecturesPlayerActivity.EXTRA_SHEIKH, v.sheikh);
                 i.putExtra(LecturesPlayerActivity.EXTRA_URL, v.url);
-                i.putExtra(LecturesPlayerActivity.EXTRA_EMBED, v.embed);
                 view.getContext().startActivity(i);
             }
         });
