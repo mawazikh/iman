@@ -1273,7 +1273,11 @@ public class MainActivity extends Activity {
 
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                startActivity(new android.content.Intent(MainActivity.this, LecturesActivity.class));
+                // كارت «دولة التلاوة» بيفتح صفحة القناة مباشرة (البلاي ليستات)، مش شاشة الأقسام.
+                android.content.Intent ci = new android.content.Intent(MainActivity.this, LecturesSheikhActivity.class);
+                ci.putExtra(LecturesSheikhActivity.EXTRA_SLUG, "ch-dawleteltlawa");
+                ci.putExtra(LecturesSheikhActivity.EXTRA_NAME, "دولة التلاوة");
+                startActivity(ci);
             }
         });
         return card;

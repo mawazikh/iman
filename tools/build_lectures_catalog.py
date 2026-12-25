@@ -37,7 +37,7 @@ URL_ID = re.compile(r"(?:v=|youtu\.be/|/embed/|/shorts/|/v/)([A-Za-z0-9_-]{6,})"
 
 def video_id(v):
     """معرّف الفيديو: من الحقل لو موجود، وإلا من الرابط نفسه (كل الملفات بتدي رابط)."""
-    vid = (v.get("video_id") or "").strip()
+    vid = (v.get("video_id") or v.get("id") or "").strip()
     if vid:
         return vid
     m = URL_ID.search((v.get("video_url") or "").strip())
@@ -205,7 +205,67 @@ def main():
                 seen[vid] = row
                 videos.append(row)
 
+    # قنوات: كيان زي «قناة» — البلاي ليست سلسلة، والحلقة فيديو جوه السلسلة.
+    channels = sorted(glob.glob(os.path.join(CONTENT, "channels", "*.json")))
+    channel_sheikhs = []
+    for path in channels:
+        ch = json.load(open(path, encoding="utf-8"))
+        c = ch.get("channel") or {}
+        name = (c.get("name") or "").strip()
+        if not name:
+            sys.exit("قناة من غير اسم في " + os.path.basename(path))
+        slug = "ch-" + re.sub(r"[^a-z0-9]+", "-", (c.get("handle") or name).lower()).strip("-")
+        sid = len(sheikhs) + 1
+        row = {
+            "id": sid, "slug": slug, "name": name, "ord": 1000 + len(channel_sheikhs),
+            "status": "has_content", "note": (c.get("note") or "").strip(),
+            "channel_name": name, "channel_url": c.get("url") or "",
+            "channel_verified": 1 if c.get("verified") else 0, "channel_subs": "",
+            "channel_evidence": (c.get("handle") or ""), "kind": "channel",
+        }
+        sheikhs.append(row)
+        sh_by_name[name] = row
+        channel_sheikhs.append(row)
+        for pl in ch.get("playlists") or []:
+            pname = (pl.get("name") or "").strip()
+            if not pname:
+                sys.exit("بلاي ليست من غير اسم في " + os.path.basename(path))
+            series.append({"id": len(series) + 1, "sheikh_id": sid, "name": pname})
+            ser_id = series[-1]["id"]
+            for ep, v in enumerate(pl.get("videos") or [], 1):
+                vid = video_id(v)
+                if not vid:
+                    sys.exit("حلقة من غير معرّف في " + pname)
+                if vid in seen:
+                    continue
+                tdate, dsrc = title_date(v.get("t") or "")
+                pub = tdate or (v.get("published") or "").strip()
+                if not tdate:
+                    dsrc = "upload" if pub else "none"
+                num = ep
+                m = re.search(r"الحلقة\s*([0-9٠-٩]+)", v.get("t") or "")
+                if m:
+                    digits = str(m.group(1)).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+                    if digits.isdigit():
+                        num = int(digits)
+                row = {
+                    "vid": vid, "title": (v.get("t") or "").strip(),
+                    "url": "https://www.youtube.com/watch?v=" + vid,
+                    "sheikh_id": sid, "section_id": 1, "sections": [1],
+                    "channel": name, "channel_url": c.get("url") or "",
+                    "series_id": ser_id, "episode": num,
+                    "duration": int(v.get("duration_seconds") or 0),
+                    "published": pub, "date_src": dsrc, "platform": "YouTube",
+                    "src_ok": 1, "link_ok": 1, "complete": 1,
+                    "embed": (v.get("embedding_status") or "unknown").lower(),
+                    "notes": "بلاي ليست القناة الرسمية؛ الرابط متحقق.",
+                }
+                seen[vid] = row
+                videos.append(row)
+
     for sh in sheikhs:
+        if sh.get("kind") == "channel":
+            continue
         d = info.get(sh["id"], {})
         sh.update({
             "status": d.get("status", "no_content"),
@@ -220,6 +280,8 @@ def main():
     # بصمة المحتوى: التطبيق بيقارنها باللي في قاعدته، ولو اتغيرت بيبني القاعدة تاني
     # أول ما يفتح — كده أي قسم جديد يدخل بالاستيراد من غير ما نغيّر رقم النسخة في الكود.
     digest = hashlib.sha1(json.dumps(videos, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+    for sh in sheikhs:
+        sh.setdefault("kind", "scholar")
     out = {
         "version": 1,
         "build": digest,

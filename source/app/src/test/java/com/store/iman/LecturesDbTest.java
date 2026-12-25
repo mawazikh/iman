@@ -33,7 +33,7 @@ public class LecturesDbTest {
         LecturesDb db = built();
         System.out.println("COUNTS " + db.counts());
         assertEquals("أقسام", 15, db.count("sections"));
-        assertEquals("شيوخ", 33, db.count("sheikhs"));
+        assertEquals("شيوخ + قناة", 34, db.count("sheikhs"));
         int vids = db.count("videos");
         assertTrue("الكتالوج فيه فيديوهات", vids > 4000);
         int links = db.count("video_sections");
@@ -47,7 +47,7 @@ public class LecturesDbTest {
         }
         System.out.println("SHEIKHS has_content=" + has + " no_content=" + none);
         assertTrue("في شيوخ عندهم محتوى", has > 20);
-        assertEquals("مجموع الشيوخ", 33, has + none);
+        assertEquals("مجموع الشيوخ والقناة", 34, has + none);
 
         // فيديو من غير تاريخ نشر لازم يعدي من غير مشاكل (بيتعرض بالمدة والشيخ بس).
         int noDate = 0;
@@ -67,6 +67,28 @@ public class LecturesDbTest {
         assertEquals("اسم أول قسم", "خطب الجمعة والخطب العامة", secs.get(0).name);
         System.out.println("SECTION1 count=" + secs.get(0).count);
         assertTrue("القسم الأول فيه فيديوهات", secs.get(0).count > 0);
+    }
+
+    @Test
+    public void channelEntityIsThere() throws Exception {
+        LecturesDb db = built();
+        LecturesDb.Sheikh ch = db.sheikhBySlug("ch-dawleteltlawa");
+        assertTrue("قناة دولة التلاوة موجودة في الكتالوج", ch != null);
+        System.out.println("CHANNEL " + ch.name + " kind=" + ch.kind + " videos=" + ch.count);
+        assertEquals("channel", ch.kind);
+        assertEquals("حلقات القناة", 874, ch.count);
+        List<LecturesDb.SeriesRow> series = db.seriesBySheikh(ch.id);
+        System.out.println("CHANNEL_SERIES " + series.size());
+        assertEquals("البلاي ليستات كسلاسل", 3, series.size());
+        int total = 0;
+        for (LecturesDb.SeriesRow r : series) total += r.count;
+        assertEquals("مجموع الحلقات في السلاسل", 874, total);
+        for (LecturesDb.SeriesRow r : series) {
+            for (LecturesDb.Video v : db.videosBySeries(r.id, 2000)) {
+                assertTrue("حلقة من غير عنوان", v.title != null && !v.title.isEmpty());
+                assertTrue("حلقة من غير مدة: " + v.title, v.duration > 0);
+            }
+        }
     }
 
     @Test

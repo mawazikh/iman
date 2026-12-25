@@ -182,6 +182,33 @@ public class LecturesScreensShotTest {
     }
 
     @Test
+    public void lecturesSheikhInSection() throws Exception {
+        buildDb();
+        Context c = RuntimeEnvironment.getApplication();
+        LecturesDb db = new LecturesDb(c);
+        LecturesDb.Sheikh pick = null;
+        for (LecturesDb.Sheikh s : db.sheikhsInSection(1)) {
+            if (!"channel".equals(s.kind)) { pick = s; break; }
+        }
+        Intent i = new Intent(c, LecturesSheikhActivity.class);
+        i.putExtra(LecturesSheikhActivity.EXTRA_SHEIKH, pick.id);
+        i.putExtra(LecturesSheikhActivity.EXTRA_SECTION, 1);
+        i.putExtra(LecturesSheikhActivity.EXTRA_NAME, pick.name);
+        Activity a = Robolectric.buildActivity(LecturesSheikhActivity.class, i).setup().get();
+        shot(a, "lectures-sheikh-in-section");
+    }
+
+    @Test
+    public void lecturesChannel() throws Exception {
+        buildDb();
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), LecturesSheikhActivity.class);
+        i.putExtra(LecturesSheikhActivity.EXTRA_SLUG, "ch-dawleteltlawa");
+        i.putExtra(LecturesSheikhActivity.EXTRA_NAME, "دولة التلاوة");
+        Activity a = Robolectric.buildActivity(LecturesSheikhActivity.class, i).setup().get();
+        shot(a, "lectures-channel");
+    }
+
+    @Test
     public void lecturesPlayer() throws Exception {
         buildDb();
         Intent i = new Intent(RuntimeEnvironment.getApplication(), LecturesPlayerActivity.class);

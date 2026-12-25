@@ -9,6 +9,8 @@ import java.util.List;
 public class LecturesSheikhActivity extends BaseActivity {
 
     public static final String EXTRA_SHEIKH = "sheikh";
+    public static final String EXTRA_SLUG = "slug";
+    public static final String EXTRA_SECTION = "section";
     public static final String EXTRA_NAME = "name";
 
     private String name = "الشيخ";
@@ -22,14 +24,28 @@ public class LecturesSheikhActivity extends BaseActivity {
 
     @Override
     protected void build(LinearLayout body) {
-        final int id = getIntent().getIntExtra(EXTRA_SHEIKH, 1);
+        final String slug = getIntent().getStringExtra(EXTRA_SLUG);
+        final int id = slug == null ? getIntent().getIntExtra(EXTRA_SHEIKH, 1) : 0;
         final LinearLayout holder = Ui.column(this);
         body.addView(holder);
         LecturesUi.ensureReady(this, holder, new Runnable() {
             @Override public void run() {
                 holder.removeAllViews();
                 LecturesDb db = new LecturesDb(LecturesSheikhActivity.this);
-                List<LecturesDb.Video> list = db.videosBySheikh(id, 2000);
+                int who = id;
+                if (slug != null) {
+                    LecturesDb.Sheikh sh = db.sheikhBySlug(slug);
+                    who = sh == null ? 0 : sh.id;
+                }
+                if (who <= 0) {
+                    holder.addView(Ui.text(LecturesSheikhActivity.this, "مفيش حاجة هنا.", 14f, Ui.MUTED, false));
+                    return;
+                }
+                final int id = who;
+                final int sectionId = getIntent().getIntExtra(EXTRA_SECTION, 0);
+                List<LecturesDb.Video> list = sectionId > 0
+                        ? db.videosBySheikhInSection(id, sectionId, 2000)
+                        : db.videosBySheikh(id, 2000);
                 if (list.isEmpty()) {
                     holder.addView(Ui.text(LecturesSheikhActivity.this, "لسه مفيش دروس.", 14f, Ui.MUTED, false));
                     return;
@@ -40,7 +56,9 @@ public class LecturesSheikhActivity extends BaseActivity {
                 holder.addView(count);
 
                 // السلاسل الأول بعنوانها، وبعدها الدروس المتفرقة.
-                List<LecturesDb.SeriesRow> series = db.seriesBySheikh(id);
+                // (في عرض قسم واحد بنعرض الفيديوهات على طول بترتيبها.)
+                List<LecturesDb.SeriesRow> series = sectionId > 0
+                        ? new java.util.ArrayList<LecturesDb.SeriesRow>() : db.seriesBySheikh(id);
                 if (!series.isEmpty()) {
                     TextView sh = Ui.heading(LecturesSheikhActivity.this, "السلاسل");
                     sh.setPadding(0, dp(6), 0, dp(4));
@@ -51,7 +69,7 @@ public class LecturesSheikhActivity extends BaseActivity {
                                 LecturesSeriesActivity.EXTRA_SERIES, String.valueOf(r.id)));
                     }
                 }
-                List<LecturesDb.Video> loose = db.videosWithoutSeries(id, 2000);
+                List<LecturesDb.Video> loose = sectionId > 0 ? list : db.videosWithoutSeries(id, 2000);
                 if (!loose.isEmpty()) {
                     TextView lh = Ui.heading(LecturesSheikhActivity.this, "دروس متفرقة");
                     lh.setPadding(0, dp(10), 0, dp(4));

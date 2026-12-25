@@ -5,7 +5,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
-/** فيديوهات قسم موضوعي واحد. */
+/** شيوخ قسم واحد: بس اللي ليهم فيديوهات فيه، وكل واحد بعدد فيديوهاته في القسم ده. */
 public class LecturesSectionActivity extends BaseActivity {
 
     public static final String EXTRA_SECTION = "section";
@@ -28,8 +28,7 @@ public class LecturesSectionActivity extends BaseActivity {
         LecturesUi.ensureReady(this, holder, new Runnable() {
             @Override public void run() {
                 holder.removeAllViews();
-                List<LecturesDb.Video> list = new LecturesDb(LecturesSectionActivity.this)
-                        .videosBySection(id, 2000);
+                List<LecturesDb.Sheikh> list = new LecturesDb(LecturesSectionActivity.this).sheikhsInSection(id);
                 if (list.isEmpty()) {
                     TextView empty = Ui.text(LecturesSectionActivity.this, "لسه مفيش دروس في القسم ده.",
                             14f, Ui.MUTED, false);
@@ -37,11 +36,23 @@ public class LecturesSectionActivity extends BaseActivity {
                     holder.addView(empty);
                     return;
                 }
-                TextView count = Ui.text(LecturesSectionActivity.this,
-                        Text.ar(String.valueOf(list.size())) + " فيديو", 13f, Ui.MUTED, false);
-                count.setPadding(0, 0, 0, dp(8));
-                holder.addView(count);
-                for (LecturesDb.Video v : list) holder.addView(LecturesUi.videoRow(LecturesSectionActivity.this, v));
+                for (final LecturesDb.Sheikh s : list) {
+                    android.view.View row = LecturesUi.linkRow(LecturesSectionActivity.this, s.name,
+                            Text.ar(String.valueOf(s.count)) + " فيديو", LecturesSheikhActivity.class,
+                            LecturesSheikhActivity.EXTRA_SHEIKH, String.valueOf(s.id));
+                    // القسم بيتبعت مع الشيخ كمان، عشان صفحته تعرض فيديوهاته في القسم ده بس.
+                    row.setOnClickListener(new android.view.View.OnClickListener() {
+                        @Override public void onClick(android.view.View v) {
+                            android.content.Intent i = new android.content.Intent(LecturesSectionActivity.this,
+                                    LecturesSheikhActivity.class);
+                            i.putExtra(LecturesSheikhActivity.EXTRA_SHEIKH, s.id);
+                            i.putExtra(LecturesSheikhActivity.EXTRA_SECTION, id);
+                            i.putExtra(LecturesSheikhActivity.EXTRA_NAME, s.name);
+                            startActivity(i);
+                        }
+                    });
+                    holder.addView(row);
+                }
             }
         });
     }

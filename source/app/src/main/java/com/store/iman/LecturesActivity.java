@@ -45,26 +45,11 @@ public class LecturesActivity extends BaseActivity {
             @Override public void run() {
                 holder.removeAllViews();
                 LecturesDb db = new LecturesDb(LecturesActivity.this);
-
-                holder.addView(LecturesUi.linkRow(LecturesActivity.this, "الشيوخ", "دروس وخطب كل شيخ",
-                        LecturesSheikhsActivity.class, null, null));
-                holder.addView(LecturesUi.linkRow(LecturesActivity.this, "المفضلة", "الدروس اللي حفظتها",
-                        LecturesListActivity.class, LecturesListActivity.EXTRA_KIND,
-                        LecturesListActivity.KIND_FAVORITES));
-                holder.addView(LecturesUi.linkRow(LecturesActivity.this, "سجل المشاهدة", "آخر الدروس اللي فتحتها",
-                        LecturesListActivity.class, LecturesListActivity.EXTRA_KIND,
-                        LecturesListActivity.KIND_HISTORY));
-
-                TextView head = Ui.heading(LecturesActivity.this, "الأقسام الموضوعية");
-                head.setPadding(0, dp(10), 0, dp(4));
-                holder.addView(head);
-
-                List<LecturesDb.Section> secs = db.sections();
-                for (LecturesDb.Section s : secs) {
-                    String sub = s.count > 0 ? Text.ar(String.valueOf(s.count)) + " فيديو" : "لسه فاضي";
-                    holder.addView(LecturesUi.linkRow(LecturesActivity.this, s.name, sub,
+                for (LecturesDb.Section sec : db.sections()) {
+                    String sub = sec.count > 0 ? Text.ar(String.valueOf(sec.count)) + " فيديو" : "لسه فاضي";
+                    holder.addView(LecturesUi.linkRow(LecturesActivity.this, sec.name, sub,
                             LecturesSectionActivity.class, LecturesSectionActivity.EXTRA_SECTION,
-                            String.valueOf(s.id)));
+                            String.valueOf(sec.id)));
                 }
             }
         });

@@ -28,7 +28,7 @@ public class LecturesDb {
 
     public static final String ASSET = "lectures/catalog.json.gzip";
     private static final String FILE = "lectures.db";
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
 
     public static class Section {
         public int id;
@@ -42,6 +42,8 @@ public class LecturesDb {
         public String slug;
         public String name;
         public String status;
+        /** scholar أو channel — القناة كيان زي الشيخ في القوايم. */
+        public String kind;
         public String note;
         public String channelName;
         public String channelUrl;
@@ -154,7 +156,7 @@ public class LecturesDb {
             db.execSQL("CREATE TABLE sections (id INTEGER PRIMARY KEY, slug TEXT UNIQUE, name TEXT, ord INTEGER)");
             // الشيوخ: كلهم مسجلين، واللي مالهوش محتوى حالته no_content — مش بيتشال.
             db.execSQL("CREATE TABLE sheikhs (id INTEGER PRIMARY KEY, slug TEXT UNIQUE, name TEXT,"
-                    + " ord INTEGER, status TEXT, note TEXT, channel_name TEXT, channel_url TEXT,"
+                    + " ord INTEGER, status TEXT, kind TEXT, note TEXT, channel_name TEXT, channel_url TEXT,"
                     + " channel_verified INTEGER, channel_subs TEXT, channel_evidence TEXT)");
             db.execSQL("CREATE TABLE series (id INTEGER PRIMARY KEY, sheikh_id INTEGER, name TEXT)");
             db.execSQL("CREATE INDEX series_sheikh ON series(sheikh_id)");
@@ -215,11 +217,12 @@ public class LecturesDb {
                 if (sheikhs != null) {
                     for (int i = 0; i < sheikhs.length(); i++) {
                         JSONObject o = sheikhs.getJSONObject(i);
-                        db.execSQL("INSERT INTO sheikhs(id,slug,name,ord,status,note,channel_name,"
+                        db.execSQL("INSERT INTO sheikhs(id,slug,name,ord,status,kind,note,channel_name,"
                                         + "channel_url,channel_verified,channel_subs,channel_evidence)"
-                                        + " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                                        + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                                 new Object[]{o.optInt("id", i + 1), o.optString("slug"), o.optString("name"),
                                         o.optInt("ord", i + 1), o.optString("status", "no_content"),
+                                        o.optString("kind", "scholar"),
                                         o.optString("note"), o.optString("channel_name"),
                                         o.optString("channel_url"), o.optInt("channel_verified", 0),
                                         o.optString("channel_subs"), o.optString("channel_evidence")});
@@ -358,11 +361,18 @@ public class LecturesDb {
         return out;
     }
 
+    /** الشيخ أو القناة بالـslug بتاعها. */
+    public Sheikh sheikhBySlug(String slug) {
+        if (slug == null || slug.isEmpty()) return null;
+        for (Sheikh s : sheikhs()) if (slug.equals(s.slug)) return s;
+        return null;
+    }
+
     public List<Sheikh> sheikhs() {
         SQLiteDatabase db = open();
         List<Sheikh> out = new ArrayList<>();
         try {
-            Cursor c = db.rawQuery("SELECT s.id,s.slug,s.name,s.status,s.note,s.channel_name,"
+            Cursor c = db.rawQuery("SELECT s.id,s.slug,s.name,s.status,s.kind,s.note,s.channel_name,"
                     + " s.channel_url,s.channel_verified,s.channel_subs,s.channel_evidence,"
                     + " (SELECT count(*) FROM videos v WHERE v.sheikh_id=s.id) AS n"
                     + " FROM sheikhs s ORDER BY s.ord", null);
@@ -372,13 +382,14 @@ public class LecturesDb {
                 s.slug = c.getString(1);
                 s.name = c.getString(2);
                 s.status = c.getString(3);
-                s.note = c.getString(4);
-                s.channelName = c.getString(5);
-                s.channelUrl = c.getString(6);
-                s.channelVerified = c.getInt(7) == 1;
-                s.channelSubs = c.getString(8);
-                s.channelEvidence = c.getString(9);
-                s.count = c.getInt(10);
+                s.kind = c.getString(4);
+                s.note = c.getString(5);
+                s.channelName = c.getString(6);
+                s.channelUrl = c.getString(7);
+                s.channelVerified = c.getInt(8) == 1;
+                s.channelSubs = c.getString(9);
+                s.channelEvidence = c.getString(10);
+                s.count = c.getInt(11);
                 out.add(s);
             }
             c.close();
@@ -443,6 +454,58 @@ public class LecturesDb {
                     + " JOIN video_sections vs ON vs.video_id=v.id WHERE vs.section_id=?"
                     + " ORDER BY v.published DESC, v.id DESC LIMIT ?",
                     new String[]{String.valueOf(sectionId), String.valueOf(limit)});
+            while (c.moveToNext()) out.add(row(c));
+            c.close();
+        } finally {
+            db.close();
+        }
+        return out;
+    }
+
+    /** الشيوخ اللي ليهم فيديوهات في قسم معيّن، بعدد فيديوهاتهم في القسم ده بس. */
+    public List<Sheikh> sheikhsInSection(int sectionId) {
+        SQLiteDatabase db = open();
+        List<Sheikh> out = new ArrayList<>();
+        try {
+            Cursor c = db.rawQuery("SELECT s.id,s.slug,s.name,s.status,s.kind,s.note,s.channel_name,"
+                    + " s.channel_url,s.channel_verified,s.channel_subs,s.channel_evidence,"
+                    + " count(v.id) AS n FROM sheikhs s"
+                    + " JOIN videos v ON v.sheikh_id=s.id"
+                    + " JOIN video_sections vs ON vs.video_id=v.id AND vs.section_id=?"
+                    + " GROUP BY s.id HAVING n>0 ORDER BY s.ord",
+                    new String[]{String.valueOf(sectionId)});
+            while (c.moveToNext()) {
+                Sheikh s = new Sheikh();
+                s.id = c.getInt(0);
+                s.slug = c.getString(1);
+                s.name = c.getString(2);
+                s.status = c.getString(3);
+                s.kind = c.getString(4);
+                s.note = c.getString(5);
+                s.channelName = c.getString(6);
+                s.channelUrl = c.getString(7);
+                s.channelVerified = c.getInt(8) == 1;
+                s.channelSubs = c.getString(9);
+                s.channelEvidence = c.getString(10);
+                s.count = c.getInt(11);
+                out.add(s);
+            }
+            c.close();
+        } finally {
+            db.close();
+        }
+        return out;
+    }
+
+    /** فيديوهات شيخ في قسم واحد. */
+    public List<Video> videosBySheikhInSection(int sheikhId, int sectionId, int limit) {
+        SQLiteDatabase db = open();
+        List<Video> out = new ArrayList<>();
+        try {
+            Cursor c = db.rawQuery(SELECT_VIDEO + " JOIN video_sections vs ON vs.video_id=v.id"
+                            + " WHERE v.sheikh_id=? AND vs.section_id=?"
+                            + " ORDER BY v.published DESC, v.id DESC LIMIT ?",
+                    new String[]{String.valueOf(sheikhId), String.valueOf(sectionId), String.valueOf(limit)});
             while (c.moveToNext()) out.add(row(c));
             c.close();
         } finally {
