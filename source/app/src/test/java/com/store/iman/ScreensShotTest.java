@@ -66,6 +66,19 @@ public class ScreensShotTest {
     }
 
     @Test
+    public void mosqueMap() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), MosqueMapActivity.class);
+        i.putExtra(MosqueMapActivity.EXTRA_NAME, "مسجد الرحمن");
+        i.putExtra(MosqueMapActivity.EXTRA_STREET, "شارع الهرم");
+        i.putExtra(MosqueMapActivity.EXTRA_LAT, 30.0131);
+        i.putExtra(MosqueMapActivity.EXTRA_LON, 31.2089);
+        i.putExtra(MosqueMapActivity.EXTRA_USER_LAT, 30.0050);
+        i.putExtra(MosqueMapActivity.EXTRA_USER_LON, 31.2200);
+        Activity a = Robolectric.buildActivity(MosqueMapActivity.class, i).setup().get();
+        shot(a, "mosque-map");
+    }
+
+    @Test
     public void tafsirHome() throws Exception {
         Activity a = Robolectric.buildActivity(TafsirHomeActivity.class).setup().get();
         shot(a, "tafsir-home");
