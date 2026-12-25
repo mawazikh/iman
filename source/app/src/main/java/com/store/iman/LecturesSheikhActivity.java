@@ -63,10 +63,21 @@ public class LecturesSheikhActivity extends BaseActivity {
                     TextView sh = Ui.heading(LecturesSheikhActivity.this, "السلاسل");
                     sh.setPadding(0, dp(6), 0, dp(4));
                     holder.addView(sh);
-                    for (LecturesDb.SeriesRow r : series) {
-                        holder.addView(LecturesUi.linkRow(LecturesSheikhActivity.this, r.name,
+                    for (final LecturesDb.SeriesRow r : series) {
+                        android.view.View row = LecturesUi.linkRow(LecturesSheikhActivity.this, r.name,
                                 Text.ar(String.valueOf(r.count)) + " حلقة", LecturesSeriesActivity.class,
-                                LecturesSeriesActivity.EXTRA_SERIES, String.valueOf(r.id)));
+                                LecturesSeriesActivity.EXTRA_SERIES, String.valueOf(r.id));
+                        // اسم السلسلة بيتبعت كمان عشان عنوان شاشة الحلقات يبان اسمها مش «سلسلة».
+                        row.setOnClickListener(new android.view.View.OnClickListener() {
+                            @Override public void onClick(android.view.View v) {
+                                android.content.Intent i = new android.content.Intent(LecturesSheikhActivity.this,
+                                        LecturesSeriesActivity.class);
+                                i.putExtra(LecturesSeriesActivity.EXTRA_SERIES, r.id);
+                                i.putExtra(LecturesSeriesActivity.EXTRA_NAME, r.name);
+                                startActivity(i);
+                            }
+                        });
+                        holder.addView(row);
                     }
                 }
                 List<LecturesDb.Video> loose = sectionId > 0 ? list : db.videosWithoutSeries(id, 2000);

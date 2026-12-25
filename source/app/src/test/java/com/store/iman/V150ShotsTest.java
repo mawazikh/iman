@@ -136,12 +136,12 @@ public class V150ShotsTest {
         i.putExtra(MushafActivity.EXTRA_TAFSIR, true);
         MushafActivity a = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
         idle(600);
-        shot(a, "tafsir-1-page", 1080, 2400);
+        shot(a, "tafsir-1-page", 1080, 1920);
         int before = a.currentPageForTest();
 
         call(a, "showTafsir", new Class<?>[]{int.class, int.class}, 3, 10);
         idle(400);
-        shot(a, "tafsir-2-panel", 1080, 2400);
+        shot(a, "tafsir-2-panel", 1080, 1920);
 
         // «الآية التالية» لحد آخر الصفحة: لازم الصفحة تقلب عند آخر آية.
         int after = before, steps = 0;
@@ -153,7 +153,7 @@ public class V150ShotsTest {
         }
         System.out.println("FLIP before=" + before + " after=" + after + " steps=" + steps);
         assertTrue("الصفحة اتقلبت بعد آخر آية", after > before);
-        shot(a, "tafsir-3-next-page", 1080, 2400);
+        shot(a, "tafsir-3-next-page", 1080, 1920);
     }
 
     /** قناع اسم السورة/الجزء في الشاشة الكاملة: من غير الرتوش الدهبي اللي تحت الاسمين. */
