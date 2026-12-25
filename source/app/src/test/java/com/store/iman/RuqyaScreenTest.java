@@ -96,13 +96,24 @@ public class RuqyaScreenTest {
         assertEquals("٧ أذكار", 7, Ruqya.groups().get(1).items.size());
         assertEquals("٣ صفة", 3, Ruqya.groups().get(2).items.size());
 
-        // بلوك المصدر اتشال من فوق، والتخريج مع كل نص فاضل زي ما هو
+        // كل قسم في كارت واحد، و«طريقة الرقية» جواه سطر المصدر بتاعه
         assertTrue("السياسة مش ظاهرة", !contains(root, "بلا تأليف"));
-        assertTrue("مصدر القرآن مش ظاهر فوق", !contains(root, "Tanzil"));
+        assertTrue("قسم طريقة الرقية ظاهر", contains(root, "طريقة الرقية"));
+        assertTrue("مصدر طريقة الرقية ظاهر", contains(root, "Tanzil"));
         assertTrue("الفاتحة ظاهرة", contains(root, "الفاتحة"));
         assertTrue("تخريج حديث ظاهر", contains(root, "صحيح مسلم"));
 
         save(root, "1-ruqya-top.png", 0);
         save(root, "2-ruqya-mid.png", 1500);
+        int end = 0;
+        List<View> all2 = new ArrayList<>();
+        collect(root, all2);
+        for (View v : all2) {
+            if (v instanceof android.widget.ScrollView) {
+                View child = ((android.widget.ScrollView) v).getChildAt(0);
+                if (child != null) end = Math.max(0, child.getHeight() - H);
+            }
+        }
+        save(root, "3-ruqya-method.png", end);
     }
 }

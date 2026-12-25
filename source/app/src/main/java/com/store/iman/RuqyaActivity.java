@@ -27,14 +27,23 @@ public class RuqyaActivity extends BaseActivity {
             return;
         }
 
+        // كل قسم في كارت واحد: العنوان ونصوصه جوّاه. «طريقة الرقية» بيقفل كارت القسم
+        // بسطر المصدر بتاعه (القرآن والتخريج) — المستخدم طلب القسم بمصدره.
         List<Ruqya.Group> groups = Ruqya.groups();
         for (Ruqya.Group g : groups) {
-            LinearLayout title = Ui.card(this);
-            title.addView(Ui.heading(this, g.label + " — " + Text.num(g.items.size())));
-            body.addView(title);
+            LinearLayout card = Ui.card(this);
+            String label = "method".equals(g.id) ? "طريقة الرقية" : g.label;
+            card.addView(Ui.heading(this, label + " — " + Text.num(g.items.size())));
             for (Ruqya.Item it : g.items) {
-                body.addView(card(it));
+                card.addView(block(it));
             }
+            if ("method".equals(g.id)) {
+                String src = Ruqya.hadithSource();
+                if (src.length() > 0) card.addView(Ui.note(this, "المصدر: " + src));
+                String qs = Ruqya.quranSource();
+                if (qs.length() > 0) card.addView(Ui.note(this, "النص القرآني: " + qs));
+            }
+            body.addView(card);
         }
     }
 
@@ -47,8 +56,10 @@ public class RuqyaActivity extends BaseActivity {
         return Text.ar(s);
     }
 
-    private LinearLayout card(Ruqya.Item it) {
-        LinearLayout card = Ui.card(this);
+    private LinearLayout block(Ruqya.Item it) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(0, dp(6), 0, dp(10));
         if (it.title.length() > 0) {
             card.addView(Ui.text(this, it.title, 15f, Ui.PRIMARY, true));
         }
