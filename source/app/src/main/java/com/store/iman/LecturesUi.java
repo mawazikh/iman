@@ -60,7 +60,9 @@ public class LecturesUi {
 
     /** التاريخ اللي في المصدر (YYYY-MM-DD) بشكل مقروء، ومن غير اختراع لو مش موجود. */
     public static String date(String iso) {
-        if (iso == null || iso.length() < 10) return "";
+        if (iso == null) return "";
+        if (iso.length() == 4) return Text.ar(iso);
+        if (iso.length() < 10) return "";
         try {
             String[] p = iso.substring(0, 10).split("-");
             int y = Integer.parseInt(p[0]), m = Integer.parseInt(p[1]), d = Integer.parseInt(p[2]);

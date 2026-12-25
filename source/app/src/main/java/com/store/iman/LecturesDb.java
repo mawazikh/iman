@@ -28,7 +28,7 @@ public class LecturesDb {
 
     public static final String ASSET = "lectures/catalog.json.gzip";
     private static final String FILE = "lectures.db";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     public static class Section {
         public int id;
@@ -64,6 +64,8 @@ public class LecturesDb {
         public int episode;
         public int duration;
         public String published;
+        /** مصدر التاريخ: title / title-year / upload. */
+        public String dateSrc;
         public String platform;
         public int srcOk;
         public int linkOk;
@@ -134,7 +136,7 @@ public class LecturesDb {
             // سجل الفيديو: كل فيديو صف واحد بس، وحقول المواصفة الستاشر.
             db.execSQL("CREATE TABLE videos (id INTEGER PRIMARY KEY, vid TEXT UNIQUE, title TEXT, url TEXT,"
                     + " sheikh_id INTEGER, section_id INTEGER, channel TEXT, channel_url TEXT,"
-                    + " series_id INTEGER, episode INTEGER, duration INTEGER, published TEXT, platform TEXT,"
+                    + " series_id INTEGER, episode INTEGER, duration INTEGER, published TEXT, date_src TEXT, platform TEXT,"
                     + " src_ok INTEGER, link_ok INTEGER, complete INTEGER, embed TEXT, notes TEXT)");
             db.execSQL("CREATE INDEX videos_sheikh ON videos(sheikh_id)");
             db.execSQL("CREATE INDEX videos_section ON videos(section_id)");
@@ -205,8 +207,8 @@ public class LecturesDb {
 
                 SQLiteStatement vs = db.compileStatement(
                         "INSERT INTO videos(id,vid,title,url,sheikh_id,section_id,channel,channel_url,"
-                                + "series_id,episode,duration,published,platform,src_ok,link_ok,complete,embed,notes)"
-                                + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+                                + "series_id,episode,duration,published,date_src,platform,src_ok,link_ok,complete,embed,notes)"
+                                + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
                 SQLiteStatement vsec = db.compileStatement(
                         "INSERT OR IGNORE INTO video_sections(video_id,section_id) VALUES(?,?)");
                 SQLiteStatement fs = db.compileStatement("INSERT INTO video_fts(docid,norm) VALUES(?,?)");
@@ -229,12 +231,13 @@ public class LecturesDb {
                         vs.bindLong(10, o.optInt("episode", 0));
                         vs.bindLong(11, o.optInt("duration", 0));
                         vs.bindString(12, o.optString("published"));
-                        vs.bindString(13, o.optString("platform", "youtube"));
-                        vs.bindLong(14, o.optInt("src_ok", 0));
-                        vs.bindLong(15, o.optInt("link_ok", 0));
-                        vs.bindLong(16, o.optInt("complete", 0));
-                        vs.bindString(17, o.optString("embed", "unknown"));
-                        vs.bindString(18, o.optString("notes"));
+                        vs.bindString(13, o.optString("date_src", "upload"));
+                        vs.bindString(14, o.optString("platform", "youtube"));
+                        vs.bindLong(15, o.optInt("src_ok", 0));
+                        vs.bindLong(16, o.optInt("link_ok", 0));
+                        vs.bindLong(17, o.optInt("complete", 0));
+                        vs.bindString(18, o.optString("embed", "unknown"));
+                        vs.bindString(19, o.optString("notes"));
                         vs.executeInsert();
 
                         vsec.bindLong(1, id);
@@ -359,7 +362,7 @@ public class LecturesDb {
 
     private static final String SELECT_VIDEO =
             "SELECT v.id,v.vid,v.title,v.url,IFNULL(sh.name,''),IFNULL(se.name,''),v.channel,v.channel_url,"
-                    + " IFNULL(sr.name,''),v.episode,v.duration,v.published,v.platform,"
+                    + " IFNULL(sr.name,''),v.episode,v.duration,v.published,v.date_src,v.platform,"
                     + " v.src_ok,v.link_ok,v.complete,v.embed,v.notes"
                     + " FROM videos v"
                     + " LEFT JOIN sheikhs sh ON sh.id=v.sheikh_id"
@@ -380,12 +383,13 @@ public class LecturesDb {
         v.episode = c.getInt(9);
         v.duration = c.getInt(10);
         v.published = c.getString(11);
-        v.platform = c.getString(12);
-        v.srcOk = c.getInt(13);
-        v.linkOk = c.getInt(14);
-        v.complete = c.getInt(15);
-        v.embed = c.getString(16);
-        v.notes = c.getString(17);
+        v.dateSrc = c.getString(12);
+        v.platform = c.getString(13);
+        v.srcOk = c.getInt(14);
+        v.linkOk = c.getInt(15);
+        v.complete = c.getInt(16);
+        v.embed = c.getString(17);
+        v.notes = c.getString(18);
         return v;
     }
 

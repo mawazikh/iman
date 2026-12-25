@@ -17,12 +17,40 @@ import glob
 import gzip
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content/lectures")
 ASSET = os.path.join(ROOT, "source/app/src/main/assets/lectures/catalog.json.gzip")
 REVIEW = os.path.join(CONTENT, "catalog.json")
+
+
+DATE_DMY = re.compile(r"(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})")
+DATE_YMD = re.compile(r"(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})")
+YEAR_ONLY = re.compile(r"(?<!\d)(19\d{2}|20\d{2})(?!\d)")
+
+
+def title_date(title):
+    """تاريخ من العنوان لو موجود: dd-mm-yyyy أو yyyy-mm-dd، وإلا سنة لوحدها.
+
+    بيرجّع (النص اللي يتخزن, مصدره) — أو (None, None) لو العنوان مفيهوش تاريخ.
+    """
+    t = title or ""
+    m = DATE_YMD.search(t)
+    if m:
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return "%04d-%02d-%02d" % (y, mo, d), "title"
+    m = DATE_DMY.search(t)
+    if m:
+        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return "%04d-%02d-%02d" % (y, mo, d), "title"
+    m = YEAR_ONLY.search(t)
+    if m:
+        return m.group(1), "title-year"
+    return None, None
 
 
 def load(name):
@@ -84,6 +112,10 @@ def main():
                         series_key[key] = len(series) + 1
                         series.append({"id": series_key[key], "sheikh_id": sh["id"], "name": sname})
                     sid = series_key[key]
+                tdate, dsrc = title_date((v.get("title") or "").strip())
+                pub = tdate or (v.get("published_at") or "").strip()
+                if not tdate:
+                    dsrc = "upload"
                 row = {
                     "vid": vid,
                     "title": (v.get("title") or "").strip(),
@@ -96,7 +128,7 @@ def main():
                     "series_id": sid,
                     "episode": v.get("episode_number") or 0,
                     "duration": int(v.get("duration_seconds") or 0),
-                    "published": (v.get("published_at") or "").strip(),
+                    "published": pub, "date_src": dsrc,
                     "platform": (v.get("platform") or "YouTube").strip(),
                     "src_ok": 1 if v.get("channel_official") else 0,
                     "link_ok": 1 if v.get("link_checked") else 0,
