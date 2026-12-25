@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""بيبني كتالوج «خطب ودروس» من ملفات المحتوى اللي في الريبو.
+
+المدخلات (كلها في content/lectures/):
+  sections.json            الأقسام الموضوعية الخمسة عشر بترتيبها المعتمد
+  sheikhs.json             الشيوخ الـ33 المعتمدين بترتيبهم
+  section*.json            ملف لكل قسم، فيه سجلات الشيوخ وفيديوهاتهم
+
+المخرجات:
+  content/lectures/catalog.json                                  نسخة مقروءة للمراجعة
+  source/app/src/main/assets/lectures/catalog.json.gzip            اللي التطبيق بيقراه
+
+مفيش أي حاجة بتتولّد من عندنا: كل صف بيجي من ملف محتوى بالحرف، وأي سجل مالوش
+اسم شيخ معتمد أو قسم معروف بيوقف البناء بخطأ بدل ما يعدّي بصمت.
+"""
+import glob
+import gzip
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONTENT = os.path.join(ROOT, "content/lectures")
+ASSET = os.path.join(ROOT, "source/app/src/main/assets/lectures/catalog.json.gzip")
+REVIEW = os.path.join(CONTENT, "catalog.json")
+
+
+def load(name):
+    with open(os.path.join(CONTENT, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def main():
+    sections = load("sections.json")
+    sheikhs = load("sheikhs.json")
+    sec_by_name = {s["name"]: s for s in sections}
+    sh_by_name = {s["name"]: s for s in sheikhs}
+
+    # بيانات القنوات والحالة من ملفات الأقسام — الشيوخ اللي مالهومش محتوى بيفضلوا في الجدول بحالتهم.
+    info = {}
+    videos = []
+    seen = {}
+    series = []
+    series_key = {}
+    files = sorted(glob.glob(os.path.join(CONTENT, "section[0-9]*.json")))
+    if not files:
+        sys.exit("مفيش ملفات محتوى في content/lectures/")
+
+    for path in files:
+        data = json.load(open(path, encoding="utf-8"))
+        for rec in data:
+            name = rec.get("scholar")
+            if name not in sh_by_name:
+                sys.exit(f"شيخ غير معتمد في {os.path.basename(path)}: {name!r}")
+            sh = sh_by_name[name]
+            cat = rec.get("category")
+            if cat not in sec_by_name:
+                sys.exit(f"قسم غير معروف في {os.path.basename(path)}: {cat!r}")
+            sec = sec_by_name[cat]
+            ch = rec.get("channel") or {}
+            info[sh["id"]] = {
+                "status": rec.get("status") or ("has_content" if rec.get("videos") else "no_content"),
+                "note": (rec.get("note") or "").strip(),
+                "channel_name": ch.get("name") or "",
+                "channel_url": ch.get("url") or "",
+                "channel_verified": 1 if ch.get("verified") else 0,
+                "channel_subs": ch.get("subs") or "",
+                "channel_evidence": (ch.get("evidence") or "").strip(),
+            }
+            for v in rec.get("videos") or []:
+                vid = (v.get("video_id") or "").strip()
+                if not vid:
+                    sys.exit(f"فيديو من غير video_id عند {name}: {v.get('title')!r}")
+                if vid in seen:
+                    row = seen[vid]
+                    if sec["id"] not in row["sections"]:
+                        row["sections"].append(sec["id"])
+                    continue
+                sname = (v.get("series") or "").strip()
+                sid = 0
+                if sname:
+                    key = (sh["id"], sname)
+                    if key not in series_key:
+                        series_key[key] = len(series) + 1
+                        series.append({"id": series_key[key], "sheikh_id": sh["id"], "name": sname})
+                    sid = series_key[key]
+                row = {
+                    "vid": vid,
+                    "title": (v.get("title") or "").strip(),
+                    "url": (v.get("video_url") or "").strip(),
+                    "sheikh_id": sh["id"],
+                    "section_id": sec["id"],
+                    "sections": [sec["id"]],
+                    "channel": (v.get("channel_name") or ch.get("name") or "").strip(),
+                    "channel_url": (v.get("channel_url") or ch.get("url") or "").strip(),
+                    "series_id": sid,
+                    "episode": v.get("episode_number") or 0,
+                    "duration": int(v.get("duration_seconds") or 0),
+                    "published": (v.get("published_at") or "").strip(),
+                    "platform": (v.get("platform") or "YouTube").strip(),
+                    "src_ok": 1 if v.get("channel_official") else 0,
+                    "link_ok": 1 if v.get("link_checked") else 0,
+                    "complete": 1 if v.get("full_video_verified") else 0,
+                    "embed": (v.get("embedding_status") or "unknown").strip().lower(),
+                    "notes": (v.get("notes") or "").strip(),
+                }
+                seen[vid] = row
+                videos.append(row)
+
+    for sh in sheikhs:
+        d = info.get(sh["id"], {})
+        sh.update({
+            "status": d.get("status", "no_content"),
+            "note": d.get("note", "مالهوش محتوى في الكتالوج الحالي."),
+            "channel_name": d.get("channel_name", ""),
+            "channel_url": d.get("channel_url", ""),
+            "channel_verified": d.get("channel_verified", 0),
+            "channel_subs": d.get("channel_subs", ""),
+            "channel_evidence": d.get("channel_evidence", ""),
+        })
+
+    out = {
+        "version": 1,
+        "generated": "2026-12-25",
+        "source": "قنوات الشيوخ الرسمية على يوتيوب (سحب مباشر + تحقق من كل رابط)",
+        "sections": sections,
+        "sheikhs": sheikhs,
+        "series": series,
+        "videos": videos,
+    }
+    with open(REVIEW, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    os.makedirs(os.path.dirname(ASSET), exist_ok=True)
+    with gzip.open(ASSET, "wb", compresslevel=9) as f:
+        f.write(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+    has = sum(1 for s in sheikhs if s["status"] == "has_content")
+    print("أقسام:", len(sections), "· شيوخ:", len(sheikhs), f"(فيهم محتوى {has} · بدون {len(sheikhs)-has})",
+          "· سلاسل:", len(series), "· فيديوهات:", len(videos),
+          "· ربط أقسام:", sum(len(v["sections"]) for v in videos))
+    print("الحجم:", os.path.getsize(ASSET), "بايت مضغوط")
+
+
+if __name__ == "__main__":
+    main()
