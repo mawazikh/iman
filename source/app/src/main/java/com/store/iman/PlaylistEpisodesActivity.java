@@ -37,21 +37,25 @@ public class PlaylistEpisodesActivity extends BaseActivity {
 
     @Override
     protected void build(LinearLayout body) {
-        JSONArray items = episodes(this, channel, playlistId);
+        final JSONArray items = episodes(this, channel, playlistId);
         if (items == null || items.length() == 0) {
             LinearLayout empty = Ui.card(this);
             empty.addView(Ui.note(this, "مفيش حلقات في القايمة دي."));
             body.addView(empty);
             return;
         }
-        for (int i = 0; i < items.length(); i++) {
-            JSONObject it = items.optJSONObject(i);
-            if (it == null) continue;
-            body.addView(row(it.optString("t"), it.optString("d"), it.optString("id")));
-        }
+        // قايمة بتحمّل على دفعات: القايمة ممكن تكون ٨٣٥ حلقة، فمش بنرسمها كلها مرة واحدة.
+        new Lazy(scroll, body, items.length(), 40, new Lazy.Row() {
+            @Override
+            public View make(int i) {
+                JSONObject it = items.optJSONObject(i);
+                return row(it == null ? "" : it.optString("t"), it == null ? "" : it.optString("d"),
+                        it == null ? "" : it.optString("dur"), it == null ? "" : it.optString("id"));
+            }
+        }).start();
     }
 
-    private View row(final String t, final String date, final String videoId) {
+    private View row(final String t, final String date, final String dur, final String videoId) {
         LinearLayout card = Ui.card(this);
         card.setPadding(dp(14), dp(12), dp(14), dp(12));
         LinearLayout r = Ui.row(this);
@@ -61,9 +65,17 @@ public class PlaylistEpisodesActivity extends BaseActivity {
         TextView tt = Ui.text(this, Text.ar(t), 14.5f, Ui.TEXT, false);
         tt.setMaxLines(3);
         col.addView(tt);
-        TextView d = Ui.text(this, SheikhActivity.arabicDate(date), 11.5f, Ui.MUTED, false);
-        d.setPadding(0, dp(5), 0, 0);
-        col.addView(d);
+
+        // السطر التاني: التاريخ لو موجود، والمدة على طول. لو مفيش تاريخ تفضل المدة لوحدها،
+        // ولو مفيش مدة كمان السطر مايتضافش خالص — مفيش سطر فاضي ولا تاريخ مخمّن.
+        String when = date == null || date.length() == 0 ? "" : SheikhActivity.arabicDate(date);
+        String durAr = Text.ar(dur);
+        String meta = when.length() == 0 ? durAr : (durAr.length() == 0 ? when : when + " \u00b7 " + durAr);
+        if (meta.length() > 0) {
+            TextView d = Ui.text(this, meta, 11.5f, Ui.MUTED, false);
+            d.setPadding(0, dp(5), 0, 0);
+            col.addView(d);
+        }
         col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         r.addView(col);
 
@@ -78,7 +90,7 @@ public class PlaylistEpisodesActivity extends BaseActivity {
                 i.putExtra(LecturePlayerActivity.EXTRA_ID, videoId);
                 i.putExtra(LecturePlayerActivity.EXTRA_TITLE, t);
                 i.putExtra(LecturePlayerActivity.EXTRA_SHEIKH, title == null ? "" : title);
-                i.putExtra(LecturePlayerActivity.EXTRA_DATE, SheikhActivity.arabicDate(date));
+                i.putExtra(LecturePlayerActivity.EXTRA_DATE, when);
                 startActivity(i);
             }
         });

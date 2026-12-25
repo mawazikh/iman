@@ -158,4 +158,33 @@ public class ScreensShotTest {
         Activity a = Robolectric.buildActivity(ChannelActivity.class, i).setup().get();
         shot(a, "channel-dawla");
     }
+
+    @Test
+    public void episodesBig() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), PlaylistEpisodesActivity.class);
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_PLAYLIST, "PLzE-b-Ue0X-zdpWtSExBzzOItQ6STlAIu");
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_TITLE, "برنامج دولة التلاوة | مقاطع");
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_CHANNEL, "دولة التلاوة");
+        Activity a = Robolectric.buildActivity(PlaylistEpisodesActivity.class, i).setup().get();
+        shot(a, "episodes-big");
+        // نتأكد إن اللي اترسم دفعة مش القايمة كلها
+        android.widget.LinearLayout body = ((BaseActivity) a).body;
+        int rows = 0;
+        for (int k = 0; k < body.getChildCount(); k++) if (body.getChildAt(k) instanceof android.widget.LinearLayout) rows++;
+        System.out.println("LAZY rows drawn=" + rows + " of 835");
+    }
+
+    @Test
+    public void episodesBigScrolled() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), PlaylistEpisodesActivity.class);
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_PLAYLIST, "PLzE-b-Ue0X-zdpWtSExBzzOItQ6STlAIu");
+        i.putExtra(PlaylistEpisodesActivity.EXTRA_TITLE, "برنامج دولة التلاوة | مقاطع");
+        PlaylistEpisodesActivity a = Robolectric.buildActivity(PlaylistEpisodesActivity.class, i).setup().get();
+        shot(a, "episodes-big-top");
+        // نمرّر لآخر القايمة المحمّلة عشان نشوف صفوف من غير تاريخ
+        a.scroll.scrollTo(0, 100000);
+        for (int k = 0; k < 6; k++) { idle(); Thread.sleep(150); }
+        shot(a, "episodes-big-deep");
+        System.out.println("LAZY2 rows drawn=" + a.body.getChildCount());
+    }
 }

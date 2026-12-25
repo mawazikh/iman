@@ -44,11 +44,16 @@ public class ChannelActivity extends BaseActivity {
         TextView h = Ui.heading(this, "قوايم التشغيل");
         h.setPadding(0, dp(2), 0, dp(6));
         body.addView(h);
-        for (int i = 0; i < pls.length(); i++) {
-            JSONObject p = pls.optJSONObject(i);
-            if (p == null) continue;
-            body.addView(row(p.optString("title"), p.optInt("count"), p.optString("id")));
-        }
+        final JSONArray list = pls;
+        // قايمة القنوات ممكن توصل ٤٩١ قايمة، فبنسيبها تحمّل على دفعات زي الحلقات.
+        new Lazy(scroll, body, list.length(), 40, new Lazy.Row() {
+            @Override
+            public View make(int i) {
+                JSONObject p = list.optJSONObject(i);
+                return row(p == null ? "" : p.optString("title"), p == null ? 0 : p.optInt("count"),
+                        p == null ? "" : p.optString("id"));
+            }
+        }).start();
     }
 
     private View row(final String title, final int count, final String playlistId) {
