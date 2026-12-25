@@ -1295,21 +1295,21 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams colp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.Gravity.CENTER);
-        colp.topMargin = dpx(12);
-        colp.bottomMargin = dpx(12);
+        colp.topMargin = dpx(10);
+        colp.bottomMargin = dpx(10);
         card.addView(col, colp);
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.hm_quran);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        col.addView(icon, new LinearLayout.LayoutParams(dpx(88), dpx(75)));
+        col.addView(icon, new LinearLayout.LayoutParams(dpx(75), dpx(64)));
 
         // الكلمة نفسها من ملف المالك: الشكل والحروف زي ما هي، والحبر بقى الكريمي بتاع عناوين الكروت.
         ImageView word = new ImageView(this);
         word.setImageResource(R.drawable.quran_wordmark);
         word.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(dpx(200), dpx(66));
-        wlp.topMargin = dpx(4);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(dpx(170), dpx(56));
+        wlp.topMargin = -dpx(2);
         col.addView(word, wlp);
 
         card.setOnClickListener(new View.OnClickListener() {
