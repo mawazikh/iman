@@ -70,6 +70,24 @@ public class LecturesDbTest {
     }
 
     @Test
+    public void everySectionHasVideos() throws Exception {
+        LecturesDb db = built();
+        for (LecturesDb.Section sec : db.sections()) {
+            System.out.println("SEC " + sec.name + " = " + sec.count);
+            assertTrue("القسم " + sec.name + " لازم يكون فيه فيديوهات", sec.count > 0);
+        }
+    }
+
+    @Test
+    public void searchSpansSections() throws Exception {
+        LecturesDb db = built();
+        java.util.Set<String> sections = new java.util.HashSet<>();
+        for (LecturesDb.Video v : db.search("الله", 300)) sections.add(v.section);
+        System.out.println("SEARCH_SECTIONS " + sections.size() + " " + sections);
+        assertTrue("البحث لازم يرجع من أكتر من قسم", sections.size() > 1);
+    }
+
+    @Test
     public void arabicSearchWorks() throws Exception {
         LecturesDb db = built();
 

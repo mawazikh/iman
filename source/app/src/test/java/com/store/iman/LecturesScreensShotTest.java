@@ -95,6 +95,22 @@ public class LecturesScreensShotTest {
     }
 
     @Test
+    public void lecturesSectionsBottom() throws Exception {
+        buildDb();
+        Activity a = Robolectric.buildActivity(LecturesActivity.class).setup().get();
+        for (int k = 0; k < 4; k++) {
+            idle();
+            a.getWindow().getDecorView().measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
+            a.getWindow().getDecorView().layout(0, 0, 1080, 2400);
+        }
+        android.widget.ScrollView sv = find(a.getWindow().getDecorView(), android.widget.ScrollView.class);
+        if (sv != null) sv.fullScroll(View.FOCUS_DOWN);
+        shot(a, "lectures-sections-bottom");
+    }
+
+    @Test
     public void lecturesSearch() throws Exception {
         buildDb();
         Activity a = Robolectric.buildActivity(LecturesSearchActivity.class).setup().get();
