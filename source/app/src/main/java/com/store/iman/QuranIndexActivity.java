@@ -18,6 +18,8 @@ public class QuranIndexActivity extends BaseActivity {
 
     public static final String MODE_READ = "read";
     public static final String MODE_LISTEN = "listen";
+    /** فتح المصحف المفسر على أول صفحة السورة أو الجزء. */
+    public static final String MODE_TAFSIR = "tafsir";
 
     public static final String BROWSE_SURAH = "surah";
     public static final String BROWSE_JUZ = "juz";
@@ -29,7 +31,7 @@ public class QuranIndexActivity extends BaseActivity {
     private void readIntent() {
         if (mode != null) return;
         mode = getIntent().getStringExtra(EXTRA_MODE);
-        if (!MODE_LISTEN.equals(mode)) mode = MODE_READ;
+        if (!MODE_LISTEN.equals(mode) && !MODE_TAFSIR.equals(mode)) mode = MODE_READ;
         browse = getIntent().getStringExtra(EXTRA_BROWSE);
         if (!BROWSE_JUZ.equals(browse)) browse = BROWSE_SURAH;
     }
@@ -151,6 +153,17 @@ public class QuranIndexActivity extends BaseActivity {
             } else {
                 i.putExtra(QuranPlayerActivity.EXTRA_SURAH, surah);
             }
+            startActivity(i);
+            return;
+        } else if (MODE_TAFSIR.equals(mode)) {
+            // المفسر بيفتح على أول صفحة السورة أو الجزء، والتفسير شغال زي ما هو.
+            int page = BROWSE_JUZ.equals(browse)
+                    ? MushafActivity.pageOfJuz(this, juzNo)
+                    : MushafActivity.pageOfSurah(this, surah);
+            i = new Intent(this, TafsirActivity.class);
+            i.putExtra(TafsirActivity.EXTRA_PAGE, page);
+            i.putExtra(TafsirActivity.EXTRA_SURAH, surah);
+            i.putExtra(TafsirActivity.EXTRA_AYAH, 1);
             startActivity(i);
             return;
         } else {

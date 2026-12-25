@@ -82,4 +82,19 @@ public class ScreensShotTest {
         Activity a = Robolectric.buildActivity(LecturePlayerActivity.class, i).setup().get();
         shot(a, "player");
     }
+
+    @Test
+    public void tafsirHome() throws Exception {
+        Activity a = Robolectric.buildActivity(TafsirHomeActivity.class).setup().get();
+        shot(a, "tafsir-home");
+    }
+
+    @Test
+    public void tafsirSurahList() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), QuranIndexActivity.class);
+        i.putExtra(QuranIndexActivity.EXTRA_MODE, QuranIndexActivity.MODE_TAFSIR);
+        i.putExtra(QuranIndexActivity.EXTRA_BROWSE, QuranIndexActivity.BROWSE_SURAH);
+        Activity a = Robolectric.buildActivity(QuranIndexActivity.class, i).setup().get();
+        shot(a, "tafsir-surahs");
+    }
 }

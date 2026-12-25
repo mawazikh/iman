@@ -88,6 +88,11 @@
             android:label="المصحف المفسر" />
 
         <activity
+            android:name=".TafsirHomeActivity"
+            android:exported="false"
+            android:label="المصحف المفسر" />
+
+        <activity
             android:name=".LecturesActivity"
             android:exported="false"
             android:label="خطب ودروس" />

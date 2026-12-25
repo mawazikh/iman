@@ -298,7 +298,13 @@ public class QuranHomeActivity extends BaseActivity {
         }));
         body.addView(row);
 
-        View tafsir = goldTile("المصحف المفسر", R.drawable.iman_tafsir, 143, null);
+        View tafsir = goldTile("المصحف المفسر", R.drawable.iman_tafsir, 143,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(QuranHomeActivity.this, TafsirHomeActivity.class));
+                    }
+                });
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 143));
         wlp.setMargins(edge, Ui.dp(this, 12), edge, 0);
