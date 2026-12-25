@@ -124,6 +124,9 @@ public class RamadanActivity extends BaseActivity {
         tv.setMaxLines(lines);
         tv.setSingleLine(lines == 1);
         tv.setEllipsize(null);
+        // مسافة جوه كل خانة عشان الأرقام ما تلمسش اللي جنبها.
+        int ph = dp(3);
+        tv.setPadding(ph, dp(2), ph, dp(2));
         return tv;
     }
 
@@ -133,10 +136,10 @@ public class RamadanActivity extends BaseActivity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         row.setBackgroundColor(GREEN);
-        row.setPadding(0, dp(6), 0, dp(6));
+        row.setPadding(0, dp(9), 0, dp(9));
         row.addView(cell("اليوم", COL_DAY, 10f, CREAM, true, 1));
-        row.addView(cell("التاريخ الهجري", COL_DATE, 9f, CREAM, true, 2));
-        row.addView(cell("التاريخ الميلادي", COL_GREG, 9f, CREAM, true, 2));
+        row.addView(cell("هجري", COL_DATE, 10f, CREAM, true, 1));
+        row.addView(cell("ميلادي", COL_GREG, 10f, CREAM, true, 1));
         for (String h : TIME_COLUMNS) {
             row.addView(cell(h, COL_TIME, 10f, GOLD, true, 1));
         }
@@ -148,7 +151,7 @@ public class RamadanActivity extends BaseActivity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        row.setPadding(0, dp(5), 0, dp(5));
+        row.setPadding(0, dp(8), 0, dp(8));
         if (isToday) {
             row.setBackgroundColor(0x33D9BA74);
         }

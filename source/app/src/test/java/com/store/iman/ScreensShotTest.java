@@ -97,4 +97,16 @@ public class ScreensShotTest {
         Activity a = Robolectric.buildActivity(QuranIndexActivity.class, i).setup().get();
         shot(a, "tafsir-surahs");
     }
+
+    @Test
+    public void ramadan() throws Exception {
+        Activity a = Robolectric.buildActivity(RamadanActivity.class).setup().get();
+        shot(a, "ramadan");
+    }
+
+    @Test
+    public void home() throws Exception {
+        Activity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        shot(a, "home");
+    }
 }
