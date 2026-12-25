@@ -1,9 +1,9 @@
 package com.store.iman;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.view.View;
 
 /**
@@ -15,60 +15,77 @@ import android.view.View;
  */
 public class MarginLabelsView extends View {
 
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private String surah = "";
-    private String juz = "";
-    private String number = "";
+    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private Bitmap surah;
+    private Bitmap juz;
+    private Bitmap number;
     /** ارتفاع الشريط العلوي (من أول الشاشة لبداية الصفحة). */
     private int topBand;
     private int pageTop;
     private int pageBottom;
     private int sidePad;
-    private float textSize;
+    /** مقاس بكسل الصفحة على الشاشة (نفس مقاس الصفحة المعروضة). */
+    private float pageScale;
 
     public MarginLabelsView(Context c) {
         super(c);
-        paint.setColor(0xFFD9BA74);   // GOLD_INK
-        try {
-            Typeface tf = c.getResources().getFont(R.font.naskh_regular);
-            if (tf != null) paint.setTypeface(tf);
-        } catch (Throwable ignored) {
-        }
-        paint.setTextAlign(Paint.Align.LEFT);
     }
 
-    void set(String surah, String juz, String number) {
-        this.surah = surah == null ? "" : surah;
-        this.juz = juz == null ? "" : juz;
-        this.number = number == null ? "" : number;
+    /** الشرايط المقصوصة من الصفحة نفسها (مش مكتوبة عندنا). */
+    void setMarks(Bitmap surah, Bitmap juz, Bitmap number) {
+        this.surah = surah;
+        this.juz = juz;
+        this.number = number;
         invalidate();
     }
 
-    void setBands(int topBand, int pageTop, int pageBottom, int sidePad, float textSize) {
+    void setBands(int topBand, int pageTop, int pageBottom, int sidePad, float pageScale) {
         this.topBand = topBand;
         this.pageTop = pageTop;
         this.pageBottom = pageBottom;
         this.sidePad = sidePad;
-        this.textSize = textSize;
+        this.pageScale = pageScale;
         invalidate();
+    }
+
+    /** نسبة التصغير لو الشريط مش مكفّي المقاس الأصلي. */
+    private float fit(Bitmap b, int bandH) {
+        if (b == null || b.getHeight() <= 0 || bandH <= 0) return 0f;
+        float k = pageScale > 0f ? pageScale : 1f;
+        float h = b.getHeight() * k;
+        float max = bandH * 0.92f;
+        return h > max ? max / b.getHeight() : k;
     }
 
     @Override
     protected void onDraw(Canvas c) {
-        if (textSize <= 0f) return;
-        paint.setTextSize(textSize);
-        float mid = (paint.ascent() + paint.descent()) / 2f;
+        if (pageScale <= 0f) return;
         // فوق: الجزء على اليمين واسم السورة على الشمال، في نص الشريط رأسيًا.
-        float y = topBand / 2f - mid;
-        paint.setTextAlign(Paint.Align.LEFT);
-        c.drawText(surah, sidePad, y, paint);
-        paint.setTextAlign(Paint.Align.RIGHT);
-        c.drawText(juz, getWidth() - sidePad, y, paint);
+        if (topBand > 0) {
+            float k = fit(surah, topBand);
+            if (surah != null && k > 0f) {
+                int w = Math.round(surah.getWidth() * k), h = Math.round(surah.getHeight() * k);
+                int t = (topBand - h) / 2;
+                c.drawBitmap(surah, null, new android.graphics.Rect(sidePad, t, sidePad + w, t + h), paint);
+            }
+            float kj = fit(juz, topBand);
+            if (juz != null && kj > 0f) {
+                int w = Math.round(juz.getWidth() * kj), h = Math.round(juz.getHeight() * kj);
+                int t = (topBand - h) / 2;
+                int right = getWidth() - sidePad;
+                c.drawBitmap(juz, null, new android.graphics.Rect(right - w, t, right, t + h), paint);
+            }
+        }
         // تحت: رقم الصفحة في النص.
         int botBand = getHeight() - pageBottom;
-        if (botBand > 0) {
-            paint.setTextAlign(Paint.Align.CENTER);
-            c.drawText(number, getWidth() / 2f, pageBottom + botBand / 2f - mid, paint);
+        if (number != null && botBand > 0) {
+            float k = fit(number, botBand);
+            if (k > 0f) {
+                int w = Math.round(number.getWidth() * k), h = Math.round(number.getHeight() * k);
+                int t = pageBottom + (botBand - h) / 2;
+                int l = (getWidth() - w) / 2;
+                c.drawBitmap(number, null, new android.graphics.Rect(l, t, l + w, t + h), paint);
+            }
         }
     }
 }

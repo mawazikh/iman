@@ -279,6 +279,14 @@ public class AyahHighlight extends View {
         return out;
     }
 
+    /** البكسلة حبر لو لونها بعيد عن لون الورق. */
+    private static boolean ink(int p, int paper) {
+        int dr = Math.abs(((p >> 16) & 0xff) - ((paper >> 16) & 0xff));
+        int dg = Math.abs(((p >> 8) & 0xff) - ((paper >> 8) & 0xff));
+        int db = Math.abs((p & 0xff) - (paper & 0xff));
+        return Math.max(dr, Math.max(dg, db)) > 60;
+    }
+
     /** حدود الدايرة حوالين نقطة العلامة، ولو المنطقة زخرفة (حبر كتير) مفيش دايرة. */
     private float[] medalBox(float fx, float fy) {
         int W = pageBmp.getWidth(), H = pageBmp.getHeight();
@@ -293,11 +301,36 @@ public class AyahHighlight extends View {
         } catch (Throwable t) {
             return null;
         }
-        int inked = 0;
-        for (int v : px) if ((v >>> 24) > 40) inked++;
+        // الحبر بيتقاس بفرقه عن لون الورق، مش بقناة الشفافية: صفحة المصحف
+        // لون واحد، والـalpha مش موجود أصلًا في الصورة اللي بتترسم (RGB_565).
+        int paper = px[0];
+        int[] hist = new int[4096];
+        for (int i = 0; i < px.length; i += 3) {
+            int q = px[i];
+            hist[(((q >> 20) & 0xF) << 8) | (((q >> 12) & 0xF) << 4) | ((q >> 4) & 0xF)]++;
+        }
+        int best = 0, bi = 0;
+        for (int i = 0; i < hist.length; i++) if (hist[i] > best) { best = hist[i]; bi = i; }
+        paper = 0xFF000000 | ((((bi >> 8) & 0xF) * 17) << 16)
+                | ((((bi >> 4) & 0xF) * 17) << 8) | ((bi & 0xF) * 17);
+        int inked = 0, ix0 = w, iy0 = h, ix1 = -1, iy1 = -1;
+        for (int yy = 0; yy < h; yy++) {
+            for (int xx = 0; xx < w; xx++) {
+                if (ink(px[yy * w + xx], paper)) {
+                    inked++;
+                    if (xx < ix0) ix0 = xx;
+                    if (xx > ix1) ix1 = xx;
+                    if (yy < iy0) iy0 = yy;
+                    if (yy > iy1) iy1 = yy;
+                }
+            }
+        }
+        if (inked == 0 || ix1 < ix0 || iy1 < iy0) return null;
         if (inked > px.length * 65 / 100) return null;
-        return new float[]{px0 / (float) W, py0 / (float) H,
-                (px1 + 1) / (float) W, (py1 + 1) / (float) H};
+        // حدود الدايرة الحقيقية بس (الحبر اللي جوه المنطقة)، مش المستطيل الكبير
+        // حوالين نقطة العلامة — التمديد للمستطيل الكبير كان بيخش على الآية اللي بعدها.
+        return new float[]{(px0 + ix0) / (float) W, (py0 + iy0) / (float) H,
+                (px0 + ix1 + 1) / (float) W, (py0 + iy1 + 1) / (float) H};
     }
 
     /** الدايرة لازم تلمس البلوك عشان يفضلوا شكل واحد متصل. */

@@ -73,6 +73,9 @@ public class MushafActivity extends Activity {
     /** شرايط الهامش في وضع «النص فقط»: اسم السورة يسار، الجزء يمين، ورقم الصفحة في النص تحت. */
     /** شرايط الهامش (اسم السورة/الجزء فوق، ورقم الصفحة تحت) — رسم مباشر على الكانفس. */
     private MarginLabelsView marginLabels;
+    /** شرايط الهامش المقصوصة من صورة الصفحة (اسم السورة/الجزء/رقم الصفحة). */
+    private MarginMarks.Marks marks;
+    private int marksPage = -1;
     /** تحويل الصفحة الحالي (بكسل صفحة ← بكسل شاشة) عشان النص يتحط مكان المطبوع بالظبط. */
     private float pageScale = 0f, pageOffX = 0f, pageOffY = 0f;
     /** حالة كل عنصر مطبوع: ٠ = مفيش حبر (مكانه فاضي)، ١ = اتشال، ٢ = فيه حبر تابع للإطار فمش بنلمسه. */
@@ -1412,15 +1415,18 @@ public class MushafActivity extends Activity {
         final float footerBottom;
         final float[] inkBounds;
         final float[] frameSides;
+        /** شرايط الهامش المقصوصة من الصفحة نفسها. */
+        final MarginMarks.Marks marks;
 
         PagePrep(int page, float[] box, float headerTop, float footerBottom,
-                 float[] inkBounds, float[] frameSides) {
+                 float[] inkBounds, float[] frameSides, MarginMarks.Marks marks) {
             this.page = page;
             this.box = box;
             this.headerTop = headerTop;
             this.footerBottom = footerBottom;
             this.inkBounds = inkBounds;
             this.frameSides = frameSides;
+            this.marks = marks;
         }
     }
 
@@ -1445,8 +1451,13 @@ public class MushafActivity extends Activity {
             if (box != null) inkBoxes.put(p, box);
         }
         Bitmap tinted = tintFor(p, b, box);
+        MarginMarks.Marks mk = null;
+        try {
+            mk = MarginMarks.extract(b);
+        } catch (Throwable ignored) {
+        }
         PagePrep prep = new PagePrep(p, box, measureHeaderTop(b), measureFooterBottom(b),
-                measureInkBounds(tinted != null ? tinted : b), measureFrameSides(p, b));
+                measureInkBounds(tinted != null ? tinted : b), measureFrameSides(p, b), mk);
         if (System.getProperty("mushaf.debug") != null) {
             System.out.println("PREP p=" + p + " bmp=" + (b == null ? "null" : b.getWidth() + "x" + b.getHeight())
                     + "@" + (b == null ? 0 : System.identityHashCode(b))
@@ -1466,6 +1477,8 @@ public class MushafActivity extends Activity {
         inkBounds = prep.inkBounds;
         inkBoundsPage = prep.page;
         frameSides = prep.frameSides;
+        marks = prep.marks;
+        marksPage = prep.page;
         updateMarginMark(prep.page, cache.get(prep.page), prep.box);
         applyPageCrop();
         updateHighlight();   // لو فيه كلمة بحث، مستطيلها محتاج الصورة تكون جاهزة
@@ -2378,9 +2391,13 @@ public class MushafActivity extends Activity {
             lp.gravity = Gravity.TOP | Gravity.LEFT;
             marginLabels.setLayoutParams(lp);
         }
-        float size = Math.max(10f, w * 0.030f);   // نفس وزن الشرايط المطبوعة، مش كبير
-        marginLabels.set(surahName[page], juzName[page], Text.num(page));
-        marginLabels.setBands(Math.max(0, mT), mT, mT + boxH, dp(22), size);
+        // الشرايط من الصفحة المطبوعة نفسها — مفيش أي كتابة من التطبيق.
+        if (marks != null && marksPage == page) {
+            marginLabels.setMarks(marks.surah, marks.juz, marks.number);
+        } else {
+            marginLabels.setMarks(null, null, null);
+        }
+        marginLabels.setBands(Math.max(0, mT), mT, mT + boxH, dp(22), pageScale);
     }
 
 
