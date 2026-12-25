@@ -61,8 +61,16 @@ public class LecturesActivity extends BaseActivity {
     }
 
     /** كارت الجهة الرسمية: أعرض وأثقل شوية من صفوف الشيوخ. */
-    private View officialCard(String name) {
+    private View officialCard(final String name) {
         LinearLayout card = Ui.card(this);
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                android.content.Intent i = new android.content.Intent(LecturesActivity.this,
+                        ChannelActivity.class);
+                i.putExtra(ChannelActivity.EXTRA_NAME, name);
+                startActivity(i);
+            }
+        });
         LinearLayout row = Ui.row(this);
 
         TextView label = Ui.text(this, name, 19f, Ui.TEXT, true);

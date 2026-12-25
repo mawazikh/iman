@@ -97,6 +97,16 @@
             android:exported="false"
             android:label="خطب ودروس" />
         <activity
+            android:name=".ChannelActivity"
+            android:exported="false"
+            android:label="خطب ودروس" />
+
+        <activity
+            android:name=".PlaylistEpisodesActivity"
+            android:exported="false"
+            android:label="حلقات" />
+
+        <activity
             android:name=".LecturePlayerActivity"
             android:exported="false"
             android:label="الدرس"
