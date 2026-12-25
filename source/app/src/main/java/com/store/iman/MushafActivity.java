@@ -302,6 +302,8 @@ public class MushafActivity extends Activity {
     private float[] innerSides;
     /** منطقة النص المقاسة من الصورة (للنص فقط) — كاش لكل صفحة. */
     private final java.util.HashMap<Integer, float[]> textBoxCache = new java.util.HashMap<>();
+    /** لون ورق كل صفحة زي ما بيترسم (بيتحسب مرة واحدة للصفحة). */
+    private final java.util.HashMap<Integer, Integer> paperCache = new java.util.HashMap<>();
     private final java.util.HashMap<Integer, float[]> innerSideCache = new java.util.HashMap<>();
     private final java.util.HashMap<Integer, float[]> frameSideCache = new java.util.HashMap<Integer, float[]>();
     /** إزاحة الصورة جوه الحاوية (قبل التكبير) ومقاس الحاوية — لتحويل اللمس. */
@@ -800,8 +802,16 @@ public class MushafActivity extends Activity {
         }
         // «النص فقط»: الفراغ حوالين الصفحة المقصوصة بلون ورقها مش لون الثيم.
         if (pageAreaView != null) {
-            if (chromeHidden && fsMode == 3) pageAreaView.setBackgroundColor(paperOf(curBmp));
-            else pageAreaView.setBackground(themeBg());
+            if (chromeHidden && fsMode == 3) {
+                Integer pc = paperCache.get(page);
+                if (pc == null) {
+                    pc = paperOf(curBmp);
+                    paperCache.put(page, pc);
+                }
+                pageAreaView.setBackgroundColor(pc);
+            } else {
+                pageAreaView.setBackground(themeBg());
+            }
         }
         pageLayer.setClipChildren(true);
         pageLayer.setClipToPadding(true);
@@ -931,10 +941,20 @@ public class MushafActivity extends Activity {
             int y1 = Math.min(H, (int) Math.ceil(frame[3] * H));
             if (x1 - x0 < 8 || y1 - y0 < 8) return null;
             int cw = x1 - x0, ch = y1 - y0;
-            int[] px = new int[cw * ch];
-            b.getPixels(px, 0, cw, x0, y0, cw, ch);
+            // القياس على صورة مصغّرة (٣٦٠ بكسل عرض بالكتير) مش على الصفحة الكاملة:
+            // القراءة الكاملة كانت بتقرا ~٢ مليون بكسل وتخصص ٨ ميجا على خيط الواجهة
+            // أول مرة لكل صفحة. التصغير بيدّي نفس الحدود بفارق بكسل واحد في الصفحة
+            // (والتصغير نفسه بياخد أجزاء من المللي).
+            int tw = Math.min(360, cw);
+            int th = Math.max(24, Math.round(tw * ch / (float) cw));
+            Bitmap region = Bitmap.createBitmap(b, x0, y0, cw, ch);
+            Bitmap small = Bitmap.createScaledBitmap(region, tw, th, true);
+            int[] px = new int[tw * th];
+            small.getPixels(px, 0, tw, 0, 0, tw, th);
+            small.recycle();
+            // لون الورق = أكتر لون في المنطقة (عيّنة كل ٣ بكسل).
             java.util.HashMap<Integer, Integer> hist = new java.util.HashMap<Integer, Integer>();
-            for (int i = 0; i < px.length; i += 7) {
+            for (int i = 0; i < px.length; i += 3) {
                 int c = px[i] | 0xFF000000;
                 Integer n = hist.get(c);
                 hist.put(c, n == null ? 1 : n + 1);
@@ -947,10 +967,10 @@ public class MushafActivity extends Activity {
                 }
             }
             int pr = (paper >> 16) & 0xFF, pg = (paper >> 8) & 0xFF, pb = paper & 0xFF;
-            int minX = cw, minY = ch, maxX = -1, maxY = -1;
-            for (int y = 0; y < ch; y++) {
-                int row = y * cw;
-                for (int x = 0; x < cw; x++) {
+            int minX = tw, minY = th, maxX = -1, maxY = -1;
+            for (int y = 0; y < th; y++) {
+                int row = y * tw;
+                for (int x = 0; x < tw; x++) {
                     int c = px[row + x];
                     int d = Math.abs(((c >> 16) & 0xFF) - pr)
                             + Math.abs(((c >> 8) & 0xFF) - pg)
@@ -964,12 +984,12 @@ public class MushafActivity extends Activity {
                 }
             }
             if (maxX < 0 || maxY < 0) return null;
-            if (maxX - minX < cw * 0.5f || maxY - minY < ch * 0.5f) return null;
+            if (maxX - minX < tw * 0.5f || maxY - minY < th * 0.5f) return null;
             final float pad = 3f;
-            float l = Math.max(frame[0], (x0 + minX - pad) / W);
-            float t = Math.max(frame[1], (y0 + minY - pad) / H);
-            float r = Math.min(frame[2], (x0 + maxX + 1 + pad) / W);
-            float bb = Math.min(frame[3], (y0 + maxY + 1 + pad) / H);
+            float l = Math.max(frame[0], (x0 + minX * cw / (float) tw - pad) / W);
+            float t = Math.max(frame[1], (y0 + minY * ch / (float) th - pad) / H);
+            float r = Math.min(frame[2], (x0 + (maxX + 1) * cw / (float) tw + pad) / W);
+            float bb = Math.min(frame[3], (y0 + (maxY + 1) * ch / (float) th + pad) / H);
             if (r - l < 0.2f || bb - t < 0.2f) return null;
             return new float[]{l, t, r, bb};
         } catch (Throwable ignored) {

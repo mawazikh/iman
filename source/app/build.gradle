@@ -7,7 +7,7 @@ android {
         applicationId "com.store.iman"
         minSdk 23
         targetSdk 33   // 33 مش 34: على 34 أندرويد بيرفض USE_FULL_SCREEN_INTENT افتراضيًا (شاشة الأذان)
-        versionCode 140
+        versionCode 141
         versionName "4.10"
         // رابط جدول فروق التقويم الهجري الأونلاين. سيبها فاضية لحد ما يبقى فيه مستودع.
         buildConfigField "String", "UPDATES_URL", '"https://raw.githubusercontent.com/mawazikh/iman/main/version.json"'
