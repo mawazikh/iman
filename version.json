@@ -1,23 +1,23 @@
 {
- "versionCode": 136,
- "versionName": "4.08",
- "changelog": "الجديد في ٤٫٠٨:\n• كروت الأذكار بقت كلها على شاشة واحدة: السبعة بيدخلوا مع بعض، وكارت الصلاة بقى عريض.\n• جدول الإمساكية بقى ٩ أعمدة: اليوم والهجري والميلادي والفجر والشروق والظهر والعصر والمغرب والعشاء.\n• تنبيه المناسبات قبلها بيوم الساعة ٨ بالليل.\n• إشعارات الصيام اليومية في رمضان.\n• آية وحديث اليوم بيتغيّروا لوحدهم كل يوم.",
- "sha256": "0cad07a042cbce2c40d4cdc19bf25496e9d54ccf35e51a8c5280131230f1538e",
+ "versionCode": 146,
+ "versionName": "4.13",
+ "changelog": "الجديد في ٤٫١٣:\n• كارت القرآن: المصحف في نص الكارت وتحته «القرآن الكريم» بخط المالك بالكريمي، والخلفية شفافة.\n• كلمة «دولة التلاوة» بقت بنفس كريمي «القرآن الكريم» بالظبط.\n• قسم خطب ودروس اتمسح بالكامل وبقى شاشة فاضية لحد ما يتبني من الأول.",
+ "sha256": "050f3e0942e727644b9e70141f18c47e265e40f7ce92eb18e2c8ff6a51d66533",
  "parts": [
   {
-   "file": "iman-v136.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v136/iman-v136.apk",
-   "bytes": 200918536,
-   "sha256": "0cad07a042cbce2c40d4cdc19bf25496e9d54ccf35e51a8c5280131230f1538e"
+   "file": "iman-v146.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v146/iman-v146.apk",
+   "bytes": 202991223,
+   "sha256": "050f3e0942e727644b9e70141f18c47e265e40f7ce92eb18e2c8ff6a51d66533"
   }
  ],
  "patches": [
   {
-   "from_versionCode": 134,
-   "url": "https://github.com/mawazikh/iman/releases/download/v136/patch-134-to-136.gz",
-   "sha256": "e57780aed1e87d5566bd0793a673f2cb9643b5433a9a30acd7fc36df943861e4",
-   "size": 1221328,
-   "result_sha256": "0cad07a042cbce2c40d4cdc19bf25496e9d54ccf35e51a8c5280131230f1538e"
+   "from_versionCode": 145,
+   "url": "https://github.com/mawazikh/iman/releases/download/v146/patch-145-to-146.gz",
+   "sha256": "91e1995d3e3e23a21d6179cd1d286aca260c7cba05fdd97c98ef7c6db10eadf0",
+   "size": 1065778,
+   "result_sha256": "050f3e0942e727644b9e70141f18c47e265e40f7ce92eb18e2c8ff6a51d66533"
   }
  ]
 }
