@@ -161,6 +161,43 @@ public class MushafActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
         pageView = pageArea();
+        if (tafsirMode) {
+            // وضع المفسر: تقسيم تصريحي بـweights — الصفحة فوق (وزن ١) والتفسير تحت
+            // (وزن ثابت)، ومفيش أي حساب ارتفاع بالكود. النظام بيوزّع المساحة، فالصفحة
+            // بتتوسّط وتظهر كاملة على أي جهاز، والمشغل مش موجود خالص في الوضع ده.
+            LinearLayout split = new LinearLayout(this);
+            split.setOrientation(LinearLayout.VERTICAL);
+            root.addView(split, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            topBarView = topBar();
+            split.addView(topBarView, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            split.addView(pageView, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            tafsirPanel = tafsirPanel();
+            tafsirPanel.setVisibility(View.GONE);
+            split.addView(tafsirPanel, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.85f));
+            playerBarView = playerBar();
+            playerBarView.setVisibility(View.GONE);
+            bottomBarView = bottomBar();
+            split.addView(bottomBarView, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            setContentView(root);
+            show(false);
+            refreshPlayer();
+            // الصفحة بتتحسب تاني بعد ما الـlayout يوزّع المساحة بالـweights — من غير
+            // أي رقم ارتفاع مكتوب في الكود.
+            if (pageAreaView != null) pageAreaView.post(new Runnable() {
+                @Override public void run() {
+                    show(false);
+                    applyPageCrop();
+                    placePageNumber();
+                }
+            });
+            ptick.post(prun);
+            return;
+        }
         root.addView(pageView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout chrome = new LinearLayout(this);
@@ -171,12 +208,6 @@ public class MushafActivity extends Activity {
         View spacer = new View(this);
         chrome.addView(spacer, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        if (tafsirMode) {
-            tafsirPanel = tafsirPanel();
-            tafsirPanel.setVisibility(View.GONE);
-            chrome.addView(tafsirPanel, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0f));
-        }
         playerBarView = playerBar();
         chrome.addView(playerBarView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -605,7 +636,6 @@ public class MushafActivity extends Activity {
     /** قفل التفسير: الصفحة ترجع لحجمها الكامل. */
     private void hideTafsir() {
         if (tafsirPanel != null) tafsirPanel.setVisibility(View.GONE);
-        if (playerBarView != null) playerBarView.setVisibility(View.VISIBLE);
         markS = 0;
         markA = 0;
         updateHighlight();
@@ -639,24 +669,7 @@ public class MushafActivity extends Activity {
             tafsirBody.setText(t == null || t.trim().isEmpty()
                     ? "التفسير غير متوفر لهذه الآية في هذه النسخة." : t);
         }
-        // الشاشة بتتقسم: الصفحة تصغر من فوق والتفسير ياخد الجزء اللي تحت.
-        int h = (pageAreaView != null && pageAreaView.getHeight() > 0)
-                ? pageAreaView.getHeight() : getResources().getDisplayMetrics().heightPixels;
-        int panelH = Math.round(h * 0.52f);
-        if (tafsirPanel.getLayoutParams() instanceof LinearLayout.LayoutParams) {
-            LinearLayout.LayoutParams plp = (LinearLayout.LayoutParams) tafsirPanel.getLayoutParams();
-            plp.height = panelH;
-            plp.weight = 0f;
-            tafsirPanel.setLayoutParams(plp);
-        }
-        // تقسيم حقيقي: المشغل بيتشال خالص، والصفحة تاخد الجزء العلوي كامل وتظهر
-        // كاملة (fit على الارتفاع والعرض)، والتفسير ياخد الجزء السفلي.
-        if (playerBarView != null) playerBarView.setVisibility(View.GONE);
-        if (pageView != null && pageView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
-            FrameLayout.LayoutParams vlp = (FrameLayout.LayoutParams) pageView.getLayoutParams();
-            vlp.height = Math.max(dp(160), h - panelH);
-            pageView.setLayoutParams(vlp);
-        }
+        // التقسيم في الـlayout نفسه (weights) — هنا بس بنظهر اللوحة ونعيد القص.
         tafsirPanel.setVisibility(View.VISIBLE);
         if (pageAreaView != null) pageAreaView.post(new Runnable() {
             @Override public void run() {
