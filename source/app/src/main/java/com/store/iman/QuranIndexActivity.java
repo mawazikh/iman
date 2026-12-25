@@ -160,10 +160,11 @@ public class QuranIndexActivity extends BaseActivity {
             int page = BROWSE_JUZ.equals(browse)
                     ? MushafActivity.pageOfJuz(this, juzNo)
                     : MushafActivity.pageOfSurah(this, surah);
-            i = new Intent(this, TafsirActivity.class);
-            i.putExtra(TafsirActivity.EXTRA_PAGE, page);
-            i.putExtra(TafsirActivity.EXTRA_SURAH, surah);
-            i.putExtra(TafsirActivity.EXTRA_AYAH, 1);
+            // المفسر بقى بالشكل المرجعي: صفحة المصحف كاملة في النص واللوحة جنبها،
+            // بدل الشاشة القديمة اللي كانت بتعرض التفسير لوحده.
+            i = new Intent(this, MushafActivity.class);
+            i.putExtra(MushafActivity.EXTRA_PAGE, page);
+            i.putExtra(MushafActivity.EXTRA_TAFSIR, true);
             startActivity(i);
             return;
         } else {
