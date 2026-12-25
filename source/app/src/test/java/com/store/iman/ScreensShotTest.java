@@ -127,4 +127,35 @@ public class ScreensShotTest {
         Activity a = Robolectric.buildActivity(PlaylistEpisodesActivity.class, i).setup().get();
         shot(a, "episodes");
     }
+
+    @Test
+    public void lecturesChannels() throws Exception {
+        LecturesActivity a = Robolectric.buildActivity(LecturesActivity.class).setup().get();
+        for (int k = 0; k < 6; k++) {
+            idle();
+            Thread.sleep(120);
+            a.getWindow().getDecorView().measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
+            a.getWindow().getDecorView().layout(0, 0, 1080, 2400);
+        }
+        a.scroll.fullScroll(View.FOCUS_DOWN);
+        shot(a, "channels-list");
+    }
+
+    @Test
+    public void channelRahma() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), ChannelActivity.class);
+        i.putExtra(ChannelActivity.EXTRA_NAME, "قناة الرحمة");
+        Activity a = Robolectric.buildActivity(ChannelActivity.class, i).setup().get();
+        shot(a, "channel-rahma");
+    }
+
+    @Test
+    public void channelDawla() throws Exception {
+        Intent i = new Intent(RuntimeEnvironment.getApplication(), ChannelActivity.class);
+        i.putExtra(ChannelActivity.EXTRA_NAME, "دولة التلاوة");
+        Activity a = Robolectric.buildActivity(ChannelActivity.class, i).setup().get();
+        shot(a, "channel-dawla");
+    }
 }
