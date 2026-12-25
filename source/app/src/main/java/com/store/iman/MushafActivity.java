@@ -44,6 +44,8 @@ public class MushafActivity extends Activity {
     public static final String EXTRA_AYAH_A = "ayah_a";
     /** نص البحث اللي اتفتحت الآية منه: بنظلل الكلمة دي بس. */
     public static final String EXTRA_SEARCH_TERM = "search_term";
+    /** وضع المفسر: نفس الشاشة بالحرف، والضغط على آية بيفتح تفسيرها بدل ما يشغّل الصوت. */
+    public static final String EXTRA_TAFSIR = "tafsir";
     /** نص الآية نفسه، عشان نعرف مكان الكلمة جوه السطر من غير ما نقرا المصحف كله. */
     public static final String EXTRA_SEARCH_TEXT = "search_text";
     public static final int PAGES = 604;
@@ -117,6 +119,12 @@ public class MushafActivity extends Activity {
     private TextView indicator;
 
     // الصفحة الواحدة عند 1816×2609 بـRGB_565 ≈ 9.5 ميجا، فالكاش 3 صفحات ≈ 28 ميجا — مش 6.
+    private boolean tafsirMode;
+    private View pageView;
+    private LinearLayout tafsirPanel;
+    private TextView tafsirTitle, tafsirAyah, tafsirBody;
+    private int tafsirS, tafsirA;
+
     private final LruCache<Integer, Bitmap> cache = new LruCache<Integer, Bitmap>(28 * 1024 * 1024) {
         @Override
         protected int sizeOf(Integer key, Bitmap b) {
@@ -135,6 +143,7 @@ public class MushafActivity extends Activity {
         super.onCreate(b);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
+        tafsirMode = getIntent().getBooleanExtra(EXTRA_TAFSIR, false);
         page = getIntent().getIntExtra(EXTRA_PAGE, prefs.getMushafPage());
         if (page < 1) page = 1;
         if (page > PAGES) page = PAGES;
@@ -150,7 +159,8 @@ public class MushafActivity extends Activity {
         // يوصل لحرف الشاشة من فوق وتحت زي صورة المالك، من غير أي قص للصورة.
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xD91A4A40);   // شبه شفاف: الصفحة بتبان من وراه
-        root.addView(pageArea(), new FrameLayout.LayoutParams(
+        pageView = pageArea();
+        root.addView(pageView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout chrome = new LinearLayout(this);
         chrome.setOrientation(LinearLayout.VERTICAL);
@@ -160,6 +170,12 @@ public class MushafActivity extends Activity {
         View spacer = new View(this);
         chrome.addView(spacer, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        if (tafsirMode) {
+            tafsirPanel = tafsirPanel();
+            tafsirPanel.setVisibility(View.GONE);
+            chrome.addView(tafsirPanel, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0f));
+        }
         playerBarView = playerBar();
         chrome.addView(playerBarView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -197,7 +213,7 @@ public class MushafActivity extends Activity {
         });
         bar.addView(back);
 
-        TextView title = Ui.text(this, "المصحف", 16f, Ui.TEXT, true);
+        TextView title = Ui.text(this, tafsirMode ? "المصحف المفسر" : "المصحف", 16f, Ui.TEXT, true);
         title.setGravity(Gravity.CENTER);
         title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         bar.addView(title);
@@ -242,6 +258,9 @@ public class MushafActivity extends Activity {
             pageAreaView.setBackground(themeBg());
         }
         tintCache.evictAll();
+        // القياسات (وقناع اسم السورة/الجزء) بتتعاد في وضع الشاشة الكاملة: الرتوش الدهبي
+        // بتتقص في الوضع ده بس، فلو القناع اتخزن قبل التبديل بتفضل ظاهرة.
+        prepCache.clear();
         int vis = chromeHidden ? View.GONE : View.VISIBLE;
         if (topBarView != null) topBarView.setVisibility(vis);
         if (playerBarView != null) playerBarView.setVisibility(vis);
@@ -440,11 +459,20 @@ public class MushafActivity extends Activity {
                 float y = ly / Math.max(1, cropH);
                 int[] hit = ayahAt(x, y);
                 if (hit == null) {
+                    // في وضع المفسر والصفحة مصغّرة: دوسة على الجزء العلوي ترجّع الصفحة لحجمها.
+                    if (tafsirMode && tafsirPanel != null && tafsirPanel.getVisibility() == View.VISIBLE) {
+                        hideTafsir();
+                        return true;
+                    }
                     // مفيش آية تحت الإصبع: ضغطة = شاشة كاملة / رجوع.
                     toggleChrome();
                     return true;
                 }
-                playFrom(hit[0], hit[1]);
+                if (tafsirMode) {
+                    showTafsir(hit[0], hit[1]);
+                } else {
+                    playFrom(hit[0], hit[1]);
+                }
                 return true;
             }
 
@@ -466,6 +494,138 @@ public class MushafActivity extends Activity {
             }
         });
         return outer;
+    }
+
+    /** لوحة التفسير: بتفتح فوق شريط المشغّل، ونفس الصفحة تفضل زي ما هي تحتها. */
+    private LinearLayout tafsirPanel() {
+        LinearLayout wrap = Ui.column(this);
+        wrap.setBackgroundColor(0xF21A4A40);
+        wrap.setPadding(dp(16), dp(10), dp(16), dp(10));
+        wrap.addView(Ui.divider(this));
+
+        LinearLayout head = Ui.row(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        tafsirTitle = Ui.text(this, "", 13f, Ui.PRIMARY, true);
+        tafsirTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(tafsirTitle);
+        TextView prevA = Ui.text(this, "‹", 18f, Ui.PRIMARY, true);
+        prevA.setTextDirection(View.TEXT_DIRECTION_LTR);
+        prevA.setPadding(dp(10), 0, dp(10), 0);
+        prevA.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { goAyah(-1); }
+        });
+        head.addView(prevA);
+        TextView nextA = Ui.text(this, "›", 18f, Ui.PRIMARY, true);
+        nextA.setTextDirection(View.TEXT_DIRECTION_LTR);
+        nextA.setPadding(dp(10), 0, dp(10), 0);
+        nextA.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { goAyah(1); }
+        });
+        head.addView(nextA);
+        TextView close = Ui.text(this, "إغلاق", 13f, Ui.MUTED, false);
+        close.setPadding(dp(8), 0, dp(8), 0);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                hideTafsir();
+            }
+        });
+        head.addView(close);
+        wrap.addView(head);
+
+        tafsirAyah = Ui.text(this, "", 13.5f, Ui.TEXT, true);
+        tafsirAyah.setPadding(0, dp(6), 0, 0);
+        wrap.addView(tafsirAyah);
+
+        android.widget.ScrollView sc = new android.widget.ScrollView(this);
+        sc.setVerticalScrollBarEnabled(false);
+        tafsirBody = Ui.text(this, "", 13f, Ui.MUTED, false);
+        tafsirBody.setLineSpacing(dp(6), 1f);
+        tafsirBody.setPadding(0, dp(6), 0, dp(4));
+        sc.addView(tafsirBody);
+        sc.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        wrap.addView(sc);
+        return wrap;
+    }
+
+    /**
+     * التنقل بين الآيات من لوحة التفسير. آخر آية في الصفحة → الصفحة تتقلب
+     * وتفتح تفسير أول آية في الصفحة الجديدة. مفيش طريق مسدود في آخر الصفحة.
+     */
+    private void goAyah(int d) {
+        if (tafsirS <= 0) return;
+        QuranData qd = QuranData.get();
+        int s = tafsirS, a = tafsirA + d;
+        int count = 0;
+        if (qd != null && qd.isLoaded() && qd.surah(s) != null) count = qd.surah(s).count;
+        if (count > 0 && a > count) {
+            s++;
+            a = 1;
+            if (s > 114) return;
+        } else if (a < 1) {
+            s--;
+            if (s < 1) return;
+            QuranData.Surah prevS = qd != null && qd.isLoaded() ? qd.surah(s) : null;
+            a = prevS != null && prevS.count > 0 ? prevS.count : 1;
+        }
+        int p = pageForAyah(s, a);
+        if (p > 0 && p != page) {
+            page = p;
+            goTo(p, d > 0);
+        }
+        showTafsir(s, a);
+    }
+
+    /** قفل التفسير: الصفحة ترجع لحجمها الكامل. */
+    private void hideTafsir() {
+        if (tafsirPanel != null) tafsirPanel.setVisibility(View.GONE);
+        markS = 0;
+        markA = 0;
+        updateHighlight();
+        if (pageView != null && pageView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams vlp = (FrameLayout.LayoutParams) pageView.getLayoutParams();
+            vlp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            pageView.setLayoutParams(vlp);
+        }
+    }
+
+    /** الضغط على آية في وضع المفسر: نفتح تفسيرها في نفس الشاشة. */
+    private void showTafsir(int s, int a) {
+        if (tafsirPanel == null) return;
+        String name = TafsirData.surahName(this, s);
+        tafsirTitle.setText(Text.ar("تفسير " + name + " · آية " + a));
+        org.json.JSONObject o = TafsirData.of(this, s, a);
+        if (o == null) {
+            tafsirAyah.setText("");
+            tafsirBody.setText("التفسير غير متوفر لهذه الآية في هذه النسخة.");
+        } else {
+            tafsirAyah.setText(o.optString("text"));
+            String t = o.optString("tafsir");
+            tafsirBody.setText(t == null || t.trim().isEmpty()
+                    ? "التفسير غير متوفر لهذه الآية في هذه النسخة." : t);
+        }
+        // الشاشة بتتقسم: الصفحة تصغر من فوق والتفسير ياخد الجزء اللي تحت.
+        int h = getResources().getDisplayMetrics().heightPixels;
+        int panelH = Math.round(h * 0.42f);
+        if (tafsirPanel.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams plp = (LinearLayout.LayoutParams) tafsirPanel.getLayoutParams();
+            plp.height = panelH;
+            plp.weight = 0f;
+            tafsirPanel.setLayoutParams(plp);
+        }
+        if (pageView != null && pageView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams vlp = (FrameLayout.LayoutParams) pageView.getLayoutParams();
+            vlp.height = h - panelH;
+            pageView.setLayoutParams(vlp);
+        }
+        tafsirPanel.setVisibility(View.VISIBLE);
+        tafsirS = s;
+        tafsirA = a;
+        // التظليل يفضل على الآية المختارة.
+        markS = s;
+        markA = a;
+        updateHighlight();
+        if (chromeHidden) toggleChrome();
     }
 
     private View playerBar() {
@@ -667,10 +827,14 @@ public class MushafActivity extends Activity {
                 // كل اللي جوه الإطار — شرايط أسماء السور وأرقام الآيات والنص — بيفضل
                 // زي ما هو مطبوع، ومفيش استثناء ولا صفحة بتفضل بإطارها.
                 if (box != null) {
-                    l = box[0];
-                    t = box[1];
-                    r = box[2];
-                    b = box[3];
+                    // القص على حدّ الحبر = حدّ خط الفريم المطبوع، فالخطين كانوا بيبانوا
+                    // على حرف الشاشة. بنقصّ جوّه الخطين ١٠ بكسل صفحة (٠٫٤٪) — النص بعيد
+                    // عن الحد فمفيش حرف بيتقص، والفريم بيختفي خالص.
+                    final float INSET = 0.004f;
+                    l = Math.min(box[0] + INSET, box[2] - 0.05f);
+                    t = Math.min(box[1] + INSET, box[3] - 0.05f);
+                    r = Math.max(box[2] - INSET, box[0] + 0.05f);
+                    b = Math.max(box[3] - INSET, box[1] + 0.05f);
                     // الورق اللي جوه شريط مطبوع شفافيته منخفضة، وبيبان كظل مستطيل
                     // على لون الورق. بنقصّ أي شفافية أقل من ٠٫٣٥ لصفر (الحبر شفافيته
                     // عالية، فالحروف ما بتتأثرش) — ده بيمسح الظل من غير ما نلمس الحد.
@@ -1453,7 +1617,7 @@ public class MushafActivity extends Activity {
         Bitmap tinted = tintFor(p, b, box);
         MarginMarks.Marks mk = null;
         try {
-            mk = MarginMarks.extract(b);
+            mk = MarginMarks.extract(b, chromeHidden);
         } catch (Throwable ignored) {
         }
         PagePrep prep = new PagePrep(p, box, measureHeaderTop(b), measureFooterBottom(b),

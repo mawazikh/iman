@@ -39,6 +39,11 @@ final class MarginMarks {
 
     /** بيقصّ التلات شرايط من الصفحة نفسها. أي شرط مش موجود بيفضل null (فاضي). */
     static Marks extract(Bitmap page) {
+        return extract(page, false);
+    }
+
+    /** stripDots=true: بتشيل النقط الدهبي الصغيرة اللي جنب اسم السورة/الجزء (وضع الشاشة الكاملة). */
+    static Marks extract(Bitmap page, boolean stripDots) {
         if (page == null) return null;
         try {
             int W = page.getWidth(), H = page.getHeight();
@@ -123,9 +128,45 @@ final class MarginMarks {
             Bitmap sBmp = sRect == null ? null : gold(page, sRect, paper);
             Bitmap jBmp = jRect == null ? null : gold(page, jRect, paper);
             Bitmap nBmp = nRect == null ? null : gold(page, nRect, paper);
+            if (stripDots) {
+                sBmp = stripDots(sBmp);
+                jBmp = stripDots(jBmp);
+            }
             return new Marks(sBmp, jBmp, nBmp);
         } catch (Throwable t) {
             return null;
+        }
+    }
+
+    /**
+     * بيشيل رتوش الشريط الدهبي اللي تحت الاسمين: القناع بيقصّ لحد أول فراغ أفقي
+     * (٤ صفوف من غير حبر) بعد نص الاسم — اللي بعده هو رأس شريط الزخرفة، وده اللي
+     * كان بيبان كأربع نقط دهبي تحت «اسم السورة» و«اسم الجزء».
+     */
+    static Bitmap stripDots(Bitmap m) {
+        if (m == null) return null;
+        try {
+            int w = m.getWidth(), h = m.getHeight();
+            int[] px = new int[w * h];
+            m.getPixels(px, 0, w, 0, 0, w, h);
+            int cut = h;
+            int gap = 0;
+            for (int y = Math.max(1, (int) (h * 0.35f)); y < h; y++) {
+                boolean any = false;
+                for (int x = 0; x < w; x++) {
+                    if ((px[y * w + x] >>> 24) > 40) { any = true; break; }
+                }
+                if (!any) {
+                    gap++;
+                    if (gap >= 4) { cut = y - gap + 1; break; }
+                } else {
+                    gap = 0;
+                }
+            }
+            if (cut >= h || cut < h * 0.5f) return m;
+            return Bitmap.createBitmap(m, 0, 0, w, cut);
+        } catch (Throwable t) {
+            return m;
         }
     }
 

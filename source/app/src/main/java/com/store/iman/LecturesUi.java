@@ -142,7 +142,16 @@ public class LecturesUi {
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Intent i = new Intent(v.getContext(), target);
-                if (extraKey != null) i.putExtra(extraKey, extraValue);
+                if (extraKey != null) {
+                    // الأرقام بتتبعت أرقام: الشاشات اللي بتقرا getIntExtra بترجع القيمة
+                    // الافتراضية لو القيمة اتخزنت String، وده كان بيودّي كل سلسلة على
+                    // فيديوهات غلط (series_id=0) بدل حلقاتها هي.
+                    try {
+                        i.putExtra(extraKey, Integer.parseInt(extraValue.trim()));
+                    } catch (Exception e) {
+                        i.putExtra(extraKey, extraValue);
+                    }
+                }
                 v.getContext().startActivity(i);
             }
         });

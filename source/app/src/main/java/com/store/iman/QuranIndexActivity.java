@@ -160,10 +160,11 @@ public class QuranIndexActivity extends BaseActivity {
             int page = BROWSE_JUZ.equals(browse)
                     ? MushafActivity.pageOfJuz(this, juzNo)
                     : MushafActivity.pageOfSurah(this, surah);
-            i = new Intent(this, TafsirActivity.class);
-            i.putExtra(TafsirActivity.EXTRA_PAGE, page);
-            i.putExtra(TafsirActivity.EXTRA_SURAH, surah);
-            i.putExtra(TafsirActivity.EXTRA_AYAH, 1);
+            i = new Intent(this, MushafActivity.class);
+            i.putExtra(MushafActivity.EXTRA_TAFSIR, true);
+            i.putExtra(MushafActivity.EXTRA_PAGE, page);
+            i.putExtra(MushafActivity.EXTRA_AYAH_S, surah);
+            i.putExtra(MushafActivity.EXTRA_AYAH_A, 1);
             startActivity(i);
             return;
         } else {
