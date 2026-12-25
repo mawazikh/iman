@@ -613,18 +613,12 @@ public class MushafActivity extends Activity {
             plp.weight = 0f;
             tafsirPanel.setLayoutParams(plp);
         }
-        if (pageView != null && pageView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
-            FrameLayout.LayoutParams vlp = (FrameLayout.LayoutParams) pageView.getLayoutParams();
-            vlp.height = h - panelH;
-            pageView.setLayoutParams(vlp);
-        }
+        // الصفحة نفسها مش بتتصغّر: اللوحة بتطفو فوق الجزء السفلي منها (زي الأشرطة)،
+        // فالقص والمقاس والتظليل بيفضلوا زي الوضع العادي بالظبط — الصفحة مالية العرض
+        // ومفيش فراغ أخضر حواليها، واللي بيتغطى هو الجزء السفلي بس.
         tafsirPanel.setVisibility(View.VISIBLE);
-        // بعد ما ارتفاع الصفحة اتغيّر لازم القص والتحويل يتحسبوا من جديد، وإلا الصفحة
-        // بتفضل بمقاسها القديم جوه مساحة أصغر وتبان صغيرة في النص.
         if (pageAreaView != null) pageAreaView.post(new Runnable() {
             @Override public void run() {
-                show(false);
-                applyPageCrop();
                 placePageNumber();
             }
         });

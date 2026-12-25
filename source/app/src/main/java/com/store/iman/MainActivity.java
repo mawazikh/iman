@@ -1365,14 +1365,14 @@ public class MainActivity extends Activity {
                 tasbihTile(),
                 tile("الرقية الشرعية", R.drawable.hm_ruqyah, RuqyaActivity.class, null, null, 60, 57, 20, dpx(76), false)));
         col.addView(row(dpx(110), dpx(13),
-                tile("خطب و دروس", R.drawable.hm_khutbas, PlaceholderActivity.class, "خطب و دروس", "", 70, 62, 13, dpx(110), true),
+                tile("خطب و دروس", R.drawable.hm_khutbas, LecturesActivity.class, null, null, 70, 62, 13, dpx(110), true),
                 tile("قصص الأنبياء", R.drawable.hm_prophets, QasasActivity.class, null, null, 70, 62, 13, dpx(110), true),
                 tile("أسماء الله الحسنى", R.drawable.hm_names, AsmaActivity.class, null, null, 70, 62, 13, dpx(110), true),
                 tile("الفقه و الأحكام", R.drawable.hm_fiqh, FiqhActivity.class, null, null, 70, 62, 13, dpx(110), true),
                 tile("الحديث النبوي", R.drawable.hm_hadith, HadithActivity.class, null, null, 70, 62, 13, dpx(110), true)));
         col.addView(row(dpx(69), dpx(12),
                 tile("حاسبة الزكاة", R.drawable.hm_zakat, ZakatActivity.class, null, null, 54, 52, 20, dpx(69), false),
-                tile("المساجد القريبة", R.drawable.hm_mosques, PlaceholderActivity.class, "المساجد القريبة", "", 54, 52, 20, dpx(69), false, false)));
+                tile("المساجد القريبة", R.drawable.hm_mosques, NearbyMosquesActivity.class, null, null, 54, 52, 20, dpx(69), false, false)));
         col.addView(row(dpx(69), dpx(12),
                 tile("التقويم الهجري", R.drawable.hm_calendar, HijriCalendarActivity.class, null, null, 54, 52, 20, dpx(69), false),
                 tile("صفة الحج و العمرة", R.drawable.hm_hajj, TextScreenActivity.class, "صفة الحج و العمرة", "hajj", 54, 52, 20, dpx(69), false)));
