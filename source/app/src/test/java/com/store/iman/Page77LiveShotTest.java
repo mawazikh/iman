@@ -141,12 +141,30 @@ public class Page77LiveShotTest {
             for (Object o : new Object[]{field(a,"marginSurah"), field(a,"marginJuz"), field(a,"marginNum")}) {
                 if (o instanceof android.view.View) {
                     android.view.View v = (android.view.View) o;
+                    String txt = (v instanceof android.widget.TextView)
+                            ? String.valueOf(((android.widget.TextView) v).getText()) : "";
                     geo.append("[").append(v.getLeft()).append(",").append(v.getTop())
                        .append(" ").append(v.getWidth()).append("x").append(v.getHeight())
-                       .append(" vis=").append(v.getVisibility()).append("]");
+                       .append(" vis=").append(v.getVisibility())
+                       .append(" shown=").append(v.isShown())
+                       .append(" txt=").append(txt).append("]");
                 }
             }
             mark("laid out boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH") + " " + geo);
+            StringBuilder kids = new StringBuilder();
+            Object pa = field(a, "pageAreaView");
+            if (pa instanceof android.view.ViewGroup) {
+                android.view.ViewGroup g = (android.view.ViewGroup) pa;
+                for (int ci = 0; ci < g.getChildCount(); ci++) {
+                    android.view.View ch = g.getChildAt(ci);
+                    kids.append(ci).append(":").append(ch.getClass().getSimpleName())
+                        .append("(").append(ch.getLeft()).append(",").append(ch.getTop())
+                        .append(" ").append(ch.getWidth()).append("x").append(ch.getHeight())
+                        .append(" v=").append(ch.getVisibility()).append(") ");
+                }
+            }
+            mark("children " + kids);
+
             Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
             root.draw(new Canvas(bmp));
             mark("drawn");
