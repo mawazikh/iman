@@ -761,7 +761,11 @@ public class MushafActivity extends Activity {
             int avail = h - topH - botH;
             mT = topH + Math.max(0, Math.round((avail - boxH) / 2f));
         }
-        if (chromeHidden) {
+        if (chromeHidden && fsMode == 3) {
+            // «النص فقط»: الصفحة المقصوصة بتتوسّط رأسيًا بالظبط، والفراغ فوق وتحت
+            // بيتلوّن بلون ورق الصفحة نفسه — عشان تبان ورقة متصلة لحرف الشاشة.
+            mT = Math.max(0, (h - boxH) / 2);
+        } else if (chromeHidden) {
             // الشاشة الكاملة: التوسيط على المحتوى الظاهر (أول حبر فوق لآخر الرقم تحت)
             // مش على الصندوق، لأن الصندوق بيمتد فراغ تحت الرقم فالصفحة تبان مايلة لفوق.
             float cb = Math.min(b, 0.941f);
@@ -793,6 +797,11 @@ public class MushafActivity extends Activity {
             lp.topMargin = mT;
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
             pageLayer.setLayoutParams(lp);
+        }
+        // «النص فقط»: الفراغ حوالين الصفحة المقصوصة بلون ورقها مش لون الثيم.
+        if (pageAreaView != null) {
+            if (chromeHidden && fsMode == 3) pageAreaView.setBackgroundColor(paperOf(curBmp));
+            else pageAreaView.setBackground(themeBg());
         }
         pageLayer.setClipChildren(true);
         pageLayer.setClipToPadding(true);
@@ -897,10 +906,112 @@ public class MushafActivity extends Activity {
     private float[] textBox(int p, Bitmap b) {
         float[] hit = textBoxCache.get(p);
         if (hit != null) return hit;
-        // مستطيل ثابت حسب قالب الصفحة (فردي/زوجي) — مش قياس حبر.
-        float[] box = PageFrame.frameBox(p);
-        if (box != null) textBoxCache.put(p, box);
+        // مستطيل ثابت حسب قالب الصفحة (فردي/زوجي)، وبعدين بنضيّقه على الحبر اللي جواه:
+        // الهامش الداخلي بتاع الصفحة (بين الفريم والنص) مش مطلوب — السطر لازم يوصل
+        // لعرض الشاشة. اللي جوه الفريم كله بيفضل (شريط اسم السورة وأرقام الآيات).
+        float[] frame = PageFrame.frameBox(p);
+        if (frame == null) return null;
+        float[] tight = inkInside(frame, b);
+        float[] box = tight != null ? tight : frame;
+        textBoxCache.put(p, box);
         return box;
+    }
+
+    /**
+     * حدود الحبر جوه مستطيل معيّن (نسب من الصفحة)، مع هامش أمان ٣ بكسل.
+     * بيقيس على الصورة الحقيقية اللي بتترسم، مش على قالب مفترض.
+     */
+    private float[] inkInside(float[] frame, Bitmap b) {
+        if (b == null || frame == null) return null;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            int x0 = Math.max(0, (int) Math.floor(frame[0] * W));
+            int y0 = Math.max(0, (int) Math.floor(frame[1] * H));
+            int x1 = Math.min(W, (int) Math.ceil(frame[2] * W));
+            int y1 = Math.min(H, (int) Math.ceil(frame[3] * H));
+            if (x1 - x0 < 8 || y1 - y0 < 8) return null;
+            int cw = x1 - x0, ch = y1 - y0;
+            int[] px = new int[cw * ch];
+            b.getPixels(px, 0, cw, x0, y0, cw, ch);
+            java.util.HashMap<Integer, Integer> hist = new java.util.HashMap<Integer, Integer>();
+            for (int i = 0; i < px.length; i += 7) {
+                int c = px[i] | 0xFF000000;
+                Integer n = hist.get(c);
+                hist.put(c, n == null ? 1 : n + 1);
+            }
+            int paper = 0xFFFFFFFF, best = -1;
+            for (java.util.Map.Entry<Integer, Integer> e : hist.entrySet()) {
+                if (e.getValue() > best) {
+                    best = e.getValue();
+                    paper = e.getKey();
+                }
+            }
+            int pr = (paper >> 16) & 0xFF, pg = (paper >> 8) & 0xFF, pb = paper & 0xFF;
+            int minX = cw, minY = ch, maxX = -1, maxY = -1;
+            for (int y = 0; y < ch; y++) {
+                int row = y * cw;
+                for (int x = 0; x < cw; x++) {
+                    int c = px[row + x];
+                    int d = Math.abs(((c >> 16) & 0xFF) - pr)
+                            + Math.abs(((c >> 8) & 0xFF) - pg)
+                            + Math.abs((c & 0xFF) - pb);
+                    if (d > 45) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            if (maxX < 0 || maxY < 0) return null;
+            if (maxX - minX < cw * 0.5f || maxY - minY < ch * 0.5f) return null;
+            final float pad = 3f;
+            float l = Math.max(frame[0], (x0 + minX - pad) / W);
+            float t = Math.max(frame[1], (y0 + minY - pad) / H);
+            float r = Math.min(frame[2], (x0 + maxX + 1 + pad) / W);
+            float bb = Math.min(frame[3], (y0 + maxY + 1 + pad) / H);
+            if (r - l < 0.2f || bb - t < 0.2f) return null;
+            return new float[]{l, t, r, bb};
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /**
+     * لون ورق الصفحة زي ما هي بتترسم فعلًا: ورق الصفحة في الأصل شفاف، فاللي بيتشاف
+     * هو لون الثيم من وراه + طبعته. بنركّب الصفحة على لون الثيم في صورة صغيرة وناخد
+     * أكتر لون — ده لون الورق الحقيقي (مش لون الحبر ولا لون الثيم).
+     */
+    private int paperOf(Bitmap b) {
+        final int theme = 0xFF1A4A40;
+        if (b == null) return theme;
+        try {
+            int w = 96, h = Math.max(16, Math.round(96f * b.getHeight() / Math.max(1, b.getWidth())));
+            Bitmap comp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(comp);
+            c.drawColor(theme);
+            c.drawBitmap(b, null, new android.graphics.Rect(0, 0, w, h),
+                    new Paint(Paint.FILTER_BITMAP_FLAG));
+            java.util.HashMap<Integer, Integer> hist = new java.util.HashMap<Integer, Integer>();
+            int[] px = new int[w * h];
+            comp.getPixels(px, 0, w, 0, 0, w, h);
+            comp.recycle();
+            for (int v : px) {
+                int q = v | 0xFF000000;
+                Integer n = hist.get(q);
+                hist.put(q, n == null ? 1 : n + 1);
+            }
+            int paper = theme, best = -1;
+            for (java.util.Map.Entry<Integer, Integer> e : hist.entrySet()) {
+                if (e.getValue() > best) {
+                    best = e.getValue();
+                    paper = e.getKey();
+                }
+            }
+            return paper;
+        } catch (Throwable ignored) {
+            return theme;
+        }
     }
 
     private float[] measureInnerSides(int p, Bitmap b) {

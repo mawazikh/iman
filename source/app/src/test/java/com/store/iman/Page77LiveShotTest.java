@@ -35,6 +35,9 @@ public class Page77LiveShotTest {
 
     private static final String DIR = "/tmp/p77-live/";
     private static final int W = 1080, H = 2400;
+    private static final int PAGE = Integer.parseInt(System.getenv().getOrDefault("SHOT_PAGE", "77"));
+    private static final int SURAH = Integer.parseInt(System.getenv().getOrDefault("SHOT_SURAH", "4"));
+    private static final String AYAHS = System.getenv().getOrDefault("SHOT_AYAHS", "1");
 
     private static void mark(String s) {
         try {
@@ -61,13 +64,14 @@ public class Page77LiveShotTest {
     @Test
     public void liveFullscreenTextOnly() throws Exception {
         mark("start");
-        for (int ayah : new int[]{5}) {
+        for (String part : AYAHS.split(",")) {
+            int ayah = Integer.parseInt(part.trim());
             QuranPlaybackService.active = true;
             QuranPlaybackService.playing = true;
-            QuranPlaybackService.surahNo = 4;
+            QuranPlaybackService.surahNo = SURAH;
             QuranPlaybackService.ayahNo = ayah;
             Intent i = new Intent(RuntimeEnvironment.getApplication(), MushafActivity.class);
-            i.putExtra(MushafActivity.EXTRA_PAGE, 77);
+            i.putExtra(MushafActivity.EXTRA_PAGE, PAGE);
             mark("build ayah " + ayah);
             Activity a = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
             mark("built");
@@ -86,6 +90,18 @@ public class Page77LiveShotTest {
             toggle.setAccessible(true);
             toggle.invoke(a);
             mark("toggled fsMode=" + field(a, "fsMode") + " chrome=" + field(a, "chromeHidden"));
+            // toggleChrome بيبعت applyPageCrop في runnable، وطابور الروبوفيليك بيعلّق
+            // لو فرّغناه. فبننادي القص مباشرة — نفس الدالة اللي الرابطة بتناديها.
+            // الأول بنحط الشاشة على مقاسها النهائي (الأشرطة مخفية)، وبعدين بنقصّ،
+            // وبعدين بنعيد التخطيط — نفس الترتيب اللي بيحصل في التطبيق الحقيقي.
+            View root0 = a.getWindow().getDecorView();
+            root0.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            root0.layout(0, 0, W, H);
+            Method crop = MushafActivity.class.getDeclaredMethod("applyPageCrop");
+            crop.setAccessible(true);
+            crop.invoke(a);
+            mark("cropped");
             // مفيش idle() هنا: toggleChrome بيبعت runnable بيعيد جدولة نفسه، فتفريغ
             // الطابور بيلفّ للأبد. الرسم نفسه بيحسب الهندسة في onLayout/onDraw.
             Thread.sleep(150);
@@ -99,7 +115,7 @@ public class Page77LiveShotTest {
             Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
             root.draw(new Canvas(bmp));
             mark("drawn");
-            File out = new File(DIR + "p77-4-" + ayah + ".png");
+            File out = new File(DIR + "p" + PAGE + "-" + SURAH + "-" + ayah + ".png");
             FileOutputStream os = new FileOutputStream(out);
             bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
             os.close();
