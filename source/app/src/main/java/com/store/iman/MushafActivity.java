@@ -2371,13 +2371,25 @@ public class MushafActivity extends Activity {
 
     private void placeBox(TextView t, float[] b, float pageW, float pageH, float sizeFrac) {
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) t.getLayoutParams();
-        lp.width = Math.round((b[2] - b[0]) * pageW);
-        lp.height = Math.round((b[3] - b[1]) * pageH);
-        lp.leftMargin = Math.round(pageOffX + b[0] * pageW);
-        lp.topMargin = Math.round(pageOffY + b[1] * pageH);
+        int w = Math.round((b[2] - b[0]) * pageW);
+        int h = Math.round((b[3] - b[1]) * pageH);
+        int left = Math.round(pageOffX + b[0] * pageW);
+        int top = Math.round(pageOffY + b[1] * pageH);
+        float size = Math.max(10f, pageW * sizeFrac);
+        // القياسات زي ما هي؟ مفيش أي نداء. كل setLayoutParams بيطلب إعادة تخطيط،
+        // والقص بيتنادى مع كل تخطيط — فالحراسة دي بتقطع أي احتمال لدورة
+        // تخطيط ↔ قص ↔ تخطيط (وهي اللي كانت بتخلّي بعض الصفحات تتعلّق في بيئة الاختبار).
+        if (lp.width == w && lp.height == h && lp.leftMargin == left && lp.topMargin == top
+                && Math.abs(t.getTextSize() - size) < 0.01f) {
+            return;
+        }
+        lp.width = w;
+        lp.height = h;
+        lp.leftMargin = left;
+        lp.topMargin = top;
         lp.gravity = Gravity.TOP | Gravity.LEFT;
         t.setLayoutParams(lp);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.max(10f, pageW * sizeFrac));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
     }
 
     /**
