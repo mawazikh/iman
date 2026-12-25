@@ -67,8 +67,6 @@ public class BootReceiver extends BroadcastReceiver {
             // الحارس الدوري بيتسجل هنا كمان: لو النظام شاله (بعض الشركات بتشيل المهام
             // بعد الريستارت) بنرجّعه، والنداء آمن لو كان موجود أصلًا.
             AlarmKeeperService.ensure(context);
-            // حراسة الأذان ترجع بعد الريستارت/التحديث كمان.
-            AlarmGuardService.startIfEnabled(context);
             HijriAlert.check(context);
         } catch (Throwable t2) {
             AlarmLog.note(context, "BootReceiver فشل (" + t2.getClass().getSimpleName() + ")");

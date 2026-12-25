@@ -137,7 +137,16 @@ public class Page77LiveShotTest {
             root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
             root.layout(0, 0, W, H);
-            mark("laid out boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH"));
+            StringBuilder geo = new StringBuilder();
+            for (Object o : new Object[]{field(a,"marginSurah"), field(a,"marginJuz"), field(a,"marginNum")}) {
+                if (o instanceof android.view.View) {
+                    android.view.View v = (android.view.View) o;
+                    geo.append("[").append(v.getLeft()).append(",").append(v.getTop())
+                       .append(" ").append(v.getWidth()).append("x").append(v.getHeight())
+                       .append(" vis=").append(v.getVisibility()).append("]");
+                }
+            }
+            mark("laid out boxW=" + field(a,"shownBoxW") + " boxH=" + field(a,"shownBoxH") + " " + geo);
             Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
             root.draw(new Canvas(bmp));
             mark("drawn");

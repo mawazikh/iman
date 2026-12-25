@@ -192,8 +192,9 @@ public final class Alarms {
                         + "ث أكتر من ٦٠ ثانية، فمفيش تشغيل");
                 AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
                         AlarmLog.ST_MISSED, "تأخير " + delay + "ث — مسموح ٦٠ث");
-                // السكوت المطلق ممنوع: الصلاة ما تختفيش من غير أثر. تأخير بسيط → الصوت
-                // بيطلع متأخر بدل ما يضيع، وتأخير كبير → إشعار صامت بإن الوقت فات.
+                // السكوت المطلق ممنوع: الصلاة ما تختفيش من غير أثر. الهدف صفر تأخير؛
+                // الـ١٠ ثواني شبكة أمان لاهتزاز ساعة الجهاز بس. أي تأخير أكبر = التنبيه فشل،
+                // وبيظهر إشعار بيقول كده — مش تأخير مقبول.
                 try {
                     // وصل بدري: التأخير سالب، و`<= نافذة التأخير` بتتحقق دايمًا — فكان
                     // صوت بيطلع قبل وقته. الصوت في وقت غلط فشل مش إنقاذ.
@@ -203,7 +204,7 @@ public final class Alarms {
                         AlarmLog.note(app, "فات متأخر " + delay + "ث — بنشغّل الصوت متأخر");
                         Notifications.fallbackAudible(app, kindName(kind), prayer, at, id);
                     } else {
-                        AlarmLog.note(app, "فات بكتير " + delay + "ث — إشعار صامت بس");
+                        AlarmLog.note(app, "تنبيه فشل: تأخر " + delay + "ث — إشعار فشل، مش تأخير مقبول");
                         Notifications.post(app, kindName(kind), prayer, at, id, true);
                     }
                 } catch (Throwable t) {

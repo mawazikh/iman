@@ -21,13 +21,13 @@ public class AdhanReliabilityTest {
 
     /** الأذان المتأخر لحد ساعة بيتشغّل بصوته — مش بيتسجل «فات». */
     @Test
-    public void adhanLateByThreeMinutesStillPlays() {
-        long three = 3L * 60_000L;
+    public void adhanLateByTenSecondsStillPlays() {
+        long ten = 10_000L;
         for (AlarmKind k : new AlarmKind[]{AlarmKind.ADHAN, AlarmKind.IQAMA,
                 AlarmKind.SUNRISE, AlarmKind.SUHOOR}) {
-            assertEquals(k + " ٣ دقايق", three, AlarmPolicy.latePlayWindowMs(k));
+            assertEquals(k + " ١٠ ثواني", ten, AlarmPolicy.latePlayWindowMs(k));
         }
-        assertTrue("مش ساعة", AlarmPolicy.latePlayWindowMs(AlarmKind.ADHAN) < 60L * 60_000L);
+        assertTrue("مش دقيقة", AlarmPolicy.latePlayWindowMs(AlarmKind.ADHAN) < 60_000L);
         // التذكيرات الصامتة زي ما هي
         assertEquals("التذكيرات على نافذتها القديمة", AlarmPolicy.AUDIBLE_GRACE_MS,
                 AlarmPolicy.latePlayWindowMs(AlarmKind.ADHKAR));
@@ -54,15 +54,4 @@ public class AdhanReliabilityTest {
         }
     }
 
-    /** مفتاح الحراسة شغّال افتراضيًا، وبيتقفل ويتفتح. */
-    @Test
-    public void guardIsOnByDefault() {
-        Context c = RuntimeEnvironment.getApplication();
-        Prefs p = new Prefs(c);
-        assertEquals("شغّالة افتراضيًا", true, p.isGuardEnabled());
-        p.setGuardEnabled(false);
-        assertEquals(false, p.isGuardEnabled());
-        p.setGuardEnabled(true);
-        assertEquals(true, p.isGuardEnabled());
-    }
 }
