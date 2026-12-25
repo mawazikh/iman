@@ -308,10 +308,7 @@ public class MushafActivity extends Activity {
         // القياسات (وقناع اسم السورة/الجزء) بتتعاد في وضع الشاشة الكاملة: الرتوش الدهبي
         // بتتقص في الوضع ده بس، فلو القناع اتخزن قبل التبديل بتفضل ظاهرة.
         prepCache.clear();
-        int vis = chromeHidden ? View.GONE : View.VISIBLE;
-        if (topBarView != null) topBarView.setVisibility(vis);
-        if (playerBarView != null) playerBarView.setVisibility(vis);
-        if (bottomBarView != null) bottomBarView.setVisibility(vis);
+        Fullscreen.setChrome(chromeHidden, topBarView, playerBarView, bottomBarView);
         if (pageAreaView != null) pageAreaView.post(new Runnable() {
             @Override
             public void run() {

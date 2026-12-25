@@ -117,12 +117,19 @@ public class AdhkarSectionActivity extends BaseActivity {
         android.view.ViewParent rp = scroll.getParent();
         if (rp instanceof LinearLayout) {
             LinearLayout root = (LinearLayout) rp;
-            root.addView(bottomBar());
+            // أشرطة الشاشة: بتختفي كلها في وضع الشاشة الكاملة لصفحة الملك وآية الكرسي
+            // الجذر عند BaseActivity: [الشريط العلوي، منطقة التمرير] — مفيش فاصل.
+            // اللي بيتخفي هو الشريط العلوي بس، ومنطقة التمرير عمرها ما تتخفي.
+            fsTop = root.getChildAt(0);
+            View bb = bottomBar();
+            fsBottom = bb;
+            root.addView(bb);
             LinearLayout dock = new LinearLayout(this);
             dock.setOrientation(LinearLayout.VERTICAL);
             dock.setBackgroundColor(0xFF0E2B26);
             dock.setPadding(dp(14), 0, dp(14), dp(6));
             dock.addView(addButtonHolder);
+            fsDock = dock;
             root.addView(dock, root.getChildCount() - 1);
         }
 
@@ -1509,6 +1516,10 @@ public class AdhkarSectionActivity extends BaseActivity {
 
     private int mulkIndex = 0;
 
+    // الشاشة الكاملة لصفحة الملك وآية الكرسي — نفس آلية المصحف (Fullscreen).
+    private boolean quranFs;
+    private View fsTop, fsDivider, fsBottom, fsDock;
+
     private void showQuran(int tab) {
         if (tab == AdhkarSections.TAB_MULK) {
             showMulkPage(0);
@@ -1668,8 +1679,8 @@ public class AdhkarSectionActivity extends BaseActivity {
         // أرقام الآيات الحمرا بتتحول لأحمر التطبيق على البكسلات نفسها (زي ما هي)
         android.graphics.Bitmap page = drawBadgesOn(b, pageNo);
         // الصفحة جاهزة بإطارها الكامل وهامش الورق حواليه — بنعرضها بنسبها جوه الخط الدهبي
-        int availW = getResources().getDisplayMetrics().widthPixels - dp(30);
-        int availH = pageHeightPx() - dp(46);
+        int availW = quranAvailW();
+        int availH = quranAvailH();
         float ar = page.getWidth() / (float) page.getHeight();
         int wPx = Math.min(availW, Math.round(availH * ar));
         int hPx = Math.round(wPx / ar);
@@ -1679,6 +1690,15 @@ public class AdhkarSectionActivity extends BaseActivity {
         iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
         FrameLayout holder = new FrameLayout(this);
         holder.addView(iv, new FrameLayout.LayoutParams(wPx, hPx, Gravity.CENTER));
+        attachFullscreen(holder);
+        if (quranFs) {
+            // في الشاشة الكاملة الصفحة في نص المساحة (العرض هو اللي بيحدد المقاس)
+            int spare = quranAvailH() - hPx - dp(40);
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            hl.topMargin = Math.max(0, spare / 2);
+            holder.setLayoutParams(hl);
+        }
         listBox.addView(holder);
 
         // أسهم التنقّل تحت الورقة خالص — مش على وش الصفحة
@@ -1750,11 +1770,66 @@ public class AdhkarSectionActivity extends BaseActivity {
         // مفيش مستطيل دهبي مرسوم حواليها: إطار الطبعة اللي جوّه الصورة هو الإطار الوحيد
         FrameLayout fill = new FrameLayout(this);
         fill.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, pageHeightPx() - dp(46)));
-        fill.addView(iv, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER));
+                ViewGroup.LayoutParams.MATCH_PARENT, quranAvailH()));
+        // في الشاشة الكاملة الصورة بتاخد المساحة كلها (تكبير بحدود النسبة)، وفي العادي بتحافظ على حجمها
+        fill.addView(iv, quranFs
+                ? new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER)
+                : new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        attachFullscreen(fill);
         listBox.addView(fill);
+    }
+
+    /** مقاس الصفحة المتاح: الشاشة كلها في الوضع الكامل، وبين الأشرطة في الوضع العادي. */
+    private int quranAvailH() {
+        return quranFs ? Fullscreen.screenHeightPx(this) - dp(16) : pageHeightPx() - dp(46);
+    }
+
+    private int quranAvailW() {
+        return Fullscreen.screenWidthPx(this) - (quranFs ? dp(6) : dp(30));
+    }
+
+    /** زرار الشاشة الكاملة فوق الصفحة، وضغطة على الصورة نفسها بتعمل نفس الحاجة. */
+    private void attachFullscreen(View page) {
+        page.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { toggleQuranFullscreen(); }
+        });
+        if (!(page instanceof FrameLayout)) return;
+        android.widget.ImageView btn = new android.widget.ImageView(this);
+        btn.setImageResource(R.drawable.ic_fullscreen);
+        btn.setColorFilter(0xFFD9BA74);
+        int p = dp(8);
+        btn.setPadding(p, p, p, p);
+        btn.setContentDescription(quranFs ? "خروج من الشاشة الكاملة" : "شاشة كاملة");
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { toggleQuranFullscreen(); }
+        });
+        ((FrameLayout) page).addView(btn, new FrameLayout.LayoutParams(dp(34), dp(34),
+                Gravity.TOP | Gravity.LEFT));
+    }
+
+    /** تبديل الشاشة الكاملة: نفس آلية المصحف — الأشرطة تختفي والصفحة تكبر. */
+    void toggleQuranFullscreen() {
+        quranFs = !quranFs;
+        Fullscreen.setChrome(quranFs, fsTop, fsDivider, fsBottom, fsDock);
+        if (bodyBox != null) {
+            int side = quranFs ? 0 : dp(14);
+            bodyBox.setPadding(side, quranFs ? 0 : dp(14), side, 0);
+        }
+        if (tab == AdhkarSections.TAB_MULK) showMulkPage(mulkIndex);
+        else showKursi();
+        if (scroll != null) scroll.scrollTo(0, 0);
+    }
+
+    /** في الشاشة الكاملة الرجوع بيرجّع الأشرطة الأول، مش بيقفل الشاشة. */
+    @Override
+    protected void goBack() {
+        if (quranFs) {
+            toggleQuranFullscreen();
+            return;
+        }
+        super.goBack();
     }
 
     /** صورة صفحة الكرسي المعتمدة من الأصول — نفس اللي بتعرضها شاشة المعاينة. */
