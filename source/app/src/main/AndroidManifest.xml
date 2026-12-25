@@ -96,26 +96,9 @@
             android:name=".LecturesActivity"
             android:exported="false"
             android:label="خطب ودروس" />
-        <activity
-            android:name=".ChannelActivity"
-            android:exported="false"
-            android:label="خطب ودروس" />
 
-        <activity
-            android:name=".PlaylistEpisodesActivity"
-            android:exported="false"
-            android:label="حلقات" />
 
-        <activity
-            android:name=".LecturePlayerActivity"
-            android:exported="false"
-            android:label="الدرس"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
 
-        <activity
-            android:name=".SheikhActivity"
-            android:exported="false"
-            android:label="الشيخ" />
 
         <activity
             android:name=".PermsIntroActivity"
