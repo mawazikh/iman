@@ -335,6 +335,16 @@
             android:label="قسم" />
 
         <activity
+            android:name=".HajjActivity"
+            android:exported="false"
+            android:label="صفة الحج و العمرة" />
+
+        <activity
+            android:name=".HajjStepsActivity"
+            android:exported="false"
+            android:label="خطوات النسك" />
+
+        <activity
             android:name=".TextScreenActivity"
             android:exported="false"
             android:label="دليل" />

@@ -1375,7 +1375,7 @@ public class MainActivity extends Activity {
                 tile("المساجد القريبة", R.drawable.hm_mosques, NearbyMosquesActivity.class, null, null, 54, 52, 20, dpx(69), false, false)));
         col.addView(row(dpx(69), dpx(12),
                 tile("التقويم الهجري", R.drawable.hm_calendar, HijriCalendarActivity.class, null, null, 54, 52, 20, dpx(69), false),
-                tile("صفة الحج و العمرة", R.drawable.hm_hajj, TextScreenActivity.class, "صفة الحج و العمرة", "hajj", 54, 52, 20, dpx(69), false)));
+                tile("صفة الحج و العمرة", R.drawable.hm_hajj, HajjActivity.class, "صفة الحج و العمرة", "hajj", 54, 52, 20, dpx(69), false)));
         col.addView(row(dpx(69), dpx(12),
                 tile("إمساكية رمضان", R.drawable.hm_ramadan, RamadanActivity.class, null, null, 54, 52, 20, dpx(69), false),
                 tile("إشعارات الصيام", R.drawable.hm_fasting, FastingActivity.class, null, null, 54, 52, 20, dpx(69), false)));
@@ -1566,7 +1566,7 @@ public class MainActivity extends Activity {
                 new Section("حاسبة الزكاة", R.drawable.ic_calculator, ZakatActivity.class),
                 new Section("المناسبات الإسلامية", R.drawable.ic_calendar_star, IslamicEventsActivity.class),
                 new Section("الرقية الشرعية", R.drawable.ic_shield, RuqyaActivity.class),
-                new Section("صفة الحج و العمرة", R.drawable.ic_kaaba, TextScreenActivity.class, "صفة الحج و العمرة", "hajj"),
+                new Section("صفة الحج و العمرة", R.drawable.ic_kaaba, HajjActivity.class, "صفة الحج و العمرة", "hajj"),
                 new Section("آية و حديث اليوم", R.drawable.ic_quote, DailyReminderActivity.class),
                 new Section("إشعارات الصيام", R.drawable.ic_moon, FastingActivity.class),
                 new Section("إمساكية رمضان", R.drawable.ic_lantern, RamadanActivity.class),
