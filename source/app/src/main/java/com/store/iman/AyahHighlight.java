@@ -227,56 +227,11 @@ public class AyahHighlight extends View {
 
     /** دايرة رقم الآية جزء من التظليل: «من أول الكلام لآخر الدايرة». */
     private float[][] withMedallion(float[][] rs) {
-        if (pageBmp == null || rs.length == 0) return rs;
-        JSONObject marks = marksJson();
-        JSONObject pg = marks == null ? null : marks.optJSONObject(String.valueOf(pageNo));
-        JSONArray m = pg == null ? null : pg.optJSONArray("m");
-        if (m == null || m.length() == 0) return rs;
-        float bx0 = 2f, by0 = 2f, bx1 = -2f, by1 = -2f;
-        for (float[] r : rs) {
-            bx0 = Math.min(bx0, r[0]); by0 = Math.min(by0, r[1]);
-            bx1 = Math.max(bx1, r[2]); by1 = Math.max(by1, r[3]);
-        }
-        // الدايرة بتاعة الآية دي بس: اللي على سطر آخر مستطيل (آخر سطر للآية)
-        // وفي نهايته (أقصى الشمال في RTL). القاعدة القديمة كانت بتاخد أقرب دايرة
-        // لأي حد من حدود الآية، فكانت بتاخد دايرة الآية اللي قبلها على السطر المجاور.
-        float[] last = rs[0];
-        for (float[] r : rs) if (r[3] > last[3]) last = r;
-        final float yTol = 0.006f;
-        float best = 9f, mx = -1f, my = -1f;
-        for (int i = 0; i < m.length(); i++) {
-            JSONArray p = m.optJSONArray(i);
-            if (p == null || p.length() < 2) continue;
-            float x = (float) p.optDouble(0), y = (float) p.optDouble(1);
-            if (y < last[1] - yTol || y > last[3] + yTol) continue;
-            if (x < last[0] - 0.03f || x > last[2] + 0.03f) continue;
-            float d = Math.abs(x - last[0]);
-            if (d < best) { best = d; mx = x; my = y; }
-        }
-        if (mx < 0) return rs;
-        float[] box = medalBox(mx, my);
-        if (box == null) return rs;
-        for (float[] r : rs) {
-            if (box[0] >= r[0] - 0.001f && box[2] <= r[2] + 0.001f
-                    && box[1] >= r[1] - 0.001f && box[3] <= r[3] + 0.001f) return rs;
-        }
-        // الوصل بين الدايرة والبلوك على نفس السطر بس: من غير ما ياخد من سطر تاني.
-        float[] near = rs[0];
-        float bestD = 9f;
-        for (float[] r : rs) {
-            float dy = Math.max(Math.max(box[1] - r[3], r[1] - box[3]), 0f);
-            float dx = Math.max(Math.max(box[0] - r[2], r[0] - box[2]), 0f);
-            float d = Math.max(dx, dy);
-            if (d < bestD) { bestD = d; near = r; }
-        }
-        float top = Math.max(box[1], near[1]);
-        float bot = Math.min(box[3], near[3]);
-        if (bot - top < 0.004f) return rs;
-        float[][] out = new float[rs.length + 1][];
-        System.arraycopy(rs, 0, out, 0, rs.length);
-        out[rs.length] = new float[]{Math.min(box[0], near[0]), top,
-                Math.max(box[2], near[2]), bot};
-        return out;
+        // مفيش أي تمديد للمستطيل عشان دايرة رقم الآية: الدايرة في الصفحة دي
+        // (٧٧، ٤:١) بتبدأ عند ٨٠٩ والآية نفسها بتبدأ من ٨٠٢، يعني هي جوّه المستطيل
+        // أصلًا. التمديد اللي كان بيحصل (لحد ٧٥٦) كان بيدخل على آخر حبر في «وَآتُوا»
+        // اللي في الآية اللي بعدها. المستطيل بقى حدوده من الملف زي ما هي بالحرف.
+        return rs;
     }
 
     /** البكسلة حبر لو لونها بعيد عن لون الورق. */
@@ -365,7 +320,8 @@ public class AyahHighlight extends View {
             map.postTranslate(bx, by);
             drawn.set(path);
             drawn.transform(map);
-            c.drawPath(drawn, halo);
+            // مفيش هالة حوالين التظليل: الفرشاة كانت بتطلع برّه المستطيل بنص عرضها
+            // (٩ بكسل) فالتظليل كان بيلمس آخر حبر في الكلمة اللي في الآية اللي بعدها.
             c.drawPath(drawn, fill);
             return;
         }
