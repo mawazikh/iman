@@ -122,6 +122,10 @@ public class AyahHighlight extends View {
         }
         float[][] rs = new float[n][];
         for (int i = 0; i < n; i++) rs[i] = clipToInk(tmp[i]);
+        // الآية اللي على أكتر من سطر تبقى بلوك واحد متصل: جسر في الفراغ بين السطرين،
+        // بعرض تقاطع الشرطين بس — فالفراغ بين السطور هو اللي بيتلوّن، ومستحيل
+        // الجسر يوصل لكلمة في آية تانية ولا يخرج عن الإطار.
+        rs = withBridges(rs);
         // كل مستطيلات الآية بتتظلل: الآية اللي على أكتر من سطر ليها مستطيل لكل سطر،
         // وكانت mainGroup بتحتفظ بالمجموعة المتصلة اللي فيها أوسع مستطيل بس،
         // فسطور الآية التانية كانت بتضيع من التظليل.
@@ -132,6 +136,29 @@ public class AyahHighlight extends View {
             if (path.isEmpty()) path.set(one); else path.op(one, Path.Op.UNION);
         }
         hasPath = !path.isEmpty();
+    }
+
+    /** جسور بين شرايط نفس الآية: تقاطع العرض، وارتفاع الفراغ بين السطرين بالظبط. */
+    static float[][] withBridges(float[][] rs) {
+        if (rs == null || rs.length < 2) return rs;
+        java.util.List<float[]> out = new java.util.ArrayList<float[]>();
+        for (float[] r : rs) out.add(r);
+        float[][] sorted = rs.clone();
+        java.util.Arrays.sort(sorted, new java.util.Comparator<float[]>() {
+            public int compare(float[] a, float[] b) {
+                return Float.compare(a[1], b[1]);
+            }
+        });
+        for (int i = 0; i + 1 < sorted.length; i++) {
+            float[] a = sorted[i], b = sorted[i + 1];
+            float gapTop = a[3], gapBot = b[1];
+            if (gapBot - gapTop <= 0.0005f) continue;          // متصلين خلاص
+            if (gapBot - gapTop > 0.030f) continue;            // مش سطرين متتاليين
+            float x0 = Math.max(a[0], b[0]), x1 = Math.min(a[2], b[2]);
+            if (x1 - x0 <= 0.004f) continue;                   // مفيش تقاطع
+            out.add(new float[]{x0, gapTop, x1, gapBot});
+        }
+        return out.toArray(new float[0][]);
     }
 
     private JSONObject rectsJson() {

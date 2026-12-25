@@ -100,7 +100,7 @@ public class TafsirActivity extends BaseActivity {
         wrap.setPadding(dp(16), dp(12), dp(16), dp(10));
 
         LinearLayout head = Ui.row(this);
-        TextView title = Ui.text(this, "تفسير الميسر", 13f, Ui.PRIMARY, true);
+        TextView title = Ui.text(this, "تفسير السعدي", 13f, Ui.PRIMARY, true);
         title.setLayoutParams(new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         ayahLabel = Ui.text(this, "", 12f, Ui.MUTED, false);
@@ -181,6 +181,7 @@ public class TafsirActivity extends BaseActivity {
 
     /** دوسة على آية: الصفحة تصغر والتفسير يظهر تحتها. */
     private void openTafsir() {
+        picked = true;
         show();
         if (open) return;
         open = true;
@@ -246,7 +247,10 @@ public class TafsirActivity extends BaseActivity {
         JSONObject o = tafsir == null ? null : tafsir.optJSONObject(key);
         QuranData qd = QuranData.get();
         QuranData.Surah sInfo = qd != null && qd.isLoaded() ? qd.surah(surah) : null;
-        ayahLabel.setText(Text.ar((sInfo != null ? sInfo.name : "الفاتحة") + " " + ayah));
+        // اسم السورة من الآية المفتوحة نفسها: لو بيانات القرآن لسه ما اتحمّلتش
+        // بنقرا الاسم من ملف السور مباشرة — مش «الفاتحة» كاسم افتراضي.
+        String sName = sInfo != null && sInfo.name != null ? sInfo.name : surahName(surah);
+        ayahLabel.setText(Text.ar(sName + " " + ayah));
         if (o == null) {
             ayahText.setText("");
             tafsirText.setText("التفسير غير متوفر لهذه الآية في هذه النسخة.");
@@ -256,6 +260,30 @@ public class TafsirActivity extends BaseActivity {
         }
         if (pageLayer != null && picked) pageLayer.setAyah(surah, ayah);
         if (panel != null) panel.requestLayout();
+    }
+
+    /** اسم السورة من ملف السور (مش محتاج QuranData تكون اتحمّلت). */
+    private static java.util.Map<Integer, String> sNames;
+
+    private String surahName(int n) {
+        try {
+            if (sNames == null) {
+                JSONObject root = readAsset("quran/surahs.json");
+                java.util.Map<Integer, String> m = new java.util.HashMap<Integer, String>();
+                if (root != null) {
+                    org.json.JSONArray arr = root.getJSONArray("surahs");
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject o = arr.getJSONObject(i);
+                        m.put(o.getInt("n"), o.getString("name"));
+                    }
+                }
+                sNames = m;
+            }
+            String v = sNames.get(n);
+            return v != null ? v : "سورة " + n;
+        } catch (Throwable t) {
+            return "سورة " + n;
+        }
     }
 
     private JSONObject readAsset(String name) {
