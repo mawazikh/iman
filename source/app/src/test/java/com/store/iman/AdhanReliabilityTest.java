@@ -19,15 +19,23 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 33)
 public class AdhanReliabilityTest {
 
-    /** الأذان المتأخر لحد ساعة بيتشغّل بصوته — مش بيتسجل «فات». */
+    /** الأذان المتأخر بيتشغّل بصوته لحد ١٠ دقايق — السكوت ممنوع (قرار المالك بعد الفجر اللي ضاع). */
     @Test
     public void adhanLateByTenSecondsStillPlays() {
-        long ten = 10_000L;
+        long ten = AlarmPolicy.ADHAN_LATE_MS;
+        assertEquals("١٠ دقايق", 600_000L, ten);
         for (AlarmKind k : new AlarmKind[]{AlarmKind.ADHAN, AlarmKind.IQAMA,
                 AlarmKind.SUNRISE, AlarmKind.SUHOOR}) {
-            assertEquals(k + " ١٠ ثواني", ten, AlarmPolicy.latePlayWindowMs(k));
+            assertEquals(k + " نافذة الأذان", ten, AlarmPolicy.latePlayWindowMs(k));
         }
-        assertTrue("مش دقيقة", AlarmPolicy.latePlayWindowMs(AlarmKind.ADHAN) < 60_000L);
+        // تأخير ٤٥ ثانية (اللي كان بيبقى سكوت) لازم يبقى «ضرب»
+        assertEquals("٤٥ ثانية لسه بتضرب", AlarmPolicy.Decision.FIRE,
+                AlarmPolicy.decide(AlarmKind.ADHAN, 1_000_000L, 1_045_000L));
+        assertEquals("٤٥ ثانية لسه بتضرب — إقامة", AlarmPolicy.Decision.FIRE,
+                AlarmPolicy.decide(AlarmKind.IQAMA, 1_000_000L, 1_045_000L));
+        // وفوق ١٠ دقايق فات
+        assertEquals("١١ دقيقة فات", AlarmPolicy.Decision.MISS,
+                AlarmPolicy.decide(AlarmKind.ADHAN, 1_000_000L, 1_660_000L));
         // التذكيرات الصامتة زي ما هي
         assertEquals("التذكيرات على نافذتها القديمة", AlarmPolicy.AUDIBLE_GRACE_MS,
                 AlarmPolicy.latePlayWindowMs(AlarmKind.ADHKAR));

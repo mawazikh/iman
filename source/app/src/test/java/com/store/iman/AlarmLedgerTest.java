@@ -132,8 +132,10 @@ public class AlarmLedgerTest {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         int before = Shadows.shadowOf(nm).getAllNotifications().size();
 
+        // ٩٠ ثانية بقت داخل نافذة الأذان المسموع (١٠ دقايق) — بنختبر الفوات بـ١١ دقيقة
         assertEquals(AlarmSync.Outcome.MISSED, Alarms.sync(ctx)
-                .dispatch(entry.key(), entry.scheduledAt(), entry.generation(), entry.scheduledAt() + 90_000L));
+                .dispatch(entry.key(), entry.scheduledAt(), entry.generation(),
+                        entry.scheduledAt() + 11L * 60_000L));
 
         assertEquals(AlarmState.MISSED, new PrefsAlarmLedger(ctx).get(entry.key()).state());
         assertEquals("فات = مفيش صوت ولا إشعار", before,

@@ -57,18 +57,25 @@ public class LateAlarmTest {
         return i;
     }
 
+    /** قرار المالك بعد الفجر اللي ضاع: متأخر ٥ دقايق لازم يشتغل بصوت، مش إشعار فشل. */
     @Test
     public void lateByFiveMinutesStillMakesSound() {
         long at = System.currentTimeMillis() - 5L * 60L * 1000L;
         boolean fired = Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN);
 
-        assertFalse("متأخر أكتر من ٦٠ ثانية فمش «في وقته»", fired);
-        assertTrue("لازم يبقى فيه إشعار — الصلاة ما تختفيش",
-                Shadows.shadowOf(nm).getAllNotifications().size() > 0);
-        assertEquals("الحالة في السجل MISSED",
-                AlarmState.MISSED, new PrefsAlarmLedger(ctx).get(
+        assertTrue("٥ دقايق داخل نافذة الأذان المسموع — الصوت بيشتغل", fired);
+        assertEquals("الحالة في السجل: بدأ التشغيل مش «فات»",
+                AlarmState.STARTED, new PrefsAlarmLedger(ctx).get(
                         com.store.iman.sched.AlarmKey.of(AlarmKind.ADHAN, PrayerTimes.ASR,
                                 com.store.iman.sched.AlarmKey.dayOf(at, java.util.TimeZone.getDefault()))).state());
+    }
+
+    /** ٩ دقايق لسه جوه النافذة. */
+    @Test
+    public void lateByNineMinutesStillMakesSound() {
+        long at = System.currentTimeMillis() - 9L * 60L * 1000L;
+        assertTrue("٩ دقايق لسه بتضرب",
+                Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN));
     }
 
     @Test

@@ -166,12 +166,23 @@ public final class Alarms {
         }
         long delay = (now - at) / 1000L;
         switch (outcome) {
-            case FIRED:
+            case FIRED: {
                 // «وصل» مش «ضرب»: السجل مايقولش FIRED غير لما الصوت يبدأ فعلًا
                 // (confirmPlayed). الحالة دلوقتي STARTED.
+                // لو التأخير عدّى اهتزاز الساعة (١٠ ثواني) بنقولها صريحة:
+                // «متأخر Xث — اتشغّل بصوت» — مش «تنبيه فشل» طالما الصوت طلع.
+                long lateMs = now - at;
+                boolean late = lateMs > com.store.iman.sched.AlarmPolicy.LATE_PLAY_MS;
+                String line = late
+                        ? "متأخر " + (lateMs / 1000L) + "ث — اتشغّل بصوت"
+                        : "تأخير " + delay + "ث";
+                if (late) {
+                    AlarmLog.note(app, "متأخر " + (lateMs / 1000L) + "ث — اتشغّل بصوت: " + key.id());
+                }
                 AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
-                        AlarmLog.ST_STARTED, "الحدث " + key.id() + " — تأخير " + delay + "ث");
+                        AlarmLog.ST_STARTED, "الحدث " + key.id() + " — " + line);
                 return true;
+            }
             case MISSED:
                 if (reminder) {
                     // تذكير صامت: التأخير ما بيلغيهوش، بيمدّد تنفيذه بس.

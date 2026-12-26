@@ -33,6 +33,14 @@ public class AlarmKeeperService extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
         try {
+            // تسليح مضمون قبل الفجر: لو أقرب منبه هو أذان الفجر وقرب خلال ساعتين،
+            // بنتأكد من النظام نفسه (getNextAlarmClock) — لأن الـPendingIntent بيفضل
+            // موجود حتى بعد ما النظام يرمي المنبه، وده اللي سكّت فجر ٢٦ ديسمبر.
+            String fajrGap = fajrArmingGap(this);
+            if (fajrGap != null) {
+                AlarmLog.note(this, "تسليح قبل الفجر: " + fajrGap + " — بنعيد الجدولة");
+                PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.KEEPER);
+            }
             List<String> missing = PrayerScheduler.audit(this);
             // الأفق: الحارس كان بيسأل «المنبهات اللي في السجل لسه موجودة؟» وخلاص.
             // فلو الخطة اتقصّرت (منبه منتصف الليل ضاع يومين) ماكانش بيسأل «فاضل كام يوم مسلّح؟».
@@ -77,6 +85,28 @@ public class AlarmKeeperService extends JobService {
     public boolean onStopJob(JobParameters params) {
         // لو النظام وقفها: خلّيه يعيدها، مش هنخسر الجدولة.
         return true;
+    }
+
+    /**
+     * فحص الفجر: أقرب منبه هو أذان الفجر وباقي له ≤ ساعتين ومش مسلّح عند النظام؟
+     * بيرجّع سبب مختصر للوج، أو null لو كله تمام.
+     */
+    static String fajrArmingGap(Context context) {
+        try {
+            long now = System.currentTimeMillis();
+            com.store.iman.sched.AlarmEntry nearest = null;
+            for (com.store.iman.sched.AlarmEntry e : Alarms.sync(context).pending(now)) {
+                if (nearest == null || e.scheduledAt() < nearest.scheduledAt()) nearest = e;
+            }
+            if (nearest == null) return null;
+            boolean isFajr = nearest.key().prayer() == PrayerTimes.FAJR;
+            long untilMs = nearest.scheduledAt() - now;
+            if (!isFajr || untilMs <= 0L || untilMs > 2L * 60L * 60L * 1000L) return null;
+            if (AndroidAlarmGateway.alarmClockArmedAt(context, nearest.scheduledAt())) return null;
+            return "منبه الفجر بعد " + (untilMs / 60000L) + " دقيقة ومش مسلّح عند النظام";
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /** أبعد منبه مسلّح أقرب من ٥ أيام؟ (يعني الخطة مش متجددة زي المفروض) */

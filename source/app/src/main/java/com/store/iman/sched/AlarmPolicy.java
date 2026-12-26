@@ -25,6 +25,14 @@ public final class AlarmPolicy {
      */
     public static final long LATE_PLAY_MS = 10_000L;
 
+    /**
+     * نافذة الأذان المسموع الحقيقية: ١٠ دقايق.
+     * قرار المالك بعد ما الفجر ضاع: «مفيش حاجة اسمها ميأذنش أصلاً». الأذان اللي
+     * يوصل متأخر (Doze، مدير طاقة، ريستارت) بيتشغّل صوت ويتكتب «متأخر Xث» —
+     * السكوت ممنوع. الـ١٠ ثواني فضلت علامة «في وقته بالظبط» في السجل مش بوابة سكوت.
+     */
+    public static final long ADHAN_LATE_MS = 10L * 60_000L;
+
     /** نافذة التشغيل المتأخر لنوع التنبيه: دقيقة للمسموع، ١٠ دقايق للتذكيرات. */
     public static long latePlayWindowMs(AlarmKind kind) {
         if (kind == null) return LATE_PLAY_MS;
@@ -33,10 +41,21 @@ public final class AlarmPolicy {
             case IQAMA:
             case SUNRISE:
             case SUHOOR:
-                return LATE_PLAY_MS;
+                // الأذان والإقامة مايسكتوش: بيتشغّلوا متأخر لحد ١٠ دقايق.
+                return ADHAN_LATE_MS;
             default:
                 return AUDIBLE_GRACE_MS;
         }
+    }
+
+    /**
+     * نفس قرار decide لكن بنافذة النوع: الأذان ليه ١٠ دقايق، وغيره ٦٠ ثانية.
+     * دي اللي بتستخدم في لحظة وصول التنبيه، عشان تأخير ٣٠ ثانية ما يبقاش سكوت.
+     */
+    public static Decision decide(AlarmKind kind, long scheduledAt, long now) {
+        if (scheduledAt <= 0L) return Decision.MISS;
+        long window = Math.max(TOLERANCE_MS, latePlayWindowMs(kind));
+        return delayMs(scheduledAt, now) <= window ? Decision.FIRE : Decision.MISS;
     }
 
     /**

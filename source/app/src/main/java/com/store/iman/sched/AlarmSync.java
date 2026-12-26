@@ -258,7 +258,7 @@ public final class AlarmSync {
                 ledger.flush();
                 return Outcome.MISSED;
             }
-            if (AlarmPolicy.decide(scheduledAt, now) == AlarmPolicy.Decision.FIRE) {
+            if (AlarmPolicy.decide(key.kind(), scheduledAt, now) == AlarmPolicy.Decision.FIRE) {
                 // مش FIRED: الصوت لسه ماابدأش. FIRED بيتكتب بعد ما الصوت يبدأ فعلًا
                 // (Alarms.confirmPlayed). لو العملية اتقتلت في النص، السجل يقول STARTED
                 // وإعادة البناء بتتعامل معاها كمرشحة للتشغيل مش كأنها خلصت.

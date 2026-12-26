@@ -87,6 +87,14 @@ public class PrayerScheduler {
     public interface AlarmProbe {
         boolean exists(int code, Class<?> receiver, String action, AlarmKey key);
 
+        /**
+         * المنبه الأقرب مسلّح فعلًا عند النظام في الوقت ده؟ (مش مجرد وجود PendingIntent)
+         * الافتراضي «مسلّح» عشان الفحوص القديمة اللي مش بتختبر النقطة دي تفضل زي ما هي.
+         */
+        default boolean armedAt(long at) {
+            return true;
+        }
+
         /** الوقت اللي منبه منتصف الليل متسلّح عليه (0 = مااتسجلش). */
         long heartbeatArmedAt();
 
@@ -99,6 +107,11 @@ public class PrayerScheduler {
             @Override
             public boolean exists(int code, Class<?> receiver, String action, AlarmKey key) {
                 return AndroidAlarmGateway.exists(context, key, code, receiver, action);
+            }
+
+            @Override
+            public boolean armedAt(long at) {
+                return AndroidAlarmGateway.alarmClockArmedAt(context, at);
             }
 
             @Override
@@ -146,6 +159,18 @@ public class PrayerScheduler {
                 }
                 if (furthest <= now) {
                     missing.add("مفيش أي منبه جاي بعد دلوقتي");
+                }
+            }
+            // أقرب منبه: بنتأكد من النظام نفسه (getNextAlarmClock) مش من وجود الـPendingIntent.
+            // النظام بيسيب الـPendingIntent ويرمي المنبه — فالفحص القديم كان بيقول «تمام»
+            // والفجر مش مسلّح (ده اللي ضيّع فجر ٢٦ ديسمبر).
+            if (!pending.isEmpty()) {
+                AlarmEntry nearest = null;
+                for (AlarmEntry e : pending) {
+                    if (nearest == null || e.scheduledAt() < nearest.scheduledAt()) nearest = e;
+                }
+                if (nearest != null && !probe.armedAt(nearest.scheduledAt())) {
+                    missing.add("المنبه الأقرب مش مسلّح عند النظام: " + label(nearest.key()));
                 }
             }
             // سحب صلاحية المنبهات الدقيقة بيمسح منبهات setAlarmClock من غير ما يتبعت
