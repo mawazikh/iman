@@ -32,6 +32,7 @@ public final class AlarmSync {
         MIDNIGHT("منتصف الليل"),
         AFTER_ALERT("بعد تنبيه"),
         KEEPER("المراجعة الدورية"),
+        WAKE("فتح الشاشة"),
         MANUAL("يدوي");
 
         private final String label;

@@ -374,6 +374,15 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- فتح الشاشة: إعادة بناء الجدولة فور ما التليفون يصحى (النظام بيأجل المنبهات في النوم العميق) -->
+        <receiver
+            android:name=".WakeRebuildReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.USER_PRESENT" />
+            </intent-filter>
+        </receiver>
+
         <!-- إعادة الجدولة بعد الريستارت/التحديث/تغيير الوقت + منبه منتصف الليل -->
         <receiver
             android:name=".BootReceiver"
