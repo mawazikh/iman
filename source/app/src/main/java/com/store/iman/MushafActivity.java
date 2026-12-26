@@ -190,7 +190,7 @@ public class MushafActivity extends Activity {
             tafsirPanel.setVisibility(View.GONE);
             // المالك: «صغرت أوي كده ليه، التفسير كبرها شوية» — اللوحة بقت ~٣٨٪ والصفحة بتاخد الباقي
             split.addView(tafsirPanel, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.6f));
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.85f));
             // مفيش شريط مشغل خالص في وضع المفسر: مش بننشئه أصلًا، فمش بيتحسب في
             // ارتفاع الأشرطة ومش بيرجع يظهر مع تبديل الشاشة الكاملة.
             playerBarView = null;
@@ -576,7 +576,7 @@ public class MushafActivity extends Activity {
         inner.addView(tafsirAyah);
         inner.addView(Ui.divider(this));
 
-        tafsirBody = Ui.text(this, "", 15f, Ui.TEXT, false);
+        tafsirBody = Ui.text(this, "", 17f, Ui.TEXT, false);
         tafsirBody.setLineSpacing(dp(7), 1.05f);
         tafsirBody.setPadding(0, dp(10), 0, dp(6));
         inner.addView(tafsirBody);
