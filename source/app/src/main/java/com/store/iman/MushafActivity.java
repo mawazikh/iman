@@ -563,29 +563,37 @@ public class MushafActivity extends Activity {
             @Override public void onClick(View v) { hideTafsir(); }
         });
         head.addView(close);
-        wrap.addView(head);
+        // كل محتوى اللوحة (العنوان والآية والنص والمصدر) جوه سكرول واحد،
+        // والزرارين بس مثبتين تحت. كده اللوحة بتتسكرول فعلًا مهما كان طول التفسير
+        // أو حجم الخط، ومفيش نص بيتراكب مع سطر المصدر لما المساحة تقل.
+        LinearLayout inner = Ui.column(this);
+        inner.addView(head);
 
         // نص الآية المختارة، وبعده خط فاصل، وبعده التفسير.
         tafsirAyah = Ui.text(this, "", 16f, Ui.TEXT, true);
         tafsirAyah.setLineSpacing(dp(6), 1.05f);
         tafsirAyah.setPadding(0, dp(8), 0, dp(8));
-        wrap.addView(tafsirAyah);
-        wrap.addView(Ui.divider(this));
+        inner.addView(tafsirAyah);
+        inner.addView(Ui.divider(this));
 
-        android.widget.ScrollView sc = new android.widget.ScrollView(this);
-        sc.setVerticalScrollBarEnabled(false);
         tafsirBody = Ui.text(this, "", 15f, Ui.TEXT, false);
         tafsirBody.setLineSpacing(dp(7), 1.05f);
         tafsirBody.setPadding(0, dp(10), 0, dp(6));
-        sc.addView(tafsirBody);
-        sc.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        wrap.addView(sc);
+        inner.addView(tafsirBody);
 
         tafsirSource = Ui.text(this, "تفسير السعدي — تيسير الكريم الرحمن في تفسير كلام المنان",
                 12f, Ui.MUTED, false);
         tafsirSource.setPadding(0, 0, 0, dp(8));
-        wrap.addView(tafsirSource);
+        inner.addView(tafsirSource);
+
+        android.widget.ScrollView sc = new android.widget.ScrollView(this);
+        sc.setVerticalScrollBarEnabled(false);
+        sc.setFillViewport(true);
+        sc.addView(inner, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        sc.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        wrap.addView(sc);
 
         // زرارين بعرض متساوي: الآية السابقة / الآية التالية.
         LinearLayout btns = Ui.row(this);

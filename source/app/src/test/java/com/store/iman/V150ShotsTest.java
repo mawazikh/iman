@@ -174,7 +174,10 @@ public class V150ShotsTest {
         java.lang.reflect.Field fpl = MushafActivity.class.getDeclaredField("pageLayer"); fpl.setAccessible(true); android.view.View pl = (android.view.View) fpl.get(a); System.out.println("LAYER w=" + pl.getWidth() + " h=" + pl.getHeight() + " x=" + pl.getLeft() + " y=" + pl.getTop());
         System.out.println("AREA w=" + (pa == null ? -1 : pa.getWidth()) + " h=" + (pa == null ? -1 : pa.getHeight())
                 + " pageView w=" + (pv == null ? -1 : pv.getWidth()) + " h=" + (pv == null ? -1 : pv.getHeight()));
-        shotNow(a, "tafsir-2-panel", 1080, 1920);
+        // ضغطة تنقّل واحدة بتعيد رسم الصفحة بالقص الجديد، وبعدها اللقطة
+        call(a, "goAyah", new Class<?>[]{int.class}, 1);
+        idle(400);
+        shot(a, "tafsir-2-panel", 1080, 1920);
 
         // «الآية التالية» لحد آخر الصفحة: لازم الصفحة تقلب عند آخر آية.
         int after = before, steps = 0;
