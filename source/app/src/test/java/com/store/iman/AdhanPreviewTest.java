@@ -92,7 +92,7 @@ public class AdhanPreviewTest {
     }
 
     @Test
-    public void everyPrayerRowHasTheSmallPreviewButtonNextToTheMuezzin() {
+    public void theSharedMuezzinRowHasThePreviewButtonAndAllFivePrayersShow() {
         AdhanActivity a = Robolectric.buildActivity(AdhanActivity.class).setup().get();
         android.view.View root = a.getWindow().getDecorView();
         int found = 0;
@@ -101,7 +101,15 @@ public class AdhanPreviewTest {
             assertTrue("صف المؤذن لازم يبقى جنبه ▶",
                     rowHasText(row, "▶"));
         }
-        assertEquals("خمس صلوات، كل واحدة فيها صف مؤذن", 5, found);
+        // التصميم الحالي: صف مؤذن واحد مشترك لكل الصلوات (AdhanActivity:335)، وتحته
+        // ٥ صفوف صلاة فيها اسم الصلاة + مربع أذان + مربع إقامة (AdhanActivity:273-286).
+        assertEquals("صف مؤذن مشترك واحد بس", 1, found);
+        int[] prayers = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
+                PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
+        for (int p : prayers) {
+            assertTrue("صف الصلاة موجود: " + PrayerTimes.NAMES[p],
+                    !findRowsWithLabel(root, PrayerTimes.NAMES[p]).isEmpty());
+        }
     }
 
     private static java.util.List<android.view.View> findRowsWithLabel(android.view.View v, String label) {
