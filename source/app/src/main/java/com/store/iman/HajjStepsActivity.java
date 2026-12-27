@@ -63,11 +63,8 @@ public class HajjStepsActivity extends BaseActivity {
             return;
         }
 
-        LinearLayout head = Ui.card(this);
-        head.addView(Ui.heading(this, umrah ? "العمرة" : "الحج"));
-        head.addView(Ui.note(this, "الخطوات بترتيبها، وتحت كل خطوة نص " + FiqhData.BOOK
-                + " — " + FiqhData.AUTHOR + " زي ما هو، بالباب والصفحة."));
-        body.addView(head);
+        // كارت «الحج/العمرة» الوصفي اتشال بقرار المالك: كان بيوصف الشاشة بدل ما يعرض
+        // محتوى. الشاشة بتبدأ دلوقتي بالمحتوى الحقيقي (الصفة الكاملة / أول خطوة).
 
         if (!umrah) {
             body.addView(topicCard("الصفة الكاملة للحج", "كيفية أداء الحج"));
