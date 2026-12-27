@@ -50,10 +50,14 @@ public final class AlarmSync {
     public enum Outcome {
         /** في وقته (تأخير ≤ ٦٠ ثانية) — لازم يضرب. */
         FIRED,
+        /** محاولة تانية لسه جارية لنفس الحدث — الحسم برّه القفل. */
+        PENDING_ATTEMPT,
         /** فات (تأخير > ٦٠ ثانية) — ميتضربش. */
         MISSED,
         /** الحدث ده اتحسم قبل كده (ضرب أو فات أو اتلغى) — مفيش تشغيل تاني أبدًا. */
         IGNORED_DUPLICATE,
+        /** وصل قبل موعده: يتعاد تسليحه، ومفيش استهلاك للحدث. */
+        IGNORED_EARLY,
         /** منبه من جدولة قديمة — مش هو اللي متسجل دلوقتي. */
         IGNORED_STALE,
         /** مفيش هوية صالحة. */
@@ -230,6 +234,66 @@ public final class AlarmSync {
         }
     }
 
+    // ------------------------------------------------------------------
+    // سجل المحاولات الحيّة — في الذاكرة بس، بيموت مع العملية.
+    // مفتاحه AlarmKey.id()، وقيمته {expiresAt, serviceAlive}.
+    // الغرض: نعرف نفرّق «محاولة لسه بتجهّز/بتشغّل» من «العملية ماتت قبل ما تشتغل».
+    // ------------------------------------------------------------------
+    private static final java.util.Map<String, long[]> LIVE =
+            new java.util.concurrent.ConcurrentHashMap<String, long[]>();
+
+    /** مهلة تسليم الحدث من الريسيفر للخدمة. */
+    public static final long HANDOFF_MS = 10_000L;
+    /** كل قد إيه الخدمة بتجدد — لازم يبقى أصغر بكتير من عمر المدخل. */
+    public static final long RENEW_MS = 10_000L;
+    /**
+     * عمر المدخل من آخر تجديد. ٤.٥× فترة التجديد: يعني ٣ تجديدات متتالية ممكن
+     * تتأخر والمدخل لسه حيّ. والاحتياطي عند +٣٠ ثانية، فأول تسجيل (من
+     * markServiceAlive عند T+0) بيفضل حيّ لحد T+45 حتى لو مفيش ولا تجديد.
+     */
+    public static final long ATTEMPT_TTL_MS = 45_000L;
+
+    private static long nowMs() { return System.currentTimeMillis(); }
+
+    /** المحاولة اتبدأت (من جوه dispatch، تحت نفس القفل). */
+    public static void markAttempt(String keyId) {
+        if (keyId == null) return;
+        LIVE.put(keyId, new long[]{nowMs() + HANDOFF_MS, 0L});
+    }
+
+    /** الخدمة قامت فعلًا — مش دليل إن الصوت بدأ. */
+    public static void markServiceAlive(String keyId) {
+        if (keyId == null) return;
+        LIVE.put(keyId, new long[]{nowMs() + ATTEMPT_TTL_MS, 1L});
+    }
+
+    /** تجديد من الخدمة طول ما هي حيّة/بتشغّل. */
+    public static void renewAttempt(String keyId) {
+        if (keyId == null) return;
+        long[] cur = LIVE.get(keyId);
+        LIVE.put(keyId, new long[]{nowMs() + ATTEMPT_TTL_MS, cur == null ? 1L : cur[1]});
+    }
+
+    public static void clearAttempt(String keyId) {
+        if (keyId != null) LIVE.remove(keyId);
+    }
+
+    /** فيه محاولة حيّة (لسه في المهلة)؟ المدخلات المنتهية بتتشال وترجّع false. */
+    public static boolean isAttemptLive(String keyId) {
+        if (keyId == null) return false;
+        long[] cur = LIVE.get(keyId);
+        if (cur == null) return false;
+        if (cur[0] <= nowMs()) { LIVE.remove(keyId); return false; }
+        return true;
+    }
+
+    /** الخدمة قامت فعلًا لنفس المحاولة؟ */
+    public static boolean isServiceAlive(String keyId) {
+        if (!isAttemptLive(keyId)) return false;
+        long[] cur = LIVE.get(keyId);
+        return cur != null && cur[1] == 1L;
+    }
+
     /**
      * المنبه وصل. الحسم هنا مرة واحدة، والقرار محفوظ قبل ما أي صوت يشتغل،
      * فلو نفس المنبه وصل تاني عمره ما يضرب مرتين.
@@ -240,7 +304,16 @@ public final class AlarmSync {
             ledger.reload();
             AlarmEntry entry = ledger.get(key);
             if (entry != null) {
-                if (entry.state() != AlarmState.SCHEDULED) return Outcome.IGNORED_DUPLICATE;
+                if (entry.state() != AlarmState.SCHEDULED) {
+                    // STARTED معناها «اتقرر يضرب» مش «ضرب». لو مفيش محاولة حيّة في
+                    // الذاكرة يبقى العملية ماتت قبل الصوت → لازم يتعافى، مش يتجاهل.
+                    boolean recoverable = entry.state() == AlarmState.STARTED
+                            && !isAttemptLive(key.id());
+                    if (!recoverable) {
+                        if (entry.state() == AlarmState.STARTED) return Outcome.PENDING_ATTEMPT;
+                        return Outcome.IGNORED_DUPLICATE;
+                    }
+                }
                 // مقارنة بالمللي كانت بترمي IGNORED_STALE على فرق مللي ثانية واحد بعد أي
                 // إعادة جدولة، والحدث يختفي في صمت. سماحية ٦٠ ثانية هي نفس سماحية الضرب.
                 if (Math.abs(entry.scheduledAt() - scheduledAt) > AlarmPolicy.TOLERANCE_MS) {
@@ -251,6 +324,11 @@ public final class AlarmSync {
                     ledger.flush();
                     return Outcome.IGNORED_STALE;
                 }
+            }
+            // وصل بدري أكتر من ١٠ ثواني (أكتر من اهتزاز الساعة): إعادة تسليح،
+            // ومفيش استهلاك للحدث. أقل من كده بيتعامل كأنه في وقته.
+            if (scheduledAt > 0L && AlarmPolicy.delayMs(scheduledAt, now) < -10_000L) {
+                return Outcome.IGNORED_EARLY;
             }
             if (AlarmPolicy.tooEarly(scheduledAt, now)) {
                 // وصل قبل وقته بفارق كبير: مش هنشغّل أذان في وقت غلط.
@@ -266,6 +344,7 @@ public final class AlarmSync {
                 ledger.put(new AlarmEntry(key, AlarmState.STARTED, scheduledAt, generation, now,
                         "تأخير " + (AlarmPolicy.delayMs(scheduledAt, now) / 1000) + "ث"));
                 ledger.flush();
+                markAttempt(key.id());     // نفس القفل: مفيش فجوة لحد ما الخدمة تقوم
                 return Outcome.FIRED;
             }
             ledger.put(new AlarmEntry(key, AlarmState.MISSED, scheduledAt, generation, now,

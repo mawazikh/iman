@@ -129,6 +129,16 @@ public final class Alarms {
      */
     static final long ON_TIME_MS = 5L;
 
+    /** حالة الحدث من الليدجر (null لو مش موجود). */
+    private static AlarmState stateOf(Context app, AlarmKey key) {
+        try {
+            AlarmEntry e = sync(app).ledger().get(key);
+            return e == null ? null : e.state();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     public static boolean accept(Context context, Intent intent, AlarmKind kind) {
         return accept(context, intent, kind, false);
     }
@@ -167,6 +177,15 @@ public final class Alarms {
         long delay = (now - at) / 1000L;
         switch (outcome) {
             case FIRED: {
+                // الحالة هنا معناها «مفيش محاولة حيّة» — يا إما حدث جديد، يا إما محاولة
+                // ماتت قبل الصوت (STARTED + مفيش LIVE). في الحالة التانية الحجز الخمس
+                // دقايق لسه مكتوب من المحاولة الميتة، وdeliverAlert هيترفض بيه → سكوت.
+                // بنفكّه هنا؛ deliverAlert بياخده تاني فورًا في نفس الثريد.
+                try {
+                    String ck = Alerts.claimKey(kindName(kind), prayer);
+                    if (ck != null) Alerts.unclaimAlertQuiet(app, ck);
+                } catch (Throwable ignored) {
+                }
                 // «وصل» مش «ضرب»: السجل مايقولش FIRED غير لما الصوت يبدأ فعلًا
                 // (confirmPlayed). الحالة دلوقتي STARTED.
                 // لو التأخير عدّى اهتزاز الساعة (١٠ ثواني) بنقولها صريحة:
@@ -184,6 +203,11 @@ public final class Alarms {
                 return true;
             }
             case MISSED:
+                // الصوت شغّال دلوقتي؟ يبقى مش «فات» — مفيش إشعار فوات فوق أذان مسموع.
+                if (AlertService.isPlayingNow(key.id())) {
+                    AlarmLog.note(app, "فات مسجّل بس الصوت شغّال — مفيش إشعار فوات: " + key.id());
+                    return false;
+                }
                 if (reminder) {
                     // تذكير صامت: التأخير ما بيلغيهوش، بيمدّد تنفيذه بس.
                     if (now - at <= com.store.iman.sched.AlarmPolicy.REMINDER_GRACE_MS) {
@@ -222,6 +246,61 @@ public final class Alarms {
                     AlarmLog.note(app, "إشعار الفوات فشل: " + t.getClass().getSimpleName());
                 }
                 return false;
+            case PENDING_ATTEMPT: {
+                // محاولة تانية جارية لنفس الحدث. «الخدمة قامت» مش دليل إن الصوت بدأ،
+                // فبنراقب لحد ما الصوت يبدأ أو المحاولة تفشل. كله برّه أي قفل.
+                long hardStop = at + com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind);
+                long lastResort = hardStop - 5_000L;
+                String keyId = key.id();
+                Prefs p = new Prefs(app);
+                while (System.currentTimeMillis() < lastResort) {
+                    if (AlertService.isPlayingNow(keyId)) {
+                        AlarmLog.note(app, "محاولة تانية جارية والصوت بدأ — مفيش تشغيل مزدوج: " + keyId);
+                        return false;
+                    }
+                    AlarmState st = stateOf(app, key);
+                    if (st == AlarmState.FIRED) return false;
+                    if (st == AlarmState.DELIVERY_FAILED || st == AlarmState.MISSED) break;
+                    if (!AlarmSync.isAttemptLive(keyId)) break;
+                    try {
+                        Thread.sleep(1000L);
+                    } catch (InterruptedException ie) {
+                        return false;
+                    }
+                }
+                if (System.currentTimeMillis() > hardStop) return false;
+                if (AlertService.isPlayingNow(keyId)) return false;
+                // صوت القناة لسه نازل من شوية؟ تشغيل الأذان فوقه = صوتين مع بعض.
+                try {
+                    long fb = p.getFallbackAt(kindName(kind), prayer);
+                    if (fb > 0L && System.currentTimeMillis() - fb < 30_000L) {
+                        AlarmLog.note(app, "صوت القناة لسه شغّال — مفيش أذان فوقه: " + keyId);
+                        return false;
+                    }
+                } catch (Throwable ignored) {
+                }
+                // المحاولة الأولى ميتة: لازم نفكّ حجزها، وإلا deliverAlert هيترفض
+                // بحجز الخمس دقايق ويفضل سكوت.
+                String claimKey = Alerts.claimKey(kindName(kind), prayer);
+                if (claimKey != null) Alerts.unclaimAlert(app, claimKey);
+                AlarmLog.note(app, "المحاولة الأولى مأدّتش لصوت — الاحتياطي بيشغّل: " + keyId);
+                AlarmSync.clearAttempt(keyId);
+                return true;      // الريسيفر بيكمّل بـdeliverAlert وبياخد الحجز
+            }
+            case IGNORED_EARLY: {
+                // وصل بدري: إعادة تسليح على الوقت الصح، ومفيش استهلاك للحدث.
+                try {
+                    long now2 = System.currentTimeMillis();
+                    long target = at > now2 ? at : now2 + 1000L;
+                    new AndroidAlarmGateway(app).schedule(
+                            new com.store.iman.sched.AlarmRequest(key, target, 0L), generation);
+                    AlarmLog.note(app, "وصل بدري " + ((now2 - at) / 1000L)
+                            + "ث — أعيد التسليح: " + key.id());
+                } catch (Throwable t) {
+                    AlarmLog.note(app, "إعادة التسليح فشلت: " + t.getClass().getSimpleName());
+                }
+                return false;
+            }
             case IGNORED_STALE:
                 AlarmLog.note(app, "منبه من جدولة قديمة (" + key.id() + ") — اتجاهل");
                 return false;

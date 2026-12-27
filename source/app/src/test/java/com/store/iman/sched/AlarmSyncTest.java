@@ -165,9 +165,11 @@ public class AlarmSyncTest {
         sync.rebuild(AlarmSync.Reason.START, CAIRO);
 
         assertEquals(AlarmSync.Outcome.FIRED, sync.dispatch(key, scheduled, 1, scheduled + 2_000L));
-        assertEquals("تاني مرة يتجاهل", AlarmSync.Outcome.IGNORED_DUPLICATE,
+        // محاولة أولى لسه حيّة (مش FIRED): الوصول التاني «محاولة جارية» مش «مكرر»،
+        // لأن STARTED ممكن تكون عملية ماتت قبل الصوت — ووقتها لازم يتعافى.
+        assertEquals("تاني مرة = محاولة جارية", AlarmSync.Outcome.PENDING_ATTEMPT,
                 sync.dispatch(key, scheduled, 1, scheduled + 3_000L));
-        assertEquals("تالت مرة كمان", AlarmSync.Outcome.IGNORED_DUPLICATE,
+        assertEquals("تالت مرة كمان = محاولة جارية", AlarmSync.Outcome.PENDING_ATTEMPT,
                 sync.dispatch(key, scheduled, 1, scheduled + 60_000L));
         assertEquals("وصل بس الصوت لسه ماابدأش", AlarmState.STARTED, ledger.get(key).state());
         sync.confirmPlayed(key, scheduled + 2_000L);
@@ -493,8 +495,9 @@ public class AlarmSyncTest {
         sync.rebuild(AlarmSync.Reason.START, CAIRO);
 
         AlarmSync.Outcome out = sync.dispatch(key, scheduled, 1, scheduled - 10 * 60_000L);
-        assertEquals("مبكر ١٠ دقايق = MISS", AlarmSync.Outcome.MISSED, out);
-        assertEquals(AlarmState.MISSED, ledger.get(key).state());
+        // مبكر ١٠ دقايق: إعادة تسليح بدل الاستهلاك — الحدث مايتلغيش.
+        assertEquals("مبكر ١٠ دقايق = إعادة تسليح", AlarmSync.Outcome.IGNORED_EARLY, out);
+        assertEquals("الحدث لسه SCHEDULED", AlarmState.SCHEDULED, ledger.get(key).state());
     }
 
     /** وصول مبكر بثواني (جيتّر عادي) لسه يضرب. */

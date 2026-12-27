@@ -20,9 +20,9 @@ import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 /**
- * الفشل اللي المستخدم شافه في v118: منبه اتأخر أكتر من ٦٠ ثانية كان بيختفي تمامًا
- * (لا صوت ولا إشعار). دلوقتي: تأخير لحد ١٠ دقايق → الصوت يطلع متأخر،
- * وأكتر من كده → إشعار صامت. مفيش صلاة تختفي من غير أثر.
+ * قرار المالك (v4.1): الأذان ٦٠ ثانية بس من الموعد الأصلي — بعدها مفيش صوت خالص،
+ * وإشعار فوات بدل السكوت. الإقامة/الشروق/السحور لسه ١٠ دقايق.
+ * (كان قبل كده ١٠ دقايق للأذان كمان — القرار اتغير.)
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)
@@ -57,25 +57,40 @@ public class LateAlarmTest {
         return i;
     }
 
-    /** قرار المالك بعد الفجر اللي ضاع: متأخر ٥ دقايق لازم يشتغل بصوت، مش إشعار فشل. */
+    private AlarmState stateOf(long at) {
+        return new PrefsAlarmLedger(ctx).get(
+                com.store.iman.sched.AlarmKey.of(AlarmKind.ADHAN, PrayerTimes.ASR,
+                        com.store.iman.sched.AlarmKey.dayOf(at, java.util.TimeZone.getDefault()))).state();
+    }
+
+    /** قرار المالك: متأخر ٥ دقايق = مفيش أذان، إشعار فوات بس. */
     @Test
-    public void lateByFiveMinutesStillMakesSound() {
+    public void lateByFiveMinutesMakesNoAdhanSound() {
         long at = System.currentTimeMillis() - 5L * 60L * 1000L;
         boolean fired = Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN);
 
-        assertTrue("٥ دقايق داخل نافذة الأذان المسموع — الصوت بيشتغل", fired);
-        assertEquals("الحالة في السجل: بدأ التشغيل مش «فات»",
-                AlarmState.STARTED, new PrefsAlarmLedger(ctx).get(
-                        com.store.iman.sched.AlarmKey.of(AlarmKind.ADHAN, PrayerTimes.ASR,
-                                com.store.iman.sched.AlarmKey.dayOf(at, java.util.TimeZone.getDefault()))).state());
+        assertFalse("٥ دقايق أكبر من نافذة الـ٦٠ — مفيش صوت", fired);
+        assertEquals("الحالة في السجل: فات", AlarmState.MISSED, stateOf(at));
+        assertTrue("وفيه إشعار فوات بدل السكوت",
+                Shadows.shadowOf(nm).getAllNotifications().size() > 0);
     }
 
-    /** ٩ دقايق لسه جوه النافذة. */
+    /** ٩ دقايق كذلك — مفيش أذان بعد الـ٦٠. */
     @Test
-    public void lateByNineMinutesStillMakesSound() {
+    public void lateByNineMinutesMakesNoAdhanSound() {
         long at = System.currentTimeMillis() - 9L * 60L * 1000L;
-        assertTrue("٩ دقايق لسه بتضرب",
+        assertFalse("٩ دقايق أكبر من نافذة الـ٦٠ — مفيش صوت",
                 Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN));
+        assertEquals(AlarmState.MISSED, stateOf(at));
+    }
+
+    /** لكن ٥٩ ثانية لسه جوه النافذة — الصوت بيشتغل. */
+    @Test
+    public void lateBy59SecondsStillMakesSound() {
+        long at = System.currentTimeMillis() - 59_000L;
+        assertTrue("٥٩ ثانية جوه النافذة — الصوت بيشتغل",
+                Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN));
+        assertEquals("الحالة: بدأ التشغيل", AlarmState.STARTED, stateOf(at));
     }
 
     @Test

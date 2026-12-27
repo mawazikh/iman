@@ -566,6 +566,18 @@ public class Notifications {
         VOLUME_SUFFIX.set(v);
     }
 
+    /**
+     * ليه آخر post رجّع false: الإشعار نزل فعلًا على قناة ساكتة (true)، ولا اتمنع/فشل
+     * خالص (false). الاتنين معناهم «مفيش تشغيل مسموع»، بس السجل لازم يوصف الصح.
+     */
+    private static final ThreadLocal<Boolean> LAST_POST_QUIET = new ThreadLocal<Boolean>();
+
+    /** آخر نداء post: اتنشر على قناة ساكتة؟ (false = مامنعش ينشر أصلًا) */
+    public static boolean lastPostWasQuiet() {
+        Boolean b = LAST_POST_QUIET.get();
+        return b != null && b.booleanValue();
+    }
+
     /** نص المستوى: «الصوت: ٤/٧» أو تنبيه إن صوت المنبه على الجهاز مقفول. للعرض بس. */
     public static String volumeLine(int vol, int max) {
         if (vol <= 0) return "صوت المنبه على الجهاز مقفول";
@@ -586,14 +598,15 @@ public class Notifications {
         return flags;
     }
 
-    public static void post(Context context, String kind, int prayer, long timeMillis,
-                            String adhanId, boolean silent) {
-        post(context, kind, prayer, timeMillis, adhanId, silent, true);
+    public static boolean post(Context context, String kind, int prayer, long timeMillis,
+                               String adhanId, boolean silent) {
+        return post(context, kind, prayer, timeMillis, adhanId, silent, true);
     }
 
-    public static void post(Context context, String kind, int prayer, long timeMillis,
-                            String adhanId, boolean silent, boolean fullScreen) {
-        deliver(context, idFor(kind),
+    /** true = الإشعار اتنشر فعلًا. false = اتمنع أو فشل (السبب في السجل). */
+    public static boolean post(Context context, String kind, int prayer, long timeMillis,
+                               String adhanId, boolean silent, boolean fullScreen) {
+        return deliver(context, idFor(kind),
                 build(context, kind, prayer, timeMillis, adhanId, silent, fullScreen));
     }
 
@@ -611,7 +624,16 @@ public class Notifications {
                 AlarmLog.note(context, "الاحتياطي المسموع اتعمل قبل كده النهاردة — مش هنكرره");
                 return false;
             }
-            post(context, kind, prayer, time, adhanId, false, true);
+            boolean posted = post(context, kind, prayer, time, adhanId, false, true);
+            if (!posted) {
+                // النشر مااتنفذش (إشعارات مقفولة أو النظام رفض): مفيش صوت، فمينفعش
+                // نكتب «اتشغّل» في الليدجر — وإلا الفحص يفتكر الأذان ضرب والاحتياطي يرفض نفسه.
+                AlarmLog.note(context, lastPostWasQuiet()
+                        ? "الاحتياطي المسموع: اتنشر على قناة ساكتة — مش تشغيل مسموع"
+                        : "الاحتياطي المسموع: الإشعار مااتنشرش — مش هنعلّمه تشغيل");
+                new Prefs(context).clearAlert("fallback_" + Alerts.dayKey() + "_" + kind + "_" + prayer);
+                return false;
+            }
             // صوت القناة ده تشغيل حقيقي: لازم يتكتب في سجل المنبهات
             AlarmLog.recordPlayed(context, kind, prayer, time, AlarmLog.VIA_FALLBACK);
             new Prefs(context).setFallbackAt(kind, prayer, System.currentTimeMillis());
@@ -731,11 +753,12 @@ public class Notifications {
     }
 
     /** النشر الفعلي مع الفحص: مفيش إشعار بيسقط في صمت. */
-    private static void deliver(Context context, int id, Notification n) {
+    private static boolean deliver(Context context, int id, Notification n) {
+        LAST_POST_QUIET.set(Boolean.FALSE);
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) {
             AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): خدمة الإشعارات مش متاحة");
-            return;
+            return false;
         }
         // المفتاح اللي في الإعدادات: مقفول = مفيش نشر خالص، وده قرار المستخدم نفسه.
         boolean userOn = true;
@@ -745,7 +768,7 @@ public class Notifications {
         }
         if (!userOn) {
             AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): الإشعارات مقفولة من إعدادات التطبيق");
-            return;
+            return false;
         }
         // الفحص مش بيمنع النشر (النظام بيرمي الإشعار بنفسه لو الإذن مرفوض) — الفحص
         // وظيفته إن السقوط ما يبقاش في صمت: سبب واضح في السجل + علم ظاهر للمستخدم.
@@ -755,13 +778,39 @@ public class Notifications {
             } else {
                 new Prefs(context).setNotificationsBlocked(true);
                 AlarmLog.note(context, "الإشعار مقدرش ينزل (" + id + "): " + blockedReason(context));
+                // إذن النظام مرفوض: notify() مش بيرمي استثناء، الإشعار بيتشال في صمت.
+                // لازم نرجّع false، وإلا «الاحتياطي المسموع» يفتكر إنه نزّل صوت.
+                return false;
+            }
+        } catch (Throwable ignored) {
+        }
+        // قناة مكتومة أو بلا صوت: الإشعار بيتنشر (الأثر لازم يفضل)، بس بنرجّع false
+        // عشان «الاحتياطي المسموع» مايسجّلش «اتشغّل» وصوت مفيش.
+        boolean audibleChannel = true;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                String chId = n.getChannelId();
+                if (chId != null) {
+                    NotificationChannel ch = nm.getNotificationChannel(chId);
+                    // NONE = مكتومة، وMIN/LOW = بلا صوت فعليًا.
+                    if (ch != null && (ch.getImportance() <= NotificationManager.IMPORTANCE_LOW
+                            || ch.getSound() == null)) {
+                        audibleChannel = false;
+                        new Prefs(context).setNotificationsBlocked(true);
+                        AlarmLog.note(context, "الإشعار اتنشر بس القناة " + chId
+                                + " مكتومة/بلا صوت — مش تشغيل مسموع (" + id + ")");
+                    }
+                }
             }
         } catch (Throwable ignored) {
         }
         try {
             nm.notify(id, n);
+            LAST_POST_QUIET.set(Boolean.valueOf(!audibleChannel));
+            return audibleChannel;
         } catch (Throwable t) {
             AlarmLog.note(context, "الإشعار فشل (" + id + "): " + t.getClass().getSimpleName());
+            return false;
         }
     }
 

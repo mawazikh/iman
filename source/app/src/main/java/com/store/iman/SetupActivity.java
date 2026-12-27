@@ -99,7 +99,8 @@ public class SetupActivity extends Activity {
 
         body.addView(step("الإشعارات", notificationsOk(), "اسمح بالإشعارات", 1));
         body.addView(step("المنبهات الدقيقة", exactOk(), "اسمح بالمنبهات الدقيقة", 2));
-        body.addView(step("البطارية بلا قيود", batteryOk(), "استثني التطبيق من توفير البطارية", 3));
+        body.addView(step("البطارية بلا قيود", batteryOk(),
+                "استثني التطبيق من توفير البطارية — وعلى هونر فعّل كمان «التطبيقات المحمية» و«التشغيل التلقائي»", 3));
         body.addView(step("شاشة الأذان الكاملة", fullScreenOk(), "اسمح بالشاشة الكاملة", 4));
         if (!fullScreenOk()) {
             body.addView(Ui.note(this, "التطبيق بيطلبها لوحده. لو النظام لسه رافض، الزرار اللي فوق بيفتح الإعداد مباشرة."));

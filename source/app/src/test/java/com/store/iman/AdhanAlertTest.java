@@ -29,6 +29,8 @@ public class AdhanAlertTest {
 
     private AdhanAlertActivity open(String kind, int prayer) {
         Context ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         Intent intent = AdhanAlertActivity.intent(ctx, kind, prayer, 1700000000000L);
         return Robolectric.buildActivity(AdhanAlertActivity.class, intent).setup().get();
     }
@@ -78,6 +80,8 @@ public class AdhanAlertTest {
     @Test
     public void notificationOpensTheAlertScreenAndHasAFullScreenIntent() {
         Context ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         Notification n = Notifications.build(ctx, Notifications.KIND_ADHAN, PrayerTimes.ASR,
                 System.currentTimeMillis(), AdhanCatalog.DEFAULT_ID, true, true);
 
@@ -94,6 +98,8 @@ public class AdhanAlertTest {
     @Test
     public void iqamaAlarmsAreScheduledToo() {
         Context ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         Prefs prefs = new Prefs(ctx);
         prefs.setGeo("EG", "الجيزة", 30.0131, 31.2089);
         for (int i = 0; i < 5; i++) {
@@ -116,6 +122,8 @@ public class AdhanAlertTest {
     @Test
     public void previewNotificationHasNoFullScreenIntent() {
         Context ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         Notification n = Notifications.build(ctx, Notifications.KIND_ADHAN, PrayerTimes.ASR,
                 System.currentTimeMillis(), AdhanCatalog.DEFAULT_ID, true, false);
         assertNull("المعاينة مالهاش شاشة ملغ الشاشة", n.fullScreenIntent);
@@ -124,6 +132,8 @@ public class AdhanAlertTest {
     @Test
     public void stopReceiverCancelsTheNotification() {
         Context ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         Notifications.post(ctx, Notifications.KIND_ADHAN, PrayerTimes.ASR,
                 System.currentTimeMillis(), AdhanCatalog.DEFAULT_ID, true, true);
@@ -138,6 +148,8 @@ public class AdhanAlertTest {
     @Test
     public void iqamaCatalogHasTheFiveDeliveredShortSounds() {
         Context ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         java.util.List<IqamaCatalog.Sound> all = IqamaCatalog.all(ctx);
         assertEquals(5, all.size());
         String[] expected = {"مشاري العفاسي", "فاروق حضراوي · مكة", "ماجد عباس · مكة",
@@ -152,6 +164,8 @@ public class AdhanAlertTest {
     @Test
     public void backdropImageIsInTheAssets() throws Exception {
         android.content.Context ctx = org.robolectric.RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         String[] files = ctx.getAssets().list("adhan_bg");
         assertNotNull(files);
         boolean found = false;

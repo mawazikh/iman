@@ -33,15 +33,20 @@ public final class AlarmPolicy {
      */
     public static final long ADHAN_LATE_MS = 10L * 60_000L;
 
+    /** نافذة الأذان المسموع: ٦٠ ثانية من الموعد الأصلي — بعدها مفيش صوت خالص. */
+    public static final long ADHAN_WINDOW_MS = 60_000L;
+
     /** نافذة التشغيل المتأخر لنوع التنبيه: دقيقة للمسموع، ١٠ دقايق للتذكيرات. */
     public static long latePlayWindowMs(AlarmKind kind) {
         if (kind == null) return LATE_PLAY_MS;
         switch (kind) {
             case ADHAN:
+                // قرار المالك: مفيش أذان بعد ٦٠ ثانية من الموعد الأصلي.
+                return ADHAN_WINDOW_MS;
             case IQAMA:
             case SUNRISE:
             case SUHOOR:
-                // الأذان والإقامة مايسكتوش: بيتشغّلوا متأخر لحد ١٠ دقايق.
+                // الإقامة والشروق والسحور: بيتشغّلوا متأخر لحد ١٠ دقايق.
                 return ADHAN_LATE_MS;
             default:
                 return AUDIBLE_GRACE_MS;

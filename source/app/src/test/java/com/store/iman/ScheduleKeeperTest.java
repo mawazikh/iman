@@ -37,6 +37,8 @@ public class ScheduleKeeperTest {
     @Before
     public void setUp() {
         ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         prefs = new Prefs(ctx);
         am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         Shadows.shadowOf(am).setCanScheduleExactAlarms(true);

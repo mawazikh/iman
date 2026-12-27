@@ -117,7 +117,9 @@ public class AlarmLedgerTest {
                 sync.dispatch(entry.key(), entry.scheduledAt(), entry.generation(), entry.scheduledAt() + 1_000L));
         assertEquals("التسجيل قبل الصوت = STARTED مش FIRED",
                 AlarmState.STARTED, new PrefsAlarmLedger(ctx).get(entry.key()).state());
-        assertEquals(AlarmSync.Outcome.IGNORED_DUPLICATE,
+        // وصول تاني والمحاولة الأولى لسه حيّة: مش «مكرر» نهائي — محاولة جارية،
+        // لأن STARTED ممكن تكون عملية ماتت قبل الصوت (وساعتها لازم يتعافى).
+        assertEquals(AlarmSync.Outcome.PENDING_ATTEMPT,
                 sync.dispatch(entry.key(), entry.scheduledAt(), entry.generation(), entry.scheduledAt() + 2_000L));
         assertTrue("الصوت بدأ = FIRED", sync.confirmPlayed(entry.key(), entry.scheduledAt() + 3_000L));
         assertEquals(AlarmState.FIRED, new PrefsAlarmLedger(ctx).get(entry.key()).state());

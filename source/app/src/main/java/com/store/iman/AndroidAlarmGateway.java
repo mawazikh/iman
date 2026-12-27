@@ -32,6 +32,12 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
 
     /** منبه احتياطي بعد ٩٠ ثانية من الموعد: لو الأساسي ضاع (بث مقطوع/جهاز نايم) يضرب هو. */
     public static final long BACKUP_DELAY_MS = 90_000L;
+    /** احتياطي الأذان: ٣٠ ثانية — لازم يفضل جوه نافذة الـ٦٠. */
+    public static final long ADHAN_BACKUP_DELAY_MS = 30_000L;
+    /** فحص الفوات للأذان: ٩٠ ثانية — بيتحسم MISSED فبينشر إشعار بس، عمره مايشغّل صوت. */
+    public static final long ADHAN_CHECK_DELAY_MS = 90_000L;
+    /** إزاحة رقم الطلب لفحص الفوات. */
+    static final int CHECK_CODE_OFFSET = 9000;
     /** إزاحة رقم الطلب للاحتياطي — عشان يبقى PendingIntent تاني مش نفس الأساسي. */
     static final int BACKUP_CODE_OFFSET = 5000;
     /** علامة على الـIntent إن ده الاحتياطي (للسجل والتست). */
@@ -63,10 +69,16 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
             return false;
         }
         boolean ok = setExact(am, request.atMillis(), pi, label(request.key()));
-        // احتياطي +٩٠ ثانية للتنبيهات المسموعة: الأساسي لو ضاع، الاحتياطي بيضرب.
-        // التكرار ممنوع من السجل (AlarmSync بيرجّع IGNORED_DUPLICATE لنفس المفتاح).
+        // احتياطي للتنبيهات المسموعة: الأساسي لو ضاع، الاحتياطي بيضرب.
+        // الاحتياطي بيحمل **وقت الصلاة الأصلي** في EXTRA_TIME (مش وقته هو)، وإلا الحسم
+        // بيعتبره جدولة قديمة ويرميه IGNORED_STALE — وده كان بيقتل الاحتياطي والفحص.
         if (ok && needsBackup(request.key().kind())) {
             scheduleBackup(am, request, generation);
+            if (request.key().kind() == AlarmKind.ADHAN) {
+                // الأذان بس: منبه فحص عند +٩٠ ينشر إشعار الفوات لو الأساسي والاحتياطي ضاعوا.
+                // مستحيل يشغّل صوت لأن النافذة ٦٠ ثانية.
+                scheduleCheck(am, request, generation);
+            }
         }
         // سطر «اتجدول» في السجل: عشان نعرف نفرّق «مااتجدولش» من «اتجدول وضاع»
         if (ok) {
@@ -79,14 +91,45 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
     /** يحط المنبه الاحتياطي بعد ٩٠ ثانية، ويسجّل إنه اتحط. */
     private void scheduleBackup(AlarmManager am, AlarmRequest request, int generation) {
         try {
-            long at = request.atMillis() + BACKUP_DELAY_MS;
-            PendingIntent bp = backupPendingIntent(context, request.key(), at, request.meta(), generation);
+            long at = request.atMillis() + backupDelayMs(request.key().kind());
+            // وقت الصلاة الأصلي هو اللي بيدخل الـIntent — الوقت اللي فوق هو وقت المنبه بس.
+            PendingIntent bp = backupPendingIntent(context, request.key(), request.atMillis(),
+                    request.meta(), generation);
             if (bp == null) return;
             boolean ok = setExact(am, at, bp, label(request.key()) + " احتياطي");
             if (ok) {
-                AlarmLog.note(context, "احتياطي: " + label(request.key()) + " +٩٠ث");
+                AlarmLog.note(context, "احتياطي: " + label(request.key()) + " +"
+                        + (backupDelayMs(request.key().kind()) / 1000) + "ث");
             } else {
                 AlarmLog.note(context, "احتياطي: " + label(request.key()) + " مااتحطش");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** تأخير الاحتياطي حسب النوع: الأذان ٣٠ ثانية (جوه الـ٦٠)، والباقي ٩٠. */
+    public static long backupDelayMs(AlarmKind kind) {
+        return kind == AlarmKind.ADHAN ? ADHAN_BACKUP_DELAY_MS : BACKUP_DELAY_MS;
+    }
+
+    /** منبه فحص الفوات للأذان (+٩٠): بينشر إشعار بس، مش بيشغّل صوت. */
+    private void scheduleCheck(AlarmManager am, AlarmRequest request, int generation) {
+        try {
+            long at = request.atMillis() + ADHAN_CHECK_DELAY_MS;
+            // وقت الصلاة الأصلي — عشان الحسم يعرف إنه متأخر ٩٠ ثانية ويحسم MISSED،
+            // مش IGNORED_STALE. والفحص مستحيل يشغّل صوت لأن النافذة ٦٠ ثانية.
+            Intent intent = intentFor(context, request.key(), request.atMillis(),
+                    request.meta(), generation);
+            intent.setData(Uri.parse(SCHEME + "://" + request.key().kind().code() + "/"
+                    + request.key().prayer() + "/" + request.key().day() + "/c"));
+            intent.putExtra(EXTRA_BACKUP, true);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    ? PendingIntent.FLAG_IMMUTABLE : 0);
+            PendingIntent pi = PendingIntent.getBroadcast(context,
+                    codeFor(request.key()) + CHECK_CODE_OFFSET, intent, flags);
+            if (pi == null) return;
+            if (setExact(am, at, pi, label(request.key()) + " فحص فوات")) {
+                AlarmLog.note(context, "فحص فوات: " + label(request.key()) + " +٩٠ث");
             }
         } catch (Throwable ignored) {
         }

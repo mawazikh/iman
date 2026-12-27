@@ -1,5 +1,7 @@
 package com.store.iman;
 
+import com.store.iman.sched.AlarmSync;
+
 import android.app.Notification;
 import android.app.Service;
 import android.content.Context;
@@ -39,6 +41,60 @@ public class AlertService extends Service {
     /** آخر مرة وصلنا فيها SCREEN_ON أثناء عمر الخدمة (٠ = ما وصلش). */
     private volatile long screenOnAt = 0L;
     /** أقصى انتظار لاستعداد المصدر قبل ما نفكّ للاحتياطي. */
+    /** مفاتيح الأحداث اللي المشغّل شغّال عليها دلوقتي (ذاكرة بس). */
+    private static final java.util.Set<String> PLAYING_KEYS =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+
+    /** فيه صوت شغّال فعلًا لنفس الحدث دلوقتي؟ (الفحص بيسأل السؤال ده قبل أي إشعار فوات) */
+    public static boolean isPlayingNow(String keyId) {
+        return keyId != null && PLAYING_KEYS.contains(keyId);
+    }
+
+    /** مفتاح الحدث بنفس صيغة الليدجر (AlarmKey.id) من الحقول اللي الخدمة شايلاها. */
+    String keyId() {
+        try {
+            return com.store.iman.sched.AlarmKey
+                    .of(kindEnum(kind), prayer,
+                            com.store.iman.sched.AlarmKey.dayOf(time, java.util.TimeZone.getDefault()))
+                    .id();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static com.store.iman.sched.AlarmKind kindEnum(String k) {
+        if (Notifications.KIND_IQAMA.equals(k)) return com.store.iman.sched.AlarmKind.IQAMA;
+        if (Notifications.KIND_SUNRISE.equals(k)) return com.store.iman.sched.AlarmKind.SUNRISE;
+        if (Notifications.KIND_SUHOOR.equals(k)) return com.store.iman.sched.AlarmKind.SUHOOR;
+        return com.store.iman.sched.AlarmKind.ADHAN;
+    }
+
+    private final android.os.Handler renewer =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable renewTask = new Runnable() {
+        @Override
+        public void run() {
+            if (finished || player == null) return;
+            try {
+                AlarmSync.renewAttempt(keyId());
+            } catch (Throwable ignored) {
+            }
+            renewer.postDelayed(this, AlarmSync.RENEW_MS);
+        }
+    };
+
+    private void startRenewal() {
+        renewer.removeCallbacks(renewTask);
+        renewer.postDelayed(renewTask, AlarmSync.RENEW_MS);
+    }
+
+    private void stopRenewal() {
+        try {
+            renewer.removeCallbacks(renewTask);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static final long PREPARE_TIMEOUT_MS = 20_000L;
     /** مهلة شبكة الأمان = مهلة التحضير + هامش، مش ٥ ثواني. */
     private static final long START_TIMEOUT_MS = PREPARE_TIMEOUT_MS + 8_000L;
@@ -96,12 +152,13 @@ public class AlertService extends Service {
             new AudioManager.OnAudioFocusChangeListener() {
                 @Override
                 public void onAudioFocusChange(int change) {
-                    // مكالمة واردة أو تطبيق تاني خد التركيز نهائي: نقف بدل ما نتخانق على الصوت.
-                    // فقدان مؤقت (نغمة لمس، إشعار، صوت قصير) مش سبب نسكّت بيه الأذان.
+                    // إعلان من تطبيق تاني أو مكالمة واردة بياخدوا التركيز — والأذان مايقفش
+                    // بسببهم: التركيز مش إذن بالإسكات، وفقدانه (دائم أو مؤقت) مش قرار المستخدم.
+                    // الإيقاف لسه بيد المستخدم (زرار «إيقاف»، زرار الصوت، زرار الباور)
+                    // أو نهاية الملف الطبيعية أو خطأ المشغل. بنسجّل السبب وبنكمل.
                     if (change == AudioManager.AUDIOFOCUS_LOSS) {
                         AlarmLog.note(AlertService.this,
-                                "الصوت: فقدنا تركيز الصوت نهائي (code=" + change + ") — بنوقف التنبيه");
-                        finishPlayback();
+                                "الصوت: تطبيق تاني خد التركيز نهائي (code=" + change + ") — الأذان مكمل");
                     } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
                             || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
                         AlarmLog.note(AlertService.this,
@@ -300,6 +357,12 @@ public class AlertService extends Service {
 
     /** كل الشغل بعد ما الخدمة بقت أمامية. أي استثناء هنا بيتمسك في onStartCommand. */
     private void startAlertBody() {
+        // الخدمة قامت فعلًا: بنسجلها محاولة حيّة (مش دليل إن الصوت بدأ).
+        try {
+            AlarmSync.markServiceAlive(keyId());
+            startRenewal();
+        } catch (Throwable ignored) {
+        }
         // منع صوتين مع بعض: لو الاحتياطي المسموع (صوت قناة الإشعار) اشتغل قبل شوية،
         // المشغل مايشتغلش. الصوت يطلع مرة واحدة بس، والاحتياطي بس لما الأساسي يفشل.
         long fbAt = new Prefs(this).getFallbackAt(kind, prayer);
@@ -702,6 +765,7 @@ public class AlertService extends Service {
                                 AlarmLog.ST_PLAY_REQUESTED, streaming ? "بث" : "");
                         mp.start();
                         playbackStarted = true;
+                        PLAYING_KEYS.add(keyId());
                         playbackStartedAt = android.os.SystemClock.uptimeMillis();
                         AlarmLog.event(AlertService.this, AlarmLog.alertId(kind, prayer, time),
                                 AlarmLog.ST_PLAYING, "بدأ — مش دليل إن حد سمعه");
@@ -856,11 +920,15 @@ public class AlertService extends Service {
         fallbackToken = startedToken;
         Notifications.fallbackAudible(this, kind, prayer, time, adhanId);
         // العلامة بترجع عشان المحاولة الجاية (المنبه/الـGuard) تشتغل تاني.
+        // بنفكّ الحجز بـclearAlert (remove) في الحالتين: كتابة boolean تحت نفس المفتاح
+        // كانت بتخلي claimAlert يقراه getLong ويرمي ClassCastException فيلغي الحجز.
+        String key = Alerts.claimKey(kind, prayer);
+        if (key != null) Alerts.unclaimAlert(this, key);
         if (Notifications.KIND_ADHAN.equals(kind)) {
-            Alerts.unclaimFired(this, prayer);
-        } else {
-            String key = Alerts.claimKey(kind, prayer);
-            if (key != null) Alerts.unclaimAlert(this, key);
+            try {
+                new Prefs(this).clearPrayerFired(Alerts.dayKey(), prayer);
+            } catch (Throwable ignored) {
+            }
         }
         stopSelf();
     }
@@ -872,6 +940,12 @@ public class AlertService extends Service {
             return;
         }
         finished = true;
+        try {
+            stopRenewal();
+            PLAYING_KEYS.remove(keyId());
+            AlarmSync.clearAttempt(keyId());
+        } catch (Throwable ignored) {
+        }
         AlarmLog.event(this, AlarmLog.alertId(kind, prayer, time), AlarmLog.ST_STOPPED,
                 "إيقاف (زرار/شاشة/باور)");
         releasePlayer();
@@ -982,6 +1056,12 @@ public class AlertService extends Service {
 
     @Override
     public void onDestroy() {
+        try {
+            stopRenewal();
+            PLAYING_KEYS.remove(keyId());
+            AlarmSync.clearAttempt(keyId());
+        } catch (Throwable ignored) {
+        }
         releasePlayer();
         stopSession();
         unregisterScreenOff();

@@ -24,7 +24,7 @@ public final class AndroidDays implements DayProvider {
         return new DayTimes() {
             @Override
             public boolean valid() {
-                return pt != null && pt.isValid();
+                return pt != null && pt.hasAnyValid();
             }
 
             @Override

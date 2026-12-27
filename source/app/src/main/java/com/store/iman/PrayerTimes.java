@@ -111,6 +111,11 @@ public class PrayerTimes {
     public static PrayerTimes compute(Calendar day, double lat, double lon, Method method, boolean hanafiAsr) {
         TimeZone tz = day.getTimeZone();
 
+        // التاريخ المدني من اليوم نفسه — مش من منتصف الليل المُطبَّع (ممكن يقفز ليوم تاني).
+        int y = day.get(Calendar.YEAR);
+        int m = day.get(Calendar.MONTH) + 1;
+        int d = day.get(Calendar.DAY_OF_MONTH);
+
         Calendar start = (Calendar) day.clone();
         start.set(Calendar.HOUR_OF_DAY, 0);
         start.set(Calendar.MINUTE, 0);
@@ -118,13 +123,12 @@ public class PrayerTimes {
         start.set(Calendar.MILLISECOND, 0);
         long dayStart = start.getTimeInMillis();
 
-        Calendar noon = (Calendar) start.clone();
-        noon.set(Calendar.HOUR_OF_DAY, 12);
-        double tzHours = tz.getOffset(noon.getTimeInMillis()) / 3600000.0;
-
-        int y = start.get(Calendar.YEAR);
-        int m = start.get(Calendar.MONTH) + 1;
-        int d = start.get(Calendar.DAY_OF_MONTH);
+        // مرتكز مطلق: منتصف ليل UTC للتاريخ المدني. مالوش علاقة بـDST ولا بالمنطقة.
+        // كل وقت بيتحسب من هنا، والتحويل للمحلي بيحصل في لحظة الصلاة نفسها.
+        Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        u.clear();
+        u.set(y, m - 1, d, 0, 0, 0);
+        long utcMidnight = u.getTimeInMillis();
 
         double jd = julian(y, m, d) - lon / (15.0 * 24.0);
 
@@ -136,11 +140,17 @@ public class PrayerTimes {
         PrayerTimes pt = new PrayerTimes(dayStart, lat, lon, tz);
         pt.method = method;
         pt.hanafiAsr = hanafiAsr;
-        double offset = tzHours - lon / 15.0;
         for (int i = 0; i < 6; i++) {
-            double h = t[i] + offset;
-            pt.timeHours[i] = h;
-            pt.timeMillis[i] = dayStart + Math.round(h * 3600000.0);
+            if (Double.isNaN(t[i])) {
+                // مش محسوب: ٠ علامة صريحة، مش منتصف ليل. الصلاة دي بس هي اللي تتشال.
+                pt.timeHours[i] = Double.NaN;
+                pt.timeMillis[i] = 0L;
+                continue;
+            }
+            double solarUtc = t[i] - lon / 15.0;
+            pt.timeMillis[i] = utcMidnight + Math.round(solarUtc * 3600000.0);
+            pt.timeHours[i] = (pt.timeMillis[i] + tz.getOffset(pt.timeMillis[i]) - utcMidnight)
+                    / 3600000.0;
         }
         return pt;
     }
@@ -153,7 +163,23 @@ public class PrayerTimes {
         return true;
     }
 
+    /** صلاحية صلاة واحدة — عشان NaN في الفجر مايشيلش الظهر والعصر والمغرب. */
+    public boolean isValid(int prayer) {
+        if (prayer < 0 || prayer >= 6) return false;
+        return !Double.isNaN(timeHours[prayer]) && timeMillis[prayer] > 0L;
+    }
+
+    /** فيه صلاة واحدة على الأقل محسوبة؟ (اليوم ميتشالش كله عشان صلاة ناقصة) */
+    public boolean hasAnyValid() {
+        for (int i = 0; i < 6; i++) {
+            if (isValid(i)) return true;
+        }
+        return false;
+    }
+
     public String formatted(int index) {
+        // صلاة مش محسوبة: شرطة، مش ٠٠:٠٠ (منتصف الليل وقت صلاة مش حقيقي).
+        if (!isValid(index)) return "—";
         return Text.time(timeMillis[index], timeZone);
     }
 

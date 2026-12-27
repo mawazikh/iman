@@ -14,6 +14,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 import java.util.List;
@@ -32,6 +33,10 @@ public class AlarmLogTruthTest {
     public void setUp() {
         AlertReceiver.SYNC_FOR_TESTS = true;
         ctx = RuntimeEnvironment.getApplication();
+        // إذن الإشعارات ممنوح: من غيره مفيش نشر، وبالتالي مفيش سطر «اتشغّل من القناة» —
+        // وده السلوك الصح (الإشعار اللي مااتنشرش مش تشغيل صوتي).
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         Prefs p = new Prefs(ctx);
         p.setGeo("EG", "الجيزة", 30.0131, 31.2089);
         new PrefsAlarmLedger(ctx).clear();
@@ -117,6 +122,41 @@ public class AlarmLogTruthTest {
                 .putExtra(PrayerScheduler.EXTRA_TIME, at);
         assertTrue("٢٠ ثانية متأخر = لسه بيضرب",
                 Alarms.accept(ctx, i, com.store.iman.sched.AlarmKind.ADHAN));
+    }
+
+    /**
+     * أذان عادي: مفيش سطر «فكّينا حجز ... (التنبيه فشل)» قبل سطر التنبيه نفسه.
+     * فك الحجز في فرع FIRED بيفك حجز محاولة ماتت قبل الصوت — ده مش فشل،
+     * والمالك بيقرا السجل كدليل، فسطر «فشل» قبل كل أذان يضلّله.
+     */
+    @Test
+    public void normalAdhanWritesNoFailureLine() {
+        ctx.getSharedPreferences("islami_alarm_log", Context.MODE_PRIVATE).edit().clear().commit();
+        long at = System.currentTimeMillis();
+        Intent i = new Intent(ctx, AlertReceiver.class)
+                .setAction(PrayerScheduler.ACTION_ADHAN)
+                .putExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.ASR)
+                .putExtra(PrayerScheduler.EXTRA_TIME, at);
+        assertTrue("أذان في وقته = بيضرب", Alarms.accept(ctx, i, com.store.iman.sched.AlarmKind.ADHAN));
+        for (String n : AlarmLog.notes(ctx)) {
+            assertFalse("سطر فشل كداب على أذان عادي: " + n, n.indexOf("فكّينا حجز") >= 0);
+        }
+    }
+
+    /** النسخة الساكتة بتفك الحجز من غير سطر «فشل»، والنسخة العادية لسه بتكتبه. */
+    @Test
+    public void quietUnclaimReleasesTheClaimWithoutAFailureLine() {
+        ctx.getSharedPreferences("islami_alarm_log", Context.MODE_PRIVATE).edit().clear().commit();
+        Prefs p = new Prefs(ctx);
+        String key = Alerts.claimKey(Notifications.KIND_ADHAN, PrayerTimes.ASR);
+        p.claimAlert(key);
+        Alerts.unclaimAlertQuiet(ctx, key);
+        assertTrue("الحجز اتفك فعلًا (نقدر ناخده تاني)", p.claimAlert(key));
+        assertTrue("مفيش أي سطر: " + AlarmLog.notes(ctx), AlarmLog.notes(ctx).isEmpty());
+
+        Alerts.unclaimAlert(ctx, key);
+        assertEquals("النسخة العادية لسه بتكتب سطر الفشل", 1, AlarmLog.notes(ctx).size());
+        assertTrue("ونصه فيه «فشل»", AlarmLog.notes(ctx).get(0).indexOf("فشل") > 0);
     }
 
     /** السطر مش بيتكرر لما الخدمة والاحتياطي يشتغلوا لنفس التنبيه. */

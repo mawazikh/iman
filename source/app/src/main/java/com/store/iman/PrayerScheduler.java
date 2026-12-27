@@ -50,7 +50,7 @@ public class PrayerScheduler {
      */
     static java.util.List<long[]> plan(Prefs prefs, PrayerTimes pt, long now) {
         java.util.List<long[]> out = new java.util.ArrayList<long[]>();
-        if (pt == null || !pt.isValid()) return out;
+        if (pt == null || !pt.hasAnyValid()) return out;
         for (int i = 0; i < 6; i++) {
             if (i == PrayerTimes.SUNRISE) continue;
             long at = pt.timeMillis[i];

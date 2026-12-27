@@ -34,7 +34,7 @@ public class RadioService extends Service {
     /** تجهيز مسبق: نفتح الاتصال ونحضّر المشغّل قبل ما المستخدم يدوس، عشان أول صوت يبقى فوري. */
     static final String ACTION_PREPARE = "com.store.iman.RADIO_PREPARE";
 
-    private static final int NOTIF_ID = 2201;
+    private static final int NOTIF_ID = 2211;   // كان 2201 = نفس رقم تنزيل الأذان
     private static final String CHANNEL = "radio_live";
     /** مهلة حل التحويل: لو السيرفر اتأخر نسلّم المشغّل اللينك الأصلي زي الأول. */
     private static final int RESOLVE_TIMEOUT_MS = 1500;

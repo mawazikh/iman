@@ -19,21 +19,31 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 33)
 public class AdhanReliabilityTest {
 
-    /** الأذان المتأخر بيتشغّل بصوته لحد ١٠ دقايق — السكوت ممنوع (قرار المالك بعد الفجر اللي ضاع). */
+    /**
+     * قرار المالك (v4.1): الأذان ٦٠ ثانية بس، والإقامة/الشروق/السحور ١٠ دقايق.
+     * (كان الأذان ١٠ دقايق كمان قبل القرار ده.)
+     */
     @Test
-    public void adhanLateByTenSecondsStillPlays() {
-        long ten = AlarmPolicy.ADHAN_LATE_MS;
-        assertEquals("١٠ دقايق", 600_000L, ten);
-        for (AlarmKind k : new AlarmKind[]{AlarmKind.ADHAN, AlarmKind.IQAMA,
-                AlarmKind.SUNRISE, AlarmKind.SUHOOR}) {
-            assertEquals(k + " نافذة الأذان", ten, AlarmPolicy.latePlayWindowMs(k));
+    public void adhanWindowIsSixtySeconds() {
+        assertEquals("نافذة الأذان ٦٠ ثانية", 60_000L, AlarmPolicy.latePlayWindowMs(AlarmKind.ADHAN));
+        assertEquals("الإقامة ١٠ دقايق", AlarmPolicy.ADHAN_LATE_MS,
+                AlarmPolicy.latePlayWindowMs(AlarmKind.IQAMA));
+        for (AlarmKind k : new AlarmKind[]{AlarmKind.IQAMA, AlarmKind.SUNRISE, AlarmKind.SUHOOR}) {
+            assertEquals(k + " نافذته ١٠ دقايق", AlarmPolicy.ADHAN_LATE_MS,
+                    AlarmPolicy.latePlayWindowMs(k));
         }
-        // تأخير ٤٥ ثانية (اللي كان بيبقى سكوت) لازم يبقى «ضرب»
+        // تأخير ٤٥ ثانية جوه نافذة الأذان
         assertEquals("٤٥ ثانية لسه بتضرب", AlarmPolicy.Decision.FIRE,
                 AlarmPolicy.decide(AlarmKind.ADHAN, 1_000_000L, 1_045_000L));
         assertEquals("٤٥ ثانية لسه بتضرب — إقامة", AlarmPolicy.Decision.FIRE,
                 AlarmPolicy.decide(AlarmKind.IQAMA, 1_000_000L, 1_045_000L));
-        // وفوق ١٠ دقايق فات
+        // أذان بعد ٦٠ ثانية = فات
+        assertEquals("٦١ ثانية فات", AlarmPolicy.Decision.MISS,
+                AlarmPolicy.decide(AlarmKind.ADHAN, 1_000_000L, 1_061_000L));
+        // وإقامة بعد ٦٠ لسه بتضرب
+        assertEquals("٦١ ثانية إقامة لسه بتضرب", AlarmPolicy.Decision.FIRE,
+                AlarmPolicy.decide(AlarmKind.IQAMA, 1_000_000L, 1_061_000L));
+        // وفوق ١٠ دقايق فات للكل
         assertEquals("١١ دقيقة فات", AlarmPolicy.Decision.MISS,
                 AlarmPolicy.decide(AlarmKind.ADHAN, 1_000_000L, 1_660_000L));
         // التذكيرات الصامتة زي ما هي

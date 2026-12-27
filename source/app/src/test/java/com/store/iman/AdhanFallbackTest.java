@@ -27,7 +27,12 @@ import org.robolectric.shadows.ShadowNotificationManager;
 public class AdhanFallbackTest {
 
     private Context ctx() {
-        return RuntimeEnvironment.getApplication();
+        Context c = RuntimeEnvironment.getApplication();
+        // إذن الإشعارات ممنوح: الاحتياطي المسموع بقى مايسجّلش «اتشغّل» إلا لو الإشعار
+        // اتنشر فعلًا، فمن غير الإذن مفيش صوت ومفيش سطر.
+        Shadows.shadowOf((android.app.Application) c)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
+        return c;
     }
 
     @Test

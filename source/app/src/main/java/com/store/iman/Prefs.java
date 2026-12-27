@@ -269,11 +269,16 @@ public class Prefs {
     // ---------------- علامة «الأذان اشتغل» (منع التكرار بين المنبه والخدمة) ----------------
 
     public boolean isPrayerFired(String dayKey, int prayer) {
-        return sp.getBoolean("fired_" + dayKey + "_" + prayer, false);
+        // نفس نوع claimAlert (long) — نوعين تحت نفس المفتاح كان بيولّد ClassCastException.
+        try {
+            return sp.getLong("fired_" + dayKey + "_" + prayer, 0L) > 0L;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     public void markPrayerFired(String dayKey, int prayer) {
-        sp.edit().putBoolean("fired_" + dayKey + "_" + prayer, true).commit();
+        sp.edit().putLong("fired_" + dayKey + "_" + prayer, System.currentTimeMillis()).commit();
     }
 
     /** مدة حجز التنبيه: تمنع التكرار في نفس اللحظة، ومش بتقفل الصلاة لليوم كله. */
@@ -348,14 +353,23 @@ public class Prefs {
     public boolean claimPrayerFire(String dayKey, int prayer) {
         String k = "fired_" + dayKey + "_" + prayer;
         synchronized (sp) {
-            if (sp.getBoolean(k, false)) return false;
-            return sp.edit().putBoolean(k, true).commit();
+            long at = 0L;
+            try {
+                at = sp.getLong(k, 0L);
+            } catch (Throwable t) {
+                at = 0L;
+            }
+            if (at > 0L) return false;
+            return sp.edit().putLong(k, System.currentTimeMillis()).commit();
         }
     }
 
     /** يرجّع علامة «الأذان اشتغل» عشان المحاولة الجاية تشتغل تاني (فشل التشغيل). */
     public void clearPrayerFired(String dayKey, int prayer) {
-        sp.edit().putBoolean("fired_" + dayKey + "_" + prayer, false).commit();
+        // remove مش putBoolean(false): المفتاح ده بيقراه claimAlert كـlong.
+        // (claimAlert بيمسك ClassCastException، بس القيمة بتبقى ٠ = «مفيش حجز»
+        // فحجز الخمس دقايق يبقى بلا أثر — عشان كده النوع لازم يفضل long، والفكّ بـremove.)
+        sp.edit().remove("fired_" + dayKey + "_" + prayer).commit();
     }
 
     public String getIqamaSoundId() {

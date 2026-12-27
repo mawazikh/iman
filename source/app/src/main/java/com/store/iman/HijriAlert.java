@@ -17,7 +17,7 @@ import java.util.Calendar;
 public class HijriAlert {
 
     private static final String CHANNEL = "hijri_alert";
-    private static final int ID = 1004;
+    private static final int ID = 1104;   // كان 1004 = نفس رقم إشعار الشروق
     private static final long DAY = 86400000L;
 
     /** بيتنادى عند فتح التطبيق وبعد إعادة التشغيل وعبر تنبيه التحديث اليومي. */

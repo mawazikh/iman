@@ -28,6 +28,8 @@ public class NotificationTapTest {
     @Before
     public void setUp() {
         ctx = RuntimeEnvironment.getApplication();
+        Shadows.shadowOf((android.app.Application) ctx)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         Notifications.ensureChannels(ctx, AdhanCatalog.DEFAULT_ID);
         ((NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE)).cancelAll();
     }

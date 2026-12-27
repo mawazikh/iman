@@ -36,6 +36,10 @@ public class AsrIqamaFireTest {
 
     private Context seed() {
         Context c = RuntimeEnvironment.getApplication();
+        // إذن الإشعارات ممنوح: النشر الفاشل مابقاش يتسجل «اتشغّل»، فالتست لازم يبقى في
+        // نفس حالة التطبيق الحقيقية (الإذن مطلوب وممنوح).
+        Shadows.shadowOf((android.app.Application) c)
+                .grantPermissions("android.permission.POST_NOTIFICATIONS");
         Prefs p = new Prefs(c);
         p.setGeo("EG", "الجيزة", LAT, LON);
         for (int i = 0; i < 6; i++) {

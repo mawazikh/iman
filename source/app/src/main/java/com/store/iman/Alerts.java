@@ -145,6 +145,18 @@ public class Alerts {
         }
     }
 
+    /**
+     * فك حجز من غير سطر «فشل» في السجل: بيستخدمه مسار الضرب العادي (FIRED) اللي بيفك
+     * حجز محاولة ماتت قبل ما ياخد حجزه هو في نفس الثريد. ده مش فشل، فالسجل مايتلوّثش
+     * بسطر «فشل» قبل كل أذان عادي — المالك بيقرا السجل كدليل.
+     */
+    public static void unclaimAlertQuiet(Context context, String key) {
+        try {
+            new Prefs(context).clearAlert(key);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** يفك الحجز لما التشغيل يفشل، عشان المحاولة اللي بعدها تشتغل. */
     public static void unclaimFired(Context context, int prayer) {
         try {
