@@ -1763,6 +1763,31 @@ public class AdhkarSectionActivity extends BaseActivity {
         return box;
     }
 
+    /**
+     * حدود المحتوى في صورة صفحة: أول وآخر صف فيه بكسلات مختلفة عن لون الخلفية
+     * (لون الركن). بنستخدمها عشان نوسّط الإطار نفسه لما الصورة هامشها مش متماثل.
+     */
+    private static int[] contentRows(android.graphics.Bitmap b) {
+        if (b == null) return new int[]{0, 0};
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            // صورة الكرسي قناع: RGB ثابت والحبر في قناة الشفافية. القياس بالـalpha
+            // هو الصح؛ ولو الصورة معتمة (alpha=255 في كل مكان) بيرجع حدود الصورة كلها.
+            int top = -1, bot = -1;
+            for (int y = 0; y < H; y++) {
+                boolean hit = false;
+                for (int x = 0; x < W; x += 2) {
+                    if ((b.getPixel(x, y) >>> 24) > 40) { hit = true; break; }
+                }
+                if (hit) { if (top < 0) top = y; bot = y; }
+            }
+            if (top < 0) return new int[]{0, H - 1};
+            return new int[]{top, bot};
+        } catch (Throwable t) {
+            return new int[]{0, b.getHeight() - 1};
+        }
+    }
+
     /** صفحة آية الكرسي المعتمدة: إطار الطبعة المطبوع جوه الصورة نفسها، وخط دهبي ٣ بكسل برّه. */
     private void showKursi() {
         listBox.removeAllViews();
@@ -1788,14 +1813,38 @@ public class AdhkarSectionActivity extends BaseActivity {
         // مفيش مستطيل دهبي مرسوم حواليها: إطار الطبعة اللي جوّه الصورة هو الإطار الوحيد
         // توسيط رأسي: الصورة عريضة (796×627) فالمقاس محكوم بالعرض؛ بنحطها في نص
         // المساحة بدل ما تلزق فوق، والفراغ يتوزّع فوق وتحت. مفيش قص ولا تكبير فوق العرض.
+        // المساحة الحقيقية للصفحة = طول الشاشة − الشريط العلوي − الدوك السفلي.
+        // quranAvailH() بتخصم ١٧٨dp احتياطي، فكانت بتسيب ~٢٧٠px فراغ زيادة تحت.
         int kursiAvailW = Fullscreen.screenWidthPx(this);
         int kursiImgH = Math.round(kursiAvailW * page.getHeight() / (float) page.getWidth());
-        int kursiSpare = quranAvailH() - kursiImgH;
+        // المساحة الحقيقية = ارتفاع السكرول الفعلي (بعد الشريط العلوي وقبل الدوك).
+        // ثابت dp(92) كان بيغلط على كثافات مختلفة، فالصورة كانت بتندفع لتحت.
+        int kursiAreaH = Math.max(kursiImgH, scroll != null && scroll.getHeight() > 0
+                ? scroll.getHeight() : Fullscreen.screenHeightPx(this) - dp(92));
+        // الصورة نفسها هامشها مش متماثل (فوق أكتر من تحت)، فالتوسيط على الصورة
+        // بيسيب الإطار مايل لفوق. بنقيس حدود المحتوى جوه الصورة ونوسّط عليه هو.
+        int[] cb = contentRows(page);
+        float ks = kursiImgH / (float) page.getHeight();
+        int contentTop = Math.round(cb[0] * ks), contentBot = Math.round(cb[1] * ks);
+        int contentH = Math.max(1, contentBot - contentTop);
+        int kursiSpare = Math.max(0, kursiAreaH - contentH);
+        int kursiTop = kursiSpare / 2 - contentTop;
         FrameLayout fill = new FrameLayout(this);
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.min(quranAvailH(), kursiImgH));
-        flp.topMargin = Math.max(0, kursiSpare / 2);
+                ViewGroup.LayoutParams.MATCH_PARENT, kursiImgH);
+        flp.topMargin = Math.max(0, kursiTop);
         fill.setLayoutParams(flp);
+        final int kImgH = kursiImgH, kCTop = contentTop, kCBot = contentBot;
+        fill.post(new Runnable() {
+            @Override public void run() {
+                if (scroll == null || scroll.getHeight() <= 0) return;
+                int areaH = Math.max(kImgH, scroll.getHeight());
+                int spare2 = Math.max(0, areaH - Math.max(1, kCBot - kCTop));
+                LinearLayout.LayoutParams p2 = (LinearLayout.LayoutParams) fill.getLayoutParams();
+                p2.topMargin = Math.max(0, spare2 / 2 - kCTop);
+                fill.setLayoutParams(p2);
+            }
+        });
         // في الشاشة الكاملة الصورة بتاخد المساحة كلها (تكبير بحدود النسبة)، وفي العادي بتحافظ على حجمها
         // (ب) أكبر مساحة ممكنة مع الحفاظ على النسبة (FIT_CENTER) والتوسيط — في العادي
         // والكامل. مفيش قص ولا إعادة رسم: نفس الصورة المعتمدة، بتتحجّم بس.
