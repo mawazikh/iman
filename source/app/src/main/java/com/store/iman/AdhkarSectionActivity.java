@@ -1710,14 +1710,13 @@ public class AdhkarSectionActivity extends BaseActivity {
         FrameLayout holder = new FrameLayout(this);
         holder.addView(iv, new FrameLayout.LayoutParams(availW, hPx, Gravity.CENTER));
         attachFullscreen(holder);
-        if (quranFs) {
-            // في الشاشة الكاملة الصفحة في نص المساحة (العرض هو اللي بيحدد المقاس)
-            int spare = quranAvailH() - hPx - dp(40);
-            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            hl.topMargin = Math.max(0, spare / 2);
-            holder.setLayoutParams(hl);
-        }
+        // توسيط رأسي: الصفحة في نص المساحة المتاحة (قبل كده كانت بتلزق فوق
+        // والفراغ كله تحت). في الشاشة الكاملة بنسيب مساحة الأسهم برضه.
+        int spare = quranAvailH() - hPx - (quranFs ? dp(40) : dp(56));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hl.topMargin = Math.max(0, spare / 2);
+        holder.setLayoutParams(hl);
         listBox.addView(holder);
 
         // أسهم التنقّل تحت الورقة خالص — مش على وش الصفحة
@@ -1787,15 +1786,22 @@ public class AdhkarSectionActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // مفيش مستطيل دهبي مرسوم حواليها: إطار الطبعة اللي جوّه الصورة هو الإطار الوحيد
+        // توسيط رأسي: الصورة عريضة (796×627) فالمقاس محكوم بالعرض؛ بنحطها في نص
+        // المساحة بدل ما تلزق فوق، والفراغ يتوزّع فوق وتحت. مفيش قص ولا تكبير فوق العرض.
+        int kursiAvailW = Fullscreen.screenWidthPx(this);
+        int kursiImgH = Math.round(kursiAvailW * page.getHeight() / (float) page.getWidth());
+        int kursiSpare = quranAvailH() - kursiImgH;
         FrameLayout fill = new FrameLayout(this);
-        fill.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, quranAvailH()));
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.min(quranAvailH(), kursiImgH));
+        flp.topMargin = Math.max(0, kursiSpare / 2);
+        fill.setLayoutParams(flp);
         // في الشاشة الكاملة الصورة بتاخد المساحة كلها (تكبير بحدود النسبة)، وفي العادي بتحافظ على حجمها
-        fill.addView(iv, quranFs
-                ? new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER)
-                : new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        // (ب) أكبر مساحة ممكنة مع الحفاظ على النسبة (FIT_CENTER) والتوسيط — في العادي
+        // والكامل. مفيش قص ولا إعادة رسم: نفس الصورة المعتمدة، بتتحجّم بس.
+        iv.setAdjustViewBounds(false);
+        fill.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         attachFullscreen(fill);
         listBox.addView(fill);
     }
