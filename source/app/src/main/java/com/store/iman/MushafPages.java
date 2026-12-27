@@ -175,4 +175,46 @@ public class MushafPages {
         if (R - L < 0.3f || B - T < 0.3f) return null;
         return new float[]{L, T, R, B};
     }
+
+    /**
+     * حدود الإطار الدهبي في صفحة المصحف — كنسب من عرض الصورة (يسار، يمين).
+     * نفس القياس اللي MushafActivity بيستخدمه عشان الإطار يلمس حرف الشاشة؛
+     * اتحط هنا عشان شاشة الأذكار (الملك/الكرسي) تستخدم نفس المقاس بالظبط.
+     * null = مفيش إطار واضح.
+     */
+    public static float[] measureGoldSides(android.graphics.Bitmap b) {
+        if (b == null) return null;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            if (W < 50 || H < 50) return null;
+            int sw = 300;
+            int sh = Math.max(24, Math.round(H * (sw / (float) W)));
+            android.graphics.Bitmap small = android.graphics.Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int[] goldIn = new int[sw];
+            for (int x = 0; x < sw; x++) {
+                int n = 0;
+                for (int y = 0; y < sh; y++) {
+                    int c = px[y * sw + x];
+                    int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bb = c & 0xFF;
+                    if (r > 140 && g > 120 && bb < 120) n++;
+                }
+                goldIn[x] = n;
+            }
+            int need = Math.max(2, Math.round(sh * 0.015f));
+            int first = -1, last = -1;
+            for (int x = 0; x < sw; x++) {
+                if (goldIn[x] >= need) {
+                    if (first < 0) first = x;
+                    last = x;
+                }
+            }
+            if (first < 0 || last <= first || (last - first) < sw * 0.5f) return null;
+            return new float[]{first / (float) sw, (last + 1) / (float) sw};
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
 }

@@ -139,6 +139,11 @@ public class AdhkarSectionActivity extends BaseActivity {
     private void show(int tab) {
         this.tab = tab;
         listBox.removeAllViews();
+        // الملك وآية الكرسي بياخدوا الشاشة زي المصحف بالظبط: مفيش هامش ١٤dp على
+        // الجناب ولا فرق في لون الخلفية. باقي الأقسام زي ما هي.
+        boolean quran = AdhkarSections.isQuran(tab);
+        bodyBox.setPadding(quran ? 0 : dp(14), quran ? 0 : dp(14), quran ? 0 : dp(14), 0);
+        bodyBox.setBackgroundColor(quran ? 0xFF1A4A40 : 0xFF0E2B26);
 
         if (!Hisn.isLoaded()) {
             LinearLayout err = Ui.card(this);
@@ -1678,18 +1683,32 @@ public class AdhkarSectionActivity extends BaseActivity {
         }
         // أرقام الآيات الحمرا بتتحول لأحمر التطبيق على البكسلات نفسها (زي ما هي)
         android.graphics.Bitmap page = drawBadgesOn(b, pageNo);
-        // الصفحة جاهزة بإطارها الكامل وهامش الورق حواليه — بنعرضها بنسبها جوه الخط الدهبي
-        int availW = quranAvailW();
+        // نفس مقاس صفحة المصحف بالحرف (MushafActivity): الإطار الدهبي بيلمس حرف الشاشة،
+        // والفراغ اللي برّه الإطار بيتقص على الشاشة مش في الصورة. القياس من
+        // MushafPages.measureGoldSides — نفس اللي المصحف بيقيس بيه، فمايبقوش مختلفين.
+        listBox.setBackgroundColor(0xFF1A4A40);      // نفس لون خلفية صفحة المصحف
+        // عرض الشاشة كامل: الإطار بيلمس الحرفين زي المصحف بالظبط (quranAvailW بتسيب ٣٠dp)
+        int availW = Fullscreen.screenWidthPx(this) - (quranFs ? dp(6) : 0);
         int availH = quranAvailH();
-        float ar = page.getWidth() / (float) page.getHeight();
-        int wPx = Math.min(availW, Math.round(availH * ar));
-        int hPx = Math.round(wPx / ar);
-        // الصفحة بإطارها المطبوع جوّه الصورة نفسها — مفيش مستطيل دهبي مرسوم حواليها
+        float[] gs = MushafPages.measureGoldSides(page);
+        float fl = gs == null ? 0f : gs[0];
+        float fr = gs == null ? 1f : gs[1];
+        if (fr - fl < 0.3f) { fl = 0f; fr = 1f; }
+        float bmpW = page.getWidth(), bmpH = page.getHeight();
+        float s = availW / Math.max(1f, (fr - fl) * bmpW);
+        float sH = availH / Math.max(1f, bmpH);      // الصفحة كلها لازم تدخل بين الشريطين
+        if (sH < s) s = sH;
+        int wPx = Math.round(bmpW * s);
+        int hPx = Math.round(bmpH * s);
         android.widget.ImageView iv = new android.widget.ImageView(this);
         iv.setImageBitmap(page);
-        iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        iv.setScaleType(android.widget.ImageView.ScaleType.MATRIX);
+        android.graphics.Matrix mtx = new android.graphics.Matrix();
+        mtx.setScale(s, s);
+        mtx.postTranslate((availW - (fr - fl) * bmpW * s) / 2f - fl * bmpW * s, 0f);
+        iv.setImageMatrix(mtx);
         FrameLayout holder = new FrameLayout(this);
-        holder.addView(iv, new FrameLayout.LayoutParams(wPx, hPx, Gravity.CENTER));
+        holder.addView(iv, new FrameLayout.LayoutParams(availW, hPx, Gravity.CENTER));
         attachFullscreen(holder);
         if (quranFs) {
             // في الشاشة الكاملة الصفحة في نص المساحة (العرض هو اللي بيحدد المقاس)
