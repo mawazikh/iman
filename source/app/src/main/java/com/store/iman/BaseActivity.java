@@ -38,6 +38,7 @@ public abstract class BaseActivity extends Activity {
         prefs = new Prefs(this);
         HijriDate.init(this);
         HijriRemote.refreshIfDue(this);
+        RemoteCatalog.refreshIfDue(this);   // كتالوج الدروس/التلاوة/القراء (مرة كل ١٢ ساعة)
         if (prefs.isHijriOnline() && !HijriDate.todayKey().equals(prefs.getHijriSyncDate())) {
             HijriSync.refresh(this, null);
         }

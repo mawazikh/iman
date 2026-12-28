@@ -123,7 +123,7 @@ public class LecturesDb {
                 Cursor b = db.rawQuery("SELECT v FROM meta WHERE k='build'", null);
                 String have = b.moveToFirst() ? b.getString(0) : "";
                 b.close();
-                String want = assetBuild(ctx);
+                String want = RemoteCatalog.build(ctx);
                 ok = want.isEmpty() || want.equals(have);
             }
             return ok;
@@ -132,6 +132,12 @@ public class LecturesDb {
         } finally {
             if (db != null) try { db.close(); } catch (Throwable ignored) { }
         }
+    }
+
+    /** الكاتالوج الريموت اتغيّر: القاعدة المحلية بتتبني تاني من الملف الجديد. */
+    public static void markStale(Context c) {
+        File f = c.getApplicationContext().getDatabasePath(FILE);
+        if (f != null && f.exists()) f.delete();
     }
 
     private SQLiteDatabase open() {
@@ -181,15 +187,9 @@ public class LecturesDb {
 
             db.execSQL("CREATE VIRTUAL TABLE video_fts USING fts4(norm)");
 
-            InputStream raw = ctx.getAssets().open(ASSET);
-            BufferedReader in = new BufferedReader(
-                    new InputStreamReader(new GZIPInputStream(new BufferedInputStream(raw, 65536)), "UTF-8"), 65536);
-
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = in.readLine()) != null) sb.append(line);
-            in.close();
-            JSONObject root = new JSONObject(sb.toString());
+            // الكاتالوج بييجي من الملفات النازلة لو موجودة، وإلا من الـassets.
+            // (RemoteCatalog بيتولّى الترتيب والتحقق والرجوع للنسخة السليمة.)
+            JSONObject root = RemoteCatalog.lecturesRoot(ctx);
 
             JSONArray sections = root.optJSONArray("sections");
             JSONArray sheikhs = root.optJSONArray("sheikhs");
