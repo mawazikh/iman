@@ -153,26 +153,14 @@ public class MosqueMapActivity extends BaseActivity {
         return card;
     }
 
-    /** تسليم الأمر لتطبيق الخرائط المثبّت: الملاحة خطوة بخطوة بتحصل هناك. */
+    /**
+     * الاتجاهات: مش كل جهاز عنده تطبيق خرائط (جهاز المالك مش عنده)، فبنمر بسلسلة
+     * بدائل — تطبيق خرائط، بعدها المتصفح على جوجل، بعدها OpenStreetMap، وآخر حل
+     * نسخ الإحداثيات برسالة مفهومة. مفيش رسالة «مفيش تطبيق خرائط» تانية.
+     */
     private void directions() {
         String label = name.length() == 0 ? "مسجد" : name;
-        Uri uri = Uri.parse("geo:" + lat + "," + lon + "?q=" + lat + "," + lon
-                + "(" + Uri.encode(label) + ")");
-        Intent i = new Intent(Intent.ACTION_VIEW, uri);
-        try {
-            if (i.resolveActivity(getPackageManager()) == null) {
-                Toast.makeText(this, "مفيش تطبيق خرائط مثبّت على الجهاز",
-                        Toast.LENGTH_LONG).show();
-                return;
-            }
-            startActivity(i);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "مفيش تطبيق خرائط مثبّت على الجهاز",
-                    Toast.LENGTH_LONG).show();
-        } catch (Throwable t) {
-            Toast.makeText(this, "مش قادرين نفتح تطبيق الخرائط",
-                    Toast.LENGTH_LONG).show();
-        }
+        Directions.open(this, lat, lon, label);
     }
 
     /** دبوس على الخريطة برمز من موارد التطبيق — مش رمز المكتبة الافتراضي. */

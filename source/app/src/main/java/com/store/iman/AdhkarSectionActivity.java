@@ -1075,6 +1075,8 @@ public class AdhkarSectionActivity extends BaseActivity {
 
     /** صفحات سورة الملك في مصحف المدينة. */
     private static final int[] PAGES_MULK = {562, 563, 564};
+    /** صفحة آية الكرسي في المصحف (البقرة ٢٥٥). */
+    private static final int PAGE_KURSI = 42;
     /** صفحات الملك الجاهزة: إطار الطبعة كامل + هامش ورق حواليه، بنفس مقاس صفحة الكرسي. */
     private static final String[] MULK_PAGES = {
             "mushaf_mumtaz/mulk_1.webp", "mushaf_mumtaz/mulk_2.webp", "mushaf_mumtaz/mulk_3.webp"
@@ -1907,7 +1909,16 @@ public class AdhkarSectionActivity extends BaseActivity {
         iv.setAdjustViewBounds(false);
         fill.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
-        attachFullscreen(fill);
+        // الكرسي في الشاشة الكاملة = صفحة المصحف ٤٢ بنفس كود المصحف (قرار المالك).
+        fill.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                android.content.Intent fs = new android.content.Intent(
+                        AdhkarSectionActivity.this, MushafActivity.class);
+                fs.putExtra(MushafActivity.EXTRA_PAGE, PAGE_KURSI);
+                fs.putExtra(MushafActivity.EXTRA_FULLSCREEN, true);
+                startActivity(fs);
+            }
+        });
         listBox.addView(fill);
     }
 
@@ -1943,8 +1954,11 @@ public class AdhkarSectionActivity extends BaseActivity {
     void toggleQuranFullscreen() {
         // الملك: الشاشة الكاملة = صفحة المصحف نفسها بنفس كوده (قرار المالك)،
         // فبنفتح المصحف على نفس الصفحة في وضع «النص فقط» بدل ما نكبّر صورة الأذكار.
-        if (tab == AdhkarSections.TAB_MULK) {
-            int pageNo = PAGES_MULK[Math.max(0, Math.min(PAGES_MULK.length - 1, mulkIndex))];
+        // الملك = صفحة ٥٦٢، والكرسي = صفحة ٤٢ (آية الكرسي) — نفس كود المصحف.
+        int pageNo = tab == AdhkarSections.TAB_MULK
+                ? PAGES_MULK[Math.max(0, Math.min(PAGES_MULK.length - 1, mulkIndex))]
+                : PAGE_KURSI;
+        if (tab == AdhkarSections.TAB_MULK || tab == AdhkarSections.TAB_KURSI) {
             android.content.Intent fs = new android.content.Intent(this, MushafActivity.class);
             fs.putExtra(MushafActivity.EXTRA_PAGE, pageNo);
             fs.putExtra(MushafActivity.EXTRA_FULLSCREEN, true);

@@ -147,8 +147,17 @@ public class MulkFullscreenTest {
         assertTrue("في وضع الشاشة الكاملة", next.getBooleanExtra(MushafActivity.EXTRA_FULLSCREEN, false));
     }
 
+    /** الكرسي كمان: الشاشة الكاملة بتفتح صفحة المصحف ٤٢ (قرار المالك). */
     @Test
-    public void kursiFullscreen() throws Exception {
-        run(AdhkarSections.TAB_KURSI, "kursi");
+    public void kursiFullscreenOpensTheMushafPage42() throws Exception {
+        Activity a = open(AdhkarSections.TAB_KURSI);
+        ((AdhkarSectionActivity) a).toggleQuranFullscreen();
+        Intent next = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
+        assertTrue("فتح المصحف", next != null
+                && next.getComponent() != null
+                && MushafActivity.class.getName().equals(next.getComponent().getClassName()));
+        assertEquals("صفحة ٤٢", 42, next.getIntExtra(MushafActivity.EXTRA_PAGE, -1));
+        assertTrue("في وضع الشاشة الكاملة",
+                next.getBooleanExtra(MushafActivity.EXTRA_FULLSCREEN, false));
     }
 }
