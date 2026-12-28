@@ -21,7 +21,7 @@ public class QuranListenActivity extends BaseActivity {
     private TextView reciterValue;
     private android.widget.EditText searchBox;
     /** أيقونة القارئ — المالك بيختار من ٣ بدائل، والافتراضي مايك. */
-    static int reciterIconRes = R.drawable.ic_reciter_mic;
+    static int reciterIconRes = R.drawable.ic_reciter_headset;
     private LinearLayout listBox;
 
     @Override

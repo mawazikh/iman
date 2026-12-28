@@ -217,4 +217,52 @@ public class MushafPages {
         }
         return null;
     }
+
+    /**
+     * حدود الإطار الدهبي في الاتجاهين (يسار، يمين، فوق، تحت) بنسبة من الصورة.
+     * نفس منطق measureGoldSides لكن بمسح صفوف كمان — لأن الملك والكرسي إطارهم
+     * مختلف النسبة، والنِسَب الثابتة كانت بتسيب أرابيسك أو تاكل من النص.
+     */
+    public static float[] measureGoldBox(android.graphics.Bitmap b) {
+        if (b == null) return null;
+        try {
+            int W = b.getWidth(), H = b.getHeight();
+            if (W < 50 || H < 50) return null;
+            int sw = 300;
+            int sh = Math.max(24, Math.round(H * (sw / (float) W)));
+            android.graphics.Bitmap small = android.graphics.Bitmap.createScaledBitmap(b, sw, sh, false);
+            int[] px = new int[sw * sh];
+            small.getPixels(px, 0, sw, 0, 0, sw, sh);
+            if (small != b) small.recycle();
+            int[] cols = new int[sw];
+            int[] rows = new int[sh];
+            for (int y = 0; y < sh; y++) {
+                for (int x = 0; x < sw; x++) {
+                    int c = px[y * sw + x];
+                    int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bb = c & 0xFF;
+                    if (r > 140 && g > 120 && bb < 120) { cols[x]++; rows[y]++; }
+                }
+            }
+            // «خط الإطار» = عمود/صف دهبي ممتد (مش زخرفة متقطعة). بناخد أول وآخر
+            // خط ممتد جوه الصورة ونقص عنده — ده اللي بيشيل الأرابيسك ويسيب النص.
+            int needC = Math.max(2, Math.round(sh * 0.015f));
+            int needR = Math.max(2, Math.round(sw * 0.015f));
+            int lineC = Math.max(3, Math.round(sh * 0.55f));
+            int lineR = Math.max(3, Math.round(sw * 0.55f));
+            int c0 = -1, c1 = -1, r0 = -1, r1 = -1;
+            for (int x = 0; x < sw; x++) if (cols[x] >= lineC) { if (c0 < 0) c0 = x; c1 = x; }
+            for (int y = 0; y < sh; y++) if (rows[y] >= lineR) { if (r0 < 0) r0 = y; r1 = y; }
+            if (c0 < 0 || r0 < 0) {
+                c0 = -1; c1 = -1; r0 = -1; r1 = -1;
+                for (int x = 0; x < sw; x++) if (cols[x] >= needC) { if (c0 < 0) c0 = x; c1 = x; }
+                for (int y = 0; y < sh; y++) if (rows[y] >= needR) { if (r0 < 0) r0 = y; r1 = y; }
+            }
+            if (c0 < 0 || c1 <= c0 || r0 < 0 || r1 <= r0) return null;
+            if ((c1 - c0) < sw * 0.5f || (r1 - r0) < sh * 0.5f) return null;
+            return new float[]{c0 / (float) sw, (c1 + 1) / (float) sw,
+                    r0 / (float) sh, (r1 + 1) / (float) sh};
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
 }

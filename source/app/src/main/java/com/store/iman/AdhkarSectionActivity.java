@@ -1698,7 +1698,15 @@ public class AdhkarSectionActivity extends BaseActivity {
         // الشاشة الكاملة بنفس معالجة المصحف: قص على إطار النص (مش الإطار المطبوع
         // المزخرف) — الأرابيسك والخطوط الدهبية بره الشاشة، والنص بياخد العرض كله.
         float ft = 0f, fb = 1f;
-        if (quranFs) { fl = 0.115f; fr = 0.885f; ft = 0.075f; fb = 0.93f; }
+        if (quranFs) {
+            // الشاشة الكاملة = نفس معالجة المصحف، لكن بحدود **مقاسة** من الصورة نفسها
+            // (مش نِسَب مخمّنة): نقيس صندوق الإطار الدهبي في الاتجاهين ونقص عليه.
+            float[] box = measuredFrame(MULK_PAGES[Math.max(0,
+                    Math.min(MULK_PAGES.length - 1, mulkIndex))].substring("mushaf_mumtaz/".length()));
+            if (box != null && (box[1] - box[0]) > 0.3f && (box[3] - box[2]) > 0.3f) {
+                fl = box[0]; fr = box[1]; ft = box[2]; fb = box[3];
+            }
+        }
         float bmpW = page.getWidth(), bmpH = page.getHeight();
         float s = availW / Math.max(1f, (fr - fl) * bmpW);
         float sH = availH / Math.max(1f, (fb - ft) * bmpH);   // النص بس يدخل بين الشريطين
@@ -1811,10 +1819,32 @@ public class AdhkarSectionActivity extends BaseActivity {
         // زي ما اعتمدها المالك: الإطار جزء من الصورة نفسها — مفيش كابشن ومفيش إطار زيادة
         android.widget.ImageView iv = new android.widget.ImageView(this);
         iv.setImageBitmap(page);
-        iv.setAdjustViewBounds(true);
-        iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        iv.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (quranFs) {
+            // الشاشة الكاملة: نقص إطار الصورة المقاس ونكبّر على **الارتفاع** —
+            // الصورة عرضية، فالعرض بيمتد بره الشاشة ويتقص، والطول ياخد الشاشة كلها.
+            float[] kf = measuredFrame("kursi_ref.png");
+            float kfl = kf == null ? 0.058f : kf[0];
+            float kfr = kf == null ? 0.942f : kf[1];
+            float kft = kf == null ? 0.030f : kf[2];
+            float kfb = kf == null ? 0.968f : kf[3];
+            // الصورة عرضية: التكبير على العرض (الارتفاع كان بيطلّع قص مكسور)،
+            // وبعد شيل الإطار النص بيكبر فعلًا، وبنوسّطها رأسيًا.
+            int sw2 = Fullscreen.screenWidthPx(this);
+            float ks = sw2 / Math.max(1f, (kfr - kfl) * page.getWidth());
+            int visH = Math.round((kfb - kft) * page.getHeight() * ks);
+            android.graphics.Matrix km = new android.graphics.Matrix();
+            km.setScale(ks, ks);
+            km.postTranslate(-kfl * page.getWidth() * ks, -kft * page.getHeight() * ks);
+            iv.setScaleType(android.widget.ImageView.ScaleType.MATRIX);
+            iv.setImageMatrix(km);
+            iv.setLayoutParams(new FrameLayout.LayoutParams(sw2, Math.max(1, visH)));
+            iv.setAdjustViewBounds(false);
+        } else {
+            iv.setAdjustViewBounds(true);
+            iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            iv.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
 
         // مفيش مستطيل دهبي مرسوم حواليها: إطار الطبعة اللي جوّه الصورة هو الإطار الوحيد
         // توسيط رأسي: الصورة عريضة (796×627) فالمقاس محكوم بالعرض؛ بنحطها في نص
@@ -1915,6 +1945,31 @@ public class AdhkarSectionActivity extends BaseActivity {
     }
 
     /** صورة صفحة الكرسي المعتمدة من الأصول — نفس اللي بتعرضها شاشة المعاينة. */
+    /** حدود الإطار المقاسة لكل صورة — من assets/quran/page_frames.json (مرة واحدة). */
+    private float[] measuredFrame(String assetName) {
+        try {
+            org.json.JSONObject root = new org.json.JSONObject(
+                    new String(readAssetBytes("quran/page_frames.json"), "UTF-8"));
+            org.json.JSONObject frames = root.optJSONObject("frames");
+            org.json.JSONArray a = frames == null ? null : frames.optJSONArray(assetName);
+            if (a == null || a.length() < 4) return null;
+            return new float[]{(float) a.getDouble(0), (float) a.getDouble(1),
+                    (float) a.getDouble(2), (float) a.getDouble(3)};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private byte[] readAssetBytes(String path) throws Exception {
+        java.io.InputStream in = getAssets().open(path);
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        in.close();
+        return bo.toByteArray();
+    }
+
     private android.graphics.Bitmap loadKursiRef() {
         return loadAsset("mushaf_mumtaz/kursi_ref.png");
     }

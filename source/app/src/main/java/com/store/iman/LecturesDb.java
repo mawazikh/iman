@@ -399,6 +399,9 @@ public class LecturesDb {
         return out;
     }
 
+    /** معرّف قناة «دولة التلاوة» في الفهرس — قسم مستقل، مش جزء من خطب ودروس. */
+    private static final String TILAWA_SLUG = "ch-dawleteltlawa";
+
     private static final String SELECT_VIDEO =
             "SELECT v.id,v.vid,v.title,v.url,IFNULL(sh.name,''),IFNULL(se.name,''),v.channel,v.channel_url,"
                     + " IFNULL(sr.name,''),v.episode,v.duration,v.published,v.date_src,v.platform,"
@@ -551,8 +554,11 @@ public class LecturesDb {
         SQLiteDatabase db = open();
         List<Video> out = new ArrayList<>();
         try {
+            // «دولة التلاوة» ليها قسمها وقايمتها لوحدها — ممنوع تظهر في بحث خطب ودروس.
+            // الفلتر بالـslug مش بالـid عشان يفضل صح لو الفهرس اتبني من جديد.
             Cursor c = db.rawQuery(SELECT_VIDEO
                             + " JOIN video_fts f ON f.docid=v.id WHERE video_fts MATCH ?"
+                            + " AND IFNULL(sh.slug,'')<>'" + TILAWA_SLUG + "'"
                             + " ORDER BY v.published DESC, v.id DESC LIMIT ?",
                     new String[]{match.toString(), String.valueOf(limit)});
             while (c.moveToNext()) out.add(row(c));

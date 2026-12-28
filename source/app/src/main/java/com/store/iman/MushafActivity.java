@@ -2144,21 +2144,36 @@ public class MushafActivity extends Activity {
         return in;
     }
 
+    /**
+     * رقم الكلمة اللي المفروض تتظلل في نص الآية.
+     * ١) أول كلمة **تساوي** البحث بعد التطبيع. ٢) لو مفيش، أول كلمة **تحتوي** البحث.
+     */
+    static int wordIndexFor(String text, String term) {
+        if (text == null || text.trim().isEmpty()) return -1;
+        String[] words = text.trim().split("\\s+");
+        String[] terms = ArabicNormalize.terms(term);
+        if (terms.length == 0) return -1;
+        String t0 = terms[0];
+        for (int i = 0; i < words.length; i++) {
+            if (ArabicNormalize.normalize(words[i]).equals(t0)) return i;
+        }
+        for (int i = 0; i < words.length; i++) {
+            String w = ArabicNormalize.normalize(words[i]);
+            for (String t : terms) {
+                if (t.length() >= 2 && w.contains(t)) return i;
+            }
+        }
+        return -1;
+    }
+
     private float[] wordBoxFor(int surah, int ayah) {
         try {
             String text = searchAyahText;
             if (text == null || text.trim().isEmpty()) return null;
-            String[] words = text.trim().split("\\s+");
-            String[] terms = ArabicNormalize.terms(searchTerm);
-            if (terms.length == 0) return null;
-            int target = -1;
-            for (int i = 0; i < words.length && target < 0; i++) {
-                String w = ArabicNormalize.normalize(words[i]);
-                for (String t : terms) {
-                    if (t.length() >= 2 && w.contains(t)) { target = i; break; }
-                }
-            }
+            int target = wordIndexFor(text, searchTerm);
             if (target < 0) return null;
+            String[] words = text.trim().split("\\s+");
+
             // الإحداثيات الجاهزة الأول: دقيقة لكل كلمة على الصفحة
             float[] fromData = wordBoxFromData(surah, ayah, target);
             if (fromData != null) return fromData;

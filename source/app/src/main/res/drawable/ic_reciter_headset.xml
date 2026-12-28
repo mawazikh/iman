@@ -2,17 +2,12 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <!-- سماعة: حزام رأس + كابين + ذراع مايك واضح -->
+    <!-- سماعة كلاسيكية: حزام رأس قوسي + كابينتين واضحتين (مفيش ذراع مايك) -->
     <path android:fillColor="#00000000" android:strokeColor="#FFD9BA74"
-        android:strokeWidth="1.9" android:strokeLineCap="round"
-        android:pathData="M4.6,13.2 a7.4,7.4 0 0 1 14.8,0" />
+        android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M4.4,14.2 a7.6,7.6 0 0 1 15.2,0" />
     <path android:fillColor="#FFD9BA74"
-        android:pathData="M3.1,13.1h3.1v6.2h-3.1z" />
+        android:pathData="M2.6,13.6 a2.2,2.2 0 0 1 4.4,0 v4.4 a2.2,2.2 0 0 1 -4.4,0 z" />
     <path android:fillColor="#FFD9BA74"
-        android:pathData="M17.8,13.1h3.1v6.2h-3.1z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFD9BA74"
-        android:strokeWidth="1.7" android:strokeLineCap="round"
-        android:pathData="M19.3,19.1 L13.4,20.2" />
-    <path android:fillColor="#FFD9BA74"
-        android:pathData="M13.6,19.1 a1.35,1.35 0 1,0 0.01,0 z" />
+        android:pathData="M17,13.6 a2.2,2.2 0 0 1 4.4,0 v4.4 a2.2,2.2 0 0 1 -4.4,0 z" />
 </vector>

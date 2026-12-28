@@ -142,4 +142,22 @@ public class LecturesDbTest {
         System.out.println("SEARCH «زززززز» = " + e.size());
         assertEquals("مفيش نتايج لكلمة وهمية", 0, e.size());
     }
+
+    /** قرار المالك: فيديوهات «دولة التلاوة» ممنوع تظهر في بحث خطب ودروس. */
+    @Test
+    public void tilawaVideosNeverShowInLessonsSearch() throws Exception {
+        LecturesDb db = built();
+        String[] words = {"رمضان", "التلاوة", "دولة", "التحكيم", "الشيخ"};
+        for (String w : words) {
+            List<LecturesDb.Video> res = db.search(w, 200);
+            int tilawa = 0;
+            for (LecturesDb.Video v : res) {
+                String sh = v.sheikh == null ? "" : v.sheikh;
+                String ch = v.channel == null ? "" : v.channel;
+                if (sh.contains("دولة التلاوة") || ch.contains("دولة التلاوة")) tilawa++;
+            }
+            System.out.println("SEARCH " + w + " total=" + res.size() + " tilawa=" + tilawa);
+            assertEquals("«" + w + "» رجّع نتايج من دولة التلاوة", 0, tilawa);
+        }
+    }
 }
