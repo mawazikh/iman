@@ -92,14 +92,23 @@ public class IshaAlarmTest {
 
     @Test
     /**
-     * الافتراضي رجع زي ما كان بقرار المستخدم: نغمة منبه التليفون من غير ملف مضمَّن،
-     * وتسجيل عبد الباسط المضمَّن متاح كاختيار عادي في الكاتالوج.
+     * الافتراضي بقى الأذان المكي المضمَّن (`haram_makkah_2`) بدل نغمة منبه التليفون —
+     * تغيير متعمد بقرار المالك بتاريخ ٢٨ ديسمبر ٢٠٢٦ (`AdhanCatalog.DEFAULT_IS_BUNDLED_RECORDING`).
+     * وتسجيل عبد الباسط لسه اختيار عادي في الكاتالوج.
      */
-    public void defaultIsSystemToneAndBundledChoiceExists() {
+    public void defaultIsBundledMakkahAndBasitChoiceExists() {
         Context c = RuntimeEnvironment.getApplication();
+        AdhanCatalog.Adhan def = AdhanCatalog.find(c, AdhanCatalog.DEFAULT_ID);
+        assertNotNull("الافتراضي موجود في الكاتالوج", def);
+        assertTrue("الافتراضي ملف مضمَّن زي قرار المالك",
+                AdhanCatalog.DEFAULT_IS_BUNDLED_RECORDING);
         int id = AdhanCatalog.rawIdFor(c, AdhanCatalog.DEFAULT_ID, PrayerTimes.ISHA);
-        System.out.println("ADHAN_DEFAULT=" + AdhanCatalog.DEFAULT_ID + " res=" + id);
-        assertEquals("الافتراضي مالوش ملف مضمَّن", 0, id);
+        System.out.println("ADHAN_DEFAULT=" + AdhanCatalog.DEFAULT_ID
+                + " file=" + def.adhanFile + " res=" + id);
+        assertTrue("الافتراضي ليه ملف مضمَّن", id != 0);
+        assertTrue("الافتراضي هو الأذان المكي " + AdhanCatalog.PREFERRED_DEFAULT_ID
+                        + " (طلع " + def.adhanFile + ")",
+                def.adhanFile != null && def.adhanFile.contains(AdhanCatalog.PREFERRED_DEFAULT_ID));
         AdhanCatalog.Adhan basit = AdhanCatalog.find(c, "abdulbasit");
         assertNotNull("تسجيل عبد الباسط لازم يفضل موجود", basit);
         assertTrue("تسجيل عبد الباسط مضمَّن كاختيار",

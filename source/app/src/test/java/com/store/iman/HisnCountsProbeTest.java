@@ -19,7 +19,14 @@ public class HisnCountsProbeTest {
         Hisn.load(c);
         for (int i = 0; i < 100 && !Hisn.isLoaded(); i++) Thread.sleep(50);
         int total = 0;
-        for (int tab = 0; tab < AdhkarSections.COUNT; tab++) {
+        // الأقسام اللي ليها أبواب في حصن المسلم بس — أقسام القرآن (الملك والكرسي)
+        // مالهاش صفوف في CHAPTERS، والعدد بيتقرأ من المصفوفة نفسها مش رقم مكتوب.
+        int tabs = Math.min(AdhkarSections.COUNT, AdhkarSections.CHAPTERS.length);
+        for (int tab = 0; tab < tabs; tab++) {
+            if (AdhkarSections.isQuran(tab)) {
+                System.out.println("TAB " + tab + " " + AdhkarSections.LABELS[tab] + " quran-page");
+                continue;
+            }
             int n = 0;
             StringBuilder chs = new StringBuilder();
             for (int ch : AdhkarSections.CHAPTERS[tab]) {
