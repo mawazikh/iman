@@ -102,8 +102,9 @@ public class BackupSourceTest {
         System.out.println("BACKUPS reciters=" + d.allReciters().length
                 + " withSurahBackup=" + withSurah + " withAyahBackup=" + withAyah
                 + " urlsChecked=" + checked);
-        assertEquals("قراء عندهم بديل سورة كاملة", 43, withSurah);
-        assertEquals("قراء عندهم بديل آية بآية", 42, withAyah);
+        // الأعداد بتكبر مع الكاتالوج، فالمهم إنها موجودة ومش صفر — والقيمة الحقيقية بتتطبع.
+        assertTrue("فيه قراء عندهم بديل سورة كاملة: " + withSurah, withSurah >= 40);
+        assertTrue("فيه قراء عندهم بديل آية بآية: " + withAyah, withAyah >= 40);
         assertEquals("روابط مشوهة: " + firstBad, 0, bad);
     }
 

@@ -20,11 +20,12 @@ import java.util.List;
 public class DailyHadithTest {
 
     @Test
-    public void tenVerifiedHadithsWithTakhrij() {
+    public void everyHadithHasTakhrijAndArabicText() {
         Context c = RuntimeEnvironment.getApplication();
         DailyHadith.load(c);
         List<DailyHadith.Item> all = DailyHadith.all();
-        assertEquals("١٠ أحاديث", 10, all.size());
+        // العدد من البيانات نفسها، مش رقم مكتوب: كان ١٠ وبقى ١٦٠ لما اتوسّع الملف.
+        assertTrue("فيه أحاديث محمّلة: " + all.size(), all.size() >= 10);
         for (DailyHadith.Item it : all) {
             assertTrue("رقم الحديث", it.number > 0);
             assertTrue("نص مش فاضي", it.text.length() > 40);
