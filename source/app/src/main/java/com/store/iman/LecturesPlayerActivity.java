@@ -112,10 +112,15 @@ public class LecturesPlayerActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         body.addView(frame);
 
-        // صفحة التضمين نفسها: مفيش iframe ولا صفحة محلية في النص، فالـreferrer والأصل مضبوطين
+        // صفحة التضمين نفسها محمّلة من youtube.com مباشرة (مفيش iframe ولا صفحة محلية).
+        // سبب Error 153 المعروف: باراميتر origin مش مطابق لأصل الصفحة، أو غياب Referer.
+        // إحنا مش بنستخدم JS API أصلاً، فشيلنا enablejsapi و origin، وبنبعت Referer
+        // حقيقي على https — ده اللي بيخلي يوتيوب يقبل إعداد المشغل.
         String url = "https://www.youtube.com/embed/" + videoId
-                + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fwww.youtube.com";
-        web.loadUrl(url);
+                + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+        java.util.Map<String, String> hdrs = new java.util.HashMap<String, String>();
+        hdrs.put("Referer", "https://www.youtube.com/");
+        web.loadUrl(url, hdrs);
         watchForEmbedError();
 
         final LecturesDb db = new LecturesDb(this);
@@ -168,10 +173,7 @@ public class LecturesPlayerActivity extends BaseActivity {
         olp.topMargin = dp(12);
         body.addView(open, olp);
 
-        TextView hint = Ui.text(this, "التشغيل من مصدره على يوتيوب — مفيش إعادة رفع ولا نسخ.",
-                12f, Ui.MUTED, false);
-        hint.setPadding(0, dp(8), 0, 0);
-        body.addView(hint);
+        // السطر الرمادي تحت الأزرار اتشال بطلب المالك (4.22).
     }
 
     /**
@@ -185,7 +187,9 @@ public class LecturesPlayerActivity extends BaseActivity {
                 if (web == null) return;
                 try {
                     web.evaluateJavascript(
-                            "(function(){return document.querySelector('.ytp-error')?'err':'';})()",
+                            "(function(){var e=document.querySelector('.ytp-error');"
+                                    + "var t=(document.body&&document.body.innerText)||'';"
+                                    + "return (e||t.indexOf('Error 153')>=0)?'err':'';})()",
                             new ValueCallback<String>() {
                                 @Override public void onReceiveValue(String v) {
                                     if (v != null && v.contains("err")) showEmbedCard();

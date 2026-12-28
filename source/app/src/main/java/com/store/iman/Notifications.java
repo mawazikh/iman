@@ -350,6 +350,59 @@ public class Notifications {
         }
     }
 
+    /** قناة إشعار «مفيش مصدر صوت»: ظاهرة، من غير صوت يقطع حاجة. */
+    public static final String CHANNEL_QURAN_SOURCE = "quran_source_v1";
+
+    /**
+     * مفيش مصدر صوت للقارئ ده: وقفة واضحة بدل ما التطبيق يقلب آيات وسور.
+     * زرارين: «إعادة المحاولة» (نفس السورة/الآية) و«تغيير القارئ» (شاشة القرّاء).
+     */
+    public static boolean showQuranNoSource(Context context, String reciterName,
+                                            int surah, int ayah, String reciterId) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationManager nm = (NotificationManager)
+                        context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null && nm.getNotificationChannel(CHANNEL_QURAN_SOURCE) == null) {
+                    NotificationChannel ch = new NotificationChannel(CHANNEL_QURAN_SOURCE,
+                            "مصدر صوت القرآن", NotificationManager.IMPORTANCE_DEFAULT);
+                    ch.setSound(null, null);
+                    ch.setShowBadge(true);
+                    nm.createNotificationChannel(ch);
+                }
+            }
+            String who = reciterName == null || reciterName.isEmpty() ? "القارئ" : reciterName;
+            String body = "مفيش مصدر صوت لـ" + who + " دلوقتي. جرّب تاني أو اختار قارئ تاني.";
+            Notification.Builder b = builder(context, CHANNEL_QURAN_SOURCE);
+            b.setSmallIcon(android.R.drawable.ic_media_play)
+                    .setContentTitle("مفيش مصدر صوت للقارئ ده")
+                    .setContentText(body)
+                    .setStyle(new Notification.BigTextStyle().bigText(body))
+                    .setAutoCancel(true)
+                    .setContentIntent(contentIntent(context));
+
+            Intent retry = new Intent(context, QuranPlaybackService.class)
+                    .setAction(QuranPlaybackService.ACTION_PLAY)
+                    .putExtra(QuranPlaybackService.EXTRA_RECITER, reciterId == null ? "" : reciterId)
+                    .putExtra(QuranPlaybackService.EXTRA_SURAH, Math.max(1, surah))
+                    .putExtra(QuranPlaybackService.EXTRA_AYAH, Math.max(1, ayah))
+                    .putExtra(QuranPlaybackService.EXTRA_END_SURAH, 0)
+                    .putExtra(QuranPlaybackService.EXTRA_END_AYAH, 0);
+            b.addAction(android.R.drawable.ic_menu_rotate, "إعادة المحاولة",
+                    PendingIntent.getService(context, 810, retry, pendingFlags()));
+
+            Intent pick = new Intent(context, RecitersActivity.class);
+            pick.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            b.addAction(android.R.drawable.ic_menu_sort_by_size, "تغيير القارئ",
+                    PendingIntent.getActivity(context, 811, pick, pendingFlags()));
+
+            return deliver(context, ID_QURAN_NO_SOURCE, b.build());
+        } catch (Throwable t) {
+            AlarmLog.note(context, "إشعار مفيش مصدر صوت فشل: " + t.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     /** إشعار واضح إن النظام رافض يجدول منبهات التطبيق، وفيه الخطوة اللي تصلّحها. */
     public static void showAlarmBlocked(Context context) {
         try {
@@ -418,6 +471,9 @@ public class Notifications {
         }
         return "السبب: النظام بيلغي منبهات التطبيقات اللي شغالة في الخلفية على الجهاز ده.";
     }
+
+    /** معرّف إشعار «مفيش مصدر صوت للقارئ». */
+    public static final int ID_QURAN_NO_SOURCE = 3312;
 
     public static int idFor(String kind) {
         if (KIND_IQAMA.equals(kind)) return ID_IQAMA;

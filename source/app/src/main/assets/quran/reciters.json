@@ -715,7 +715,7 @@
    "mode": "ayah",
    "base": "https://archive.org/download/Islam_Sobhi_Murattal/",
    "basmala": "001001.mp3",
-   "follow_redirect": true,
+   "follow_redirect": false,
    "surah_base": "https://cdn.mp3quran.net/audio/islam-sobhi/",
    "surah_pattern": "%03d.mp3",
    "surah_urls": {

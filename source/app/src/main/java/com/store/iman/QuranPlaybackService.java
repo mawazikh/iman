@@ -35,15 +35,15 @@ public class QuranPlaybackService extends Service {
     /** تغيير القارئ وإحنا شغالين: نفس السورة/الآية ونفس الثانية، من غير شاشة تانية. */
     public static final String ACTION_SET_RECITER = "com.store.iman.QURAN_SET_RECITER";
 
-    private static final String EXTRA_SURAH = "surah";
+    static final String EXTRA_SURAH = "surah";
     /** حدود الصفحة المعروضة: التشغيل يقف عند آخر آية فيها (٠ = من غير حد). */
     /** قارئ الجلسة (بيتبعت من المصحف = قارئ القراءة). فاضي = قارئ الاستماع. */
-    private static final String EXTRA_RECITER = "reciter";
-    private static final String EXTRA_END_SURAH = "end_surah";
-    private static final String EXTRA_END_AYAH = "end_ayah";
+    static final String EXTRA_RECITER = "reciter";
+    static final String EXTRA_END_SURAH = "end_surah";
+    static final String EXTRA_END_AYAH = "end_ayah";
     /** true = ملف السورة الكاملة (استماع لسورة). false = طابور آيات (جزء أو مصحف). */
     private static final String EXTRA_FULL_FILES = "full_files";
-    private static final String EXTRA_AYAH = "ayah";
+    static final String EXTRA_AYAH = "ayah";
     private static final int NOTIF_ID = 2101;
     /** طابور الاستماع: أرقام سور بالترتيب (سورة كاملة أو سور جزء). */
     private static final String EXTRA_PLAYLIST = "playlist";
@@ -116,6 +116,11 @@ public class QuranPlaybackService extends Service {
     /** معرّف القارئ الحالي — مفتاح كاش أساس التحويل. */
     private String curReciterId = "";
     private static final String NET_PREFS = "quran_net";
+    /**
+     * إصدار كاش أساس التحويل. ٢ = كاشش الأساس القديم (base_*) اتشال: archive.org بيدّي
+     * عقدة مؤقتة اسمعا بيتغير، فالأساس المحفوظ ممكن يبقى عقدة ميتة ويخلّي الصوت صفر للأبد.
+     */
+    private static final String NET_CACHE_VERSION_KEY = "net_cache_v2";
     /** أساس المصدر بعد ما اتحوّل، عشان نعيد كتابة باقي الروابط مرة واحدة. */
     private String resolvedBase;
     /** شغّال دلوقتي بنحل تحويل؟ (عشان ما نكررش الطلبات) */
@@ -605,15 +610,22 @@ public class QuranPlaybackService extends Service {
         timingSaved = false;
         this.headers = rec.headers;
         curReciterId = rec.id == null ? "" : rec.id;
+        purgeLegacyNetCache();
         // أساس التحويل بيتحفظ لكل قارئ بعد أول مرة: archive.org بيرد ٣٠٢ بياخد
         // ٢٫٥–٣٫٨ ثانية (مقاس)، فبدل ما نستناه مع كل سورة بنستخدم المحفوظ على طول.
+        //
+        // قيد مهم: الكاش يخص **روابط الأيات اللي جاية من base القارئ** بس. وضع السورة
+        // الكاملة بيروح لمصدر تاني (mp3quran/way2quran)، وكان الكاش بيستبدل أساسه
+        // بأساس archive.org فتطلع روابط 404 والقارئ يسكت في الوضعين.
         if (rec.followRedirect && !urls.isEmpty()) {
-            String cached = getSharedPreferences(NET_PREFS, MODE_PRIVATE)
-                    .getString("base_" + curReciterId, "");
-            if (cached != null && cached.length() > 0) {
-                String oldBase = baseOf(urls.get(0));
-                if (oldBase.length() > 0 && !cached.equals(oldBase)) rewriteBase(urls, oldBase, cached);
-                resolvedBase = cached;
+            String oldBase = baseOf(urls.get(0));
+            if (sameHost(oldBase, rec.base)) {
+                String cached = getSharedPreferences(NET_PREFS, MODE_PRIVATE)
+                        .getString("base_" + curReciterId, "");
+                if (cached != null && cached.length() > 0) {
+                    if (oldBase.length() > 0 && !cached.equals(oldBase)) rewriteBase(urls, oldBase, cached);
+                    resolvedBase = cached;
+                }
             }
         }
         releasePlayers();
@@ -622,6 +634,34 @@ public class QuranPlaybackService extends Service {
     }
 
     private java.util.Map<String, String> headers;
+
+    /** فشل متتالي من غير أي صوت: بعد ٣ بنوقف ونقول للمستخدم بدل ما نقلب آيات وسور. */
+    private int consecutiveFailures;
+    /** آخر سورة/آية اتجرّبت، عشان «إعادة المحاولة» تشتغل من نفس المكان. */
+    private int lastFailSurah, lastFailAyah;
+
+    /**
+     * مسحة واحدة لأساسات التحويل المحفوظة قبل 4.22: العقدة المحفوظة ممكن تكون ماتت،
+     * والأساس الميت كان بيتعاد كتابته على كل روابط السورة → صوت صفر بدون أي سبب ظاهر.
+     */
+    private void purgeLegacyNetCache() {
+        try {
+            purgeLegacyNetCache(getSharedPreferences(NET_PREFS, MODE_PRIVATE));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** المنطق نفسه مفصول عشان يتقاس في تست من غير تشغيل الخدمة. */
+    static void purgeLegacyNetCache(android.content.SharedPreferences sp) {
+        if (sp == null) return;
+        if (sp.getBoolean(NET_CACHE_VERSION_KEY, false)) return;
+        android.content.SharedPreferences.Editor e = sp.edit();
+        for (String k : sp.getAll().keySet()) {
+            if (k != null && k.startsWith("base_")) e.remove(k);
+        }
+        e.putBoolean(NET_CACHE_VERSION_KEY, true).apply();
+        android.util.Log.w("QuranPlayback", "كاش أساس التحويل القديم اتشال (net_cache_v2)");
+    }
 
     /** كل المشغّلات الحيّة في الخدمة. أي واحد فيهم بيتقفل بـkill، والسجل ده هو اللي بيتقاس في التست. */
     private static final java.util.List<MediaPlayer> live =
@@ -771,6 +811,17 @@ public class QuranPlaybackService extends Service {
         if (url == null) return "";
         int slash = url.lastIndexOf('/');
         return slash > 0 ? url.substring(0, slash + 1) : "";
+    }
+
+    /** نفس الهوست؟ (بيتحمي من إعادة كتابة أساس مصدر تاني بأساس الكاش) */
+    static boolean sameHost(String a, String b) {
+        try {
+            String ha = new java.net.URL(a).getHost();
+            String hb = new java.net.URL(b).getHost();
+            return ha != null && ha.equalsIgnoreCase(hb);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** يعيد كتابة أساس كل الروابط على السيرفر النهائي بعد التحويل. */
@@ -1003,7 +1054,14 @@ public class QuranPlaybackService extends Service {
                     startCurrent();
                     return true;
                 }
-                // خطأ في آية: نعدّي للي بعدها، بس من غير ما نكمّل لسورة جديدة.
+                // خطأ في آية: التخطي مسموح بحدود. اللف المتسلسل (آية ورا آية وسورة ورا
+                // سورة) هو اللي خلّى المستخدم يشوف «عمال يقلب السور ومفيش حاجة شغالة»،
+                // فبعد فشل متتالي بنقف ونقول السبب بدل ما نلف.
+                consecutiveFailures++;
+                if (shouldStopAfterFailure(consecutiveFailures, hasAyahSource())) {
+                    failNoSource("خطأ مشغّل " + what + "/" + extra);
+                    return true;
+                }
                 advance(false);
                 return true;
             }
@@ -1023,7 +1081,12 @@ public class QuranPlaybackService extends Service {
                     retries = 1;
                     startCurrent();
                 } else {
-                    advance(false);
+                    consecutiveFailures++;
+                    if (shouldStopAfterFailure(consecutiveFailures, hasAyahSource())) {
+                        failNoSource("مهلة " + (PREPARE_TIMEOUT_MS / 1000) + " ثانية");
+                    } else {
+                        advance(false);
+                    }
                 }
             }
         }, PREPARE_TIMEOUT_MS);
@@ -1068,6 +1131,62 @@ public class QuranPlaybackService extends Service {
             kill(next);
             next = null;
         }
+    }
+
+    /** القارئ الحالي (للجلسة أو من الإعدادات). */
+    private QuranData.Reciter currentReciter() {
+        QuranData qd = QuranData.get();
+        if (qd == null) return null;
+        return qd.reciter(sessionReciter != null && sessionReciter.length() > 0
+                ? sessionReciter : new Prefs(this).getQuranPlayerReciter());
+    }
+
+    /**
+     * قرار الوقفة بعد فشل: ٣ إخفاقات متتالية من غير صوت، أو قارئ مالوش أي مصدر آية بآية.
+     * (دالة نقية عشان تتقاس من غير تشغيل الخدمة.)
+     */
+    static boolean shouldStopAfterFailure(int consecutiveFailures, boolean hasAyahSource) {
+        return consecutiveFailures >= 3 || !hasAyahSource;
+    }
+
+    /** فيه مصدر آية بآية للقارئ ده؟ (الاحتياطي في backup_sources.json) */
+    boolean hasAyahSource() {
+        try {
+            QuranData.Reciter r = currentReciter();
+            if (r == null) return false;
+            if (r.ayahBackups != null && !r.ayahBackups.isEmpty()) return true;
+            return r.base != null && r.base.length() > 0;
+        } catch (Throwable t) {
+            return true;   // مش متأكدين: مانوقفش التشغيل بسبب فحص فشل
+        }
+    }
+
+    /**
+     * كل المصادر فشلت: وقفة واضحة بدل اللف على الآيات والسور.
+     * إشعار فيه «إعادة المحاولة» و«تغيير القارئ»، والتشغيل بيقف مكانه.
+     */
+    void failNoSource(String reason) {
+        try {
+            lastFailSurah = surahNo;
+            lastFailAyah = Math.max(1, firstAyah + index - prepend);
+            android.util.Log.w("QuranPlayback", "مفيش مصدر صوت: " + reason
+                    + " — " + lastFailSurah + ":" + lastFailAyah);
+        } catch (Throwable ignored) {
+        }
+        playing = false;
+        completed = false;
+        active = false;
+        releasePlayers();
+        publish();
+        try {
+            QuranData.Reciter r = currentReciter();
+            Notifications.showQuranNoSource(this, r == null ? "" : r.name,
+                    lastFailSurah, lastFailAyah,
+                    sessionReciter != null && sessionReciter.length() > 0
+                            ? sessionReciter : new Prefs(this).getQuranPlayerReciter());
+        } catch (Throwable ignored) {
+        }
+        stopSelf();
     }
 
     private void advance() {

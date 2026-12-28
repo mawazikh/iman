@@ -1688,7 +1688,8 @@ public class AdhkarSectionActivity extends BaseActivity {
         // MushafPages.measureGoldSides — نفس اللي المصحف بيقيس بيه، فمايبقوش مختلفين.
         listBox.setBackgroundColor(0xFF1A4A40);      // نفس لون خلفية صفحة المصحف
         // عرض الشاشة كامل: الإطار بيلمس الحرفين زي المصحف بالظبط (quranAvailW بتسيب ٣٠dp)
-        int availW = Fullscreen.screenWidthPx(this) - (quranFs ? dp(6) : 0);
+        // الشاشة الكاملة أعرض من العادي: كان العكس (الكامل بيخصم 6dp) فالصفحة كانت تضيق.
+        int availW = Fullscreen.screenWidthPx(this) - (quranFs ? 0 : dp(6));
         int availH = quranAvailH();
         float[] gs = MushafPages.measureGoldSides(page);
         float fl = gs == null ? 0f : gs[0];
@@ -1815,7 +1816,9 @@ public class AdhkarSectionActivity extends BaseActivity {
         // المساحة بدل ما تلزق فوق، والفراغ يتوزّع فوق وتحت. مفيش قص ولا تكبير فوق العرض.
         // المساحة الحقيقية للصفحة = طول الشاشة − الشريط العلوي − الدوك السفلي.
         // quranAvailH() بتخصم ١٧٨dp احتياطي، فكانت بتسيب ~٢٧٠px فراغ زيادة تحت.
-        int kursiAvailW = Fullscreen.screenWidthPx(this);
+        // في الوضع العادي بنسيب هامش زي باقي الشاشة، وفي الكامل بناخد العرض كله —
+        // غير كده الصورة العريضة كانت بنفس المقاس في الوضعين فالشاشة الكاملة مالهاش معنى.
+        int kursiAvailW = quranAvailW();
         int kursiImgH = Math.round(kursiAvailW * page.getHeight() / (float) page.getWidth());
         // المساحة الحقيقية = ارتفاع السكرول الفعلي (بعد الشريط العلوي وقبل الدوك).
         // ثابت dp(92) كان بيغلط على كثافات مختلفة، فالصورة كانت بتندفع لتحت.

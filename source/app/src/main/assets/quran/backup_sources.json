@@ -940,6 +940,24 @@
      "url": "https://archive.org/download/quran_khalefa_al_tunaiji_64kbps_{surah3}/{ayah3}.mp3"
     }
    ]
+  },
+  {
+   "id": "islam_sobhi",
+   "surah": [
+    {
+     "source": "mp3quran.net (cdn)",
+     "url": "https://cdn.mp3quran.net/audio/islam-sobhi/{s3}.mp3"
+    },
+    {
+     "source": "mp3quran.net (server8)",
+     "url": "https://server8.mp3quran.net/islam/{s3}.mp3"
+    },
+    {
+     "source": "way2quran.com",
+     "url": "https://media.way2quran.com/islam-sobhi/hafs-an-asim/{s}.mp3"
+    }
+   ],
+   "ayah": []
   }
  ]
 }

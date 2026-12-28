@@ -288,9 +288,24 @@ public class MushafActivity extends Activity {
     }
 
     private FrameLayout pageAreaView;
+    /** زرار الخروج من الشاشة الكاملة — بيظهر في الوضع الكامل بس. */
+    private android.widget.ImageView fsExit;
     /** الأشرطة اللي بتختفي في وضع الشاشة الكاملة. */
     private View topBarView, playerBarView, bottomBarView;
     private boolean chromeHidden;
+
+    /**
+     * زرار الرجوع بتاع النظام: في الشاشة الكاملة بيرجّع الأشرطة الأول، مش بيقفل المصحف.
+     * (كان قبل كده بينهي الشاشة كلها، فالمستخدم كان يقفل عليه في الوضع الكامل.)
+     */
+    @Override
+    public void onBackPressed() {
+        if (chromeHidden) {
+            toggleChrome();
+            return;
+        }
+        super.onBackPressed();
+    }
 
     /**
      * ضغطة على الصفحة = شاشة كاملة (تخفي شريط فوق وشريطين تحت) وضغطة تانية ترجّعهم.
@@ -310,6 +325,7 @@ public class MushafActivity extends Activity {
         // بتتقص في الوضع ده بس، فلو القناع اتخزن قبل التبديل بتفضل ظاهرة.
         prepCache.clear();
         Fullscreen.setChrome(chromeHidden, topBarView, playerBarView, bottomBarView);
+        if (fsExit != null) fsExit.setVisibility(chromeHidden ? View.VISIBLE : View.GONE);
         if (pageAreaView != null) pageAreaView.post(new Runnable() {
             @Override
             public void run() {
@@ -425,6 +441,29 @@ public class MushafActivity extends Activity {
         plp.topMargin = 0;
         plp.bottomMargin = 0;
         outer.addView(pageLayer, plp);
+
+        // زرار خروج من الشاشة الكاملة: الشريط اللي فيه زرار التبديل بيختفي في الوضع الكامل،
+        // فمن غير الزرار ده المستخدم يقفل عليه. بيظهر في الوضع الكامل بس.
+        fsExit = new android.widget.ImageView(this);
+        fsExit.setImageResource(R.drawable.ic_fullscreen);
+        fsExit.setColorFilter(0xFFD9BA74);
+        int fsp = dp(8);
+        fsExit.setPadding(fsp, fsp, fsp, fsp);
+        fsExit.setContentDescription("خروج من الشاشة الكاملة");
+        // خلفية داكنة مدورة: الأيقونة لوحدها كانت بتدوب في نص الصفحة المطبوع فوق.
+        fsExit.setBackground(Ui.bg(0xE60E2A24, 18f, this));
+        fsExit.setVisibility(View.GONE);
+        fsExit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (chromeHidden) toggleChrome();
+            }
+        });
+        FrameLayout.LayoutParams fsLp = new FrameLayout.LayoutParams(dp(38), dp(38),
+                Gravity.BOTTOM | Gravity.LEFT);
+        fsLp.leftMargin = dp(10);
+        fsLp.bottomMargin = dp(10);
+        outer.addView(fsExit, fsLp);
         outer.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
