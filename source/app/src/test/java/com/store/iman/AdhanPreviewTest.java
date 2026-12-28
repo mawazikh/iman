@@ -152,10 +152,7 @@ public class AdhanPreviewTest {
 
         java.io.File dir = new java.io.File(ctx.getFilesDir(), "adhan");
         assertTrue(dir.exists() || dir.mkdirs());
-        java.io.File f = new java.io.File(dir, a.adhanFile + ".mp3");
-        java.io.FileOutputStream out = new java.io.FileOutputStream(f);
-        out.write(new byte[]{1, 2, 3});
-        out.close();
+        java.io.File f = writeFakeMp3(dir, a.adhanFile + ".mp3");
 
         AdhanCatalog.Source src = AdhanCatalog.sourceFor(ctx, "naji", PrayerTimes.DHUHR);
         assertTrue("لازم المعاينة تاخد الملف المنزّل من الجهاز", src.isLocal());
@@ -236,4 +233,16 @@ public class AdhanPreviewTest {
         assertEquals("مش محدد", HadithActivity.verdictOf("nawawi", "الأربعون النووية", "[]", names));
     }
 
+
+    /** ملف mp3 صالح للفحص: هيدر ID3 + حشو لحد الحد الأدنى. */
+    static java.io.File writeFakeMp3(java.io.File dir, String fileName) throws Exception {
+        if (!dir.exists()) dir.mkdirs();
+        java.io.File f = new java.io.File(dir, fileName);
+        java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+        byte[] head = new byte[] {'I', 'D', '3', 4, 0, 0, 0, 0, 0, 0};
+        out.write(head);
+        out.write(new byte[(int) AdhanDownloads.MIN_BYTES + 1024]);
+        out.close();
+        return f;
+    }
 }

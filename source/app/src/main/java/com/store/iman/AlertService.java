@@ -403,6 +403,12 @@ public class AlertService extends Service {
 
         // المصدر من AlertSource (نفس الحل اللي التيستات بتقيسه): أساسي + بديل مضمّن.
         AlertSource.Resolved src = AlertSource.resolve(this, kind, prayer, adhanId);
+        if (Notifications.KIND_ADHAN.equals(kind)) {
+            // السجل لازم يقول المؤذن المطلوب والمصدر اللي هيشتغل — عشان المالك
+            // يقدر يشوف بعينه إن اللي أذّن هو اللي اختاره.
+            AlarmLog.note(this, "الصوت: المطلوب = " + AdhanReadiness.label(this, adhanId)
+                    + " — المصدر = " + src.label);
+        }
         srcFallback = src.fallback;
         triedBundledFallback = false;
         int rawId = rawIdOf(src.primary);
@@ -412,7 +418,8 @@ public class AlertService extends Service {
         if (!playerStarted) {
             AlarmLog.note(this, "الصوت: المصدر الأساسي فشل (" + src.label
                     + " rawId=" + rawId + " path=" + (localPath == null ? "null" : "موجود")
-                    + ") — بنجرّب البديل المضمّن");
+                    + ") — بنجرّب البديل: "
+                    + AdhanReadiness.label(this, AdhanCatalog.PREFERRED_DEFAULT_ID));
             triedBundledFallback = true;
             playerStarted = startPlayer(src.fallback);
         }
@@ -657,7 +664,8 @@ public class AlertService extends Service {
         if (mySession != sessionSeq.get()) return;
         if (!triedBundledFallback && srcFallback != null) {
             triedBundledFallback = true;
-            AlarmLog.note(this, "الصوت: المصدر الأساسي فشل بعد التحضير — بنجرّب البديل المضمّن");
+            AlarmLog.note(this, "الصوت: المصدر الأساسي فشل بعد التحضير — بنجرّب البديل: "
+                    + AdhanReadiness.label(this, AdhanCatalog.PREFERRED_DEFAULT_ID));
             releasePlayer();
             finished = false;
             if (startPlayer(srcFallback)) return;
@@ -708,7 +716,8 @@ public class AlertService extends Service {
             player.setVolume(1f, 1f);
             final boolean streaming = localPath != null && localPath.startsWith("http");
             AlarmLog.note(this, "الصوت: المصدر = "
-                    + (localPath == null ? "ملف مضمّن (res/raw)" : (streaming ? "بث" : "ملف محمّل")));
+                    + (localPath == null ? "ملف مضمّن (res/raw)" : (streaming ? "بث" : "ملف محمّل"))
+                    + " — المطلوب: " + AdhanReadiness.label(this, adhanId));
             if (rawId != 0) {
                 // ملف مضمّن: لازم نفتحه كـAssetFileDescriptor (أو Uri)، مش كنص مسار.
                 // `setDataSource("android.resource://...")` بتتعبّر مسار ملف على أجهزة كتير،

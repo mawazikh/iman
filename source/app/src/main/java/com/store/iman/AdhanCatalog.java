@@ -159,7 +159,10 @@ public class AdhanCatalog {
     public static java.io.File localFile(Context context, String fileName) {
         if (fileName == null) return null;
         java.io.File f = new java.io.File(new java.io.File(context.getFilesDir(), "adhan"), fileName + ".mp3");
-        return f.exists() && f.length() > 0 ? f : null;
+        // «موجود» مش كفاية: ملف مقطوع من تنزيل ناقص لازم مايتحسبش جاهز،
+        // وإلا المشغل بيفشل عليه وقت الأذان ونرجع لصوت تاني بصمت.
+        if (!f.exists() || f.length() < AdhanDownloads.MIN_BYTES) return null;
+        return AdhanDownloads.looksLikeMp3(f) ? f : null;
     }
 
     /** 0 = متضمّن، 1 = متحمّل، 2 = محتاج تنزيل، 3 = مش متاح للتنزيل. */

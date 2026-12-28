@@ -21,8 +21,8 @@ public class AdhanPrefetch {
     }
 
     private static boolean saved(Context c, String fileName) {
-        if (fileName == null) return false;
-        return new File(new File(c.getFilesDir(), "adhan"), fileName + ".mp3").exists();
+        // نفس معيار AdhanCatalog.localFile: موجود + الحجم معقول + هيدر mp3 سليم.
+        return AdhanCatalog.localFile(c, fileName) != null;
     }
 
     /** ينزّل اللي ناقص من أصوات المؤذنين المختارين، من غير ما يزعج المستخدم. */

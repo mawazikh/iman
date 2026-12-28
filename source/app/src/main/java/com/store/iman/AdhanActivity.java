@@ -589,9 +589,22 @@ public class AdhanActivity extends BaseActivity {
 
                     TextView name = Ui.text(AdhanActivity.this, a.label, 14f,
                             selected ? Ui.PRIMARY : Ui.TEXT, selected);
-                    name.setLayoutParams(new LinearLayout.LayoutParams(
-                            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                    row.addView(name);
+                    // فشل التنزيل لازم يبان جنب اسم المؤذن، مش يعدّي في صمت.
+                    String err = AdhanDownloads.errors.get(a.id);
+                    if (err != null && state != 0 && state != 1) {
+                        LinearLayout col = Ui.column(AdhanActivity.this);
+                        col.setLayoutParams(new LinearLayout.LayoutParams(
+                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                        col.addView(name);
+                        TextView msg = Ui.text(AdhanActivity.this, err, 11.5f, 0xFFB00020, false);
+                        msg.setPadding(0, dp(2), 0, 0);
+                        col.addView(msg);
+                        row.addView(col);
+                    } else {
+                        name.setLayoutParams(new LinearLayout.LayoutParams(
+                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                        row.addView(name);
+                    }
 
                     // «اسمع» = بث مؤقت من غير تحميل.
                     TextView play = Ui.text(AdhanActivity.this, previewLabel(previewId, a.id),

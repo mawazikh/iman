@@ -234,6 +234,13 @@ public class AlertReceiver extends BroadcastReceiver {
         } catch (Throwable t) {
             AlarmLog.note(context, "فحص قبل " + name + " فشل: " + t.getClass().getSimpleName());
         }
+        // فحص صوت المؤذن المختار في نفس اللحظة: لو مش جاهز، المالك يعرف قبل الوقت
+        // بدل ما الأذان يطلع بصوت تاني في صمت.
+        try {
+            AdhanReadiness.check(context, prayer, true);
+        } catch (Throwable t) {
+            AlarmLog.note(context, "فحص صوت الأذان فشل: " + t.getClass().getSimpleName());
+        }
     }
 
     /** نتيجـة الفحص: 0 مؤكد، 1 متسجل بس مش مؤكد، 2 ناقص. */
