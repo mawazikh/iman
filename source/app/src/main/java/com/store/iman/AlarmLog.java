@@ -365,7 +365,7 @@ public class AlarmLog {
                 out.add(new String[]{"day", head});
                 for (com.store.iman.sched.AlarmEntry e : list) {
                     out.add(new String[]{"row", hm.format(new Date(e.scheduledAt())) + "  —  "
-                            + com.store.iman.AndroidAlarmGateway.label(e.key())
+                            + com.store.iman.AndroidAlarmGateway.label(e.key(), e.scheduledAt())
                             + (e.state() == com.store.iman.sched.AlarmState.SCHEDULE_FAILED
                             ? "   (النظام رفض تسجيله)"
                             : (e.state() == com.store.iman.sched.AlarmState.STARTED

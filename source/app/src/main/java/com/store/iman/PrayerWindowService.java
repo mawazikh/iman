@@ -93,6 +93,34 @@ public class PrayerWindowService extends Service {
         return START_STICKY;
     }
 
+    /** نفس الإشعار اللي الخدمة بتبنيه — مكشوف عشان التيست يرسمه ويتشاف. */
+    public static Notification buildNotification(Context context, String label) {
+        NotificationManager nm = (NotificationManager) context.getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "نافذة الصلاة",
+                    NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            ch.enableVibration(false);
+            ch.setSound(null, null);
+            if (nm != null) nm.createNotificationChannel(ch);
+        }
+        Intent open = new Intent(context, MainActivity.class);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(context, 0, open, flags);
+
+        Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
+        b.setContentTitle(label == null || label.length() == 0 ? "وقت الصلاة" : label)
+                .setContentText("التطبيق صاحي لحد ما الأذان والإقامة يعدّوا")
+                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(Notification.PRIORITY_LOW)
+                .setContentIntent(pi);
+        return b.build();
+    }
+
     private Notification notification(String label) {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -373,6 +373,11 @@ public final class AlarmSync {
     }
 
     /** إلغاء منبه النظام لهوية حدث من غير ما فشل الإلغاء يوقف الحسم. */
+    /** إلغاء منبه من النظام بهدوء (لو النظام رفض، مفيش استثناء بيطلع). */
+    public void cancelArmed(AlarmKey key) {
+        cancelArmedQuietly(key);
+    }
+
     private void cancelArmedQuietly(AlarmKey key) {
         try {
             gateway.cancel(key);

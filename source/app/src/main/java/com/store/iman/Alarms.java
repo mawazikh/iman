@@ -219,6 +219,9 @@ public final class Alarms {
                     AlarmLog.note(app, "فات مسجّل بس الصوت شغّال — مفيش إشعار فوات: " + key.id());
                     return false;
                 }
+                // المنبه خلص «فات»: بيتلغي من النظام فورًا عشان مايفضلش معلّق
+                // ويفتح في وقت غلط بعد كده.
+                cancelSystem(app, key);
                 if (reminder) {
                     // تذكير صامت: التأخير ما بيلغيهوش، بيمدّد تنفيذه بس.
                     if (now - at <= com.store.iman.sched.AlarmPolicy.REMINDER_GRACE_MS) {
@@ -234,12 +237,12 @@ public final class Alarms {
                             AlarmLog.ST_MISSED, "تأخير " + delay + "ث — أكتر من نافذة التذكير");
                     return false;
                 }
-                AlarmLog.note(app, "فات: " + key.id() + " — تأخير " + delay
+                AlarmLog.note(app, "النظام مسمّعش: " + key.id() + " — تأخير " + delay
                         + "ث أكتر من نافذة النوع ("
                         + (com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind) / 1000L)
                         + "ث)، فمفيش تشغيل");
                 AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
-                        AlarmLog.ST_MISSED, "تأخير " + delay + "ث — مسموح "
+                        AlarmLog.ST_MISSED, "النظام مسمّعش — تأخير " + delay + "ث، والمسموح "
                                 + (com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind) / 1000L) + "ث");
                 // السكوت المطلق ممنوع: الصلاة ما تختفيش من غير أثر. الهدف صفر تأخير؛
                 // الـ١٠ ثواني شبكة أمان لاهتزاز ساعة الجهاز بس. أي تأخير أكبر = التنبيه فشل،
@@ -349,6 +352,15 @@ public final class Alarms {
                     "فشل تسليم الصوت — اتسجل DELIVERY_FAILED");
         } catch (Throwable t) {
             AlarmLog.note(context, "تسجيل فشل التسليم فشل (" + t.getClass().getSimpleName() + ")");
+        }
+    }
+
+    /** بيلغي منبه من نظام أندرويد نفسه. الفشل مايوقفش أي حاجة — بيتسجل وخلاص. */
+    private static void cancelSystem(Context app, AlarmKey key) {
+        try {
+            sync(app).cancelArmed(key);
+        } catch (Throwable t) {
+            AlarmLog.note(app, "إلغاء المنبه من النظام فشل (" + t.getClass().getSimpleName() + ")");
         }
     }
 

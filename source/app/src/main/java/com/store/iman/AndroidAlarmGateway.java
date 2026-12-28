@@ -424,6 +424,23 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
 
     /** اسم التنبيه بالعربي للعرض في السجل — عام عشان شاشة السجل ترسم الخطة بنفس الأسامي. */
     public static String label(AlarmKey key) {
+        return label(key, 0L);
+    }
+
+    /**
+     * نفس الاسم، ومعاه وقت الحدث لو معروف. النوافذ محتاجة الوقت: أكتر من نافذة
+     * بتقع في نفس اليوم، فوقت البداية هو اللي بيميّزها في السجل.
+     */
+    /** الساعة:دقيقة بتوقيت الجهاز، أو "" لو الوقت مش معروف. */
+    private static String clock(long atMillis) {
+        if (atMillis <= 0L) return "";
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(atMillis);
+        return String.format(java.util.Locale.US, "%02d:%02d",
+                c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE));
+    }
+
+    public static String label(AlarmKey key, long atMillis) {
         if (key == null) return "?";
         int prayer = Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, key.prayer()));
         switch (key.kind()) {
@@ -446,9 +463,9 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
             case WINDOW:
                 // رقم «prayer» هنا هو ترتيب النافذة في اليوم مش صلاة، فمينفعش NAMES.
                 // واليوم جزء من الاسم عشان أسماء الأيام المختلفة متتكرّرش.
-                return "نافذة استيقاظ " + (prayer + 1) + " · " + key.day();
+                return "نافذة استيقاظ " + (prayer + 1) + " · " + key.day() + " " + clock(atMillis);
             case WINDOW_END:
-                return "نهاية نافذة استيقاظ " + (prayer + 1) + " · " + key.day();
+                return "نهاية نافذة استيقاظ " + (prayer + 1) + " · " + key.day() + " " + clock(atMillis);
             case ADHKAR:
                 // أذكار الصباح مربوطة بالفجر، وأذكار المساء بالعصر (AlarmPlanner).
                 return key.prayer() == PrayerTimes.ASR ? "أذكار المساء" : "أذكار الصباح";

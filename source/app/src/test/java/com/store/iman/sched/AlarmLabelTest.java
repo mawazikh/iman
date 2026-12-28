@@ -141,7 +141,7 @@ public class AlarmLabelTest {
         List<String> labels = new ArrayList<String>();
         Set<String> distinct = new HashSet<String>();
         for (AlarmRequest r : plan) {
-            String label = AndroidAlarmGateway.label(r.key());
+            String label = AndroidAlarmGateway.label(r.key(), r.atMillis());
             labels.add(label);
             distinct.add(label);
             if ("آية وحديث اليوم".equals(label)) {
