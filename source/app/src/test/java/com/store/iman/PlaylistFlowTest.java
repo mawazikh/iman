@@ -104,6 +104,9 @@ public class PlaylistFlowTest {
     public void playlistHasAddButtonAndMarksCurrentSurah() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         loadQuran(ctx);
+        // القائمة بقت محفوظة في Playlist (SharedPreferences) والشاشة بتقرا منها،
+        // مش من مصفوفة السيرفس — فالبذر بقى في المكان اللي الشاشة بتقراه.
+        Playlist.save(ctx, new int[]{2, 18, 36});
         QuranPlaybackService.playlist = new int[]{2, 18, 36};
         QuranPlaybackService.playlistPos = 1;
         QuranPlaybackService.active = true;
@@ -135,6 +138,7 @@ public class PlaylistFlowTest {
     public void searchThenTapAddsSurahToPlaylist() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         loadQuran(ctx);
+        Playlist.save(ctx, new int[]{1});
         QuranPlaybackService.playlist = new int[]{1};
         QuranPlaybackService.playlistPos = 0;
         SurahPickerActivity a = Robolectric.buildActivity(SurahPickerActivity.class).setup().get();
@@ -154,11 +158,15 @@ public class PlaylistFlowTest {
         // البحث ضيّق القائمة: مفيش ١١٤ صف
         assertTrue("البحث بيقلّل القائمة", countDescStarting(root, kahf) < 114);
 
-        row.performClick();
+        // الإضافة بقت من زر ➕ اللي جنب السورة (الصف نفسه مش بيدّي عليه حاجة)،
+        // والقائمة المحفوظة هي المصدر — الشاشة مش بتقفل بعد الإضافة، بتتحدّث.
+        View plus = byDesc(root, "أضف " + kahf);
+        assertNotNull("زر الإضافة جنب السورة", plus);
+        plus.performClick();
         idle(200);
-        int[] q = QuranPlaybackService.playlist;
+        int[] q = Playlist.list(ctx);
         assertEquals("السورة اتضافت لآخر الطابور", 18, q[q.length - 1]);
         assertEquals("الطابور بقى سورتين", 2, q.length);
-        assertTrue("الشاشة بترجع للقائمة بعد الإضافة", a.isFinishing());
+        assertNotNull("الصف بقى متعلّم إنه متضاف", byDesc(root, kahf + " متضافة"));
     }
 }
