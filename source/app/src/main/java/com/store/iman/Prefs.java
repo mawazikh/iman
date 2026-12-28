@@ -73,6 +73,15 @@ public class Prefs {
         sp.edit().putInt("setup_shown_version", v).apply();
     }
 
+    /** آخر versionCode اتعرضت فيها بطاقة «بعد التحديث». ٠ = لسه ما اتعرضتش ولا مرة. */
+    public int getUpdateCardVersion() {
+        return sp.getInt("update_card_version", 0);
+    }
+
+    public void setUpdateCardVersion(int v) {
+        sp.edit().putInt("update_card_version", v).apply();
+    }
+
     // ---------------- الموقع ----------------
 
     public boolean isUseGps() {

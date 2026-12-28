@@ -40,8 +40,17 @@ public class RadioService extends Service {
     private static final int RESOLVE_TIMEOUT_MS = 1500;
     /** إعادة اتصال بنفس اللينك قبل ما نعدّي للاحتياطي. */
     private static final int RETRY_DELAY_MS = 200;
-    /** لو التهزيء طول أكتر من كده، الاتصال اعتبر ميت ونعيده فورًا. */
-    private static final int STALL_MS = 2000;
+    /**
+     * فاصل «مفيش صوت بيتقدم» قبل ما نعتبر الاتصال ميت.
+     * كان ٢ ثانية: أي تهزيء قصير على شبكة موبايل كان بيتعامل كقطع ويعيد الاتصال كامل —
+     * وده كان بيخلي الصوت يقطع أكتر ما كان بيستنى. ٨ ثواني: التهزيء القصير بيتعالج
+     * كتحميل، والاتصال يتعيد بس لو الصوت وقف فعلًا.
+     */
+    private static final int STALL_MS = 8000;
+    /** كل قد إيه بنبص «الصوت بيتقدم ولا واقف». */
+    private static final int PROGRESS_CHECK_MS = 2000;
+    /** فترات إعادة المحاولة التدريجية: ١ث · ٢ث · ٤ث · ٨ث — وبعدها نعدّي للّينك اللي بعده. */
+    private static final int[] BACKOFF_MS = {1000, 2000, 4000, 8000};
     /** صلاحية اللينك المحلول (توكن radiojar ٥ ثواني). */
     private static final long RESOLVED_TTL_MS = 4000;
 
@@ -58,12 +67,35 @@ public class RadioService extends Service {
     private int resolvedIdx = -1;
     private long resolvedAt;
     private boolean autoStart = true;
-    private final Runnable stallCheck = new Runnable() {
+    /** اتسمع صوت فعلًا في اللينك الحالي؟ (لو لأ، الفشل = اللينك مش الشبكة) */
+    private boolean playedOnce;
+    /** آخر موضع صوت اتقدم، وامتى — بيفرّق «بيحمّل شوية» من «الاتصال مات». */
+    private long lastPos = -1L;
+    private long lastPosAt;
+
+    /**
+     * حارس التقدّم: بيبص كل ثانيتين إن موضع الصوت بيتحرك. الصوت اللي واقف ٨ ثواني
+     * = الاتصال ميت ونعيده؛ اللي بيتقدم (أو البيانات بتوصل) = بنستنى ومبنلمسش حاجة.
+     */
+    private final Runnable progressCheck = new Runnable() {
         @Override public void run() {
-            if (mp != null && Radio.state() != Radio.PLAYING) {
-                note("الراديو: تهزيء طول — بنعيد الاتصال فورًا");
-                reconnectNow();
+            if (mp == null) return;
+            if (Radio.state() != Radio.PLAYING && Radio.state() != Radio.LOADING) return;
+            long now = android.os.SystemClock.elapsedRealtime();
+            int pos = -1;
+            try {
+                pos = mp.getCurrentPosition();
+            } catch (Throwable ignored) {
             }
+            if (pos > lastPos) {
+                lastPos = pos;
+                lastPosAt = now;
+            } else if (lastPosAt > 0L && now - lastPosAt >= STALL_MS) {
+                note("الراديو: الصوت واقف من " + (now - lastPosAt) + "ms — بنعيد الاتصال");
+                reconnect();
+                return;
+            }
+            main.postDelayed(this, PROGRESS_CHECK_MS);
         }
     };
 
@@ -177,6 +209,7 @@ public class RadioService extends Service {
         queue = Radio.streams(this);
         idx = 0;
         retries = 0;
+        playedOnce = false;
         pausedByFocus = false;
         autoStart = true;
         if (queue == null || queue.isEmpty()) {
@@ -231,6 +264,7 @@ public class RadioService extends Service {
     }
 
     private void play(String url) {
+        main.removeCallbacks(progressCheck);
         releasePlayer();
         try {
             MediaPlayer p = new MediaPlayer();
@@ -247,7 +281,7 @@ public class RadioService extends Service {
             p.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer player) {
-                    main.removeCallbacks(stallCheck);
+                    main.removeCallbacks(progressCheck);
                     if (!autoStart) {
                         // متحضّر ومستني الضغطة: مفيش صوت، والاتصال مفتوح والـbuffer جاهز.
                         prepared = true;
@@ -263,6 +297,11 @@ public class RadioService extends Service {
                     }
                     retries = 0;
                     prepared = false;
+                    playedOnce = true;
+                    lastPos = -1L;
+                    lastPosAt = android.os.SystemClock.elapsedRealtime();
+                    main.removeCallbacks(progressCheck);
+                    main.postDelayed(progressCheck, PROGRESS_CHECK_MS);
                     Radio.setState(Radio.PLAYING);
                     requestFocus();
                     long ms = android.os.SystemClock.elapsedRealtime() - startedAt;
@@ -289,15 +328,20 @@ public class RadioService extends Service {
                 @Override
                 public boolean onInfo(MediaPlayer player, int what, int extra) {
                     // التهزيء بيبان هنا؛ بنسجّله عشان يبقى في دليل في سجل التطبيق.
+                    // مفيش قطع هنا: حارس التقدّم هو اللي بيقرر بعد STALL_MS.
                     if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
-                        note("الراديو: بيحمّل (تهزيء)");
-                        main.removeCallbacks(stallCheck);
-                        main.postDelayed(stallCheck, STALL_MS);
+                        note("الراديو: بيحمّل (تهزيء) — بنستنى " + (STALL_MS / 1000) + "ث قبل أي إعادة اتصال");
                     } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
-                        main.removeCallbacks(stallCheck);
                         note("الراديو: رجع يشتغل");
                     }
                     return false;
+                }
+            });
+            // بيانات بتوصل = مش قطع، حتى لو الصوت لسه متأخر شوية.
+            p.setOnBufferingUpdateListener(new MediaPlayer.OnBufferingUpdateListener() {
+                @Override
+                public void onBufferingUpdate(MediaPlayer player, int percent) {
+                    if (percent >= 0) lastPosAt = android.os.SystemClock.elapsedRealtime();
                 }
             });
             mp = p;
@@ -307,21 +351,47 @@ public class RadioService extends Service {
         }
     }
 
-    /** إعادة اتصال: نفس اللينك مرة، وبعدها اللينك اللي بعده من قايمة الاحتياطي. */
+    /**
+     * إعادة اتصال بقواعد متفرّقة حسب السبب:
+     * - مفيش شبكة = backoff تدريجي (١/٢/٤/٨ث) على نفس اللينك، ومفيش تبديل للبديل.
+     * - فيه شبكة واللينك ما نطقش أبدًا = اللينك ساقط → تبديل فوري لللي بعده.
+     * - كان شغال وبعدين قطع = backoff على نفس اللينك، وبعد ما المحاولات تخلص نبدّل.
+     */
     private void reconnect() {
+        main.removeCallbacks(progressCheck);
         releasePlayer();
+        prepared = false;
+        autoStart = true;
         Radio.setState(Radio.LOADING);
-        if (retries < 1) {
-            retries++;
-            main.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    openCurrent();
-                }
-            }, RETRY_DELAY_MS);
+
+        boolean linkDead = !playedOnce && hasNetwork();
+        if (linkDead) {
+            note("الراديو: اللينك ما اشتغلش من أول مرة وفيه شبكة — بنعدّي للّينك اللي بعده");
+            nextStream();
             return;
         }
+        if (retries >= BACKOFF_MS.length) {
+            retries = 0;
+            note("الراديو: " + BACKOFF_MS.length + " محاولات فشلت — بنعدّي للّينك اللي بعده");
+            nextStream();
+            return;
+        }
+        int delay = BACKOFF_MS[retries];
+        retries++;
+        note("الراديو: إعادة محاولة " + retries + "/" + BACKOFF_MS.length + " بعد " + delay + "ms"
+                + (hasNetwork() ? "" : " (مفيش شبكة — بنستنى)"));
+        main.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                openCurrent();
+            }
+        }, delay);
+    }
+
+    /** اللينك اللي بعده في القايمة، أو فشل واضح لو مفيش بديل. */
+    private void nextStream() {
         retries = 0;
+        playedOnce = false;
         idx++;
         if (queue == null || idx >= queue.size()) {
             Radio.setState(Radio.ERROR);
@@ -337,17 +407,16 @@ public class RadioService extends Service {
         }, RETRY_DELAY_MS);
     }
 
-    /** إعادة اتصال فورية بنفس اللينك المحلول (بدون رحلة ٣٠٢) — لما الصوت يقطع. */
-    private void reconnectNow() {
-        main.removeCallbacks(stallCheck);
-        releasePlayer();
-        prepared = false;
-        Radio.setState(Radio.LOADING);
-        autoStart = true;
-        if (resolvedUrl != null && resolvedIdx == idx) {
-            play(resolvedUrl);
-        } else {
-            openCurrent();
+    /** فيه شبكة متصلة دلوقتي؟ (الفشل هنا مايعتبرش «مفيش شبكة») */
+    private boolean hasNetwork() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                    getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            android.net.Network n = cm.getActiveNetwork();
+            return n != null;
+        } catch (Throwable t) {
+            return true;
         }
     }
 
@@ -368,7 +437,9 @@ public class RadioService extends Service {
     /** وقف نهائي: المشغّل والـwake lock والتركيز والإشعار. */
     private void stopAll() {
         gen++;
-        main.removeCallbacks(stallCheck);
+        main.removeCallbacks(progressCheck);
+        playedOnce = false;
+        retries = 0;
         prepared = false;
         releasePlayer();
         abandonFocus();

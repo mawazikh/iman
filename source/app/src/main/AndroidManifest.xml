@@ -272,6 +272,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- زرار «تشغيل الآن» في إشعار الفوات: بيشغّل الصوت الكامل لنفس الحدث -->
+        <receiver
+            android:name=".PlayNowReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.store.iman.PLAY_NOW" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".QuranActivity"
             android:exported="false"

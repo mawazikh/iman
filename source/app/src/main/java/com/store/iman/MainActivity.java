@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.Button;
 import android.widget.TextView;
 
 /** الشاشة الرئيسية: شبكة مربعات ملوّنة، كل مربع يفتح شاشته. */
@@ -168,7 +169,22 @@ public class MainActivity extends Activity {
                 + " — بطارية_مستثنى=" + ((alertsMissing() & MISS_BATTERY) == 0)
                 + " — شاشة_كاملة=" + fullScreenAllowed(this));
         SuhoorCatalog.syncSeason(prefs);
-        PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.START);
+        // أول فتح بعد تحديث: إعادة تسليح بسبب UPDATE (مش START) + فحص ذاتي + بطاقة مرة واحدة.
+        // السبب لازم يبان في السجل على إنه «تحديث» عشان يتفرّق عن فتح عادي.
+        final int vcNow = versionCode();
+        final int lastCardVersion = prefs.getUpdateCardVersion();
+        final boolean afterUpdate = vcNow > 0 && lastCardVersion > 0 && lastCardVersion != vcNow;
+        com.store.iman.sched.AlarmSync.Report startReport;
+        if (afterUpdate) {
+            AlarmLog.note(this, "أول فتح بعد تحديث: " + lastCardVersion + " → " + vcNow
+                    + " — إعادة تسليح بسبب UPDATE + فحص ذاتي");
+            startReport = Alarms.rebuild(this, com.store.iman.sched.AlarmSync.Reason.UPDATE);
+            selfCheckAfterUpdate(startReport);
+            prefs.setUpdateCardVersion(vcNow);
+            showUpdateCard(startReport, vcNow);
+        } else {
+            startReport = Alarms.rebuild(this, com.store.iman.sched.AlarmSync.Reason.START);
+        }
         AlarmKeeperService.ensure(this);
         checkDistance();
         clockHandler.post(clockTick);
@@ -324,6 +340,64 @@ public class MainActivity extends Activity {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
         } catch (Throwable t) {
             return 0;
+        }
+    }
+
+    /** عدد المنبهات المسلّحة في السجل دلوقتي. */
+    private int armedCount() {
+        int n = 0;
+        try {
+            for (com.store.iman.sched.AlarmEntry e : Alarms.sync(this).ledger().entries()) {
+                if (e.state() == com.store.iman.sched.AlarmState.SCHEDULED) n++;
+            }
+        } catch (Throwable ignored) {
+        }
+        return n;
+    }
+
+    /** فحص ذاتي بعد التحديث: الجدولة والصلاحيات والحارس — سطر واحد في السجل. */
+    private void selfCheckAfterUpdate(com.store.iman.sched.AlarmSync.Report rep) {
+        try {
+            int armed = armedCount();
+            java.util.List<String> missing = PrayerScheduler.audit(this);
+            int miss = alertsMissing();
+            AlarmLog.note(this, "فحص ذاتي بعد التحديث: مسلّح=" + armed
+                    + " · ناقص عند النظام=" + missing.size()
+                    + " · الجدولة=" + (rep == null ? "فشلت" : rep.summary())
+                    + " · canExact=" + ((miss & MISS_EXACT) == 0)
+                    + " · إشعارات=" + ((miss & MISS_NOTIF) == 0)
+                    + " · بطارية_مستثنى=" + ((miss & MISS_BATTERY) == 0));
+        } catch (Throwable t) {
+            AlarmLog.note(this, "الفحص الذاتي بعد التحديث فشل: " + t.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * بطاقة تظهر مرة واحدة بعد التحديث: عدد المنبهات المسلّحة، وتذكير بفحص البطارية
+     * والتشغيل التلقائي/التطبيقات المحمية. بتختفي بزرار «تمام» — مش بطاقة دايمة.
+     */
+    private void showUpdateCard(com.store.iman.sched.AlarmSync.Report rep, int vc) {
+        try {
+            final LinearLayout card = Ui.card(this);
+            card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            card.addView(Ui.heading(this, "تم التحديث لنسخة " + vc));
+            card.addView(Ui.text(this, "المنبهات المسلّحة دلوقتي: " + armedCount() + " منبه",
+                    sp(15), 0xFFE5DFB6, true));
+            card.addView(Ui.note(this, "اتأكد من حاجتين على جهازك: إيمان مستثنى من تحسين البطارية، و«التشغيل التلقائي» و«التطبيقات المحمية» مفعّلين له — من غيرهم النظام ممكن يقتل المنبهات."));
+            Button ok = Ui.button(this, "تمام");
+            ok.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    try {
+                        contentBox.removeView(card);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            card.addView(ok);
+            contentBox.addView(card, Math.min(1, contentBox.getChildCount()));
+        } catch (Throwable t) {
+            AlarmLog.note(this, "بطاقة ما بعد التحديث فشلت: " + t.getClass().getSimpleName());
         }
     }
 

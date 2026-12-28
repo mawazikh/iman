@@ -310,6 +310,46 @@ public class Notifications {
         post(context, KIND_SUNRISE, PrayerTimes.FAJR, timeMillis, AdhanCatalog.DEFAULT_ID, false);
     }
 
+    /**
+     * إشعار الفوات المسموع: بيطلع على قناة النوع نفسها (مسموعة، فيها صوت الأذان/الإقامة)
+     * مش على القناة الساكتة alert_v6، وفيه زرار «تشغيل الآن» اللي بيشغّل الصوت الكامل.
+     * السكوت على صلاة فاتت ممنوع، حتى لو التأخير عدّى نافذة الضرب.
+     */
+    public static boolean showMissed(Context context, String kind, int prayer, long timeMillis,
+                                     String adhanId) {
+        try {
+            ensureChannels(context, adhanId);
+            String channel = KIND_IQAMA.equals(kind) ? iqamaChannel(context)
+                    : KIND_SUNRISE.equals(kind) ? sunriseChannel(context)
+                    : KIND_SUHOOR.equals(kind) ? suhoorChannel(context)
+                    : channelFor(context, adhanId);
+            int idx = Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, prayer));
+            String name = PrayerTimes.NAMES[idx];
+            String label = KIND_IQAMA.equals(kind) ? "إقامة " + name
+                    : KIND_SUNRISE.equals(kind) ? "الشروق"
+                    : KIND_SUHOOR.equals(kind) ? "السحور"
+                    : "أذان " + name;
+            String at = Text.time(timeMillis, TimeZone.getDefault());
+            String body = "الموعد كان " + at + " والتنبيه ماضربش. اضغط «تشغيل الآن» تسمعه كامل.";
+            Notification.Builder b = builder(context, channel);
+            b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle("فات " + label)
+                    .setContentText(body)
+                    .setStyle(new Notification.BigTextStyle().bigText(body))
+                    .setCategory(Notification.CATEGORY_ALARM)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setAutoCancel(true)
+                    .setContentIntent(contentIntent(context))
+                    .addAction(android.R.drawable.ic_media_play, "تشغيل الآن",
+                            playNowPendingIntent(context, kind, prayer, timeMillis, adhanId));
+            return deliver(context, idFor(kind), b.build());
+        } catch (Throwable t) {
+            AlarmLog.note(context, "إشعار الفوات فشل: " + t.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     /** إشعار واضح إن النظام رافض يجدول منبهات التطبيق، وفيه الخطوة اللي تصلّحها. */
     public static void showAlarmBlocked(Context context) {
         try {
@@ -831,6 +871,18 @@ public class Notifications {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
         return PendingIntent.getActivity(context, 0, intent, flags);
+    }
+
+    /** «تشغيل الآن» في إشعار الفوات: بيشغّل الصوت الكامل لنفس الحدث اللي فات. */
+    private static PendingIntent playNowPendingIntent(Context context, String kind, int prayer,
+                                                     long timeMillis, String adhanId) {
+        Intent i = new Intent(context, PlayNowReceiver.class);
+        i.setAction(PlayNowReceiver.ACTION_PLAY_NOW);
+        i.putExtra(PlayNowReceiver.EXTRA_KIND, kind);
+        i.putExtra(PlayNowReceiver.EXTRA_PRAYER, prayer);
+        i.putExtra(PlayNowReceiver.EXTRA_TIME, timeMillis);
+        i.putExtra(PlayNowReceiver.EXTRA_ADHAN, adhanId);
+        return PendingIntent.getBroadcast(context, 700 + idFor(kind), i, pendingFlags());
     }
 
     private static AudioAttributes alarmAudioAttributes() {

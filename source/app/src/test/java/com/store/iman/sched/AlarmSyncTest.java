@@ -531,4 +531,81 @@ public class AlarmSyncTest {
         assertEquals("المنبه القديم لسه متسجل في السجل", AlarmState.SCHEDULED,
                 ledger.get(AlarmKey.of(AlarmKind.ADHAN, 2, DAY1)).state());
     }
+
+    /**
+     * نفس دالة القرار في المكانين: نافذة النوع من AlarmPolicy مش ٦٠ ثانية ثابتة.
+     * إقامة متأخرة ٥ دقايق لسه جوه نافذتها (١٠ دقايق) → تتعاد تسليحها، مش تتسجل فاتت.
+     */
+    @Test
+    public void rebuildUsesTheKindWindowNotAFlatSixtySeconds() {
+        AlarmKey key = AlarmKey.of(AlarmKind.IQAMA, 2, DAY1);
+        long scheduled = at(1200, DAY1);
+        planner.requests.add(new AlarmRequest(key, scheduled));
+        clock.now = scheduled + 5L * 60_000L;
+
+        AlarmSync.Report report = sync.rebuild(AlarmSync.Reason.BOOT, CAIRO);
+
+        assertEquals("جوه نافذة الإقامة — يتعاد تسليحه", 1, report.scheduled);
+        assertEquals(0, report.missed);
+        assertEquals(AlarmState.SCHEDULED, ledger.get(key).state());
+    }
+
+    /**
+     * الأذان برضه بنافذته (٦٠ ثانية): متأخر ٥ دقايق = فات، ومنبه النظام يتلغي فورًا
+     * والحدث يتبلّغ عنه في التقرير عشان يطلع له إشعار مسموع.
+     */
+    @Test
+    public void missedOnRebuildCancelsTheSystemAlarmAndIsReported() {
+        AlarmKey key = AlarmKey.of(AlarmKind.ADHAN, 2, DAY1);
+        long scheduled = at(1200, DAY1);
+        planner.requests.add(new AlarmRequest(key, scheduled));
+        sync.rebuild(AlarmSync.Reason.START, CAIRO);
+        gateway.reset();
+
+        clock.now = scheduled + 5L * 60_000L;
+        AlarmSync.Report report = sync.rebuild(AlarmSync.Reason.KEEPER, CAIRO);
+
+        assertEquals(AlarmState.MISSED, ledger.get(key).state());
+        assertTrue("منبه النظام يتلغي لما الحدث يبقى فات", gateway.cancelled.contains(key));
+        assertEquals("الحدث الفايت بيتبلّغ عنه", 1, report.justMissed.size());
+        assertEquals(key, report.justMissed.get(0).key());
+    }
+
+    /**
+     * حدث SCHEDULED وقته عدّى ومش في الخطة: ده مش «المستخدم قفله» — ده تنبيه ما ضربش.
+     * كان بيتسجل CANCELED فكان يختفي من التشخيص.
+     */
+    @Test
+    public void pastScheduledEventMissingFromPlanIsMissedNotCancelled() {
+        AlarmKey key = AlarmKey.of(AlarmKind.ADHAN, 0, DAY1);
+        planner.requests.add(new AlarmRequest(key, at(500, DAY1)));
+        clock.now = at(400, DAY1);
+        sync.rebuild(AlarmSync.Reason.START, CAIRO);
+        assertEquals(AlarmState.SCHEDULED, ledger.get(key).state());
+
+        planner.requests.clear();
+        clock.now = at(1400, DAY1);
+        AlarmSync.Report report = sync.rebuild(AlarmSync.Reason.SETTINGS_CHANGED, CAIRO);
+
+        assertEquals("فات، مش اتلغى", AlarmState.MISSED, ledger.get(key).state());
+        assertEquals(0, report.cancelled);
+        assertEquals(1, report.missed);
+        assertEquals(1, report.justMissed.size());
+    }
+
+    /** حدث لسه جاي ومش في الخطة = المستخدم قفله فعلًا → CANCELED زي ما هو. */
+    @Test
+    public void futureScheduledEventMissingFromPlanStaysCancelled() {
+        AlarmKey key = AlarmKey.of(AlarmKind.ADHAN, 3, DAY1);
+        planner.requests.add(new AlarmRequest(key, at(1600, DAY1)));
+        clock.now = at(1000, DAY1);
+        sync.rebuild(AlarmSync.Reason.START, CAIRO);
+
+        planner.requests.clear();
+        AlarmSync.Report report = sync.rebuild(AlarmSync.Reason.SETTINGS_CHANGED, CAIRO);
+
+        assertEquals(AlarmState.CANCELED, ledger.get(key).state());
+        assertEquals(1, report.cancelled);
+        assertEquals(0, report.justMissed.size());
+    }
 }

@@ -119,13 +119,16 @@ public final class AlarmSync {
         public final int skipped;
         /** منبهات الخطة اللي النظام رفض تسجيلها. */
         public final int failed;
-        /** منبهات كانت متسجلة وفاتت في نافذة «متأخر بس مسموع» — بتتبلّغ بصوت متأخر. */
-        public final List<AlarmRequest> lateMissed;
+        /**
+         * الأحداث اللي اتحولت لـMISSED في الإعادة دي (مش اللي كانت MISSED من قبل).
+         * المستدعي بيبلّغ عنها بإشعار مسموع فيه «تشغيل الآن» — الفوات ما يعديش في سكوت.
+         */
+        public final List<AlarmRequest> justMissed;
 
         public final boolean heartbeatOk;
 
         Report(Reason reason, int generation, int planned, int scheduled, int cancelled, int missed,
-               int skipped, int failed, List<AlarmRequest> lateMissed, boolean heartbeatOk) {
+               int skipped, int failed, List<AlarmRequest> justMissed, boolean heartbeatOk) {
             this.heartbeatOk = heartbeatOk;
             this.reason = reason;
             this.generation = generation;
@@ -135,7 +138,7 @@ public final class AlarmSync {
             this.missed = missed;
             this.skipped = skipped;
             this.failed = failed;
-            this.lateMissed = lateMissed;
+            this.justMissed = justMissed;
         }
 
         public String summary() {
@@ -169,20 +172,32 @@ public final class AlarmSync {
             Map<String, AlarmRequest> wanted = new LinkedHashMap<String, AlarmRequest>();
             for (AlarmRequest r : planned) wanted.put(r.key().id(), r);
 
-            List<AlarmRequest> lateMissed = new ArrayList<AlarmRequest>();
+            List<AlarmRequest> justMissed = new ArrayList<AlarmRequest>();
             int cancelled = 0;
             int scheduled = 0;
             int missed = 0;
             int skipped = 0;
             int failed = 0;
 
-            // ١) اللي كان متسجل ومش في الخطة الجديدة (اتقفل من الإعدادات، اتغيّر اليوم، إلخ)
+            // ١) اللي كان متسجل ومش في الخطة الجديدة
             for (AlarmEntry entry : ledger.entries()) {
                 if (entry.state() != AlarmState.SCHEDULED) continue;
                 if (wanted.containsKey(entry.key().id())) continue;
+                // منبه النظام يتلغي في الحالتين: مش هنضربه تاني.
                 gateway.cancel(entry.key());
-                ledger.put(entry.withState(AlarmState.CANCELED, entry.scheduledAt(), generation, now, "مش في الخطة"));
-                cancelled++;
+                if (entry.scheduledAt() <= now - AlarmPolicy.TOLERANCE_MS) {
+                    // وقته عدّى ومش في الخطة = تنبيه ما ضربش، مش «المستخدم قفله».
+                    // كان بيتسجل CANCELED فكان يختفي من التشخيص كأنه قرار من المستخدم.
+                    ledger.put(entry.withState(AlarmState.MISSED, entry.scheduledAt(), generation, now,
+                            "فات ومش في الخطة"));
+                    justMissed.add(new AlarmRequest(entry.key(), entry.scheduledAt(), 0L));
+                    missed++;
+                } else {
+                    // لسه جاي ومش في الخطة = المستخدم قفل النوع ده فعلًا.
+                    ledger.put(entry.withState(AlarmState.CANCELED, entry.scheduledAt(), generation, now,
+                            "مش في الخطة"));
+                    cancelled++;
+                }
             }
 
             // ٢) الخطة: جدولة اللي جاي، وتسجيل اللي فات
@@ -195,21 +210,21 @@ public final class AlarmSync {
                 // STARTED ولسه في نافذة الضرب = التنبيه في الطريق (الصوت بيتشغّل دلوقتي).
                 // إعادة تسليحه هنا كانت هتخليه يضرب تاني — بنسيبه زي ما هو.
                 if (entry != null && entry.state() == AlarmState.STARTED
-                        && AlarmPolicy.decide(request.atMillis(), now) == AlarmPolicy.Decision.FIRE) {
+                        && AlarmPolicy.decide(request.key().kind(), request.atMillis(), now)
+                        == AlarmPolicy.Decision.FIRE) {
                     skipped++;
                     continue;
                 }
-                if (AlarmPolicy.decide(request.atMillis(), now) == AlarmPolicy.Decision.MISS) {
-                    // كان متسجل ومجاش (ريستارت / قتل عملية) وفي نافذة المتأخر المسموع → نبّلغ عنه.
-                    // STARTED كمان: التنبيه وصل واتقرر يضرب والصوت ماابدأش — مش «خلص».
-                    if (entry != null && (entry.state() == AlarmState.SCHEDULED
-                            || entry.state() == AlarmState.STARTED)
-                            && AlarmPolicy.delayMs(request.atMillis(), now)
-                            <= AlarmPolicy.latePlayWindowMs(request.key().kind())) {
-                        lateMissed.add(request);
-                    }
+                // نفس دالة القرار اللي بتستخدم لحظة الوصول: نافذة النوع من AlarmPolicy،
+                // مفيش قاعدة ٦٠ ثانية ثابتة هنا وفين النوع هناك.
+                if (AlarmPolicy.decide(request.key().kind(), request.atMillis(), now)
+                        == AlarmPolicy.Decision.MISS) {
+                    // منبه النظام يتلغي فورًا: لو النظام سلّمه بعد كده يبقى تكرار ميت،
+                    // مش حدث بيوصل لحالة MISSED ويتسجّل IGNORED_DUPLICATE في صمت.
+                    gateway.cancel(request.key());
                     ledger.put(new AlarmEntry(request.key(), AlarmState.MISSED, request.atMillis(),
                             generation, now, "فات ومضربش"));
+                    justMissed.add(request);
                     missed++;
                     continue;
                 }
@@ -230,7 +245,7 @@ public final class AlarmSync {
             ledger.flush();
 
             return new Report(reason, generation, planned.size(), scheduled, cancelled, missed,
-                    skipped, failed, lateMissed, heartbeatOk);
+                    skipped, failed, justMissed, heartbeatOk);
         }
     }
 
@@ -349,8 +364,19 @@ public final class AlarmSync {
             }
             ledger.put(new AlarmEntry(key, AlarmState.MISSED, scheduledAt, generation, now,
                     "تأخير " + (AlarmPolicy.delayMs(scheduledAt, now) / 1000) + "ث"));
+            // منبه النظام يتلغي فورًا: الحدث ده اتحسم «فات»، فأي تسليم تاني ليه يبقى
+            // تكرار ميت بيتسجل IGNORED_DUPLICATE — وده اللي كان بيخلي الصلاة تختفي من غير أثر.
+            cancelArmedQuietly(key);
             ledger.flush();
             return Outcome.MISSED;
+        }
+    }
+
+    /** إلغاء منبه النظام لهوية حدث من غير ما فشل الإلغاء يوقف الحسم. */
+    private void cancelArmedQuietly(AlarmKey key) {
+        try {
+            gateway.cancel(key);
+        } catch (Throwable ignored) {
         }
     }
 

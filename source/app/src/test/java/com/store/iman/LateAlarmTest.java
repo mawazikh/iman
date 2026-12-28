@@ -2,8 +2,11 @@ package com.store.iman;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
@@ -101,5 +104,33 @@ public class LateAlarmTest {
         assertFalse(fired);
         assertTrue("إشعار صامت على الأقل",
                 Shadows.shadowOf(nm).getAllNotifications().size() > 0);
+    }
+
+    /**
+     * قرار المالك (4.21): الفوات ما يعديش في سكوت. الإشعار بيتطلع على قناة النوع
+     * المسموعة (مش alert_v6 الساكتة) وفيه زرار «تشغيل الآن» اللي بيشغّل الصوت الكامل.
+     */
+    @Test
+    public void missedNotificationIsAudibleAndHasPlayNowAction() {
+        long at = System.currentTimeMillis() - 30L * 60L * 1000L;
+        assertFalse(Alarms.accept(ctx, alarmFor(PrayerTimes.MAGHRIB, at), AlarmKind.ADHAN));
+
+        java.util.List<Notification> all = Shadows.shadowOf(nm).getAllNotifications();
+        assertTrue("فيه إشعار فوات", all.size() > 0);
+        Notification n = all.get(0);
+        String chId = n.getChannelId();
+        assertNotNull("الإشعار لازم يطلع على قناة", chId);
+        NotificationChannel ch = nm.getNotificationChannel(chId);
+        assertNotNull(ch);
+        assertTrue("قناة الفوات مسموعة مش ساكتة",
+                ch.getImportance() >= NotificationManager.IMPORTANCE_HIGH && ch.getSound() != null);
+
+        boolean hasPlay = false;
+        if (n.actions != null) {
+            for (Notification.Action a : n.actions) {
+                if (a != null && a.title != null && "تشغيل الآن".equals(a.title.toString())) hasPlay = true;
+            }
+        }
+        assertTrue("فيه زرار «تشغيل الآن»", hasPlay);
     }
 }

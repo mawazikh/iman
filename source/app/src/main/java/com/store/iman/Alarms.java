@@ -36,31 +36,29 @@ public final class Alarms {
                 AlarmSync.SYSTEM_CLOCK);
     }
 
-    /** منبهات كانت متسجلة وما وصلتش (ريستارت مثلاً): صوت متأخر بدل سكوت، بنفس نافذة الـ١٠ دقايق. */
-    private static void notifyLateMissed(Context app, AlarmSync.Report report) {
-        if (report == null || report.lateMissed == null) return;
-        for (com.store.iman.sched.AlarmRequest r : report.lateMissed) {
-            com.store.iman.sched.AlarmKind k = r.key().kind();
-            if (k == com.store.iman.sched.AlarmKind.ADHKAR) {
-                // تذكير الأذكار اللي ضاع في ريستارت: بيتعرض متأخر بدل ما يختفي.
-                try {
-                    int prayer = r.key().prayer();
-                    AlarmLog.note(app, "تذكير فات وما وصلش: " + r.key().id() + " — بيتعرض متأخر");
-                    Notifications.showAdhkar(app, prayer, r.atMillis());
-                } catch (Throwable t) {
-                    AlarmLog.note(app, "تذكير الأذكار المتأخر فشل: " + t.getClass().getSimpleName());
-                }
-                continue;
-            }
-            if (k != com.store.iman.sched.AlarmKind.ADHAN && k != com.store.iman.sched.AlarmKind.IQAMA
-                    && k != com.store.iman.sched.AlarmKind.SUNRISE && k != com.store.iman.sched.AlarmKind.SUHOOR) continue;
+    /**
+     * كل حدث اتحول لـMISSED في الإعادة دي: إشعار مسموع فيه «تشغيل الآن».
+     * قبل كده كان الفوات بيسجل في الليدجر وخلاص، فالصلاة كانت تختفي في سكوت.
+     */
+    private static void notifyMissed(Context app, AlarmSync.Report report) {
+        if (report == null || report.justMissed == null) return;
+        for (com.store.iman.sched.AlarmRequest r : report.justMissed) {
             try {
+                com.store.iman.sched.AlarmKind k = r.key().kind();
+                if (k != com.store.iman.sched.AlarmKind.ADHAN
+                        && k != com.store.iman.sched.AlarmKind.IQAMA
+                        && k != com.store.iman.sched.AlarmKind.SUNRISE
+                        && k != com.store.iman.sched.AlarmKind.SUHOOR) continue;
+                if (AlertService.isPlayingNow(r.key().id())) {
+                    AlarmLog.note(app, "فات بس الصوت شغّال — مفيش إشعار فوات: " + r.key().id());
+                    continue;
+                }
                 int prayer = r.key().prayer();
-                AlarmLog.note(app, "فات وما وصلش: " + r.key().id() + " — بنشّغل الصوت متأخر");
-                Notifications.fallbackAudible(app, AlertReceiver.kindName(k), prayer, r.atMillis(),
+                AlarmLog.note(app, "فات وما ضربش: " + r.key().id() + " — إشعار مسموع + تشغيل الآن");
+                Notifications.showMissed(app, AlertReceiver.kindName(k), prayer, r.atMillis(),
                         new Prefs(app).getAdhanId(prayer));
             } catch (Throwable t) {
-                AlarmLog.note(app, "إشعار الفوات بعد إعادة البناء فشل: " + t.getClass().getSimpleName());
+                AlarmLog.note(app, "إشعار الفوات فشل: " + t.getClass().getSimpleName());
             }
         }
     }
@@ -98,7 +96,7 @@ public final class Alarms {
         if (migrated) AlarmLog.note(app, "ترحيل v122: إعادة بناء الجدولة خلصت");
         logPrayerAdhkar(app);
         PrayerScheduler.afterRebuild(app, new Prefs(app), report);
-        notifyLateMissed(app, report);
+        notifyMissed(app, report);
         return report;
     }
 
@@ -224,9 +222,12 @@ public final class Alarms {
                     return false;
                 }
                 AlarmLog.note(app, "فات: " + key.id() + " — تأخير " + delay
-                        + "ث أكتر من ٦٠ ثانية، فمفيش تشغيل");
+                        + "ث أكتر من نافذة النوع ("
+                        + (com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind) / 1000L)
+                        + "ث)، فمفيش تشغيل");
                 AlarmLog.event(app, AlarmLog.alertId(kindName(kind), prayer, at),
-                        AlarmLog.ST_MISSED, "تأخير " + delay + "ث — مسموح ٦٠ث");
+                        AlarmLog.ST_MISSED, "تأخير " + delay + "ث — مسموح "
+                                + (com.store.iman.sched.AlarmPolicy.latePlayWindowMs(kind) / 1000L) + "ث");
                 // السكوت المطلق ممنوع: الصلاة ما تختفيش من غير أثر. الهدف صفر تأخير؛
                 // الـ١٠ ثواني شبكة أمان لاهتزاز ساعة الجهاز بس. أي تأخير أكبر = التنبيه فشل،
                 // وبيظهر إشعار بيقول كده — مش تأخير مقبول.
@@ -239,8 +240,8 @@ public final class Alarms {
                         AlarmLog.note(app, "فات متأخر " + delay + "ث — بنشغّل الصوت متأخر");
                         Notifications.fallbackAudible(app, kindName(kind), prayer, at, id);
                     } else {
-                        AlarmLog.note(app, "تنبيه فشل: تأخر " + delay + "ث — إشعار فشل، مش تأخير مقبول");
-                        Notifications.post(app, kindName(kind), prayer, at, id, true);
+                        AlarmLog.note(app, "تنبيه فشل: تأخر " + delay + "ث — إشعار مسموع بتشغيل الآن");
+                        Notifications.showMissed(app, kindName(kind), prayer, at, id);
                     }
                 } catch (Throwable t) {
                     AlarmLog.note(app, "إشعار الفوات فشل: " + t.getClass().getSimpleName());
