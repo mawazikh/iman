@@ -1,14 +1,14 @@
 {
- "versionCode": 160,
- "versionName": "4.26",
- "changelog": "الجديد في ٤٫٢٦:\n• الإذاعة بقت على مشغل جديد (Media3): بتبدأ أسرع، ولو لينك وقف بتبدّل لوحدها للّينك البديل من غير ما تقاطع.\n• الصوت بيكمل لما الشاشة تقفل، وبيرجع لوحده لما الشبكة ترجع.\n• المسار بيترسم جوه خريطة المسجد، وزرار «الاتجاهات» بيكبّر على المسار جوه التطبيق.\n• شاشة الدرس: المشغل بيبدأ من غير ما تدوس على المستطيل الأبيض.\n",
- "sha256": "07fca8442949ab9f0d2e42ada937a59fbfc58548b28713b518746d6e9a22f0d9",
+ "versionCode": 161,
+ "versionName": "4.27",
+ "changelog": "الجديد في ٤٫٢٧:\n• الراديو رجع لمشغّل كان مجرَّب: الصوت ما يقفش بعد ثانية، وبيكمل لما الشاشة تقفل، وبيرجع لوحده لما الشبكة ترجع.\n• الأذكار: التكبير بقى جوه شاشة الأذكار، مش بيفتح قارئ المصحف.\n",
+ "sha256": "c497574754cfccafb9a2390f4b5f91c4fcbbd3bc2def11547550fcbaa6bfd60e",
  "parts": [
   {
-   "file": "iman-v160.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v160/iman-v160.apk",
-   "bytes": 206373473,
-   "sha256": "07fca8442949ab9f0d2e42ada937a59fbfc58548b28713b518746d6e9a22f0d9"
+   "file": "iman-v161.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v161/iman-v161.apk",
+   "bytes": 203437953,
+   "sha256": "c497574754cfccafb9a2390f4b5f91c4fcbbd3bc2def11547550fcbaa6bfd60e"
   }
  ],
  "patches": []
