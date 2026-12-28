@@ -63,6 +63,7 @@ public class MosqueMapActivity extends BaseActivity {
         }
         body.addView(mapCard());
         body.addView(infoCard());
+        loadRoute();   // المسار جوه الخريطة، والخط المستقيم بديل لو فشل
     }
 
     /** الخريطة في كارت بنفس شكل باقي الشاشة، بارتفاع ثابت جوه التمرير. */
@@ -93,16 +94,18 @@ public class MosqueMapActivity extends BaseActivity {
             map.getOverlays().add(new Pin(new GeoPoint(lat, lon),
                     getResources().getDrawable(R.drawable.ic_mosque_pin), true));
 
+            this.map = map;
             if (haveUser) {
                 map.getOverlays().add(new Pin(new GeoPoint(ulat, ulon),
                         getResources().getDrawable(R.drawable.ic_me_dot), false));
 
-                Polyline line = new Polyline(map);
-                line.setPoints(java.util.Arrays.asList(
+                // خط مستقيم على طول: ده اللي بيبان لو المسار ماوصلش.
+                straight = new Polyline(map);
+                straight.setPoints(java.util.Arrays.asList(
                         new GeoPoint(ulat, ulon), new GeoPoint(lat, lon)));
-                line.getOutlinePaint().setColor(0xFFD9BA74);
-                line.getOutlinePaint().setStrokeWidth(dp(2));
-                map.getOverlays().add(0, line);
+                straight.getOutlinePaint().setColor(0xFFD9BA74);
+                straight.getOutlinePaint().setStrokeWidth(dp(2));
+                map.getOverlays().add(0, straight);
             }
 
             frame.addView(map, new FrameLayout.LayoutParams(
@@ -129,10 +132,10 @@ public class MosqueMapActivity extends BaseActivity {
         }
         if (haveUser) {
             int m = (int) Math.round(distance(ulat, ulon, lat, lon));
-            TextView d = Ui.text(this, "المسافة " + ArabicNum.of(m) + " م على الخط المستقيم",
+            distanceLine = Ui.text(this, "المسافة " + ArabicNum.of(m) + " م على الخط المستقيم",
                     12.5f, Ui.MUTED, false);
-            d.setPadding(0, dp(6), 0, 0);
-            card.addView(d);
+            distanceLine.setPadding(0, dp(6), 0, 0);
+            card.addView(distanceLine);
         }
 
         TextView go = Ui.text(this, "الاتجاهات", 15f, 0xFF0E2B26, true);
@@ -164,6 +167,61 @@ public class MosqueMapActivity extends BaseActivity {
     }
 
     /** دبوس على الخريطة برمز من موارد التطبيق — مش رمز المكتبة الافتراضي. */
+    private MapView map;
+    private Polyline straight;
+    private TextView distanceLine;
+
+    /**
+     * بيطلب مسار الطريق من OSRM ويرسمه جوه الخريطة (خط دهبي أتخن من المستقيم).
+     * لو فشل أو عدّى الوقت: بيسيب الخط المستقيم والمسافة زي ما هم — مفيش تطبيق
+     * خرائط بيتفتح، ومفيش شاشة بتعلّق.
+     */
+    private void loadRoute() {
+        if (!haveUser || map == null) return;
+        final Route.Path hit = Route.cached(ulat, ulon, lat, lon);
+        if (hit != null) {
+            showRoute(hit);
+            return;
+        }
+        if (distanceLine != null) {
+            distanceLine.setText("بنجهّز المسار…");
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final Route.Path p = Route.fetch(ulat, ulon, lat, lon);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (p == null) {
+                            if (distanceLine != null) {
+                                distanceLine.setText("المسافة " + ArabicNum.of(
+                                        (int) Math.round(distance(ulat, ulon, lat, lon)))
+                                        + " م على الخط المستقيم — المسار مش متاح دلوقتي");
+                            }
+                            return;
+                        }
+                        showRoute(p);
+                    }
+                });
+            }
+        }, "route").start();
+    }
+
+    private void showRoute(Route.Path p) {
+        if (map == null || p == null || !p.valid()) return;
+        if (straight != null) map.getOverlays().remove(straight);
+        Polyline line = new Polyline(map);
+        java.util.List<GeoPoint> pts = new java.util.ArrayList<GeoPoint>();
+        for (double[] xy : p.points) pts.add(new GeoPoint(xy[0], xy[1]));
+        line.setPoints(pts);
+        line.getOutlinePaint().setColor(0xFFD9BA74);
+        line.getOutlinePaint().setStrokeWidth(dp(4));
+        map.getOverlays().add(0, line);
+        map.invalidate();
+        if (distanceLine != null) distanceLine.setText(Route.summary(p.meters, p.seconds));
+    }
+
     private static class Pin extends Overlay {
         private final GeoPoint at;
         private final Drawable icon;

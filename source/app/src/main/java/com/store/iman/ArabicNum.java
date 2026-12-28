@@ -10,6 +10,20 @@ public class ArabicNum {
     private ArabicNum() {
     }
 
+    /** رقم بكسر عشري واحد: ٣٫١ — وبيشيل «٫٠» لو الرقم صحيح. */
+    public static String of(double v) {
+        String s = String.format(java.util.Locale.US, "%.1f", v);
+        if (s.endsWith(".0")) s = s.substring(0, s.length() - 2);
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '0' && c <= '9') sb.append(DIGITS[c - '0']);
+            else if (c == '.') sb.append('\u066B');
+            else sb.append(c);
+        }
+        return sb.toString();
+    }
+
     public static String of(int n) {
         String s = String.valueOf(Math.abs(n));
         StringBuilder sb = new StringBuilder(s.length() + 1);

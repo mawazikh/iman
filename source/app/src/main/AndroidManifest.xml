@@ -463,11 +463,6 @@
             android:label="موضوع" />
 
         <activity
-            android:name=".WidgetActivity"
-            android:exported="false"
-            android:label="ودجت المواقيت" />
-
-        <activity
             android:name=".MushafActivity"
             android:exported="false"
             android:label="المصحف" />

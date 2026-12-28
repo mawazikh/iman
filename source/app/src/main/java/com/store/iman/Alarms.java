@@ -79,10 +79,6 @@ public final class Alarms {
     public static AlarmSync.Report rebuild(Context context, AlarmSync.Reason reason) {
         Context app = context.getApplicationContext();
         AlarmSync.Report report;
-        try {
-            TimesWidgetProvider.refresh(app);
-        } catch (Throwable ignored) {
-        }
         // سطر البداية: بيثبت إن إعادة البناء اتنادت فعلًا، وبأي سبب، وبأي حالة صلاحية.
         // من غيره، سجل فاضي معناه «ما اتناداتش» أو «اتنادت ورمت» — والاتنين مش يتفرقوا.
         AlarmLog.note(app, "sync بدأ — " + reason.label()
