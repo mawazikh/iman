@@ -26,14 +26,21 @@ public final class Alarms {
     }
 
     /** نسخة جديدة كل نداء: الحالة نفسها عايشة في السجل على القرص. */
+    /**
+     * ساعة قابلة للحقن للتيستات بس: من غيرها التيستات بتقارن وقت حقيقي بمواقيت محسوبة
+     * ليوم تاني، فما بتقدرش تختبر مسار التنبيه فعلًا. في الإنتاج بتفضل null دايمًا.
+     */
+    static volatile AlarmSync.Clock clockForTests;
+
     static AlarmSync sync(Context context) {
         Context app = context.getApplicationContext();
         Prefs prefs = new Prefs(app);
+        AlarmSync.Clock clock = clockForTests;
         return new AlarmSync(
                 new PrefsAlarmLedger(app),
                 new AlarmPlanner(new AndroidDays(prefs), new AndroidAlarmPrefs(prefs)),
                 new AndroidAlarmGateway(app),
-                AlarmSync.SYSTEM_CLOCK);
+                clock == null ? AlarmSync.SYSTEM_CLOCK : clock);
     }
 
     /**
