@@ -157,7 +157,11 @@ public class MushafSyncTest {
 
         int all = d.allReciters().length;
         int selectable = d.reciters().length;
-        assertEquals("السبعة اتشالوا من الاختيار", 7, all - selectable);
+        // العدد بيتحسب من الكاتالوج نفسه: كل قارئ مش آية بآية لازم يكون مشاور من الاختيار.
+        int surahOnly = 0;
+        for (QuranData.Reciter r : d.allReciters()) if (!r.isAyahMode()) surahOnly++;
+        assertEquals("كل قارئ سورة كاملة مشاور من الاختيار", surahOnly, all - selectable);
+        System.out.println("RECITERS all=" + all + " selectable=" + selectable + " surahOnly=" + surahOnly);
         for (QuranData.Reciter r : d.reciters()) {
             assertTrue("قارئ مش آية بآية في القائمة: " + r.name, r.isAyahMode());
         }
