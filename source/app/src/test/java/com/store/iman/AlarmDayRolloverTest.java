@@ -66,11 +66,12 @@ public class AlarmDayRolloverTest {
     }
 
     /** الأحد ٦:٤٠ م — بعد ما إقامة العشاء ضربت. */
+    /**
+     * «النهاردة ٦:٤٠ م» — مش تاريخ ثابت: AndroidDays بيحسب اليوم من ساعة النظام،
+     * فتاريخ مكتوب في التيست كان بيخلي كل منبهات الصلاة برّه الخطة.
+     */
     private static long sunday1840() {
         Calendar c = Calendar.getInstance();
-        c.set(Calendar.YEAR, 2026);
-        c.set(Calendar.MONTH, Calendar.DECEMBER);
-        c.set(Calendar.DAY_OF_MONTH, 20);
         c.set(Calendar.HOUR_OF_DAY, 18);
         c.set(Calendar.MINUTE, 40);
         c.set(Calendar.SECOND, 0);

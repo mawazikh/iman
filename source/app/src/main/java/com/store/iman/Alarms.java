@@ -32,6 +32,12 @@ public final class Alarms {
      */
     static volatile AlarmSync.Clock clockForTests;
 
+    /** الساعة اللي الحسم بيمشي عليها: ساعة النظام في الإنتاج، والمحقونة في التيستات. */
+    static long nowForClock() {
+        AlarmSync.Clock c = clockForTests;
+        return c == null ? System.currentTimeMillis() : c.now();
+    }
+
     static AlarmSync sync(Context context) {
         Context app = context.getApplicationContext();
         Prefs prefs = new Prefs(app);
@@ -158,7 +164,7 @@ public final class Alarms {
 
     private static boolean accept(Context context, Intent intent, AlarmKind kind, boolean reminder) {
         Context app = context.getApplicationContext();
-        long now = System.currentTimeMillis();
+        long now = nowForClock();
         int prayer = intent == null ? PrayerTimes.FAJR
                 : intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
         long at = intent == null ? now : intent.getLongExtra(PrayerScheduler.EXTRA_TIME, 0L);
