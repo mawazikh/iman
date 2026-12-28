@@ -1,5 +1,6 @@
 package com.store.iman;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -180,28 +181,37 @@ public class ListenFlowShotTest {
         collect(p.getWindow().getDecorView(), ImageView.class, icons);
         View playlistBtn = null;
         for (View v : icons) {
-            if (v.getContentDescription() != null && "playlist".equals(v.getContentDescription().toString())) {
+            // الزرار بقى بوصف عربي «قائمة التشغيل» (كان "playlist") — بنقبل الاتنين.
+            if (v.getContentDescription() != null
+                    && ("playlist".equals(v.getContentDescription().toString())
+                        || "قائمة التشغيل".equals(v.getContentDescription().toString()))) {
                 playlistBtn = v;
             }
         }
         StringBuilder cds = new StringBuilder();
         for (View v : icons) cds.append(v.getContentDescription()).append(" | ");
         System.out.println("PLAYER_ICONS_CD=" + cds);
-        if (playlistBtn == null && !icons.isEmpty()) playlistBtn = icons.get(icons.size() - 1);
+        // مفيش بديل «آخر أيقونة»: آخر أيقونة بقت أيقونة من غير وصف، والضغط عليها
+        // كان بيفتح شيت غلط ويخلّي الفحص يفشل بسبب التيست مش التطبيق.
         assertTrue("فيه زرار بلاي ليست", playlistBtn != null);
+        // زر قائمة التشغيل بقى بيفتح شاشة كاملة (PlaylistActivity) مش شيت Dialog.
         playlistBtn.performClick();
         idle(400);
-        android.app.Dialog d = org.robolectric.shadows.ShadowDialog.getLatestDialog();
-        assertTrue("شيت البلاي ليست اتفتح", d != null && d.isShowing());
+        Intent opened = Shadows.shadowOf(p).getNextStartedActivity();
+        assertTrue("زر قائمة التشغيل بيفتح شاشة القائمة", opened != null);
+        assertEquals("شاشة القائمة", PlaylistActivity.class.getName(),
+                opened.getComponent() == null ? "" : opened.getComponent().getClassName());
+        PlaylistActivity pl2 = Robolectric.buildActivity(PlaylistActivity.class, opened).setup().get();
+        idle(600);
         List<View> sheetTv = new ArrayList<>();
-        collect(d.getWindow().getDecorView(), TextView.class, sheetTv);
+        collect(pl2.getWindow().getDecorView(), TextView.class, sheetTv);
         int rows = 0;
         for (View v : sheetTv) {
             CharSequence cs = ((TextView) v).getText();
             if (cs != null && cs.toString().matches("^\\d+\\. .*")) rows++;
         }
         System.out.println("SHEET_ROWS=" + rows);
-        save(d.getWindow().getDecorView(), "4-playlist-sheet.png");
+        save(pl2.getWindow().getDecorView(), "4-playlist-sheet.png");
         QuranPlaybackService.active = false;
         QuranPlaybackService.playing = false;
     }
