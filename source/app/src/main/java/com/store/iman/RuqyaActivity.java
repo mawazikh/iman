@@ -30,12 +30,18 @@ public class RuqyaActivity extends BaseActivity {
         // المالك: «الرقية تبقى طريقة مرتبة — خطوات مرقّمة، وفي كل خطوة أقول إيه».
         // كل ذكر بقى كارت مستقل برقمه (١، ٢، ٣…) والنص الشرعي زي ما هو والمصدر تحته.
         List<Ruqya.Group> groups = Ruqya.groups();
-        int step = 0;
         for (Ruqya.Group g : groups) {
-            String label = "method".equals(g.id) ? "طريقة الرقية" : g.label;
+            // الترقيم بيبدأ من ١ في كل قسم — خطوات صفة الرقية لازم تبقى ١..٧.
+            int step = 0;
+            // عنوان القسم من الملف، والافتراضي لصفة الرقية لو الملف مسمّاهاش.
+            String label = g.label == null || g.label.length() == 0
+                    ? ("method".equals(g.id) ? "صفة الرقية" : "") : g.label;
             TextView head = Ui.heading(this, label);
             head.setPadding(0, dp(14), 0, dp(6));
             body.addView(head);
+            if (g.source != null && g.source.length() > 0) {
+                body.addView(Ui.note(this, "المصدر: " + g.source));
+            }
             for (Ruqya.Item it : g.items) {
                 step++;
                 body.addView(stepCard(step, it));
@@ -80,10 +86,17 @@ public class RuqyaActivity extends BaseActivity {
         }
         card.addView(head);
 
-        TextView text = Ui.text(this, it.text, 17f, Ui.TEXT, false);
-        text.setLineSpacing(dp(8), 1.1f);
-        text.setPadding(0, dp(10), 0, dp(6));
-        card.addView(text);
+        if (it.text.length() > 0) {
+            TextView text = Ui.text(this, it.text, 17f, Ui.TEXT, false);
+            text.setLineSpacing(dp(8), 1.1f);
+            text.setPadding(0, dp(10), 0, dp(6));
+            card.addView(text);
+        } else if (it.linkTo.length() > 0) {
+            // الخطوة بتشاور على النص اللي في قسم «آيات قرآنية» بدل ما تكرره.
+            TextView go = Ui.note(this, "النص كامل في قسم «آيات قرآنية» — " + it.linkTo);
+            go.setPadding(0, dp(8), 0, dp(2));
+            card.addView(go);
+        }
 
         StringBuilder meta = new StringBuilder();
         if (it.repeat.length() > 0) meta.append(it.repeat);

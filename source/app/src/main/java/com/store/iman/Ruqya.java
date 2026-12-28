@@ -23,10 +23,14 @@ public class Ruqya {
         public String chapter;    // الكتاب/الباب عند أهل السنة
         public String repeat;     // «مرة»، «٣ مرات»
         public String usage;      // «عند المرض»
+        /** عنوان الآية المرتبطة في قسم الآيات — الخطوة بتشاور على النص بدل ما تكرره. */
+        public String linkTo;
     }
 
     public static class Group {
         public String id, label;
+        /** مصدر القسم (زي رابط الفتوى لصفة الرقية). */
+        public String source;
         public final List<Item> items = new ArrayList<>();
     }
 
@@ -56,6 +60,7 @@ public class Ruqya {
                     Group grp = new Group();
                     grp.id = g.optString("id", "");
                     grp.label = g.optString("label", "");
+                    grp.source = g.optString("source", "");
                     JSONArray items = g.optJSONArray("items");
                     if (items != null) {
                         for (int k = 0; k < items.length(); k++) {
@@ -67,7 +72,10 @@ public class Ruqya {
                             it.chapter = o.optString("chapter", "");
                             it.repeat = o.optString("repeat", "");
                             it.usage = o.optString("usage", "");
-                            if (it.text.length() > 0) grp.items.add(it);
+                            it.linkTo = o.optString("linkTo", "");
+                            // الخطوة ممكن يكون نصها في قسم الآيات (linkTo) — مش لازم نص مكرر.
+                            if (it.text.length() > 0 || it.linkTo.length() > 0
+                                    || it.reference.length() > 0) grp.items.add(it);
                         }
                     }
                     if (!grp.items.isEmpty()) out.add(grp);
