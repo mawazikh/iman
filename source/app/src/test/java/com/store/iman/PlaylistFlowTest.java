@@ -108,6 +108,8 @@ public class PlaylistFlowTest {
         // مش من مصفوفة السيرفس — فالبذر بقى في المكان اللي الشاشة بتقراه.
         Playlist.save(ctx, new int[]{2, 18, 36});
         QuranPlaybackService.playlist = new int[]{2, 18, 36};
+        // اللي بيتلا فعلًا سورة ١٨: الشاشة لازم تعلّمها هي، مش أول سورة في القائمة.
+        QuranPlaybackService.surahNo = 18;
         QuranPlaybackService.playlistPos = 1;
         QuranPlaybackService.active = true;
         PlaylistActivity a = Robolectric.buildActivity(PlaylistActivity.class).setup().get();
@@ -118,7 +120,9 @@ public class PlaylistFlowTest {
         for (View v : all(root)) {
             if (v instanceof TextView) {
                 CharSequence t = ((TextView) v).getText();
-                if (t != null && t.toString().contains("أضف سورة")) add = v;
+                // لازم يكون الزرار نفسه: نص «قائمة التشغيل فاضية… اضغط أضف سورة» فيه
+                // نفس الكلام بس مش بيدوس حاجة.
+                if (t != null && t.toString().contains("أضف سورة") && v.isClickable()) add = v;
             }
         }
         assertNotNull("زرار «أضف سورة» جوه القائمة", add);

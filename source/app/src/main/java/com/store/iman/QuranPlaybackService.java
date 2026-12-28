@@ -269,7 +269,14 @@ public class QuranPlaybackService extends Service {
         // الحالة المحلية بتتحدّث فورًا: الشاشة اللي بتعرض الطابور لازم تشوف التغيير
         // من غير ما تستنى الخدمة تصحى وتستقبل الأمر.
         playlist = queue;
-        playlistPos = 0;
+        // المكان بيتحدد من السورة اللي بتتلا دلوقتي مش صفر دايمًا: شاشة قائمة
+        // التشغيل بتقرا playlistPos على طول بعد النداء، فكانت بتعلّم أول سورة
+        // إنها «بتتلا دلوقتي» وهي مش هي.
+        int pos = 0;
+        if (queue != null) {
+            for (int k = 0; k < queue.length; k++) if (queue[k] == surahNo) pos = k;
+        }
+        playlistPos = pos;
         start(c, new Intent(c, QuranPlaybackService.class).setAction(ACTION_SET_QUEUE)
                 .putExtra(EXTRA_PLAYLIST, queue));
     }
