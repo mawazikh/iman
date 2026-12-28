@@ -157,18 +157,37 @@ public class MosqueMapActivity extends BaseActivity {
     }
 
     /**
-     * الاتجاهات: مش كل جهاز عنده تطبيق خرائط (جهاز المالك مش عنده)، فبنمر بسلسلة
-     * بدائل — تطبيق خرائط، بعدها المتصفح على جوجل، بعدها OpenStreetMap، وآخر حل
-     * نسخ الإحداثيات برسالة مفهومة. مفيش رسالة «مفيش تطبيق خرائط» تانية.
+     * «الاتجاهات» بقت جوه التطبيق: بتكبّر الخريطة على المسار المرسوم (أو على
+     * النقطتين لو المسار لسه مجاش). مفيش تطبيق خرائط خارجي بيتفتح، ومفيش خروج
+     * من التطبيق خالص.
      */
     private void directions() {
-        String label = name.length() == 0 ? "مسجد" : name;
-        Directions.open(this, lat, lon, label);
+        if (map == null) return;
+        java.util.List<GeoPoint> pts = new java.util.ArrayList<GeoPoint>();
+        if (routeLine != null) pts.addAll(routeLine.getActualPoints());
+        if (pts.size() < 2) {
+            if (haveUser) pts.add(new GeoPoint(ulat, ulon));
+            pts.add(new GeoPoint(lat, lon));
+        }
+        if (pts.size() < 2) return;
+        org.osmdroid.util.BoundingBox bb =
+                org.osmdroid.util.BoundingBox.fromGeoPoints(pts).increaseByScale(1.35f);
+        map.getController().animateTo(bb.getCenterWithDateLine());
+        map.zoomToBoundingBox(bb, true, dp(28));
+        map.invalidate();
+        if (distanceLine != null && routeLine == null && route == null) {
+            distanceLine.setText("المسافة " + ArabicNum.of(
+                    (int) Math.round(distance(ulat, ulon, lat, lon)))
+                    + " م على الخط المستقيم — المسار مش متاح دلوقتي");
+        }
     }
 
     /** دبوس على الخريطة برمز من موارد التطبيق — مش رمز المكتبة الافتراضي. */
     private MapView map;
     private Polyline straight;
+    /** آخر مسار مرسوم جوه الخريطة (لو المصدر رجّع مسار). */
+    private Polyline routeLine;
+    private Route.Path route;
     private TextView distanceLine;
 
     /**
@@ -211,6 +230,7 @@ public class MosqueMapActivity extends BaseActivity {
     private void showRoute(Route.Path p) {
         if (map == null || p == null || !p.valid()) return;
         if (straight != null) map.getOverlays().remove(straight);
+        route = p;
         Polyline line = new Polyline(map);
         java.util.List<GeoPoint> pts = new java.util.ArrayList<GeoPoint>();
         for (double[] xy : p.points) pts.add(new GeoPoint(xy[0], xy[1]));
@@ -218,6 +238,7 @@ public class MosqueMapActivity extends BaseActivity {
         line.getOutlinePaint().setColor(0xFFD9BA74);
         line.getOutlinePaint().setStrokeWidth(dp(4));
         map.getOverlays().add(0, line);
+        routeLine = line;
         map.invalidate();
         if (distanceLine != null) distanceLine.setText(Route.summary(p.meters, p.seconds));
     }

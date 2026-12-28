@@ -96,7 +96,26 @@ public class LecturesPlayerActivity extends BaseActivity {
         st.setSupportZoom(false);
         st.setBuiltInZoomControls(false);
         st.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        web.setWebViewClient(new WebViewClient());
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) {
+                // يوتيوب بيسيب مستطيل أبيض «دوس للتشغيل» فوق المشغل لما مفيش لمسة
+                // من المستخدم. بنضغطه برمجيًا بعد التحميل، فالمشغل بيشتغل لوحده.
+                v.postDelayed(new Runnable() {
+                    @Override public void run() {
+                        if (web == null) return;
+                        try {
+                            web.requestFocusFromTouch();
+                            web.evaluateJavascript(
+                                    "(function(){var b=document.querySelector("
+                                            + "'.ytp-large-play-button,.ytp-play-button');"
+                                            + "if(b){b.click();return 'ok';}return 'no';})()", null);
+                        } catch (Throwable ignored) { }
+                    }
+                }, 900);
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onShowCustomView(View view, CustomViewCallback callback) {
@@ -180,6 +199,9 @@ public class LecturesPlayerActivity extends BaseActivity {
      * صاحب الفيديو لو قافل التضمين، يوتيوب بيعرض مستطيل خطأ جوه المشغل.
      * بنبص عليه بعد التحميل: لو ظهر، المشغل بيتشال وبيظهر كارت فيه السبب وطريق يوتيوب.
      */
+    /** اتجرّبت صفحة المشاهدة جوه التطبيق مرة واحدة ولا لأ (منع اللفّ في حلقة). */
+    private boolean triedWatchPage;
+
     private void watchForEmbedError() {
         if (web == null) return;
         web.postDelayed(new Runnable() {
@@ -201,9 +223,30 @@ public class LecturesPlayerActivity extends BaseActivity {
         }, 6000);
     }
 
-    /** كارت الفيديو اللي مش بيقبل التضمين — مفيش مشغل فاضي، فيه سبب وطريق واضح. */
+    /** رابط صفحة المشاهدة على يوتيوب للموبايل — بتشتغل جوه التطبيق حتى لو التضمين مقفول. */
+    static String watchFallbackUrl(String videoId) {
+        return "https://m.youtube.com/watch?v=" + videoId;
+    }
+
+    /**
+     * الفيديو مش بيقبل التضمين: بدل ما نطلّعه برّه التطبيق على طول، بنجرّب الأول
+     * صفحة المشاهدة على يوتيوب للموبايل جوه نفس المشغل — دي بتشتغل في الغالب حتى
+     * مع الفيديوهات اللي قافلة التضمين. لو دي كمان فشلت، بيظهر الكارت.
+     */
     void showEmbedCard() {
         if (bodyBox == null) return;
+        if (!triedWatchPage && web != null && videoId != null && videoId.length() > 0) {
+            triedWatchPage = true;
+            try {
+                web.setVisibility(View.VISIBLE);
+                if (playerFrame != null) playerFrame.setVisibility(View.VISIBLE);
+                web.loadUrl(watchFallbackUrl(videoId));
+                watchForEmbedError();
+                return;
+            } catch (Throwable ignored) {
+                // لو حتى إعادة التحميل فشلت، بنكمّل للكارت تحت.
+            }
+        }
         if (web != null) {
             try { web.stopLoading(); } catch (Throwable ignored) { }
             web.setVisibility(View.GONE);
@@ -213,7 +256,8 @@ public class LecturesPlayerActivity extends BaseActivity {
         card.addView(Ui.heading(this, "الفيديو مش بيقبل التشغيل جوه تطبيق تاني"));
         card.addView(Ui.note(this, titleText.isEmpty() ? "الدرس ده" : ("«" + titleText + "»")
                 + " صاحبه قافل التضمين على يوتيوب، فمينفعش يتشغّل جوه التطبيق."));
-        card.addView(Ui.note(this, "دوس «افتح في يوتيوب» تحت — هيفتح على مصدره بالظبط."));
+        card.addView(Ui.note(this, "جرّبنا كمان نشغّله جوه التطبيق بصفحة المشاهدة، والفيديو رافض. "
+                + "دوس «افتح في يوتيوب» تحت — هيفتح على مصدره بالظبط."));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(10);

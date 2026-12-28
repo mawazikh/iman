@@ -699,7 +699,9 @@ public class MainActivity extends Activity {
         View gap = new View(this);
         bar.addView(gap, new LinearLayout.LayoutParams(dpx(10), 1));
 
-        if (st == Radio.PLAYING) {
+        // «بيوصل…» أثناء إعادة الاتصال بدل ما الشريط يبان كأنه وقف: المستخدم مش
+        // المفروض يشوف «حاول تاني» والصوت لسه بيتظبط. التبديل للاحتياطي ساكت.
+        if (st == Radio.PLAYING || st == Radio.LOADING) {
             LinearLayout live = new LinearLayout(this);
             live.setOrientation(LinearLayout.HORIZONTAL);
             live.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -712,7 +714,8 @@ public class MainActivity extends Activity {
             dg.setColor(0xFFE6C98C);
             dot.setBackground(dg);
             live.addView(dot, new LinearLayout.LayoutParams(dpx(8), dpx(8)));
-            TextView lv = Ui.text(this, "مباشر", sp(13), 0xFFE6C98C, true);
+            TextView lv = Ui.text(this, st == Radio.PLAYING ? "مباشر" : "بيوصل…",
+                    sp(13), 0xFFE6C98C, true);
             plex(lv, 600);
             LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -730,7 +733,7 @@ public class MainActivity extends Activity {
         plex(name, 600);
         bar.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        int icon = st == Radio.PLAYING ? R.drawable.ic_player_pause
+        int icon = (st == Radio.PLAYING || st == Radio.LOADING) ? R.drawable.ic_player_pause
                 : (st == Radio.ERROR ? R.drawable.ic_radio_retry : R.drawable.ic_player_play);
         View btn = playCircle(36, icon);
         btn.setOnClickListener(new View.OnClickListener() {
