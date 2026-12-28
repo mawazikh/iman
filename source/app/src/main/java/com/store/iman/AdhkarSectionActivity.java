@@ -1819,6 +1819,7 @@ public class AdhkarSectionActivity extends BaseActivity {
         // زي ما اعتمدها المالك: الإطار جزء من الصورة نفسها — مفيش كابشن ومفيش إطار زيادة
         android.widget.ImageView iv = new android.widget.ImageView(this);
         iv.setImageBitmap(page);
+        int fsVisH = 0;   // ارتفاع الصفحة المرئي بعد شيل الإطار في وضع الشاشة الكاملة
         if (quranFs) {
             // الشاشة الكاملة: نقص إطار الصورة المقاس ونكبّر على **الارتفاع** —
             // الصورة عرضية، فالعرض بيمتد بره الشاشة ويتقص، والطول ياخد الشاشة كلها.
@@ -1829,7 +1830,9 @@ public class AdhkarSectionActivity extends BaseActivity {
             float kfb = kf == null ? 0.968f : kf[3];
             // الصورة عرضية: التكبير على العرض (الارتفاع كان بيطلّع قص مكسور)،
             // وبعد شيل الإطار النص بيكبر فعلًا، وبنوسّطها رأسيًا.
-            int sw2 = Fullscreen.screenWidthPx(this);
+            // العرض المتاح فعلًا (الشاشة − الهامش الجانبي) — التكبير على عرض الشاشة
+            // الكامل كان بيسيب ١٨px من يمين الإطار بره الصورة (قص).
+            int sw2 = Math.max(1, quranAvailW());
             float ks = sw2 / Math.max(1f, (kfr - kfl) * page.getWidth());
             int visH = Math.round((kfb - kft) * page.getHeight() * ks);
             android.graphics.Matrix km = new android.graphics.Matrix();
@@ -1839,6 +1842,7 @@ public class AdhkarSectionActivity extends BaseActivity {
             iv.setImageMatrix(km);
             iv.setLayoutParams(new FrameLayout.LayoutParams(sw2, Math.max(1, visH)));
             iv.setAdjustViewBounds(false);
+            fsVisH = Math.max(1, visH);
         } else {
             iv.setAdjustViewBounds(true);
             iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
@@ -1854,7 +1858,8 @@ public class AdhkarSectionActivity extends BaseActivity {
         // في الوضع العادي بنسيب هامش زي باقي الشاشة، وفي الكامل بناخد العرض كله —
         // غير كده الصورة العريضة كانت بنفس المقاس في الوضعين فالشاشة الكاملة مالهاش معنى.
         int kursiAvailW = quranAvailW();
-        int kursiImgH = Math.round(kursiAvailW * page.getHeight() / (float) page.getWidth());
+        int kursiImgH = fsVisH > 0 ? fsVisH
+                : Math.round(kursiAvailW * page.getHeight() / (float) page.getWidth());
         // المساحة الحقيقية = ارتفاع السكرول الفعلي (بعد الشريط العلوي وقبل الدوك).
         // ثابت dp(92) كان بيغلط على كثافات مختلفة، فالصورة كانت بتندفع لتحت.
         int kursiAreaH = Math.max(kursiImgH, scroll != null && scroll.getHeight() > 0
@@ -1863,7 +1868,9 @@ public class AdhkarSectionActivity extends BaseActivity {
         // بيسيب الإطار مايل لفوق. بنقيس حدود المحتوى جوه الصورة ونوسّط عليه هو.
         int[] cb = contentRows(page);
         float ks = kursiImgH / (float) page.getHeight();
-        int contentTop = Math.round(cb[0] * ks), contentBot = Math.round(cb[1] * ks);
+        // في الشاشة الكاملة الإطار متشال بالماتريكس، فالمحتوى بيبدأ من أول الصورة (٠).
+        int contentTop = fsVisH > 0 ? 0 : Math.round(cb[0] * ks);
+        int contentBot = fsVisH > 0 ? kursiImgH : Math.round(cb[1] * ks);
         int contentH = Math.max(1, contentBot - contentTop);
         int kursiSpare = Math.max(0, kursiAreaH - contentH);
         int kursiTop = kursiSpare / 2 - contentTop;
