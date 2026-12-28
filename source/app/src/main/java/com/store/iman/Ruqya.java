@@ -81,6 +81,40 @@ public class Ruqya {
                     if (!grp.items.isEmpty()) out.add(grp);
                 }
             }
+            // الخطوات اللي ليها linkTo بتاخد نصها من قسم الآيات نفسه (نفس الملف،
+            // من غير تكرار في البيانات) — والعرض في الشاشة بيبقى النص كامل.
+            java.util.Map<String, Item> byTitle = new java.util.HashMap<String, Item>();
+            for (Group g : out) {
+                if ("method".equals(g.id)) continue;   // خطوات الصفة نفسها مش مصدر نص
+                for (Item it : g.items) {
+                    if (it.title != null && it.title.length() > 0 && it.text.length() > 0) {
+                        byTitle.put(it.title, it);
+                    }
+                }
+            }
+            for (Group g : out) {
+                if (!"method".equals(g.id)) continue;
+                for (Item it : g.items) {
+                    if (it.text != null && it.text.length() > 0) continue;
+                    if (it.linkTo == null || it.linkTo.length() == 0) continue;
+                    StringBuilder body = new StringBuilder();
+                    StringBuilder refs = new StringBuilder();
+                    for (String part : it.linkTo.split("\\|")) {
+                        Item src = byTitle.get(part.trim());
+                        if (src == null || src.text == null || src.text.length() == 0) continue;
+                        if (body.length() > 0) body.append("\n\n");
+                        body.append(src.text);
+                        if (src.reference != null && src.reference.length() > 0) {
+                            if (refs.length() > 0) refs.append(" · ");
+                            refs.append(src.reference);
+                        }
+                    }
+                    if (body.length() > 0) {
+                        it.text = body.toString();
+                        if (refs.length() > 0) it.reference = refs.toString();
+                    }
+                }
+            }
             sGroups = out;
         } catch (Throwable ignored) {
             sGroups = new ArrayList<>();
