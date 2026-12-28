@@ -131,9 +131,20 @@ public class MulkFullscreenTest {
         shot(a, "3-" + tag + "-back.png");
     }
 
+    /**
+     * الملك في الشاشة الكاملة = صفحة المصحف نفسها (قرار المالك): الضغط بيفتح
+     * MushafActivity على صفحة ٥٦٢ في وضع «النص فقط»، مش بيكبّر صورة الأذكار.
+     */
     @Test
-    public void mulkFullscreen() throws Exception {
-        run(AdhkarSections.TAB_MULK, "mulk");
+    public void mulkFullscreenOpensTheMushafPage() throws Exception {
+        Activity a = open(AdhkarSections.TAB_MULK);
+        ((AdhkarSectionActivity) a).toggleQuranFullscreen();
+        Intent next = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
+        assertTrue("فتح المصحف", next != null
+                && next.getComponent() != null
+                && MushafActivity.class.getName().equals(next.getComponent().getClassName()));
+        assertEquals("صفحة ٥٦٢", 562, next.getIntExtra(MushafActivity.EXTRA_PAGE, -1));
+        assertTrue("في وضع الشاشة الكاملة", next.getBooleanExtra(MushafActivity.EXTRA_FULLSCREEN, false));
     }
 
     @Test

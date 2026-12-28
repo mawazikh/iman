@@ -48,21 +48,26 @@ public class AdhanCatalog {
 
     /**
      * هل الأذان الافتراضي يكون تسجيل مضمَّن بدل نغمة المنبه؟
-     * false = السلوك الأصلي (نغمة منبه التليفون) — ده اللي المستخدم اختاره.
-     * true = الافتراضي يبقى أول تسجيل مضمَّن (المصري عبد الباسط لو موجود).
+     * true = الافتراضي أذان مكي حقيقي مضمّن جوه التطبيق (قاعدة المالك).
      * بيتغيّر بسكربت scripts/variant.py وقت تجهيز نسخة، مش من التطبيق.
      */
-    public static final boolean DEFAULT_IS_BUNDLED_RECORDING = false;
+    public static final boolean DEFAULT_IS_BUNDLED_RECORDING = true;
 
-    /** المذيع المصري اللي بيتفضّل لو الافتراضي بقى تسجيل مضمَّن. */
-    public static final String PREFERRED_DEFAULT_ID = "abdulbasit";
+    /**
+     * الأذان الافتراضي: مؤذن الحرم المكي (٢) — مضمّن في res/raw.
+     * قاعدة قديمة من المالك: الافتراضي لازم يكون الأذان المكي، وكان زعل لما اتغيّر قبل كده.
+     */
+    public static final String PREFERRED_DEFAULT_ID = "haram_makkah_2";
+
+    /** اسم الافتراضي في القايمة — «نغمة المنبه» اسم مضلّل، ده أذان مكي حقيقي. */
+    public static final String DEFAULT_LABEL = "الأذان المكي (افتراضي)";
 
     private static List<Adhan> cached;
 
     public static synchronized List<Adhan> all(Context context) {
         if (cached != null) return cached;
         List<Adhan> out = new ArrayList<Adhan>();
-        out.add(new Adhan(DEFAULT_ID, "نغمة المنبه الافتراضية", "", "", "", null));
+        out.add(new Adhan(DEFAULT_ID, DEFAULT_LABEL, "", "", "", null));
         try {
             String json = readAsset(context, CATALOG_ASSET);
             if (json != null) {
@@ -100,7 +105,7 @@ public class AdhanCatalog {
                 }
             }
             if (chosen != null) {
-                out.set(0, new Adhan(DEFAULT_ID, "الأذان الافتراضي — " + chosen.label,
+                out.set(0, new Adhan(DEFAULT_ID, DEFAULT_LABEL + " — " + chosen.label,
                         chosen.muezzin, chosen.mosque, chosen.city, chosen.adhanFile));
             }
         }

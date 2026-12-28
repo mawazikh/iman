@@ -1722,7 +1722,18 @@ public class AdhkarSectionActivity extends BaseActivity {
         iv.setImageMatrix(mtx);
         FrameLayout holder = new FrameLayout(this);
         holder.addView(iv, new FrameLayout.LayoutParams(availW, hPx, Gravity.CENTER));
-        attachFullscreen(holder);
+        // الشاشة الكاملة للملك = صفحة المصحف نفسها بنفس كود ملء الشاشة (قرار المالك):
+        // بنفتح MushafActivity على نفس رقم الصفحة في وضع «النص فقط»، فالشكل واحد حرف بحرف.
+        // (الكرسي بيفضل على صورته المعتمدة من المالك — attachFullscreen المحلي.)
+        holder.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                android.content.Intent fs = new android.content.Intent(
+                        AdhkarSectionActivity.this, MushafActivity.class);
+                fs.putExtra(MushafActivity.EXTRA_PAGE, pageNo);
+                fs.putExtra(MushafActivity.EXTRA_FULLSCREEN, true);
+                startActivity(fs);
+            }
+        });
         // توسيط رأسي: الصفحة في نص المساحة المتاحة (قبل كده كانت بتلزق فوق
         // والفراغ كله تحت). في الشاشة الكاملة بنسيب مساحة الأسهم برضه.
         int spare = quranAvailH() - hPx - (quranFs ? 0 : dp(56));
@@ -1930,6 +1941,16 @@ public class AdhkarSectionActivity extends BaseActivity {
 
     /** تبديل الشاشة الكاملة: نفس آلية المصحف — الأشرطة تختفي والصفحة تكبر. */
     void toggleQuranFullscreen() {
+        // الملك: الشاشة الكاملة = صفحة المصحف نفسها بنفس كوده (قرار المالك)،
+        // فبنفتح المصحف على نفس الصفحة في وضع «النص فقط» بدل ما نكبّر صورة الأذكار.
+        if (tab == AdhkarSections.TAB_MULK) {
+            int pageNo = PAGES_MULK[Math.max(0, Math.min(PAGES_MULK.length - 1, mulkIndex))];
+            android.content.Intent fs = new android.content.Intent(this, MushafActivity.class);
+            fs.putExtra(MushafActivity.EXTRA_PAGE, pageNo);
+            fs.putExtra(MushafActivity.EXTRA_FULLSCREEN, true);
+            startActivity(fs);
+            return;
+        }
         quranFs = !quranFs;
         Fullscreen.setChrome(quranFs, fsTop, fsDivider, fsBottom, fsDock);
         if (bodyBox != null) {

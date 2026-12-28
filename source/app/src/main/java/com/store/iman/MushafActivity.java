@@ -39,6 +39,8 @@ import java.util.Locale;
 public class MushafActivity extends Activity {
 
     public static final String EXTRA_PAGE = "page";
+    /** فتح المصحف على الشاشة الكاملة («النص فقط») من أول لحظة — بيستخدمه قسم الأذكار. */
+    public static final String EXTRA_FULLSCREEN = "fullscreen";
     /** آية مفتوحة من البحث: تتظلل في صفحتها لحد ما المستخدم يقلّب الصفحة. */
     public static final String EXTRA_AYAH_S = "ayah_s";
     public static final String EXTRA_AYAH_A = "ayah_a";
@@ -145,6 +147,7 @@ public class MushafActivity extends Activity {
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         tafsirMode = getIntent().getBooleanExtra(EXTRA_TAFSIR, false);
+        wantFullscreen = getIntent().getBooleanExtra(EXTRA_FULLSCREEN, false);
         page = getIntent().getIntExtra(EXTRA_PAGE, prefs.getMushafPage());
         if (page < 1) page = 1;
         if (page > PAGES) page = PAGES;
@@ -243,6 +246,13 @@ public class MushafActivity extends Activity {
             }
         });
         ptick.post(prun);
+        if (wantFullscreen && pageAreaView != null) {
+            pageAreaView.post(new Runnable() {
+                @Override public void run() {
+                    if (!chromeHidden) toggleChrome();
+                }
+            });
+        }
     }
 
     private View topBar() {
@@ -293,6 +303,18 @@ public class MushafActivity extends Activity {
     /** الأشرطة اللي بتختفي في وضع الشاشة الكاملة. */
     private View topBarView, playerBarView, bottomBarView;
     private boolean chromeHidden;
+    /** اتطلب فتح الشاشة الكاملة من الإكسترا (قسم الأذكار بيفتح صفحة الملك كده). */
+    private boolean wantFullscreen;
+
+    /** للتستات: الشاشة الكاملة شغالة؟ */
+    boolean chromeHiddenForTest() {
+        return chromeHidden;
+    }
+
+    /** للتستات: وضع القص الحالي (٣ = النص فقط). */
+    int fsModeForTest() {
+        return fsMode;
+    }
 
     /**
      * زرار الرجوع بتاع النظام: في الشاشة الكاملة بيرجّع الأشرطة الأول، مش بيقفل المصحف.

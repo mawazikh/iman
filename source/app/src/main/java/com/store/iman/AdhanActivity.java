@@ -400,7 +400,8 @@ public class AdhanActivity extends BaseActivity {
         if (bundled.isEmpty()) return;
         String def = bundled.get(0).id;
         String cur = prefs.getAdhanIdShared();
-        if (cur == null || cur.isEmpty() || AdhanCatalog.DEFAULT_ID.equals(cur)) {
+        // الافتراضي بقى أذان مكي مضمّن، فمفيش سبب نغيّر اختيار المالك لو هو عليه.
+        if (cur == null || cur.isEmpty()) {
             prefs.setAdhanIdShared(def);
         }
     }

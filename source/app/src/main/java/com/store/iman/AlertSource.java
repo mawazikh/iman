@@ -43,8 +43,10 @@ public final class AlertSource {
     static java.util.List<Uri> backups(Context context, int prayer, Uri primary, Uri first) {
         java.util.List<Uri> out = new java.util.ArrayList<Uri>();
         if (first != null) out.add(first);
-        String[] ids = {"abdulbasit", "alafasy_hejaz2010", "majed_hakim",
-                "abdulaziz_bukhari", "mullah", "haram_makkah_2"};
+        // الافتراضي (الأذان المكي) الأول — أذان المالك الافتراضي مايطلعش بصوت تاني،
+        // وبعده باقي المضمّنين.
+        String[] ids = {AdhanCatalog.PREFERRED_DEFAULT_ID, "abdulbasit", "alafasy_hejaz2010",
+                "majed_hakim", "abdulaziz_bukhari", "mullah", "daghriri"};
         for (String id : ids) {
             Uri u = raw(context, AdhanCatalog.rawIdFor(context, id, prayer));
             if (u == null || out.contains(u) || u.equals(primary)) continue;
