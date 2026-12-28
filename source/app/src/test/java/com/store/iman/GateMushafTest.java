@@ -74,9 +74,24 @@ public class GateMushafTest {
         return a;
     }
 
+    /** يستنى لحد ما الصفحة تثبت على مقياس واحد (التجهيز على ثريد تاني) قبل اللقطة. */
+    private static void settle(View root) throws Exception {
+        byte[] prev = null;
+        for (int i = 0; i < 15; i++) {
+            android.graphics.Bitmap b = Visual.draw(root);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bo);
+            byte[] cur = bo.toByteArray();
+            if (prev != null && java.util.Arrays.equals(prev, cur)) return;
+            prev = cur;
+            idle(200);
+        }
+    }
+
     @Test
     public void page221Crop() throws Exception {
         MushafActivity a = open(221);
+        settle(a.getWindow().getDecorView());
         Visual.check(a.getWindow().getDecorView(), "mushaf-221");
         a.finish();
     }
@@ -84,6 +99,7 @@ public class GateMushafTest {
     @Test
     public void page222Crop() throws Exception {
         MushafActivity a = open(222);
+        settle(a.getWindow().getDecorView());
         Visual.check(a.getWindow().getDecorView(), "mushaf-222");
         a.finish();
     }
@@ -99,6 +115,7 @@ public class GateMushafTest {
         upd.setAccessible(true);
         upd.invoke(a);
         idle(400);
+        settle(a.getWindow().getDecorView());
         Visual.check(a.getWindow().getDecorView(), "mushaf-221-highlight");
         a.finish();
         QuranPlaybackService.active = false;
