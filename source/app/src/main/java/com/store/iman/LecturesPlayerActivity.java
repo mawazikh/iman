@@ -201,6 +201,8 @@ public class LecturesPlayerActivity extends BaseActivity {
      */
     /** اتجرّبت صفحة المشاهدة جوه التطبيق مرة واحدة ولا لأ (منع اللفّ في حلقة). */
     private boolean triedWatchPage;
+    /** اتجرّب استخراج مسار البث مرة واحدة ولا لأ. */
+    private boolean triedExtract;
 
     private void watchForEmbedError() {
         if (web == null) return;
@@ -223,6 +225,71 @@ public class LecturesPlayerActivity extends BaseActivity {
         }, 6000);
     }
 
+    /**
+     * مشغلنا: استخراج مسار البث من صفحة المشاهدة (NewPipeExtractor) وتشغيله
+     * جوه التطبيق. الاستخراج على خيط لوحده لأنه بيقرا صفحة كاملة.
+     * لو رجع null، بنكمّل لصفحة المشاهدة وبعدها الكارت.
+     */
+    private void extractAndPlay() {
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() {
+                final YouTubeStreams.Pick p = YouTubeStreams.pick(
+                        LecturesPlayerActivity.this, videoId, YouTubeStreams.MAX_HEIGHT);
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (p == null) {
+                            showEmbedCard();
+                            return;
+                        }
+                        playExtracted(p);
+                    }
+                });
+            }
+        }, "yt-extract");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** التشغيل بمسار مستخرج: VideoView مكان المشغل، وبأي فشل بنرجع للكارت. */
+    private void playExtracted(YouTubeStreams.Pick p) {
+        try {
+            if (web != null) {
+                try { web.stopLoading(); } catch (Throwable ignored) { }
+                web.setVisibility(View.GONE);
+            }
+            if (playerFrame == null || bodyBox == null) {
+                showEmbedCard();
+                return;
+            }
+            playerFrame.removeAllViews();
+            playerFrame.setVisibility(View.VISIBLE);
+            final android.widget.VideoView vv = new android.widget.VideoView(this);
+            android.widget.MediaController mc = new android.widget.MediaController(this);
+            mc.setAnchorView(vv);
+            vv.setMediaController(mc);
+            vv.setOnPreparedListener(new android.media.MediaPlayer.OnPreparedListener() {
+                @Override public void onPrepared(android.media.MediaPlayer mp) {
+                    try {
+                        mp.setLooping(false);
+                        vv.start();
+                    } catch (Throwable ignored) { }
+                }
+            });
+            vv.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
+                @Override public boolean onError(android.media.MediaPlayer mp, int what, int extra) {
+                    showEmbedCard();
+                    return true;
+                }
+            });
+            vv.setVideoURI(android.net.Uri.parse(p.url));
+            playerFrame.addView(vv, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            vv.requestFocus();
+        } catch (Throwable t) {
+            showEmbedCard();
+        }
+    }
+
     /** رابط صفحة المشاهدة على يوتيوب للموبايل — بتشتغل جوه التطبيق حتى لو التضمين مقفول. */
     static String watchFallbackUrl(String videoId) {
         return "https://m.youtube.com/watch?v=" + videoId;
@@ -235,6 +302,13 @@ public class LecturesPlayerActivity extends BaseActivity {
      */
     void showEmbedCard() {
         if (bodyBox == null) return;
+        // ١) مشغلنا الأول: نستخرج مسار البث من صفحة المشاهدة ونشغّله جوه التطبيق.
+        if (!triedExtract && videoId != null && videoId.length() > 0) {
+            triedExtract = true;
+            extractAndPlay();
+            return;
+        }
+        // ٢) بعد كده صفحة المشاهدة جوه نفس الـWebView، ٣) وآخر حل الكارت.
         if (!triedWatchPage && web != null && videoId != null && videoId.length() > 0) {
             triedWatchPage = true;
             try {
