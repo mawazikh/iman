@@ -322,6 +322,16 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- نافذة الصلاة: خدمة أمامية بتشتغل ١٠ دقايق قبل التنبيه و٥ بعده بس -->
+        <service
+            android:name=".PrayerWindowService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="prayer_alarm_window" />
+        </service>
+
         <service
             android:name=".QuranPlaybackService"
             android:exported="false"

@@ -310,6 +310,8 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         if (kind == AlarmKind.PRAYER_ADHKAR) return PrayerScheduler.ACTION_PRAYER_ADHKAR;
         if (kind == AlarmKind.PREFLIGHT) return PrayerScheduler.ACTION_PREFLIGHT;
         if (kind == AlarmKind.SOUND_CHECK) return PrayerScheduler.ACTION_SOUND_CHECK;
+        if (kind == AlarmKind.WINDOW) return PrayerScheduler.ACTION_WINDOW;
+        if (kind == AlarmKind.WINDOW_END) return PrayerScheduler.ACTION_WINDOW_END;
         if (kind == AlarmKind.SUHOOR) return PrayerScheduler.ACTION_SUHOOR;
         if (kind == AlarmKind.OCCASION) return PrayerScheduler.ACTION_OCCASION;
         return PrayerScheduler.ACTION_IQAMA;
@@ -329,6 +331,10 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         }
         if (key.kind() == AlarmKind.ADHAN) {
             intent.putExtra(PrayerScheduler.EXTRA_ADHAN_ID, new Prefs(context).getAdhanId(key.prayer()));
+        }
+        if (key.kind() == AlarmKind.WINDOW) {
+            // نهاية النافذة: الخدمة بتقفل نفسها عليها لو منبه النهاية ضاع.
+            intent.putExtra("windowEnd", meta);
         }
         return intent;
     }
@@ -437,6 +443,12 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
                 return "فحص قبل " + PrayerTimes.NAMES[prayer];
             case SOUND_CHECK:
                 return "فحص صوت أذان " + PrayerTimes.NAMES[prayer];
+            case WINDOW:
+                // رقم «prayer» هنا هو ترتيب النافذة في اليوم مش صلاة، فمينفعش NAMES.
+                // واليوم جزء من الاسم عشان أسماء الأيام المختلفة متتكرّرش.
+                return "نافذة استيقاظ " + (prayer + 1) + " · " + key.day();
+            case WINDOW_END:
+                return "نهاية نافذة استيقاظ " + (prayer + 1) + " · " + key.day();
             case ADHKAR:
                 // أذكار الصباح مربوطة بالفجر، وأذكار المساء بالعصر (AlarmPlanner).
                 return key.prayer() == PrayerTimes.ASR ? "أذكار المساء" : "أذكار الصباح";

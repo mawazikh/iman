@@ -21,6 +21,13 @@ public final class AlarmPlanner implements AlarmSync.Planner {
     /** فحص صوت الأذان قبل الوقت: عشرين دقيقة كفاية ينزّل ملف ١–٢ ميجا. */
     public static final int SOUND_CHECK_MIN = 20;
 
+    /** حدود نافذة الصلاة: ١٠ دقايق قبل الوقت و٥ دقايق بعده. */
+    public static final int WINDOW_BEFORE_MIN = 10;
+    public static final int WINDOW_AFTER_MIN = 5;
+
+    /** نوافذ بينها أقل من كده بتتدمج في نافذة واحدة. */
+    public static final int MERGE_GAP_MIN = 15;
+
     /** ساعة تنبيه المناسبة في الليلة اللي قبلها (٢٠ = ٨ مساءً). */
     public static final int OCCASION_HOUR = 20;
 
@@ -51,7 +58,9 @@ public final class AlarmPlanner implements AlarmSync.Planner {
             DayTimes times = days.day(d, tz);
             if (times != null && times.valid()) {
                 anyValidDay = true;
+                int before = out.size();
                 addDay(out, times, day, until, tz);
+                addWindows(out, before, day, until);
             }
             cal.add(Calendar.DAY_OF_YEAR, 1);
         }
@@ -153,10 +162,52 @@ public final class AlarmPlanner implements AlarmSync.Planner {
                 alertAt - SOUND_CHECK_MIN * 60_000L, 0L, until);
     }
 
+    /**
+     * نوافذ الاستيقاظ: لكل تنبيه نافذة تبدأ قبله ١٠ دقايق وتقف بعده ٥ دقايق،
+     * والنوافذ اللي بينها أقل من MERGE_GAP_MIN بتتدمج في نافذة واحدة.
+     * كده التطبيق بيصحى في اللحظات الحرجة بس — مش طول اليوم.
+     */
+    private void addWindows(List<AlarmRequest> out, int fromIdx, int day, long until) {
+        List<Long> times = new ArrayList<Long>();
+        for (int i = fromIdx; i < out.size(); i++) {
+            AlarmRequest r = out.get(i);
+            AlarmKind k = r.key().kind();
+            if (k == AlarmKind.PREFLIGHT || k == AlarmKind.SOUND_CHECK
+                    || k == AlarmKind.WINDOW || k == AlarmKind.WINDOW_END) continue;
+            times.add(r.atMillis());
+        }
+        if (times.isEmpty()) return;
+        java.util.Collections.sort(times);
+        List<long[]> windows = new ArrayList<long[]>();
+        for (long t : times) {
+            long start = t - WINDOW_BEFORE_MIN * 60_000L;
+            long end = t + WINDOW_AFTER_MIN * 60_000L;
+            if (!windows.isEmpty()) {
+                long[] last = windows.get(windows.size() - 1);
+                if (start <= last[1] + MERGE_GAP_MIN * 60_000L) {
+                    if (end > last[1]) last[1] = end;
+                    continue;
+                }
+            }
+            windows.add(new long[]{start, end});
+        }
+        for (int i = 0; i < windows.size(); i++) {
+            long[] w = windows.get(i);
+            add(out, AlarmKind.WINDOW, i, day, w[0], w[1], until);
+            add(out, AlarmKind.WINDOW_END, i, day, w[1], 0L, until);
+        }
+    }
+
     private void add(List<AlarmRequest> out, AlarmKind kind, int prayer, int day,
                      long at, long meta, long until) {
         if (at <= 0L || at >= until || at < from) return;
-        out.add(new AlarmRequest(AlarmKey.of(kind, prayer, day), at, meta));
+        AlarmKey key = AlarmKey.of(kind, prayer, day);
+        // نفس الهوية متتكرّرش في نفس الخطة (لو اليوم اتحسب مرتين، أو نافذة اتحسبت
+        // في لفة تانية) — أول واحدة هي اللي بتتحط.
+        for (int i = 0; i < out.size(); i++) {
+            if (out.get(i).key().id().equals(key.id())) return;
+        }
+        out.add(new AlarmRequest(key, at, meta));
     }
 
     /** يوم (yymmdd) من يوم عدّاد، معاد بناؤه في نفس التوقيت. */

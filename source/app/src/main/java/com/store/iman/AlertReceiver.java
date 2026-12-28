@@ -108,6 +108,18 @@ public class AlertReceiver extends BroadcastReceiver {
             handleSoundCheck(context, intent);
             return;
         }
+        if (kind == AlarmKind.WINDOW) {
+            int p = intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
+            if (p < 0 || p >= PrayerTimes.NAMES.length) p = PrayerTimes.FAJR;
+            PrayerWindowService.start(context, "تنبيهات قريبة", intent.getLongExtra("windowEnd", 0L));
+            AlarmLog.event(context, "window-" + p, AlarmLog.ST_SCHEDULED, "نافذة الصلاة بدأت");
+            return;
+        }
+        if (kind == AlarmKind.WINDOW_END) {
+            PrayerWindowService.stop(context);
+            AlarmLog.event(context, "window", AlarmLog.ST_CANCELED, "نافذة الصلاة خلصت");
+            return;
+        }
         if (kind == AlarmKind.FASTING) {
             handleFasting(context, intent);
             return;
@@ -194,6 +206,8 @@ public class AlertReceiver extends BroadcastReceiver {
         if (PrayerScheduler.ACTION_OCCASION.equals(action)) return AlarmKind.OCCASION;
         if (PrayerScheduler.ACTION_PREFLIGHT.equals(action)) return AlarmKind.PREFLIGHT;
         if (PrayerScheduler.ACTION_SOUND_CHECK.equals(action)) return AlarmKind.SOUND_CHECK;
+        if (PrayerScheduler.ACTION_WINDOW.equals(action)) return AlarmKind.WINDOW;
+        if (PrayerScheduler.ACTION_WINDOW_END.equals(action)) return AlarmKind.WINDOW_END;
         return null;
     }
 
