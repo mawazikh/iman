@@ -20,6 +20,8 @@ public class QuranListenActivity extends BaseActivity {
 
     private TextView reciterValue;
     private android.widget.EditText searchBox;
+    /** أيقونة القارئ — المالك بيختار من ٣ بدائل، والافتراضي مايك. */
+    static int reciterIconRes = R.drawable.ic_reciter_mic;
     private LinearLayout listBox;
 
     @Override
@@ -88,7 +90,7 @@ public class QuranListenActivity extends BaseActivity {
         card.setPadding(hp, Ui.dp(this, 10), hp, Ui.dp(this, 10));
 
         android.widget.ImageView ic = new android.widget.ImageView(this);
-        ic.setImageResource(R.drawable.ic_listen);
+        ic.setImageResource(reciterIconRes);
         ic.setColorFilter(0xFFD9BA74);
         int ip = Ui.dp(this, 9);
         ic.setPadding(ip, ip, ip, ip);

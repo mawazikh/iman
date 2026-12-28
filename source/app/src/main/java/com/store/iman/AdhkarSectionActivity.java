@@ -1695,25 +1695,29 @@ public class AdhkarSectionActivity extends BaseActivity {
         float fl = gs == null ? 0f : gs[0];
         float fr = gs == null ? 1f : gs[1];
         if (fr - fl < 0.3f) { fl = 0f; fr = 1f; }
+        // الشاشة الكاملة بنفس معالجة المصحف: قص على إطار النص (مش الإطار المطبوع
+        // المزخرف) — الأرابيسك والخطوط الدهبية بره الشاشة، والنص بياخد العرض كله.
+        float ft = 0f, fb = 1f;
+        if (quranFs) { fl = 0.115f; fr = 0.885f; ft = 0.075f; fb = 0.93f; }
         float bmpW = page.getWidth(), bmpH = page.getHeight();
         float s = availW / Math.max(1f, (fr - fl) * bmpW);
-        float sH = availH / Math.max(1f, bmpH);      // الصفحة كلها لازم تدخل بين الشريطين
+        float sH = availH / Math.max(1f, (fb - ft) * bmpH);   // النص بس يدخل بين الشريطين
         if (sH < s) s = sH;
         int wPx = Math.round(bmpW * s);
-        int hPx = Math.round(bmpH * s);
+        int hPx = Math.round((fb - ft) * bmpH * s);
         android.widget.ImageView iv = new android.widget.ImageView(this);
         iv.setImageBitmap(page);
         iv.setScaleType(android.widget.ImageView.ScaleType.MATRIX);
         android.graphics.Matrix mtx = new android.graphics.Matrix();
         mtx.setScale(s, s);
-        mtx.postTranslate((availW - (fr - fl) * bmpW * s) / 2f - fl * bmpW * s, 0f);
+        mtx.postTranslate((availW - (fr - fl) * bmpW * s) / 2f - fl * bmpW * s, -ft * bmpH * s);
         iv.setImageMatrix(mtx);
         FrameLayout holder = new FrameLayout(this);
         holder.addView(iv, new FrameLayout.LayoutParams(availW, hPx, Gravity.CENTER));
         attachFullscreen(holder);
         // توسيط رأسي: الصفحة في نص المساحة المتاحة (قبل كده كانت بتلزق فوق
         // والفراغ كله تحت). في الشاشة الكاملة بنسيب مساحة الأسهم برضه.
-        int spare = quranAvailH() - hPx - (quranFs ? dp(40) : dp(56));
+        int spare = quranAvailH() - hPx - (quranFs ? 0 : dp(56));
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hl.topMargin = Math.max(0, spare / 2);
@@ -1729,6 +1733,7 @@ public class AdhkarSectionActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         nlp.topMargin = dp(8);
         nav.setLayoutParams(nlp);
+        nav.setVisibility(quranFs ? View.GONE : View.VISIBLE);
         View prev = edgeArrow(false, idx > 0, new View.OnClickListener() {
             @Override public void onClick(View v) { showMulkPage(mulkIndex - 1); }
         });
