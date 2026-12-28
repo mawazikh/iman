@@ -12,7 +12,6 @@ import android.graphics.Canvas;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.junit.Test;
@@ -31,7 +30,13 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** لقطات: كل سورة في كارت لوحدها (الصباح والمساء وبعد الصلاة والنوم). */
+/**
+ * كل سورة في كارت لوحدها.
+ *
+ * الشاشة بقت بتعرض ذكر واحد في الصفحة (عدّاد «الذكر ١ من ٢٥» وأسهم)، فالفحص
+ * بيمشي على الصفحات لحد ما يوصل لصفحة السورة، مش بيدوّر في الشجرة كلها زي ما
+ * كان وقت ما كانت الشاشة قائمة سكرول.
+ */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, qualifiers = "w360dp-h640dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -39,6 +44,11 @@ public class AdhkarSplitShotTest {
 
     private static final String DIR = "/tmp/adhkar-split/";
     private static final int W = 1080, H = 1920;
+
+    private static final String IKHlas = "قل هو الله احد";
+    private static final String FALAQ = "قل اعوذ برب الفلق";
+    private static final String NAS = "قل اعوذ برب الناس";
+    private static final String BASMALA = "بسم الله الرحمن الرحيم";
 
     static String flat(String s) {
         if (s == null) return "";
@@ -81,137 +91,124 @@ public class AdhkarSplitShotTest {
         Intent in = new Intent(RuntimeEnvironment.getApplication(), AdhkarSectionActivity.class)
                 .putExtra(AdhkarSectionActivity.EXTRA_SECTION, tab);
         AdhkarSectionActivity a = Robolectric.buildActivity(AdhkarSectionActivity.class, in).setup().get();
-        idle(400);
+        idle(500);
         return a;
     }
 
-    /** الكارت (LinearLayout من Ui.card) اللي فيه النص ده. */
-    private static View cardOf(View root, String needle) {
+    /** نص الذكر المعروض دلوقتي: أطول TextView بيبدأ بالبسملة. */
+    private static String currentDhikr(View root) {
+        List<View> all = new ArrayList<>();
+        collect(root, all);
+        String best = null;
+        for (View v : all) {
+            if (!(v instanceof TextView)) continue;
+            CharSequence t = ((TextView) v).getText();
+            if (t == null) continue;
+            String f = flat(t.toString());
+            if (f.startsWith(BASMALA) && (best == null || f.length() > best.length())) best = f;
+        }
+        return best;
+    }
+
+    private static String counter(View root) {
         List<View> all = new ArrayList<>();
         collect(root, all);
         for (View v : all) {
-            if (v instanceof TextView) {
-                CharSequence t = ((TextView) v).getText();
-                // نص الذكر نفسه بيبدأ بالبسملة؛ الفضل اللي بيذكر اسم السورة مش كارت السورة
-                if (t != null && flat(t.toString()).startsWith(flat("بسم الله"))
-                        && flat(t.toString()).contains(flat(needle))) {
-                    View c = v;
-                    while (c != null) {
-                        android.view.ViewParent p = c.getParent();
-                        if (p instanceof View && ((View) p).getBackground() != null
-                                && ((View) p).getClass() == android.widget.LinearLayout.class
-                                && c.getParent() != null && ((View) p).getParent() != null
-                                && ((View) ((View) p).getParent()).getClass() == android.widget.LinearLayout.class) {
-                            return (View) p;
-                        }
-                        c = (p instanceof View) ? (View) p : null;
-                    }
-                }
-            }
+            if (!(v instanceof TextView)) continue;
+            CharSequence t = ((TextView) v).getText();
+            if (t != null && t.toString().startsWith("الذكر ")) return t.toString();
         }
-        return null;
+        return "";
     }
 
-    private static int countCardsWith(View root, String needle) {
+    /** بيضغط زر «›» اللي بيفعّل الصفحة اللي بعده، ويرجّع true لو الصفحة اتغيّرت. */
+    private static boolean next(View root) {
+        String before = counter(root);
         List<View> all = new ArrayList<>();
         collect(root, all);
-        int n = 0;
         for (View v : all) {
-            if (v instanceof TextView) {
-                CharSequence t = ((TextView) v).getText();
-                if (t != null && flat(t.toString()).contains(flat(needle))) n++;
-            }
+            if (!(v instanceof TextView)) continue;
+            CharSequence t = ((TextView) v).getText();
+            if (t == null || !t.toString().equals("›")) continue;
+            v.performClick();
+            idle(250);
+            if (!counter(root).equals(before)) return true;
         }
-        return n;
+        return false;
     }
 
-    private static void saveAt(View root, ScrollView sv, int y, String name) throws Exception {
+    private static void save(View root, String name) throws Exception {
         root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
         root.layout(0, 0, W, H);
-        if (sv != null) sv.scrollTo(0, y);
         idle(150);
         Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(bmp));
-        File f = new File(DIR + name);
-        File d = f.getParentFile();
-        if (d != null && !d.exists()) d.mkdirs();
-        FileOutputStream out = new FileOutputStream(f);
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
-        out.close();
+        File dir = new File(DIR);
+        if (!dir.exists()) dir.mkdirs();
+        File out = new File(dir, name);
+        FileOutputStream os = new FileOutputStream(out);
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
+        os.close();
+        assertTrue("اللقطة فيها محتوى: " + name, out.length() > 20000);
     }
 
-    private static ScrollView scrollOf(View root) {
-        List<View> all = new ArrayList<>();
-        collect(root, all);
-        for (View v : all) if (v instanceof ScrollView) return (ScrollView) v;
-        return null;
-    }
-
-    private static int topIn(View v, View ancestor) {
-        int y = 0;
-        View c = v;
-        while (c != null && c != ancestor) {
-            y += c.getTop();
-            android.view.ViewParent p = c.getParent();
-            c = (p instanceof View) ? (View) p : null;
+    /** في البيانات: كل سورة ذكر لوحده، ومفيش ذكر فيه سورتين. */
+    private static void dataSplit(int chapterIdx) {
+        Hisn.Chapter ch = Hisn.chapters().get(chapterIdx);
+        int ikhlas = 0, falaq = 0, nas = 0, both = 0;
+        for (Hisn.Dhikr d : ch.adhkar) {
+            String f = flat(d.text);
+            boolean a = f.contains(IKHlas), b = f.contains(FALAQ), c = f.contains(NAS);
+            if (a) ikhlas++;
+            if (b) falaq++;
+            if (c) nas++;
+            if ((a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0) > 1) both++;
         }
-        return y;
+        assertEquals("ذكر واحد للإخلاص في الباب " + chapterIdx, 1, ikhlas);
+        assertEquals("ذكر واحد للفلق في الباب " + chapterIdx, 1, falaq);
+        assertEquals("ذكر واحد للناس في الباب " + chapterIdx, 1, nas);
+        assertEquals("مفيش ذكر فيه سورتين في الباب " + chapterIdx, 0, both);
+    }
+
+    /** في الشاشة: بنمشي على الصفحات لحد سورة، ونتأكد إن الصفحة فيها سورة واحدة بس. */
+    private static void screenSplit(int tab, String surah, String other1, String other2, String shot)
+            throws Exception {
+        AdhkarSectionActivity a = open(tab);
+        View root = a.getWindow().getDecorView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, W, H);
+        idle(300);
+
+        String found = null;
+        for (int i = 0; i < 30; i++) {
+            String cur = currentDhikr(root);
+            if (cur != null && cur.contains(surah)) {
+                found = cur;
+                break;
+            }
+            if (!next(root)) break;
+        }
+        assertNotNull("وصلت لصفحة السورة على الشاشة: " + surah, found);
+        assertFalse("الصفحة فيها سورة واحدة بس", found.contains(other1));
+        assertFalse("الصفحة فيها سورة واحدة بس", found.contains(other2));
+        save(root, shot);
+        System.out.println("SPLIT tab=" + tab + " counter=" + counter(root)
+                + " len=" + found.length());
     }
 
     @Test
     public void morningSurahsOnSeparateCards() throws Exception {
         loadHisn();
-        AdhkarSectionActivity a = open(AdhkarSections.TAB_MORNING);
-        View root = a.getWindow().getDecorView();
-        root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, W, H);
-        idle(200);
-
-        // كل سورة في كارت لوحدها: مفيش كارت فيه سورتين
-        assertFalse("مفيش كارت فيه سورتين", countCardsWith(root, "قُلْ هُوَ اللَّهُ أَحَدٌ") == 0);
-
-        View ikhlas = cardOf(root, "قُلْ هُوَ اللَّهُ أَحَدٌ");
-        View falaq = cardOf(root, "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ");
-        View nas = cardOf(root, "قُلْ أَعُوذُ بِرَبِّ النَّاسِ");
-        assertNotNull(ikhlas);
-        assertNotNull(falaq);
-        assertNotNull(nas);
-        assertTrue("كل سورة في كارت مختلف", ikhlas != falaq && falaq != nas && ikhlas != nas);
-
-        ScrollView sv = scrollOf(root);
-        assertNotNull(sv);
-        saveAt(root, sv, Math.max(0, topIn(ikhlas, sv) - 260), "1-morning-surahs.png");
-        // عدّاد كل سورة لوحده ٠ / ٣
-        List<View> all = new ArrayList<>();
-        collect(root, all);
-        int chips = 0;
-        for (View v : all) {
-            if (v instanceof TextView) {
-                CharSequence t = ((TextView) v).getText();
-                if (t != null && t.toString().equals("٠ / ٣")) chips++;
-            }
-        }
-        assertTrue("٣ عدادات ٠/٣ للسور الثلاثة (طلع " + chips + ")", chips >= 3);
+        dataSplit(26);
+        screenSplit(AdhkarSections.TAB_MORNING, IKHlas, FALAQ, NAS, "1-morning-ikhlas.png");
     }
 
     @Test
     public void prayerSurahsOnSeparateCards() throws Exception {
         loadHisn();
-        AdhkarSectionActivity a = open(AdhkarSections.TAB_PRAYER);
-        View root = a.getWindow().getDecorView();
-        root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, W, H);
-        idle(200);
-
-        View nas = cardOf(root, "قُلْ أَعُوذُ بِرَبِّ النَّاسِ");
-        assertNotNull("كارت سورة الناس", nas);
-        View falaq = cardOf(root, "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ");
-        View ikhlas = cardOf(root, "قُلْ هُوَ اللَّهُ أَحَدٌ");
-        assertTrue("السور الثلاثة في كروت مختلفة", ikhlas != falaq && falaq != nas && ikhlas != nas);
-        ScrollView sv = scrollOf(root);
-        saveAt(root, sv, Math.max(0, topIn(nas, sv) - 700), "2-prayer-surahs.png");
+        dataSplit(24);
+        screenSplit(AdhkarSections.TAB_PRAYER, NAS, IKHlas, FALAQ, "2-prayer-nas.png");
     }
 }
