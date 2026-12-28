@@ -8,15 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
-import androidx.media3.common.C;
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.PlaybackException;
-import androidx.media3.common.Player;
-import androidx.media3.datasource.DefaultDataSource;
-import androidx.media3.datasource.DefaultHttpDataSource;
-import androidx.media3.exoplayer.DefaultLoadControl;
-import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -62,15 +54,7 @@ public class RadioService extends Service {
     /** صلاحية اللينك المحلول (توكن radiojar ٥ ثواني). */
     private static final long RESOLVED_TTL_MS = 4000;
 
-    /** المشغّل بقى Media3/ExoPlayer بدل MediaPlayer (اتفاق المهندس). */
-    private ExoPlayer mp;
-    /** قفل الواي فاي: بيمنع الراديو يقطع لما الشاشة تقفل على شبكة البيت. */
-    private android.net.wifi.WifiManager.WifiLock wifiLock;
-    /** مراقب الشبكة: لما الاتصال يرجع بنعيد المحاولة لوحدنا. */
-    private android.net.ConnectivityManager.NetworkCallback netCallback;
-    /** الصوت مكتوم مؤقتًا لصالح حد تاني (ducking). */
-    private boolean ducked;
-    private static final String UA = "ImanRadio/1.0 (Android)";
+    private MediaPlayer mp;
     private java.util.List<String> queue;
     private int idx;
     /** محاولات إعادة الاتصال بنفس اللينك (بث مباشر بيقطع لحظة، مش لازم يعدّي للاحتياطي فورًا). */
@@ -98,7 +82,7 @@ public class RadioService extends Service {
             if (mp == null) return;
             if (Radio.state() != Radio.PLAYING && Radio.state() != Radio.LOADING) return;
             long now = android.os.SystemClock.elapsedRealtime();
-            long pos = -1L;
+            int pos = -1;
             try {
                 pos = mp.getCurrentPosition();
             } catch (Throwable ignored) {
@@ -116,6 +100,10 @@ public class RadioService extends Service {
     };
 
     private PowerManager.WakeLock wake;
+    /** قفل الواي فاي: بيمنع الراديو يقطع لما الشاشة تقفل على شبكة البيت. */
+    private android.net.wifi.WifiManager.WifiLock wifiLock;
+    /** مراقب الشبكة: لما الاتصال يرجع بنعيد المحاولة لوحدنا. */
+    private android.net.ConnectivityManager.NetworkCallback netCallback;
     private android.media.AudioFocusRequest focusRequest;
     private boolean focusHeld;
 
@@ -179,7 +167,7 @@ public class RadioService extends Service {
             try {
                 startedAt = android.os.SystemClock.elapsedRealtime();
                 acquireWake();
-                mp.setPlayWhenReady(true);
+                mp.start();
                 requestFocus();
                 prepared = false;
                 Radio.setState(Radio.PLAYING);
@@ -236,7 +224,11 @@ public class RadioService extends Service {
         }
         startedAt = android.os.SystemClock.elapsedRealtime();
         acquireWake();
-        startNetworkWatch();
+        // تسجيل مراقب الشبكة بياخد وقت على الجهاز، فبيتعمل بعد ما الصوت يبدأ
+        // مساره — الضغطة نفسها لازم تفضل فورية.
+        main.post(new Runnable() {
+            @Override public void run() { startNetworkWatch(); }
+        });
         openCurrent();
     }
 
@@ -283,112 +275,88 @@ public class RadioService extends Service {
     private void play(String url) {
         main.removeCallbacks(progressCheck);
         releasePlayer();
-        Radio.setState(Radio.LOADING);
         try {
-            DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
-                    .setUserAgent(UA)
-                    .setConnectTimeoutMs(6000)
-                    .setReadTimeoutMs(12000)
-                    .setAllowCrossProtocolRedirects(true);
-            DefaultDataSource.Factory ds = new DefaultDataSource.Factory(this, http);
-            // بافر قصير للبداية: أول صوت بأقل تأخير، والباقي بيتحمّل وهو شغال.
-            DefaultLoadControl load = new DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(1500, 30000, 1000, 2000)
-                    .build();
-            final ExoPlayer p = new ExoPlayer.Builder(this)
-                    .setLoadControl(load)
-                    .setMediaSourceFactory(new DefaultMediaSourceFactory(ds))
-                    .setWakeMode(C.WAKE_MODE_NETWORK)
-                    .build();
-            // تركيز الصوت بيتدار هنا بنفسنا، فبنقول للمشغّل ما يطلبهوش.
-            p.setAudioAttributes(new androidx.media3.common.AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                    .build(), false);
-            p.setVolume(ducked ? 0.2f : 1f);
-            p.addListener(new Player.Listener() {
-                @Override public void onPlaybackStateChanged(int state) {
-                    if (state == Player.STATE_READY) {
-                        markReady();
-                    } else if (state == Player.STATE_ENDED) {
-                        note("الراديو: البث قفل — بنعيد الاتصال");
+            MediaPlayer p = new MediaPlayer();
+            p.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            // المعالج يفضل صاحي طول ما البث شغال — ده اللي بيمنع التهزيء لما الشاشة تقفل.
+            try {
+                p.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+            } catch (Throwable ignored) {
+            }
+            p.setDataSource(url);
+            p.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override
+                public void onPrepared(MediaPlayer player) {
+                    main.removeCallbacks(progressCheck);
+                    if (!autoStart) {
+                        // متحضّر ومستني الضغطة: مفيش صوت، والاتصال مفتوح والـbuffer جاهز.
+                        prepared = true;
+                        Radio.setState(Radio.IDLE);
+                        note("الراديو: المشغّل اتجهّز مسبقًا");
+                        return;
+                    }
+                    try {
+                        player.start();
+                    } catch (Throwable t) {
                         reconnect();
+                        return;
                     }
-                }
-
-                @Override public void onIsLoadingChanged(boolean loading) {
-                    if (loading) {
-                        note("الراديو: بيحمّل — بنستنى " + (STALL_MS / 1000) + "ث قبل أي إعادة اتصال");
-                    } else {
-                        lastPosAt = android.os.SystemClock.elapsedRealtime();
-                    }
-                }
-
-                @Override public void onPlayerError(PlaybackException e) {
-                    note("الراديو: خطأ " + e.errorCode + " " + e.getErrorCodeName());
-                    if (isLinkDead(e)) {
-                        // اللينك نفسه ساقط (مش الشبكة): تبديل ساكت وفوري للبديل.
-                        note("الراديو: اللينك ساقط — بنبدّل للّينك اللي بعده على طول");
-                        nextStream();
-                    } else {
-                        reconnect();
-                    }
+                    retries = 0;
+                    prepared = false;
+                    playedOnce = true;
+                    lastPos = -1L;
+                    lastPosAt = android.os.SystemClock.elapsedRealtime();
+                    main.removeCallbacks(progressCheck);
+                    main.postDelayed(progressCheck, PROGRESS_CHECK_MS);
+                    Radio.setState(Radio.PLAYING);
+                    requestFocus();
+                    long ms = android.os.SystemClock.elapsedRealtime() - startedAt;
+                    note("الراديو: أول صوت بعد " + ms + "ms");
                 }
             });
-            p.setMediaItem(MediaItem.fromUri(url));
-            p.prepare();
-            if (autoStart) p.setPlayWhenReady(true);
+            p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(MediaPlayer player, int what, int extra) {
+                    note("الراديو: خطأ " + what + "/" + extra);
+                    reconnect();
+                    return true;
+                }
+            });
+            p.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer player) {
+                    // بث مباشر خلص = الاتصال اتقطع. بنوصل تاني بدل ما نقف.
+                    note("الراديو: البث قفل — بنعيد الاتصال");
+                    reconnect();
+                }
+            });
+            p.setOnInfoListener(new MediaPlayer.OnInfoListener() {
+                @Override
+                public boolean onInfo(MediaPlayer player, int what, int extra) {
+                    // التهزيء بيبان هنا؛ بنسجّله عشان يبقى في دليل في سجل التطبيق.
+                    // مفيش قطع هنا: حارس التقدّم هو اللي بيقرر بعد STALL_MS.
+                    if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
+                        note("الراديو: بيحمّل (تهزيء) — بنستنى " + (STALL_MS / 1000) + "ث قبل أي إعادة اتصال");
+                    } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
+                        note("الراديو: رجع يشتغل");
+                    }
+                    return false;
+                }
+            });
+            // بيانات بتوصل = مش قطع، حتى لو الصوت لسه متأخر شوية.
+            p.setOnBufferingUpdateListener(new MediaPlayer.OnBufferingUpdateListener() {
+                @Override
+                public void onBufferingUpdate(MediaPlayer player, int percent) {
+                    if (percent >= 0) lastPosAt = android.os.SystemClock.elapsedRealtime();
+                }
+            });
             mp = p;
+            p.prepareAsync();
         } catch (Throwable t) {
             reconnect();
-        }
-    }
-
-    /**
-     * المشغّل بقى جاهز (STATE_READY): إما تجهيز مسبق من غير صوت، أو أول صوت فعلًا.
-     * مفصولة عشان التست يقدر يشغّل نفس المسار من غير خط صوت حقيقي في بيئة التيست.
-     */
-    private void markReady() {
-        if (!autoStart) {
-            prepared = true;
-            Radio.setState(Radio.IDLE);
-            note("الراديو: المشغّل اتجهّز مسبقًا (Media3)");
-            return;
-        }
-        retries = 0;
-        prepared = false;
-        playedOnce = true;
-        lastPos = -1L;
-        lastPosAt = android.os.SystemClock.elapsedRealtime();
-        main.removeCallbacks(progressCheck);
-        main.postDelayed(progressCheck, PROGRESS_CHECK_MS);
-        Radio.setState(Radio.PLAYING);
-        requestFocus();
-        note("الراديو: أول صوت بعد "
-                + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms (Media3)");
-    }
-
-    /** للتيست فقط: نفس اللي بيحصل لما المشغّل يقول إنه جاهز. */
-    void readyForTest() {
-        markReady();
-    }
-
-    /**
-     * اللينك نفسه ساقط؟ (مش مشكلة شبكة) — الحالات اللي معناها «المصدر رافض»:
-     * رد HTTP غلط، محتوى مش صوت، ملف مش موجود، أو الملف/الحاوية تالفة.
-     */
-    static boolean isLinkDead(PlaybackException e) {
-        if (e == null) return false;
-        switch (e.errorCode) {
-            case PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS:
-            case PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
-            case PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND:
-            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED:
-            case PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED:
-            case PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED:
-                return true;
-            default:
-                return false;
         }
     }
 
@@ -450,7 +418,7 @@ public class RadioService extends Service {
 
     /**
      * لما الشبكة ترجع: بنعيد طلب تركيز الصوت (مكالمة أو أذان كانوا واخدينه) وبنعيد
-     * فتح اللينك لوحدنا — من غير ما المستخدم يدوس أي حاجة. التبديل والرجوع ساكتين.
+     * فتح اللينك لوحدنا — من غير ما المستخدم يدوس أي حاجة.
      */
     private void startNetworkWatch() {
         if (netCallback != null) return;
@@ -512,12 +480,11 @@ public class RadioService extends Service {
     }
 
     private void releasePlayer() {
-        final ExoPlayer p = mp;
+        final MediaPlayer p = mp;
         mp = null;
         if (p == null) return;
         try {
-            p.setPlayWhenReady(false);
-            p.stop();
+            if (p.isPlaying()) p.stop();
         } catch (Throwable ignored) {
         }
         try {
@@ -602,7 +569,6 @@ public class RadioService extends Service {
             wake.acquire(4 * 60 * 60 * 1000L);   // سقف أمان ٤ ساعات، البث بيفتح ويقفل
         } catch (Throwable ignored) {
         }
-        // قفل الواي فاي: على شبكة البيت الشاشة المقفولة بتوقف الواي فاي من غير القفل ده.
         try {
             android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager)
                     getApplicationContext().getSystemService(Context.WIFI_SERVICE);
@@ -657,10 +623,9 @@ public class RadioService extends Service {
             };
 
     private void setVolume(float v) {
-        ducked = v < 1f;
         if (mp == null) return;
         try {
-            mp.setVolume(v);
+            mp.setVolume(v, v);
         } catch (Throwable ignored) {
         }
     }

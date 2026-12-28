@@ -7,8 +7,8 @@ android {
         applicationId "com.store.iman"
         minSdk 23
         targetSdk 33   // 33 مش 34: على 34 أندرويد بيرفض USE_FULL_SCREEN_INTENT افتراضيًا (شاشة الأذان)
-        versionCode 160
-        versionName "4.26"
+        versionCode 161
+        versionName "4.27"
         // رابط جدول فروق التقويم الهجري الأونلاين. سيبها فاضية لحد ما يبقى فيه مستودع.
         buildConfigField "String", "UPDATES_URL", '"https://raw.githubusercontent.com/mawazikh/iman/main/version.json"'
         buildConfigField "String", "UPDATES_URL_OLD", '"https://raw.githubusercontent.com/mawazikh/ommati-data/main/version.json"'
@@ -47,7 +47,6 @@ dependencies {
     // خرائط OpenStreetMap: مجاني، بدون مفتاح ولا فاتورة. البلاطات من tile.openstreetmap.org
     // بمعرّف تطبيق في الهيدر، وبتتخزّن على الجهاز عشان الشاشة متبقاش فاضية من غير نت.
     implementation 'org.osmdroid:osmdroid-android:6.1.20'
-    implementation 'androidx.media3:media3-exoplayer:1.4.1'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

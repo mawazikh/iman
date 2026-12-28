@@ -1722,17 +1722,10 @@ public class AdhkarSectionActivity extends BaseActivity {
         iv.setImageMatrix(mtx);
         FrameLayout holder = new FrameLayout(this);
         holder.addView(iv, new FrameLayout.LayoutParams(availW, hPx, Gravity.CENTER));
-        // الشاشة الكاملة للملك = صفحة المصحف نفسها بنفس كود ملء الشاشة (قرار المالك):
-        // بنفتح MushafActivity على نفس رقم الصفحة في وضع «النص فقط»، فالشكل واحد حرف بحرف.
-        // (الكرسي بيفضل على صورته المعتمدة من المالك — attachFullscreen المحلي.)
+        // التكبير في الأذكار يفضل جوه الأذكار (طلب المالك بعد ٤٫٢٦): مفيش فتح
+        // لقارئ المصحف — نفس تبديل الشاشة الكاملة اللي الكرسي بيستخدمه.
         holder.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                android.content.Intent fs = new android.content.Intent(
-                        AdhkarSectionActivity.this, MushafActivity.class);
-                fs.putExtra(MushafActivity.EXTRA_PAGE, pageNo);
-                fs.putExtra(MushafActivity.EXTRA_FULLSCREEN, true);
-                startActivity(fs);
-            }
+            @Override public void onClick(View v) { toggleQuranFullscreen(); }
         });
         // توسيط رأسي: الصفحة في نص المساحة المتاحة (قبل كده كانت بتلزق فوق
         // والفراغ كله تحت). في الشاشة الكاملة بنسيب مساحة الأسهم برضه.
@@ -1941,18 +1934,8 @@ public class AdhkarSectionActivity extends BaseActivity {
 
     /** تبديل الشاشة الكاملة: نفس آلية المصحف — الأشرطة تختفي والصفحة تكبر. */
     void toggleQuranFullscreen() {
-        // الملك: الشاشة الكاملة = صفحة المصحف نفسها بنفس كوده (قرار المالك)،
-        // فبنفتح المصحف على نفس الصفحة في وضع «النص فقط» بدل ما نكبّر صورة الأذكار.
-        // الملك بس = صفحة المصحف ٥٦٢ بنفس كود المصحف (قرار المالك). الكرسي رجع
-        // لصورته الأصلية زي ما كانت — المالك رجع في قرار صفحة ٤٢.
-        int pageNo = PAGES_MULK[Math.max(0, Math.min(PAGES_MULK.length - 1, mulkIndex))];
-        if (tab == AdhkarSections.TAB_MULK) {
-            android.content.Intent fs = new android.content.Intent(this, MushafActivity.class);
-            fs.putExtra(MushafActivity.EXTRA_PAGE, pageNo);
-            fs.putExtra(MushafActivity.EXTRA_FULLSCREEN, true);
-            startActivity(fs);
-            return;
-        }
+        // الشاشة الكاملة بقت محلية لكل الأقسام (الملك والكرسي): الصفحة بتكبر جوه
+        // شاشة الأذكار، ومفيش فتح لقارئ المصحف — ده كان بيطلّع المستخدم برّه القسم.
         quranFs = !quranFs;
         Fullscreen.setChrome(quranFs, fsTop, fsDivider, fsBottom, fsDock);
         if (bodyBox != null) {

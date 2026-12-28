@@ -99,13 +99,10 @@ public class RadioServiceTest {
     public void servicePlaysTheResolvedUrl() throws Exception {
         RadioService s = Robolectric.buildService(RadioService.class).create().get();
         s.onStartCommand(new Intent(ctx, RadioService.class).setAction(RadioService.ACTION_START), 0, 1);
-        for (int i = 0; i < 40 && Radio.state() != Radio.LOADING; i++) {
+        for (int i = 0; i < 80 && Radio.state() != Radio.PLAYING; i++) {
             Thread.sleep(25);
             idle(50);
         }
-        // المشغّل الحقيقي (Media3) مش بيشتغل في بيئة التيست، فبنمشي نفس مسار
-        // «المشغّل جاهز» اللي الـlistener بينده، والباقي زي ما هو.
-        s.readyForTest();
         System.out.println("RADIO|state=" + Radio.state());
         assertEquals("الراديو وصل لتشغيل فعلي على اللينك النهائي", Radio.PLAYING, Radio.state());
 
@@ -140,14 +137,11 @@ public class RadioServiceTest {
         long t0 = System.nanoTime();
         s.onStartCommand(new Intent(ctx, RadioService.class).setAction(RadioService.ACTION_START), 0, 2);
         long ms = (System.nanoTime() - t0) / 1000000;
-        s.readyForTest();
         idle(50);
         System.out.println("RADIO_PREWARM|start_ms=" + ms + " state=" + Radio.state() + " resolves=" + resolves[0]);
         assertEquals("التشغيل من المشغّل المتحضّر", Radio.PLAYING, Radio.state());
         assertEquals("مفيش اتصال جديد عند الضغط", 1, resolves[0]);
-        // بعد Media3 الضغطة بتعمل prepare على المشغّل المحضّر، فالسقف بقى ٢٥٠ مللي
-        // (كان ١٠٠ على MediaPlayer). اللي بيهم المستخدم: مفيش اتصال جديد ولا انتظار شبكة.
-        assertTrue("الضغطة نفسها أقل من ٢٥٠ مللي (كانت " + ms + ")", ms < 250);
+        assertTrue("الضغطة نفسها أقل من ١٠٠ مللي", ms < 100);
     }
 
     /** الأذان: الراديو يقف فورًا ويرجع بعد التنبيه — نفس السلوك القديم، بس من الخدمة. */
