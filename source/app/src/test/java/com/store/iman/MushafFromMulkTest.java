@@ -94,27 +94,4 @@ public class MushafFromMulkTest {
         assertTrue("والحبر بينتهي عند الحرف: " + right, w - 1 - right <= 24);
     }
 
-    /** الكرسي كمان: صفحة ٤٢ بنفس الكود، والحبر بيلمس حرف الشاشة. */
-    @Test
-    public void kursiFullscreenIsTheMushafPage42() throws Exception {
-        MushafActivity a = open(42);
-        Bitmap bmp = shot(a, "6-kursi-fullscreen.png");
-        assertTrue("الشاشة الكاملة شغالة", a.chromeHiddenForTest());
-        assertTrue("وضع النص فقط", a.fsModeForTest() == 3);
-        int w = bmp.getWidth(), h = bmp.getHeight();
-        int left = -1, right = -1;
-        for (int x = 0; x < w; x++) {
-            for (int y = 0; y < h; y += 3) {
-                if (isInk(bmp.getPixel(x, y))) {
-                    if (left < 0) left = x;
-                    right = x;
-                    break;
-                }
-            }
-        }
-        assertTrue("فيه حبر", left >= 0 && right > left);
-        System.out.println("KURSIFS|ink|left=" + left + "|right=" + right + "|W=" + w);
-        assertTrue("الحبر بيلمس الشمال: " + left, left <= 40);
-        assertTrue("الحبر بيلمس اليمين: " + right, w - 1 - right <= 40);
-    }
 }

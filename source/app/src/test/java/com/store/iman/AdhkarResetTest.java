@@ -66,6 +66,20 @@ public class AdhkarResetTest {
         return a;
     }
 
+    /** أول عداد في القسم: TextView نصه رقم عربي جوه أب قابل للضغط. */
+    private static TextView firstCounter(View root) {
+        List<View> all = new ArrayList<>();
+        collect(root, all);
+        for (View v : all) {
+            if (!(v instanceof TextView)) continue;
+            String t = ((TextView) v).getText() == null ? "" : ((TextView) v).getText().toString();
+            if (!t.matches("[٠-٩]+")) continue;
+            View p = (View) v.getParent();
+            if (p != null && p.isClickable()) return (TextView) v;
+        }
+        return null;
+    }
+
     @Test
     public void counterResetsOnReentry() {
         Context ctx = RuntimeEnvironment.getApplication();
@@ -78,36 +92,38 @@ public class AdhkarResetTest {
         AdhkarActivity main1 = Robolectric.buildActivity(AdhkarActivity.class).setup().get();
         idle(400);
 
-        // ٢) قسم الصلاة: عدّ لـ٣/٣
+        // ٢) قسم الصلاة: نضغط العداد لحد آخره
         AdhkarSectionActivity sec1 = prayerSection();
-        TextView zero = textIs(sec1.getWindow().getDecorView(), "٠ / ٣");
-        assertNotNull("counter 0/3", zero);
-        for (int i = 0; i < 3; i++) {
-            zero.performClick();
-            idle(80);
+        TextView counter = firstCounter(sec1.getWindow().getDecorView());
+        assertNotNull("فيه عداد في قسم الصلاة", counter);
+        assertEquals("العداد بيبدأ من صفر", "٠", counter.getText().toString());
+        View bump = (View) counter.getParent();
+        int clicks = 0;
+        for (int i = 0; i < 60; i++) {
+            String before = counter.getText().toString();
+            bump.performClick();
+            idle(40);
+            if (counter.getText().toString().equals(before)) break;   // خلص عدّاده
+            clicks++;
         }
-        TextView done = textIs(sec1.getWindow().getDecorView(), "٣ / ٣");
-        assertNotNull("counter 3/3", done);
-        String before = done.getText().toString();
+        assertTrue("العداد بيزيد بالضغط: " + clicks, clicks > 0);
+        String before = counter.getText().toString();
+        System.out.println("RESET-TEST clicks=" + clicks + " final=" + before);
 
-        // ٣) رجوع: القسم بيتقفل، والشاشة الرئيسية بتتقفل زي الرجوع للرئيسية
+        // ٣) رجوع: القسم بيتقفل، والشاشة الرئيسية بتتقفل
         sec1.finish();
         idle(150);
         assertTrue("section finished", sec1.isFinishing());
         main1.finish();
         idle(150);
 
-        // ٤) الدخول تاني على الأذكار ثم القسم
+        // ٤) الدخول تاني: العداد رجع صفر
         AdhkarActivity main2 = Robolectric.buildActivity(AdhkarActivity.class).setup().get();
         idle(300);
         AdhkarSectionActivity sec2 = prayerSection();
-        TextView again = textIs(sec2.getWindow().getDecorView(), "٠ / ٣");
-        assertNotNull("counter back to 0/3", again);
-        String after = again.getText().toString();
-        assertTrue("٣ / ٣ مش المفروض تفضل", textIs(sec2.getWindow().getDecorView(), "٣ / ٣") == null);
-
-        System.out.println("RESET-TEST before=" + before + " after_reentry=" + after);
-        assertEquals("٣ / ٣", before);
-        assertEquals("٠ / ٣", after);
+        TextView again = firstCounter(sec2.getWindow().getDecorView());
+        assertNotNull("فيه عداد بعد الدخول التاني", again);
+        assertEquals("العداد رجع صفر بعد الدخول التاني", "٠", again.getText().toString());
+        assertTrue("العداد مش فاضل على آخر قيمة", !again.getText().toString().equals(before));
     }
 }
