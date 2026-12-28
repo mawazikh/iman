@@ -27,6 +27,9 @@ public class QuranIndexActivity extends BaseActivity {
     private String mode;
     private String browse;
     private LinearLayout listBox;
+    private QuranData data;
+    /** نص البحث الحالي — مربع البحث بيخدم السور والأجزاء في نفس الشاشة. */
+    private String query = "";
 
     private void readIntent() {
         if (mode != null) return;
@@ -60,6 +63,9 @@ public class QuranIndexActivity extends BaseActivity {
     protected void build(LinearLayout body) {
         readIntent();
         listBox = Ui.column(this);
+        // مربع البحث فوق الليستة: بيخدم السور والأجزاء في الأربع وجهات
+        // (قراءة/مفسر × سور/جزء) من نفس الشاشة.
+        body.addView(searchRow());
         body.addView(listBox);
 
         if (MODE_LISTEN.equals(mode)) {
@@ -87,17 +93,95 @@ public class QuranIndexActivity extends BaseActivity {
     }
 
     private void fill(QuranData data) {
-        if (BROWSE_JUZ.equals(browse)) {
+        this.data = data;
+        render();
+    }
+
+    /** يعيد رسم الليستة حسب نص البحث الحالي. */
+    private void render() {
+        if (listBox == null || data == null) return;
+        listBox.removeAllViews();
+        String q = ArabicNormalize.normalize(query == null ? "" : query).trim();
+        boolean juz = BROWSE_JUZ.equals(browse);
+        int shown = 0;
+        if (juz) {
             for (QuranData.Juz j : data.juzs()) {
-                listBox.addView(row("الجزء " + Text.num(j.n), null,
+                QuranData.Surah s = data.surah(j.surah);
+                String name = s == null ? "" : s.name;
+                if (q.length() > 0 && !matches(q, name, j.n)) continue;
+                listBox.addView(row("الجزء " + Text.num(j.n), name.length() > 0 ? name : null,
                         Text.num(j.n), j.surah, j.ayah, j.n));
+                shown++;
             }
         } else {
             for (QuranData.Surah s : data.surahs()) {
+                if (q.length() > 0 && !matches(q, s.name, s.n)) continue;
                 listBox.addView(row("سورة " + s.name, s.type + " · " + Text.num(s.count) + " آية",
                         Text.num(s.n), s.n, 1, 0));
+                shown++;
             }
         }
+        if (shown == 0) {
+            listBox.addView(Ui.note(this, juz
+                    ? "مفيش جزء بالرقم أو الاسم ده."
+                    : "مفيش سورة بالاسم أو الرقم ده."));
+        }
+    }
+
+    /** مطابقة الاسم المطبّع أو الرقم (بالأرقام العربية أو اللاتينية). */
+    private static boolean matches(String q, String name, int n) {
+        if (name != null && ArabicNormalize.normalize(name).indexOf(q) >= 0) return true;
+        return q.equals(String.valueOf(n)) || q.equals(ArabicNormalize.normalize(Text.num(n)));
+    }
+
+    /** مربع البحث بنفس شكل شاشة الاستماع. */
+    private View searchRow() {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable bg =
+                new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF14332C);
+        bg.setCornerRadius(Ui.dp(this, 24));
+        bg.setStroke(Math.max(1, Ui.dp(this, 1)), 0x4D8FB8A8);
+        row.setBackground(bg);
+        int hp = Ui.dp(this, 14);
+        row.setPadding(hp, Ui.dp(this, 6), hp, Ui.dp(this, 6));
+
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(R.drawable.ic_search);
+        ic.setColorFilter(0xFFD9BA74);
+        row.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)));
+
+        final android.widget.EditText search = new android.widget.EditText(this);
+        search.setHint(BROWSE_JUZ.equals(browse) ? "ابحث برقم الجزء أو اسم السورة"
+                : "ابحث باسم السورة أو رقمها");
+        search.setTextColor(Ui.TEXT);
+        search.setHintTextColor(0x99E5DFB6);
+        search.setTextSize(14.5f);
+        search.setSingleLine(true);
+        search.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        search.setBackground(null);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        slp.setMargins(Ui.dp(this, 8), 0, 0, 0);
+        row.addView(search, slp);
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override public void afterTextChanged(android.text.Editable e) {
+                query = e == null ? "" : e.toString();
+                render();
+            }
+        });
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.bottomMargin = dp(10);
+        row.setLayoutParams(rlp);
+        return row;
     }
 
     /** سطر القائمة: كارت بتدرّج الأذكار وفريم #3A6B5F، ورقم السورة/الجزء في دايرة ذهبية. */
