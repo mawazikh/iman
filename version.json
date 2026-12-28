@@ -1,11 +1,15 @@
 {
- "versionCode": 153,
- "versionName": "4.19",
- "changelog": "الجديد في ٤٫١٩:\n• شاشة خطوات الحج والعمرة بقت تبدأ بالمحتوى على طول: اتشال الكارت الوصفي اللي كان فوق، فالصفحة بتفتح على «الصفة الكاملة للحج» أو أول خطوة في العمرة.\n",
- "sha256": "41a448e4b274db87dc42ceac8e789bc14ac771fc0b17bad3e93b861198d723de",
- "parts": [ {"file": "iman-v153.apk", "url": "https://github.com/mawazikh/iman/releases/download/v153/iman-v153.apk", "bytes": 203413190, "sha256": "41a448e4b274db87dc42ceac8e789bc14ac771fc0b17bad3e93b861198d723de"} ],
- "patches": [
-  {"from_versionCode": 150, "url": "https://github.com/mawazikh/iman/releases/download/v153/patch-150-to-153.gz", "sha256": "aefaee24f0191f5f221748dfd475f78241658f8a91657668253d7a6d60aa81af", "size": 978166, "result_sha256": "41a448e4b274db87dc42ceac8e789bc14ac771fc0b17bad3e93b861198d723de"},
-  {"from_versionCode": 152, "url": "https://github.com/mawazikh/iman/releases/download/v153/patch-152-to-153.gz", "sha256": "28cfc4b5259e0fd502ab771b4ba2baaabbb52df7f139512f57f9ba7a46ba1f2c", "size": 973072, "result_sha256": "41a448e4b274db87dc42ceac8e789bc14ac771fc0b17bad3e93b861198d723de"}
- ]
+ "versionCode": 160,
+ "versionName": "4.26",
+ "changelog": "الجديد في ٤٫٢٦:\n• الإذاعة بقت على مشغل جديد (Media3): بتبدأ أسرع، ولو لينك وقف بتبدّل لوحدها للّينك البديل من غير ما تقاطع.\n• الصوت بيكمل لما الشاشة تقفل، وبيرجع لوحده لما الشبكة ترجع.\n• المسار بيترسم جوه خريطة المسجد، وزرار «الاتجاهات» بيكبّر على المسار جوه التطبيق.\n• شاشة الدرس: المشغل بيبدأ من غير ما تدوس على المستطيل الأبيض.\n",
+ "sha256": "07fca8442949ab9f0d2e42ada937a59fbfc58548b28713b518746d6e9a22f0d9",
+ "parts": [
+  {
+   "file": "iman-v160.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v160/iman-v160.apk",
+   "bytes": 206373473,
+   "sha256": "07fca8442949ab9f0d2e42ada937a59fbfc58548b28713b518746d6e9a22f0d9"
+  }
+ ],
+ "patches": []
 }
