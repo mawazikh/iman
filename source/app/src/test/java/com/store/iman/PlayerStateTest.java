@@ -3,6 +3,7 @@ package com.store.iman;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -191,21 +192,23 @@ public class PlayerStateTest {
 
     /** مفتاح التشغيل المتواصل: بيتقلب ويتحفظ. */
     @Test
-    public void continuousToggleFlipsAndPersists() {
+    public void continuousToggleRemovedFromScreenButPrefStillWorks() {
+        // المفتاح اتشال من شاشة المشغّل بطلب المالك (commit 9c23510)، والسلوك
+        // نفسه لسه موجود في التفضيلات والسيرفس — فالفحص بقى يتأكد من الاتنين.
         QuranPlayerActivity a = open();
         View root = a.getWindow().getDecorView();
         Prefs prefs = new Prefs(RuntimeEnvironment.getApplication());
         prefs.setQuranContinuous(false);
 
-        View off = byDesc(root, "افتح التشغيل المتواصل");
-        assertNotNull("المفتاح موجود ومقفول", off);
-        off.performClick();
-        idle(100);
-        assertTrue("اتفتح", prefs.isQuranContinuous());
-        assertNotNull("بقى بيقفل", byDesc(root, "اقفل التشغيل المتواصل"));
+        assertNull("مفيش مفتاح تشغيل متواصل مقفول على الشاشة",
+                byDesc(root, "افتح التشغيل المتواصل"));
+        assertNull("مفيش مفتاح تشغيل متواصل مفتوح على الشاشة",
+                byDesc(root, "اقفل التشغيل المتواصل"));
 
-        // محفوظ: قراءة جديدة من نفس التخزين
+        // التفضيل نفسه لسه بيحفظ وبيتقرأ
+        prefs.setQuranContinuous(true);
         assertTrue("محفوظ", new Prefs(RuntimeEnvironment.getApplication()).isQuranContinuous());
         prefs.setQuranContinuous(false);
+        assertFalse("مقفول ومحفوظ", new Prefs(RuntimeEnvironment.getApplication()).isQuranContinuous());
     }
 }
