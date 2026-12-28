@@ -52,6 +52,8 @@ public class Notifications {
     public static final int ID_FASTING = 1005;
     /** إشعار إن منبهات التطبيق بتتلغي من النظام أكتر من مرة. */
     public static final int ID_SCHEDULE_DROP = 4244;
+    /** إشعار «أذّن بديل» — ساكت، عشان ما يقطعش الأذان اللي شغال. */
+    public static final int ID_ADHAN_SUBSTITUTE = 4245;
     public static final String CHANNEL_FASTING = "fasting";
     /** تنبيه المناسبة الإسلامية في الليلة اللي قبلها. */
     public static final String CHANNEL_OCCASION = "occasions_v1";
@@ -989,6 +991,25 @@ public class Notifications {
     /**
      * إشعار بديل: بيتعرض لما المسار الأساسي يفشل، عشان أي غياب يبان مش يعدّي في السكوت.
      */
+    /**
+     * إشعار ساكت بيقول للمالك حاجة عن الأذان من غير ما يقطع الصوت اللي شغال.
+     * بيستخدم قناة التنبيه الساكتة، فمفيش نغمة إشعار فوق الأذان.
+     */
+    public static void showSilentNote(Context context, String title, String body) {
+        try {
+            ensureChannels(context, AdhanCatalog.DEFAULT_ID);
+            Notification.Builder b = builder(context, CHANNEL_ALERT_V6);
+            b.setSmallIcon(android.R.drawable.ic_menu_info_details)
+                    .setContentTitle(title)
+                    .setContentText(body)
+                    .setStyle(new Notification.BigTextStyle().bigText(body))
+                    .setAutoCancel(true);
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(ID_ADHAN_SUBSTITUTE, b.build());
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static void showFallback(Context context, String title, String body) {
         try {
             ensureChannels(context, AdhanCatalog.DEFAULT_ID);

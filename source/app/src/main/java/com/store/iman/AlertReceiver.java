@@ -104,6 +104,10 @@ public class AlertReceiver extends BroadcastReceiver {
             handlePreflight(context, intent);
             return;
         }
+        if (kind == AlarmKind.SOUND_CHECK) {
+            handleSoundCheck(context, intent);
+            return;
+        }
         if (kind == AlarmKind.FASTING) {
             handleFasting(context, intent);
             return;
@@ -189,6 +193,7 @@ public class AlertReceiver extends BroadcastReceiver {
         if (PrayerScheduler.ACTION_FASTING.equals(action)) return AlarmKind.FASTING;
         if (PrayerScheduler.ACTION_OCCASION.equals(action)) return AlarmKind.OCCASION;
         if (PrayerScheduler.ACTION_PREFLIGHT.equals(action)) return AlarmKind.PREFLIGHT;
+        if (PrayerScheduler.ACTION_SOUND_CHECK.equals(action)) return AlarmKind.SOUND_CHECK;
         return null;
     }
 
@@ -234,8 +239,19 @@ public class AlertReceiver extends BroadcastReceiver {
         } catch (Throwable t) {
             AlarmLog.note(context, "فحص قبل " + name + " فشل: " + t.getClass().getSimpleName());
         }
-        // فحص صوت المؤذن المختار في نفس اللحظة: لو مش جاهز، المالك يعرف قبل الوقت
-        // بدل ما الأذان يطلع بصوت تاني في صمت.
+    }
+
+    /**
+     * فحص صوت الأذان قبل الوقت بعشرين دقيقة: لو المؤذن اللي المستخدم اختاره مش جاهز،
+     * التنزيل يبدأ فورًا والمالك ياخد إشعار باسم المؤذن والسبب — عنده وقت يلحق.
+     */
+    static void handleSoundCheck(Context context, Intent intent) {
+        int prayer = intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
+        if (prayer < 0 || prayer >= PrayerTimes.NAMES.length) prayer = PrayerTimes.FAJR;
+        try {
+            Alarms.markHandled(context, intent.getStringExtra(AndroidAlarmGateway.EXTRA_KEY));
+        } catch (Throwable ignored) {
+        }
         try {
             AdhanReadiness.check(context, prayer, true);
         } catch (Throwable t) {

@@ -18,6 +18,8 @@ public final class AlarmPlanner implements AlarmSync.Planner {
 
     /** الفحص اللي قبل التنبيه بكام دقيقة: بيتأكد إن التنبيه الجاي متسجل فعلًا. */
     public static final int PREFLIGHT_MIN = 5;
+    /** فحص صوت الأذان قبل الوقت: عشرين دقيقة كفاية ينزّل ملف ١–٢ ميجا. */
+    public static final int SOUND_CHECK_MIN = 20;
 
     /** ساعة تنبيه المناسبة في الليلة اللي قبلها (٢٠ = ٨ مساءً). */
     public static final int OCCASION_HOUR = 20;
@@ -85,6 +87,7 @@ public final class AlarmPlanner implements AlarmSync.Planner {
             if (at <= 0L) continue;
             if (prefs.adhanEnabled(p)) {
                 addPreflight(out, p, day, at, until);
+                addSoundCheck(out, p, day, at, until);
             } else if (prefs.iqamaEnabled(p)) {
                 addPreflight(out, p, day, at + prefs.iqamaMinutes(p) * 60_000L, until);
             }
@@ -141,6 +144,13 @@ public final class AlarmPlanner implements AlarmSync.Planner {
     private void addPreflight(List<AlarmRequest> out, int prayer, int day, long alertAt, long until) {
         if (alertAt <= 0L) return;
         add(out, AlarmKind.PREFLIGHT, prayer, day, alertAt - PREFLIGHT_MIN * 60_000L, 0L, until);
+    }
+
+    /** فحص صوت الأذان قبل الوقت بعشرين دقيقة (منفصل تمامًا عن فحص الجدولة). */
+    private void addSoundCheck(List<AlarmRequest> out, int prayer, int day, long alertAt, long until) {
+        if (alertAt <= 0L) return;
+        add(out, AlarmKind.SOUND_CHECK, prayer, day,
+                alertAt - SOUND_CHECK_MIN * 60_000L, 0L, until);
     }
 
     private void add(List<AlarmRequest> out, AlarmKind kind, int prayer, int day,

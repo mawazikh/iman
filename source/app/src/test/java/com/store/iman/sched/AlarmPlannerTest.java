@@ -236,6 +236,24 @@ public class AlarmPlannerTest {
     }
 
     @Test
+    public void soundCheckSitsTwentyMinutesBeforeEveryAdhan() {
+        Toggles toggles = new Toggles();
+        AlarmPlanner planner = new AlarmPlanner(new FixedDays(), toggles);
+        long now = morning(DAY1);
+
+        List<AlarmRequest> plan = planner.plan(now, now + 86_400_000L, CAIRO);
+        AlarmRequest fajr = find(plan, AlarmKind.SOUND_CHECK, PrayerTimes.FAJR, DAY1);
+        AlarmRequest isha = find(plan, AlarmKind.SOUND_CHECK, PrayerTimes.ISHA, DAY1);
+        assertTrue("فحص صوت الفجر", fajr != null);
+        assertTrue("فحص صوت العشاء", isha != null);
+        assertEquals("قبل الفجر بعشرين دقيقة", at(DAY1, 4, 40), fajr.atMillis());
+        assertEquals("قبل العشاء بعشرين دقيقة", at(DAY1, 19, 10), isha.atMillis());
+        // وفحص الجدولة فضل زي ما هو: خمس دقايق.
+        assertEquals("قبل الفجر بـ٥ دقايق", at(DAY1, 4, 55),
+                find(plan, AlarmKind.PREFLIGHT, PrayerTimes.FAJR, DAY1).atMillis());
+    }
+
+    @Test
     public void nothingIsPlannedBeyondTheHorizon() {
         Toggles toggles = new Toggles();
         AlarmPlanner planner = new AlarmPlanner(new FixedDays(), toggles);

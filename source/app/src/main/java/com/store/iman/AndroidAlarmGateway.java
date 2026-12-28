@@ -309,6 +309,7 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         if (kind == AlarmKind.ADHKAR) return PrayerScheduler.ACTION_ADHKAR;
         if (kind == AlarmKind.PRAYER_ADHKAR) return PrayerScheduler.ACTION_PRAYER_ADHKAR;
         if (kind == AlarmKind.PREFLIGHT) return PrayerScheduler.ACTION_PREFLIGHT;
+        if (kind == AlarmKind.SOUND_CHECK) return PrayerScheduler.ACTION_SOUND_CHECK;
         if (kind == AlarmKind.SUHOOR) return PrayerScheduler.ACTION_SUHOOR;
         if (kind == AlarmKind.OCCASION) return PrayerScheduler.ACTION_OCCASION;
         return PrayerScheduler.ACTION_IQAMA;
@@ -434,6 +435,8 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
                 return "مناسبة بكرة";
             case PREFLIGHT:
                 return "فحص قبل " + PrayerTimes.NAMES[prayer];
+            case SOUND_CHECK:
+                return "فحص صوت أذان " + PrayerTimes.NAMES[prayer];
             case ADHKAR:
                 // أذكار الصباح مربوطة بالفجر، وأذكار المساء بالعصر (AlarmPlanner).
                 return key.prayer() == PrayerTimes.ASR ? "أذكار المساء" : "أذكار الصباح";

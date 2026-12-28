@@ -16,15 +16,41 @@ public final class AlertSource {
         public final Uri fallback;
         /** وصف للّوج: «مضمّن» / «ملف محمّل» / «بث» / «بديل». */
         public final String label;
+        /** بدائل أذان حقيقية بالترتيب: لو الأساسي فشل بنجرب اللي بعده قبل أي حل تاني. */
+        public final java.util.List<Uri> backups;
 
         Resolved(Uri primary, Uri fallback, String label) {
+            this(primary, fallback, label, fallback == null
+                    ? new java.util.ArrayList<Uri>()
+                    : new java.util.ArrayList<Uri>(java.util.Collections.singletonList(fallback)));
+        }
+
+        Resolved(Uri primary, Uri fallback, String label, java.util.List<Uri> backups) {
             this.primary = primary;
             this.fallback = fallback;
             this.label = label;
+            this.backups = backups;
         }
     }
 
     private AlertSource() {
+    }
+
+    /**
+     * بدائل أذان حقيقية (ملفات مضمّنة) بالترتيب: عبد الباسط الأول وبعده أي مؤذن مضمّن تاني.
+     * الهدف إن الأذان ما يتحولش أبدًا لنغمة إشعار — الصوت لازم يطلع أذان في كل الحالات.
+     */
+    static java.util.List<Uri> backups(Context context, int prayer, Uri primary, Uri first) {
+        java.util.List<Uri> out = new java.util.ArrayList<Uri>();
+        if (first != null) out.add(first);
+        String[] ids = {"abdulbasit", "alafasy_hejaz2010", "majed_hakim",
+                "abdulaziz_bukhari", "mullah", "haram_makkah_2"};
+        for (String id : ids) {
+            Uri u = raw(context, AdhanCatalog.rawIdFor(context, id, prayer));
+            if (u == null || out.contains(u) || u.equals(primary)) continue;
+            out.add(u);
+        }
+        return out;
     }
 
     public static Uri raw(Context context, int resId) {
@@ -67,6 +93,7 @@ public final class AlertSource {
             return new Resolved(Uri.parse(remote), raw(context, backup), "أذان بث");
         }
         int bundled = AdhanCatalog.rawIdFor(context, AdhanCatalog.PREFERRED_DEFAULT_ID, prayer);
-        return new Resolved(raw(context, bundled), null, "أذان بديل مضمّن");
+        Uri only = raw(context, bundled);
+        return new Resolved(only, null, "أذان بديل مضمّن", backups(context, prayer, null, only));
     }
 }

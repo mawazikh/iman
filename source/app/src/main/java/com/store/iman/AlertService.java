@@ -121,6 +121,8 @@ public class AlertService extends Service {
     static volatile long playbackStartedAt = 0;
     /** آخر تشغيل نزل له احتياطي مسموع — عشان watchStart مايكررش نفس الإشعار. */
     static volatile int fallbackToken = -1;
+    /** بدائل أذان حقيقية لسه ما اتجربتش (بالترتيب) — الأذان مايتحولش لنغمة إشعار. */
+    private final java.util.List<android.net.Uri> srcBackups = new java.util.ArrayList<android.net.Uri>();
     /**
      * سجل استلام متزايد: أعلى رقم تشغيل الخدمة استلمته. الحارس الخارجي بيقارن بيه
      * عشان ما ينزلش احتياطي لتنبيه الخدمة مسؤولاه أصلاً.
@@ -410,6 +412,8 @@ public class AlertService extends Service {
                     + " — المصدر = " + src.label);
         }
         srcFallback = src.fallback;
+        srcBackups.clear();
+        if (src.backups != null) srcBackups.addAll(src.backups);
         triedBundledFallback = false;
         int rawId = rawIdOf(src.primary);
         String localPath = rawId == 0 ? pathOf(src.primary) : null;
@@ -421,7 +425,7 @@ public class AlertService extends Service {
                     + ") — بنجرّب البديل: "
                     + AdhanReadiness.label(this, AdhanCatalog.PREFERRED_DEFAULT_ID));
             triedBundledFallback = true;
-            playerStarted = startPlayer(src.fallback);
+            playerStarted = startNextBackup();
         }
         if (!playerStarted) {
             AlarmLog.note(this, "الصوت: المشغل فشل على المصدرين — إشعار القناة كآخر حل");
@@ -662,15 +666,38 @@ public class AlertService extends Service {
     private synchronized void retryBundledOrChannelSound() {
         if (finished) return;
         if (mySession != sessionSeq.get()) return;
-        if (!triedBundledFallback && srcFallback != null) {
+        if (!triedBundledFallback) {
             triedBundledFallback = true;
-            AlarmLog.note(this, "الصوت: المصدر الأساسي فشل بعد التحضير — بنجرّب البديل: "
-                    + AdhanReadiness.label(this, AdhanCatalog.PREFERRED_DEFAULT_ID));
             releasePlayer();
             finished = false;
-            if (startPlayer(srcFallback)) return;
+            if (startNextBackup()) return;
         }
         fallbackToChannelSound();
+    }
+
+    /**
+     * بيجرّب البدائل المضمّنة واحد ورا التاني لحد ما واحد يشتغل، ويسجّل ويبلّغ
+     * إن اللي أذّن مش اللي المستخدم اختاره. الصوت لازم يطلع أذان دايمًا.
+     */
+    private boolean startNextBackup() {
+        while (!srcBackups.isEmpty()) {
+            android.net.Uri next = srcBackups.remove(0);
+            if (next == null) continue;
+            AlarmLog.note(this, "الصوت: بنجرّب بديل — المطلوب: "
+                    + AdhanReadiness.label(this, adhanId) + "، اللي بيشتغل: "
+                    + AdhanReadiness.label(this, AdhanCatalog.PREFERRED_DEFAULT_ID));
+            if (startPlayer(next)) {
+                try {
+                    Notifications.showSilentNote(this, "أذّن بديل",
+                            "أذّن " + AdhanReadiness.label(this, AdhanCatalog.PREFERRED_DEFAULT_ID)
+                                    + " بدل " + AdhanReadiness.label(this, adhanId)
+                                    + " لأن صوت اللي اخترته مش جاهز على الجهاز.");
+                } catch (Throwable ignored) {
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean startPlayer(android.net.Uri primary) {
