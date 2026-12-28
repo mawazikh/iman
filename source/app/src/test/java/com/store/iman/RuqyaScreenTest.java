@@ -94,12 +94,15 @@ public class RuqyaScreenTest {
         assertEquals("٣ مجموعات", 3, Ruqya.groups().size());
         assertEquals("١٧ آية", 17, Ruqya.groups().get(0).items.size());
         assertEquals("٧ أذكار", 7, Ruqya.groups().get(1).items.size());
-        assertEquals("٣ صفة", 3, Ruqya.groups().get(2).items.size());
+        // صفة الرقية بقت ٧ خطوات مرقّمة بنصوصها (قرار المالك)، وكانت ٣ قبل كده.
+        assertEquals("٧ خطوات صفة الرقية", 7, Ruqya.groups().get(2).items.size());
 
         // كل قسم في كارت واحد، و«طريقة الرقية» جواه سطر المصدر بتاعه
         assertTrue("السياسة مش ظاهرة", !contains(root, "بلا تأليف"));
-        assertTrue("قسم طريقة الرقية ظاهر", contains(root, "طريقة الرقية"));
-        assertTrue("مصدر طريقة الرقية ظاهر", contains(root, "Tanzil"));
+        // عنوان القسم بقى «صفة الرقية — خطوات مرقّمة» بدل «طريقة الرقية» (قرار المالك)،
+        // والمصدر اللي على الكارت بقى فتوى ابن باز بدل Tanzil.
+        assertTrue("قسم صفة الرقية ظاهر", contains(root, "صفة الرقية"));
+        assertTrue("مصدر صفة الرقية ظاهر", contains(root, "ابن باز"));
         assertTrue("الفاتحة ظاهرة", contains(root, "الفاتحة"));
         assertTrue("تخريج حديث ظاهر", contains(root, "صحيح مسلم"));
 
