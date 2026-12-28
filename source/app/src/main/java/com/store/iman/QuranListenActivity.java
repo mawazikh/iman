@@ -19,6 +19,7 @@ public class QuranListenActivity extends BaseActivity {
     private static final int CREAM_SOFT = 0xCCE5DFB6;
 
     private TextView reciterValue;
+    private android.widget.EditText searchBox;
     private LinearLayout listBox;
 
     @Override
@@ -68,8 +69,94 @@ public class QuranListenActivity extends BaseActivity {
         return t;
     }
 
-    /** كارت القارئ: مستطيل من غير أيقونة — العنوان واسم القارئ وسهم صغير. */
-    private View reciterCard() {
+    /**
+     * هيدر ثابت (قرار المالك 4.22): القارئ والبحث فوق القايمة مش جزء من السكرول،
+     * وبشكل مختلف بوضوح عن صفوف السور — أيقونة دائرية + حد دهبي للقارئ، وشريط رفيع للبحث.
+     * صفوف السور نفسها ما اتغيرتش.
+     */
+    private View reciterHeader() {
+        LinearLayout card = Ui.row(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.RIGHT_LEFT,
+                new int[]{0xFF204B40, 0xFF16382F});
+        bg.setCornerRadius(Ui.dp(this, 14));
+        bg.setStroke(Math.max(2, Ui.dp(this, 1)), 0xFFD9BA74);
+        card.setBackground(bg);
+        card.setClickable(true);
+        int hp = Ui.dp(this, 14);
+        card.setPadding(hp, Ui.dp(this, 10), hp, Ui.dp(this, 10));
+
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(R.drawable.ic_listen);
+        ic.setColorFilter(0xFFD9BA74);
+        int ip = Ui.dp(this, 9);
+        ic.setPadding(ip, ip, ip, ip);
+        GradientDrawable ring = new GradientDrawable();
+        ring.setShape(GradientDrawable.OVAL);
+        ring.setColor(0xFF123029);
+        ring.setStroke(Math.max(1, Ui.dp(this, 1)), 0x66D9BA74);
+        ic.setBackground(ring);
+        card.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
+
+        LinearLayout texts = Ui.column(this);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMargins(Ui.dp(this, 12), 0, 0, 0);
+        texts.addView(Ui.text(this, "القارئ الحالي", 12f, 0xB3E5DFB6, false));
+        reciterValue = Ui.text(this, "", 17f, CREAM, true);
+        reciterValue.setPadding(0, Ui.dp(this, 3), 0, 0);
+        texts.addView(reciterValue);
+        card.addView(texts, tlp);
+
+        TextView go = Ui.text(this, "\u2039", 20f, Ui.PRIMARY, true);
+        go.setTextDirection(View.TEXT_DIRECTION_LTR);
+        card.addView(go);
+
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(QuranListenActivity.this, RecitersActivity.class));
+            }
+        });
+        return card;
+    }
+
+    /** شريط بحث رفيع بأيقونة — مش مستطيل بحجم كارت السورة. */
+    private View searchRow() {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF14332C);
+        bg.setCornerRadius(Ui.dp(this, 24));
+        bg.setStroke(Math.max(1, Ui.dp(this, 1)), 0x4D8FB8A8);
+        row.setBackground(bg);
+        int hp = Ui.dp(this, 14);
+        row.setPadding(hp, Ui.dp(this, 6), hp, Ui.dp(this, 6));
+
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(R.drawable.ic_search);
+        ic.setColorFilter(0xFFD9BA74);
+        row.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)));
+
+        final android.widget.EditText search = new android.widget.EditText(this);
+        search.setHint("ابحث باسم السورة");
+        search.setTextColor(CREAM);
+        search.setHintTextColor(0x99E5DFB6);
+        search.setTextSize(14.5f);
+        search.setSingleLine(true);
+        search.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        search.setBackground(null);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        slp.setMargins(Ui.dp(this, 8), 0, 0, 0);
+        row.addView(search, slp);
+        searchBox = search;
+        return row;
+    }
+
+    /** كارت القارئ القديم — مش مستخدم بعد الهيدر الثابت. */
+    private View reciterCardOld() {
         LinearLayout card = Ui.row(this);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setBackground(tileBg());
@@ -105,22 +192,24 @@ public class QuranListenActivity extends BaseActivity {
 
     @Override
     protected void build(LinearLayout body) {
-        // الترتيب المعتمد من المالك: كارت القارئ فوق، وبعده مربع البحث، وبعده قايمة السور.
-        body.addView(reciterCard());
-
-        final android.widget.EditText search = new android.widget.EditText(this);
-        search.setHint("ابحث باسم السورة");
-        search.setTextColor(CREAM);
-        search.setHintTextColor(CREAM_SOFT);
-        search.setTextSize(15f);
-        search.setSingleLine(true);
-        search.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
-        search.setBackground(tileBg());
-        search.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 14));
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+        // قرار المالك (4.22): القارئ والبحث هيدر ثابت فوق القايمة، والسكرول للسور بس.
+        LinearLayout header = Ui.column(this);
+        header.setBackgroundColor(Ui.BG);
+        int hp = Ui.dp(this, 14);
+        header.setPadding(hp, Ui.dp(this, 10), hp, Ui.dp(this, 8));
+        header.addView(reciterHeader());
+        LinearLayout.LayoutParams shp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.topMargin = Ui.dp(this, 12);
-        body.addView(search, slp);
+        shp.topMargin = Ui.dp(this, 10);
+        header.addView(searchRow(), shp);
+        header.addView(Ui.divider(this));
+        try {
+            ViewGroup root = (ViewGroup) scroll.getParent();
+            root.addView(header, 1, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        } catch (Throwable t) {
+            body.addView(header);   // شبكة أمان: لو الشجرة اتغيرت، الهيدر يفضل موجود
+        }
 
         listBox = Ui.column(this);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
@@ -141,12 +230,12 @@ public class QuranListenActivity extends BaseActivity {
                         listBox.addView(Ui.note(QuranListenActivity.this, "تعذر تحميل الفهرس."));
                         return;
                     }
-                    fillSurahs(QuranData.get(), search.getText().toString());
+                    fillSurahs(QuranData.get(), searchBox == null ? "" : searchBox.getText().toString());
                 }
             });
         }
 
-        search.addTextChangedListener(new android.text.TextWatcher() {
+        searchBox.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void afterTextChanged(android.text.Editable e) {
