@@ -111,6 +111,12 @@ public class QuranPlaybackService extends Service {
     static final int PREPARE_TIMEOUT_MS = 20000;
     /** القارئ ده مصدره بيعمل تحويل (302) ولازم نمشي التحويل قبل التشغيل. */
     private boolean followRedirect;
+    /**
+     * مصادر بطيئة (archive.org) بترد ٣٠٢ لكل ملف، فرحلة التحويل بتتكرر مع كل آية.
+     * بنحل التحويل مرة واحدة في الجلسة دي ونعيد كتابة كل روابط السورة على العقدة
+     * النهائية — من غير ما نحفظ الأساس (العقدة بتتغيّر، وأساس قديم = 404).
+     */
+    private boolean resolvePerSession;
     /** الوضع الحالي: آية بآية من المصحف (له حد صفحة) ولا استماع مستمر. */
     private boolean readingMode;
     /** معرّف القارئ الحالي — مفتاح كاش أساس التحويل. */
@@ -543,6 +549,9 @@ public class QuranPlaybackService extends Service {
         prepend = 0;
         basmalaFallbackTried = false;
         followRedirect = rec.followRedirect;
+        // archive.org: تحويل لكل آية. نحله مرة في الجلسة (مش بنحفظه).
+        resolvePerSession = !rec.followRedirect && rec.base != null
+                && rec.base.contains("archive.org");
         resolvedBase = null;
         resolving = false;
         // الكاتالوج المزدوج: نفس القارئ عنده نسختين. الوضع المختار بيحدد الطابور.
@@ -761,7 +770,8 @@ public class QuranPlaybackService extends Service {
      * وبنعيد كتابة كل روابط السورة على نفس السيرفر النهائي.
      */
     private void resolveBaseIfNeeded(final int gen) {
-        if (!followRedirect || resolvedBase != null || resolving) return;
+        if (!followRedirect && !resolvePerSession) return;
+        if (resolvedBase != null || resolving) return;
         final String first = urls.isEmpty() ? null : urls.get(0);
         if (first == null || !first.startsWith("http")) return;
         resolving = true;
@@ -802,8 +812,13 @@ public class QuranPlaybackService extends Service {
                         oldBase = s2 > 0 ? oldBase.substring(0, s2 + 1) : oldBase;
                         rewriteBase(urls, oldBase, newBase);
                         resolvedBase = newBase;
-                        getSharedPreferences(NET_PREFS, MODE_PRIVATE).edit()
-                                .putString("base_" + curReciterId, newBase).apply();
+                        // resolvePerSession: التحويل بيتحل في الجلسة دي بس ومش بيتحفظ.
+                        // سبب عدم الحفظ: عقدة archive.org بتتغيّر، وأساس قديم متحفظ
+                        // معناه روابط 404 من أول آية — أسوأ من التأخير اللي بنحاول نقلله.
+                        if (!resolvePerSession) {
+                            getSharedPreferences(NET_PREFS, MODE_PRIVATE).edit()
+                                    .putString("base_" + curReciterId, newBase).apply();
+                        }
                         // لو الصوت اشتغل خلاص على الرابط القديم مفيش داعي نبدأ من جديد:
                         // إعادة التشغيل هنا كانت بتعمل مشغّل تاني والصوت بيتداخل.
                         if (player == null) startCurrent();
@@ -1108,6 +1123,7 @@ public class QuranPlaybackService extends Service {
      */
     private void prepareNext() {
         if (index + 1 >= urls.size()) return;
+        warmAhead();
         releaseNext();
         try {
             next = create(urls.get(index + 1));
@@ -1130,6 +1146,45 @@ public class QuranPlaybackService extends Service {
         } catch (Throwable ignored) {
             releaseNext();
         }
+    }
+
+    /**
+     * تسخين اتصال الآية اللي بعد الجاية (DNS + TLS + أول كيلوبايتات) على خيط لوحده.
+     * على المصادر البطيئة (archive.org) العقدة بتسبايك لثواني، والاتصال السخن بيقلل
+     * الفجوة بين الآيات. بيتعمل للمصادر البطيئة بس عشان ما نضاعفش الطلبات.
+     */
+    private void warmAhead() {
+        if (!resolvePerSession) return;
+        final int i = index + 2;
+        if (i >= urls.size()) return;
+        final String u = urls.get(i);
+        if (u == null || !u.startsWith("http")) return;
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() {
+                java.net.HttpURLConnection c = null;
+                try {
+                    c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                    c.setConnectTimeout(6000);
+                    c.setReadTimeout(6000);
+                    c.setInstanceFollowRedirects(true);
+                    c.setRequestProperty("Range", "bytes=0-16383");
+                    c.getResponseCode();
+                    java.io.InputStream in = c.getInputStream();
+                    if (in != null) {
+                        byte[] buf = new byte[4096];
+                        in.read(buf);
+                        in.close();
+                    }
+                } catch (Throwable ignored) {
+                } finally {
+                    if (c != null) {
+                        try { c.disconnect(); } catch (Throwable ignored) { }
+                    }
+                }
+            }
+        }, "quran-warm");
+        t.setDaemon(true);
+        t.start();
     }
 
     private void releaseNext() {
