@@ -37,6 +37,15 @@ public class Prefs {
     }
 
     /** مفتاح «الإشعارات» في الإعدادات: مقفول = مفيش أي إشعار بيتنشر خالص. */
+    /** آخر مرة اشتغل فيها الفحص الدوري (ms) — عشان نعرف لو الفحص نفسه اتأخر. */
+    public long keeperLastRun() {
+        return sp.getLong("keeper_last_run", 0L);
+    }
+
+    public void setKeeperLastRun(long at) {
+        sp.edit().putLong("keeper_last_run", at).apply();
+    }
+
     public boolean notificationsOn() {
         return sp.getBoolean("notifications_on", true);
     }

@@ -36,10 +36,18 @@ public class AlarmKeeperService extends JobService {
             // تسليح مضمون قبل الفجر: لو أقرب منبه هو أذان الفجر وقرب خلال ساعتين،
             // بنتأكد من النظام نفسه (getNextAlarmClock) — لأن الـPendingIntent بيفضل
             // موجود حتى بعد ما النظام يرمي المنبه، وده اللي سكّت فجر ٢٦ ديسمبر.
+            int missedTotal = 0;
+            // الفحص الدوري بيبص على الليدجر: أي حدث عدّى نافذته من غير تنفيذ بيتحسم
+            // MISSED هنا (وإشعاره بيطلع من notifyMissed جوه rebuild)، والحدث اللي
+            // اتسجل MISSED مرة مش بيتسجل تاني لأن حالته بقت MISSED.
+            long now = System.currentTimeMillis();
+            Prefs prefs0 = new Prefs(this);
+            long lastRun = prefs0.keeperLastRun();
             String fajrGap = fajrArmingGap(this);
             if (fajrGap != null) {
                 AlarmLog.note(this, "تسليح قبل الفجر: " + fajrGap + " — بنعيد الجدولة");
-                PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.KEEPER);
+                missedTotal += missedCount(com.store.iman.Alarms.rebuild(this,
+                        com.store.iman.sched.AlarmSync.Reason.KEEPER));
             }
             List<String> missing = PrayerScheduler.audit(this);
             // الأفق: الحارس كان بيسأل «المنبهات اللي في السجل لسه موجودة؟» وخلاص.
@@ -56,7 +64,8 @@ public class AlarmKeeperService extends JobService {
                 if (missing.isEmpty()) sb.append("الأفق اتقصّر — الخطة مش ممتدة لآخر الأسبوع");
                 AlarmLog.note(this, "AlarmKeeper: ناقص " + missing.size() + " منبه (" + sb + ") — بنعيد الجدولة"
                         + " · " + Notifications.scheduleRiskReason(this));
-                PrayerScheduler.rescheduleAll(this, com.store.iman.sched.AlarmSync.Reason.KEEPER);
+                missedTotal += missedCount(com.store.iman.Alarms.rebuild(this,
+                        com.store.iman.sched.AlarmSync.Reason.KEEPER));
                 // إعادة فحص بعد البناء: التنبيه ما يتنفخش على «نفس الحالة اتشافرت مرتين»،
                 // ولا على إعادة بناء نجحت. الحلقة بتتحسب بس لما البناء يفشل في الإصلاح.
                 java.util.List<String> after = PrayerScheduler.audit(this);
@@ -74,11 +83,33 @@ public class AlarmKeeperService extends JobService {
                     }
                 }
             }
+            // تقرير الفحص الدوري: كام منبه فايت، وهل الفحص نفسه اتأخر.
+            if (missedTotal > 0) {
+                AlarmLog.note(this, "فحص دوري: " + missedTotal + " منبه فايت");
+            } else {
+                AlarmLog.note(this, "فحص دوري: مفيش فوايت");
+            }
+            if (lastRun > 0L) {
+                long gapMin = (now - lastRun) / 60_000L;
+                if (gapMin > 60L) {
+                    AlarmLog.note(this, "الفحص الدوري اتأخر " + gapMin + "د");
+                }
+            }
+            prefs0.setKeeperLastRun(now);
         } catch (Throwable t) {
             AlarmLog.note(this, "AlarmKeeper فشل: " + t.getClass().getSimpleName());
         }
         jobFinished(params, false);
         return false;
+    }
+
+    /** عدد الأحداث اللي اتحولت MISSED في إعادة البناء دي (مفيش تكرار: الحالة بتتغير). */
+    private static int missedCount(com.store.iman.sched.AlarmSync.Report report) {
+        try {
+            return report == null || report.justMissed == null ? 0 : report.justMissed.size();
+        } catch (Throwable t) {
+            return 0;
+        }
     }
 
     @Override
