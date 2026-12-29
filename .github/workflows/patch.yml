@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           JAR=tools/libs/archive-patcher-tools-1.0.jar
           java -Xmx2g -cp "$JAR" com.google.archivepatcher.tools.FileByFileTool \
-            --apply --old in/old.apk --patch in/patch.bin --output in/out.apk
+            --apply --old in/old.apk --patch in/patch.bin --new in/out.apk
           ls -l in/out.apk
           echo "$EXPECTED  in/out.apk" | sha256sum -c -
           echo "PATCH_OK sha256=$EXPECTED bytes=$(stat -c%s in/patch.bin)"
