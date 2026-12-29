@@ -51,8 +51,13 @@ public class RadioService extends Service {
     private static final int PROGRESS_CHECK_MS = 2000;
     /** فترات إعادة المحاولة التدريجية: ١ث · ٢ث · ٤ث · ٨ث — وبعدها نعدّي للّينك اللي بعده. */
     private static final int[] BACKOFF_MS = {1000, 2000, 4000, 8000};
-    /** صلاحية اللينك المحلول (توكن radiojar ٥ ثواني). */
-    private static final long RESOLVED_TTL_MS = 4000;
+    /**
+     * صلاحية اللينك المحلول. كان ٤ ثواني (افتراض إن توكن radiojar ٥ ثواني)،
+     * فالضغطة كانت بتحل التحويل (٣٠٢) من أول وجديد كل مرة — وده اللي كان بيأخر
+     * أول صوت. القياس على السيرفر: اللينك النهائي بيرجّع 200 بعد ٦٠ ثانية من
+     * التحويل، فدقيقتين صلاحية آمنة؛ وأي فشل تشغيل بيلغي الكاش ويحل من جديد.
+     */
+    private static final long RESOLVED_TTL_MS = 120_000L;
 
     private MediaPlayer mp;
     private java.util.List<String> queue;
@@ -63,6 +68,8 @@ public class RadioService extends Service {
     private long startedAt;
     /** مشغّل متحضّر ومستني ضغطة المستخدم. */
     private boolean prepared;
+    /** تجهيز مسبق شغال دلوقتي (حل تحويل + prepareAsync) — الضغطة تستناه مش تكرره. */
+    private boolean preparing;
     private String resolvedUrl;
     private int resolvedIdx = -1;
     private long resolvedAt;
@@ -178,6 +185,14 @@ public class RadioService extends Service {
             }
         }
         if (Radio.state() == Radio.PLAYING && mp != null) return START_NOT_STICKY;
+        // تجهيز مسبق شغال؟ منبدأش رحلة ٣٠٢ تانية: بنعلّم إننا عايزين صوت أول ما
+        // يجهز (onPrepared بيقرا autoStart)، فالضغطة بتركب على نفس الاتصال.
+        if (preparing) {
+            autoStart = true;
+            Radio.setState(Radio.LOADING);
+            note("الراديو: الضغطة جت والتجهيز المسبق شغال — بنستنى نفس الاتصال");
+            return START_NOT_STICKY;
+        }
         startRadio();
         return START_NOT_STICKY;
     }
@@ -248,10 +263,14 @@ public class RadioService extends Service {
         // لينك اتحل من أقل من ٤ ثواني (نفس المصدر)؟ بنستخدمه على طول بدل رحلة ٣٠٢ تانية.
         if (resolvedIdx == idx && resolvedUrl != null
                 && android.os.SystemClock.elapsedRealtime() - resolvedAt < RESOLVED_TTL_MS) {
+            note("الراديو: لينك محلول جاهز — مفيش رحلة ٣٠٢ (عمره "
+                    + (android.os.SystemClock.elapsedRealtime() - resolvedAt) + "ms)");
             play(resolvedUrl);
             return;
         }
         Radio.setState(Radio.LOADING);
+        preparing = true;
+        final long resolveStart = android.os.SystemClock.elapsedRealtime();
         Thread t = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -259,6 +278,9 @@ public class RadioService extends Service {
                 resolvedUrl = u;
                 resolvedIdx = idx;
                 resolvedAt = android.os.SystemClock.elapsedRealtime();
+                note("الراديو: التحويل اتحل في "
+                        + (resolvedAt - resolveStart) + "ms" + (autoStart ? "" : " (تجهيز مسبق)"));
+                preparing = false;
                 main.post(new Runnable() {
                     @Override
                     public void run() {
@@ -320,7 +342,8 @@ public class RadioService extends Service {
             p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override
                 public boolean onError(MediaPlayer player, int what, int extra) {
-                    note("الراديو: خطأ " + what + "/" + extra);
+                    note("الراديو: خطأ " + what + "/" + extra + " — بنحل اللينك من جديد");
+                    resolvedAt = 0L;   // الكاش ممكن يكون توكنه انتهى
                     reconnect();
                     return true;
                 }
