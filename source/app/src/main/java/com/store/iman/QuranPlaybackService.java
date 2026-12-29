@@ -872,7 +872,7 @@ public class QuranPlaybackService extends Service {
     private void startCurrent() {
         final int gen = ++startGen;
         resolveBaseIfNeeded(gen);
-        final String url = urls.get(index);
+        final String url = localOr(urls.get(index));
         SourceStats.attempt(labelFor(index));
         new Thread(new Runnable() {
             @Override
@@ -1126,7 +1126,7 @@ public class QuranPlaybackService extends Service {
         warmAhead();
         releaseNext();
         try {
-            next = create(urls.get(index + 1));
+            next = create(localOr(urls.get(index + 1)));
             nextPrepared = false;
             next.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
@@ -1159,8 +1159,13 @@ public class QuranPlaybackService extends Service {
         if (i >= urls.size()) return;
         final String u = urls.get(i);
         if (u == null || !u.startsWith("http")) return;
+        final String one = index + 1 < urls.size() ? urls.get(index + 1) : null;
         Thread t = new Thread(new Runnable() {
             @Override public void run() {
+                // المخزن المحلي الأول: الآية اللي بعدها واللي بعد الجاية على الجهاز،
+                // فسبايك العقدة مش بيبان كفجوة مسموعة.
+                AyahCache.fetch(QuranPlaybackService.this, one);
+                AyahCache.fetch(QuranPlaybackService.this, u);
                 java.net.HttpURLConnection c = null;
                 try {
                     c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
@@ -1185,6 +1190,16 @@ public class QuranPlaybackService extends Service {
         }, "quran-warm");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** لو الآية محفوظة في المخزن المحلي نستخدمها، وإلا الرابط زي ما هو. */
+    private String localOr(String url) {
+        try {
+            java.io.File f = AyahCache.get(this, url);
+            if (f != null && f.length() > 0) return f.getPath();
+        } catch (Throwable ignored) {
+        }
+        return url;
     }
 
     private void releaseNext() {
