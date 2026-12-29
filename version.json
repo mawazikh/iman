@@ -11,5 +11,13 @@
    "sha256": "d232455b9b6476bd70add85e4228acb3712764d2b9bd70b877493bed7f956ced"
   }
  ],
- "patches": []
+ "patches": [
+  {
+   "from_versionCode": 163,
+   "url": "https://github.com/mawazikh/iman/releases/download/v164/patch-163-to-164.patch.gz",
+   "sha256": "815cb7e96897ad62fec773b79b705835e3b388d7842f7b7976925b6ece9e7db2",
+   "size": 10204749,
+   "result_sha256": "d232455b9b6476bd70add85e4228acb3712764d2b9bd70b877493bed7f956ced"
+  }
+ ]
 }

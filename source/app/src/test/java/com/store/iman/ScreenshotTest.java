@@ -2,6 +2,7 @@ package com.store.iman;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -358,35 +359,28 @@ public class ScreenshotTest {
         assertTrue("الكارت بيعرض نفس الحكم", textsOf(a).contains("صحيح"));
         shot(a, "20-bukhari-detail-verdict.png");
 
-        // ---------- حالة مختلف عليها: نفس الحديث في القايمة والكارت ----------
+        // ---------- نفس الحكم في القايمة والكارت (صف بدرجة واحدة زي ما المصدر نشرها) ----------
+        // ملف التخريج الحالي بيحمل درجة واحدة لكل حديث كنص: صحيح / حسن / ضعيف / فاضية.
+        // (مصفوفة الأزواج القديمة كانت بتتحوّل لكلمة واحدة وقت البناء.) فبنختار صف ترمذي
+        // درجته «ضعيف» من نتايج البحث، ونتأكد إن القايمة والكارت بيدّوا نفس الكلمة.
         HadithDb.Row pick = null;
-        for (HadithDb.Row r : db.search("الوتر", 40)) {
-            if (!"tirmidhi".equals(r.bookKey) || r.gradesJson == null) continue;
-            boolean daif = false, sahih = false;
-            org.json.JSONArray arr;
-            try {
-                arr = new org.json.JSONArray(r.gradesJson);
-            } catch (org.json.JSONException notAnArray) {
-                // بعض الصفوف بتخزّن التصنيف كنص عادي («صحيح») مش مصفوفة أزواج.
-                continue;
-            }
-            for (int i = 0; i < arr.length(); i++) {
-                org.json.JSONArray pair = arr.optJSONArray(i);
-                if (pair == null || pair.length() < 2) continue;
-                if (pair.optInt(1) == 4) daif = true;
-                if (pair.optInt(1) == 3) sahih = true;
-            }
-            if (daif && sahih) { pick = r; break; }
+        for (HadithDb.Row r : db.search("الوتر", 600)) {
+            if (!"tirmidhi".equals(r.bookKey)) continue;
+            String g = r.gradesJson == null ? "" : r.gradesJson.trim();
+            if ("ضعيف".equals(g)) { pick = r; break; }
         }
-        assertNotNull(pick);
-        String pickVerdict = (String) lv.invoke(a, pick);
-        // «مختلف عليه» **شارة زيادة** على الخلاف المسجّل، مش الحكم نفسه — الحكم هو
-        // درجة الصف زي ما هي في ملف التخريج (HadithActivity.verdictFor). فبنتأكد
-        // إن الحكم موجود وإن الشارة بتظهر لوحدها.
-        assertNotNull("فيه حكم للحديث", pickVerdict);
-        assertTrue("الحكم مش فاضي: " + pickVerdict, pickVerdict.length() > 0);
+        assertNotNull("فيه حديث بدرجة «ضعيف» في ترمذي جوّه نتايج البحث", pick);
+        Method vf = HadithActivity.class.getDeclaredMethod("verdictFor", HadithDb.Row.class);
+        vf.setAccessible(true);
+        String pickVerdict = (String) vf.invoke(a, pick);
+        assertEquals("حكم الكارت = درجة الصف زي ما هي في التخريج", "ضعيف", pickVerdict);
+        assertEquals("نفس الحكم في القايمة والكارت", lv.invoke(a, pick), pickVerdict);
 
-        // نعرض نفس الحديث في قايمة بابُه: نفس الحكم لازم يظهر جوه الباب
+        // «مختلف عليه» شارة زيادة على خلاف **مسجّل** (ev.dissent) — مش بديل عن الدرجة.
+        // البيانات الحالية مفيهاش خلاف مسجّل على الصفوف، فالشارة مش متوقعة هنا.
+        assertNull("مفيش خلاف مسجّل على الصف ده", HadithActivity.dissentOf(pick));
+
+        // نعرض نفس الحديث في قايمة بابُه: نفس الدرجة لازم تظهر جوه الباب
         HadithDb.Book tirmidhi = null;
         for (HadithDb.Book b : db.books()) if ("tirmidhi".equals(b.key)) tirmidhi = b;
         assertNotNull(tirmidhi);
@@ -399,12 +393,12 @@ public class ScreenshotTest {
         call(a, "openChapter", Long.valueOf(ch.id), ch.name);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertTrue("الحديث ظاهر في بابه", hasText(a, "حديث " + pick.num));
-        assertTrue("الشارة في القايمة", hasText(a, "مختلف عليه"));
+        assertTrue("الدرجة ظاهرة في القايمة", hasText(a, "ضعيف"));
         shot(a, "21-disputed-list.png");
 
         call(a, "openDetail", Long.valueOf(pick.id));
         Shadows.shadowOf(Looper.getMainLooper()).idle();
-        assertTrue("الكارت بيعرض نفس الحكم", hasText(a, "مختلف عليه"));
+        assertTrue("الكارت بيعرض نفس الحكم", hasText(a, "ضعيف"));
         shot(a, "22-disputed-detail.png");
     }
 
