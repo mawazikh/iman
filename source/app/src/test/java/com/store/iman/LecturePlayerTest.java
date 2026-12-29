@@ -135,6 +135,11 @@ public class LecturePlayerTest {
         View root = a.getWindow().getDecorView();
         WebView web = webOf(root);
         assertNotNull(web);
+        // سلسلة الحل بقت: مشغلنا (استخراج المسار) ← صفحة المشاهدة ← الكارت.
+        // أول نداء بيجرّب الاستخراج (بيرجع فاشل في بيئة التست، مفيش شبكة)،
+        // والنداء اللي بعده بيعرض الكارت — وده اللي التست بيتأكد منه.
+        a.showEmbedCard();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
         a.showEmbedCard();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals("المشغل اتشال", View.GONE, web.getVisibility());

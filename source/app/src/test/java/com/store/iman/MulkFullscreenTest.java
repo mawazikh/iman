@@ -1,6 +1,7 @@
 package com.store.iman;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -136,15 +137,13 @@ public class MulkFullscreenTest {
      * MushafActivity على صفحة ٥٦٢ في وضع «النص فقط»، مش بيكبّر صورة الأذكار.
      */
     @Test
-    public void mulkFullscreenOpensTheMushafPage() throws Exception {
+    public void mulkFullscreenStaysInsideAdhkar() throws Exception {
         Activity a = open(AdhkarSections.TAB_MULK);
         ((AdhkarSectionActivity) a).toggleQuranFullscreen();
+        // طلب المالك بعد ٤٫٢٦: التكبير في الأذكار يفضل جوه الأذكار، فمفيش
+        // أي Activity جديدة (قارئ المصحف) بتتفتح.
         Intent next = org.robolectric.Shadows.shadowOf(a).getNextStartedActivity();
-        assertTrue("فتح المصحف", next != null
-                && next.getComponent() != null
-                && MushafActivity.class.getName().equals(next.getComponent().getClassName()));
-        assertEquals("صفحة ٥٦٢", 562, next.getIntExtra(MushafActivity.EXTRA_PAGE, -1));
-        assertTrue("في وضع الشاشة الكاملة", next.getBooleanExtra(MushafActivity.EXTRA_FULLSCREEN, false));
+        assertNull("مفيش فتح لقارئ المصحف", next);
     }
 
     /** الكرسي: الشاشة الكاملة بتكبّر صورته الأصلية زي ما كانت (المالك رجع في قرار صفحة ٤٢). */
