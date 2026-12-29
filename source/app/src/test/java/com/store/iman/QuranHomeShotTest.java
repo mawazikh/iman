@@ -111,9 +111,13 @@ public class QuranHomeShotTest {
         EditText field = (EditText) edits.get(0);
         field.setText("محمد");
 
+        // البحث بيشتغل على ثريد تاني (`scanner.execute`) ويرجّع بـ`ui.post`، فلازم
+        // وقت حقيقي مش ساعة وهمية بس. بنستنى لحد ما السطور تظهر، بحد أقصى ١٠ ثواني.
         int resultRows = 0;
-        for (int i = 0; i < 40 && resultRows < 2; i++) {
+        long deadline = System.currentTimeMillis() + 10_000L;
+        for (int i = 0; i < 400 && resultRows < 2 && System.currentTimeMillis() < deadline; i++) {
             idle(250);
+            try { Thread.sleep(25L); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
             List<View> now = new ArrayList<>();
             collect(root, TextView.class, now);
             resultRows = 0;
@@ -124,6 +128,7 @@ public class QuranHomeShotTest {
         }
         System.out.println("SEARCH_ROWS=" + resultRows);
         shot(a, "2-quran-search.png");
-        assertTrue("البحث عن «محمد» لازم يرجّع آيات", resultRows >= 2);
+        assertTrue("البحث ما رجّعش نتايج في ١٠ ثواني (SEARCH_ROWS=" + resultRows + ")",
+                resultRows >= 2);
     }
 }

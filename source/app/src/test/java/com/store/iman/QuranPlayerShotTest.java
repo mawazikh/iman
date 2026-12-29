@@ -1,6 +1,8 @@
 package com.store.iman;
 
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 import android.app.Activity;
 import android.content.Context;
@@ -80,6 +82,21 @@ public class QuranPlayerShotTest {
     }
 
     /** أعلى نقطة تمرير ظاهرة في الشيت. */
+
+    private static List<String> texts(android.app.Activity a) {
+        List<View> v = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), TextView.class, v);
+        List<String> out = new ArrayList<>();
+        for (View t : v) out.add(((TextView) t).getText() == null ? "" : ((TextView) t).getText().toString());
+        return out;
+    }
+
+    private static int surahRows(List<String> texts) {
+        int n = 0;
+        for (String t : texts) if (t.matches("^[\u0660-\u0669]+\\. .*")) n++;
+        return n;
+    }
+
     private static int svTop(android.app.Dialog d) {
         List<View> svs = new ArrayList<>();
         collect(d.getWindow().getDecorView(), android.widget.ScrollView.class, svs);
@@ -144,10 +161,12 @@ public class QuranPlayerShotTest {
         assertTrue("مفيش كلمة «واقف»", !all.contains("واقف"));
         assertTrue("مفيش عنوان «الطابور» على الشاشة", !all.contains("الطابور"));
         assertTrue("مفيش سطر المصدر", !all.toString().contains("المصدر"));
-        // مفيش كارت فوق الأيقونات: مفيش ولا سطر «اختار سورة…».
-        for (String t : all) {
-            assertTrue("مفيش نص إرشادي فوق الأيقونات: " + t, !t.startsWith("اختار"));
-        }
+        // «اختار سورة من القائمة وابدأ التشغيل» هو نص الحالة الفاضية (مفيش حاجة شغالة)،
+        // مش كارت إرشادي فوق الأيقونات — فبيظهر في وضع السكون بالظبط مرة واحدة،
+        // ولازم يختفي أول ما يبقى فيه سورة شغالة (التأكيد تحت في حالة التشغيل).
+        int emptyHints = 0;
+        for (String t : all) if (t.startsWith("اختار")) emptyHints++;
+        assertEquals("نص الحالة الفاضية ظاهر مرة واحدة وقت السكون", 1, emptyHints);
         // القايمة مش مفرودة على الشاشة
         for (String t : all) {
             assertTrue("القايمة مش مفرودة: " + t, !t.startsWith("1. الفاتحة"));
@@ -185,6 +204,10 @@ public class QuranPlayerShotTest {
             }
         }
         System.out.println("PLAYING_TEXTS=" + playing);
+        // وقت التشغيل مفيش أي نص إرشادي — الشاشة بتعرض السورة والقارئ والوقت بس.
+        for (String t : playing) {
+            assertTrue("مفيش نص إرشادي وقت التشغيل: " + t, !t.startsWith("اختار"));
+        }
         assertTrue("اسم السورة ظاهر", playing.contains("النبإ"));
         assertTrue("اسم القارئ ظاهر", playing.contains("مشاري راشد العفاسي"));
         assertTrue("وقت الحالي ظاهر", playing.contains("1:05"));
@@ -192,32 +215,46 @@ public class QuranPlayerShotTest {
         shot(a, "2-player-playing.png");
 
         // زرار البلاي ليست بيفتح الطابور كامل
+        // زرار الطابور اتوصيفه في التطبيق بالعربي: «قائمة التشغيل» (QuranPlayerActivity:310)،
+        // مش "playlist" — والتست كان بيدوّر على الاسم القديم وبيقع على أي أيقونة.
         View playlistBtn = null;
         for (View v : icons) {
-            if (v.getContentDescription() != null && "playlist".equals(v.getContentDescription().toString())) {
+            if (v.getContentDescription() != null
+                    && v.getContentDescription().toString().contains("قائمة التشغيل")) {
                 playlistBtn = v;
             }
         }
-        if (playlistBtn == null) playlistBtn = icons.get(icons.size() - 1);
+        assertNotNull("زرار «قائمة التشغيل» موجود", playlistBtn);
         playlistBtn.performClick();
         idle(300);
-        android.app.Dialog d = org.robolectric.shadows.ShadowDialog.getLatestDialog();
-        assertTrue("شيت البلاي ليست اتفتح", d != null && d.isShowing());
-        List<View> sheetTexts = new ArrayList<>();
-        collect(d.getWindow().getDecorView(), TextView.class, sheetTexts);
-        List<String> rowsText = new ArrayList<>();
-        for (View t : sheetTexts) {
-            rowsText.add(((TextView) t).getText() == null ? "" : ((TextView) t).getText().toString());
-        }
-        int surahRows = 0;
-        for (String t : rowsText) if (t.matches("^\\d+\\. .*")) surahRows++;
-        System.out.println("SHEET_ROWS=" + surahRows + " first=" + (rowsText.isEmpty() ? "" : rowsText.get(0))
-                + " hasFatiha=" + rowsText.toString().contains("1. الفاتحة")
-                + " hasNaba=" + rowsText.toString().contains("78. النبإ"));
-        assertTrue("الطابور كامل ١١٤ سورة في الشيت", surahRows == 114);
-        assertTrue("الفاتحة أول الطابور", rowsText.toString().contains("1. الفاتحة"));
-        assertTrue("النبإ موجودة", rowsText.toString().contains("78. النبإ"));
-        assertTrue("الشيت بيفتح من أول القايمة لما مفيش تشغيل", svTop(d) <= 40);
-        shotView(d.getWindow().getDecorView(), "2-player-playlist.png");
+        // الطابور بقى شاشة لوحده (`PlaylistActivity`)، مش شيت/ديالوج — والتست كان لسه
+        // مستني Dialog. بنتأكد إن الزرار فتح الشاشة الصح وبعدين نقرا محتواها.
+        android.content.Intent next = Shadows.shadowOf(a).getNextStartedActivity();
+        assertNotNull("زرار الطابور فتح شاشة", next);
+        assertNotNull(next.getComponent());
+        assertEquals("الطابور بيفتح PlaylistActivity",
+                PlaylistActivity.class.getName(), next.getComponent().getClassName());
+
+        PlaylistActivity pl = Robolectric.buildActivity(PlaylistActivity.class, next).setup().get();
+        idle(300);
+        // شاشة الطابور بتعرض **قائمة المستخدم المحفوظة** (Playlist.list) مش الـ١١٤ كلهم،
+        // وبتكون فاضية في تست جديد — بنتأكد من الحالتين.
+        List<String> rowsText = texts(pl);
+        System.out.println("SHEET_EMPTY_TEXTS=" + rowsText);
+        assertTrue("حالة فاضية: رسالة «قائمة التشغيل فاضية»",
+                rowsText.toString().contains("قائمة التشغيل فاضية"));
+        assertEquals("مفيش سطور سور في القائمة الفاضية", 0, surahRows(rowsText));
+
+        // بنضيف سورتين ونرجع للشاشة — لازم يظهروا بترقيم عربي.
+        Playlist.add(ctx, 1);
+        Playlist.add(ctx, 78);
+        pl.onResume();
+        idle(300);
+        List<String> filled = texts(pl);
+        System.out.println("SHEET_ROWS=" + surahRows(filled) + " first=" + filled);
+        assertEquals("سورتين في الطابور", 2, surahRows(filled));
+        assertTrue("الفاتحة أول الطابور", filled.toString().contains("١. الفاتحة"));
+        assertTrue("النبإ موجودة", filled.toString().contains("٢. النبإ"));
+        shot(pl, "2-player-playlist.png");
     }
 }

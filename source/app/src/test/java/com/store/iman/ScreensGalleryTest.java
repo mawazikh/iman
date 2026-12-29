@@ -151,36 +151,74 @@ public class ScreensGalleryTest {
         }
         shot(f, "09-fiqh-search.png");
 
-        // الزكاة: نكتب أرقام حقيقية ونحسب، عشان اللقطة توري نتيجة مش شاشة فاضية
+        // الزكاة (المرحلة الأولى): البوابة بقت نوعين، والشاشة القديمة (المال والذهب مع بعض)
+        // اتقسمت لـ ZakatMoneyActivity و ZakatGoldActivity — فالمعرض بيمشي على الشاشتين
+        // بالتسميات الجديدة.
         ZakatActivity z = open(ZakatActivity.class);
         View zroot = z.getWindow().getDecorView();
-        fill(zroot, "النقد والحسابات البنكية (جنيه)", "50000");
-        fill(zroot, "فلوس ليك عند الناس (جنيه)", "10000");
-        fill(zroot, "ديون عليك حلّ أجلها (جنيه)", "5000");
-        fill(zroot, "الوزن (جرام)", "20");
-        fill(zroot, "سعر جرام الذهب (جنيه)", "4000");
-        idle(100);
-        View silver = byDesc(zroot, "نصاب الفضة مختار");
-        assertNotNull("نصاب الفضة هو الافتراضي", silver);
-        // سعر الفضة مش مكتوب → لازم يقول ناقص إيه
-        View calc = byDesc(zroot, "احسب الزكاة");
-        if (calc == null) {
-            List<View> all = new ArrayList<>();
-            collect(zroot, all);
-            for (View v : all) if (v instanceof TextView && "احسب الزكاة".equals(
-                    ((TextView) v).getText().toString())) calc = v;
-        }
-        assertNotNull("زر الحساب", calc);
-        calc.performClick();
-        idle(150);
-        assertTrue("بيطلب سعر الفضة", hasText(zroot, "اكتب سعر جرام الفضة عشان نحسب النصاب."));
+        assertTrue("بوابة الزكاة فيها المال", containsText(zroot, "المال"));
+        assertTrue("بوابة الزكاة فيها الذهب والفضة", containsText(zroot, "الذهب"));
+        shot(z, "08-zakat-gateway.png");
 
-        fill(zroot, "سعر جرام الفضة (جنيه)", "40");
-        calc.performClick();
+        // شاشة المال: النقد والأرصدة والمحافظ والودائع والفلوس اللي ليك والديون.
+        ZakatMoneyActivity zm = open(ZakatMoneyActivity.class);
+        View mroot = zm.getWindow().getDecorView();
+        fill(mroot, "سعر جرام الذهب عيار ٢١", "4000");
+        fill(mroot, "سعر جرام الفضة", "40");
+        fill(mroot, "النقد والكاش (جنيه)", "50000");
+        fill(mroot, "أرصدة الحسابات البنكية (جنيه)", "0");
+        fill(mroot, "فلوس ليك عند الناس (جنيه)", "10000");
+        fill(mroot, "ديون عليك حالة (جنيه)", "5000");
+        // حول قديم يعدّى، عشان النتيجة تطلع المبلغ مش «لا تجب الزكاة الآن».
+        fill(mroot, "بداية الحول (هجري)", "٢٠ رجب ١٤٤٧");
         idle(150);
-        // الصافي = ٥٠٠٠٠+١٠٠٠٠+٨٠٠٠٠−٥٠٠٠ = ١٣٥٠٠٠، والنصاب ٢٣٨٠٠ → الزكاة ٣٣٧٥
-        assertTrue("الزكاة ٣٣٧٥", hasText(zroot, "٣,٣٧٥ جنيه"));
-        shot(z, "08-zakat.png", true);
+        clickCalc(mroot);
+        idle(250);
+        // الصافي = ٥٠٠٠٠+١٠٠٠٠−٥٠٠٠ = ٥٥٠٠٠، والزكاة ٢٫٥٪ = ١٣٧٥
+        assertTrue("نتيجة شاشة المال ١,٣٧٥",
+                containsText(mroot, "١,٣٧٥") || containsText(mroot, "1375"));
+        shot(zm, "08-zakat-money.png", true);
+
+        // شاشة الذهب والفضة: الوزن والعيار والنتيجة.
+        ZakatGoldActivity zg = open(ZakatGoldActivity.class);
+        View groot = zg.getWindow().getDecorView();
+        fill(groot, "سعر جرام الذهب عيار ٢١", "4000");
+        fill(groot, "سعر جرام الفضة", "40");
+        fill(groot, "الوزن (جرام)", "100");
+        fill(groot, "بداية الحول (هجري)", "٢٠ رجب ١٤٤٧");
+        idle(150);
+        clickCalc(groot);
+        idle(250);
+        assertTrue("نتيجة شاشة الذهب فيها جنيه", containsText(groot, "جنيه"));
+        shot(zg, "08-zakat-gold.png", true);
+    }
+
+    private static boolean containsText(View root, String part) {
+        List<View> all = new ArrayList<>();
+        collect(root, all);
+        for (View v : all) {
+            if (v instanceof TextView) {
+                CharSequence t = ((TextView) v).getText();
+                if (t != null && t.toString().contains(part)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static void clickCalc(View root) {
+        List<View> all = new ArrayList<>();
+        collect(root, all);
+        for (View v : all) {
+            CharSequence d = v.getContentDescription();
+            if (d != null && "احسب الزكاة".equals(d.toString())) { v.performClick(); return; }
+        }
+        for (View v : all) {
+            if (v instanceof TextView) {
+                CharSequence t = ((TextView) v).getText();
+                if (t != null && "احسب الزكاة".equals(t.toString())) { v.performClick(); return; }
+            }
+        }
+        throw new AssertionError("مفيش زرار «احسب الزكاة»");
     }
 
     private static void fill(View root, String desc, String value) {

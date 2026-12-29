@@ -201,7 +201,24 @@ public class MainActivity extends Activity {
             android.app.AlarmManager am =
                     (android.app.AlarmManager) getSystemService(android.content.Context.ALARM_SERVICE);
             if (am == null) return;
-            if (am.canScheduleExactAlarms()) return;
+            if (am.canScheduleExactAlarms()) {
+                // الصلاحية مفتوحة → أي إشعار «الأذان مش هيشتغل» قديم بيتشال فورًا.
+                Notifications.clearAlarmBlocked(this);
+                // ولو كانت ناقصة قبل كده: المنبهات اللي اتسجلت SCHEDULE_FAILED وقتها
+                // ما كانتش هتتعوّض لوحدها — بنعيد الجدولة فورًا أول ما الصلاحية تتفتح.
+                android.content.SharedPreferences spx =
+                        getSharedPreferences("islami_prefs", android.content.Context.MODE_PRIVATE);
+                if (spx.getBoolean("exact_was_missing", false)) {
+                    spx.edit().putBoolean("exact_was_missing", false).apply();
+                    AlarmLog.note(this, "صلاحية المنبهات الدقيقة اتفتحت — إعادة جدولة فورية");
+                    PrayerScheduler.rescheduleAll(this,
+                            com.store.iman.sched.AlarmSync.Reason.PERMISSION_CHANGED);
+                }
+                return;
+            }
+            // مقفولة: بنسجّل إنها كانت ناقصة عشان نعرف نعيد الجدولة لحظة ما تتفتح.
+            getSharedPreferences("islami_prefs", android.content.Context.MODE_PRIVATE)
+                    .edit().putBoolean("exact_was_missing", true).apply();
             android.content.SharedPreferences sp =
                     getSharedPreferences("islami_prefs", android.content.Context.MODE_PRIVATE);
             boolean asked = sp.getBoolean("asked_exact_alarms", false);

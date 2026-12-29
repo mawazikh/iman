@@ -463,8 +463,32 @@ public class Notifications {
                                     + "التطبيقات ← إيمان ← الصلاحيات الخاصة ← المنبهات والتذكيرات، وفعّلها."))
                     .setCategory(Notification.CATEGORY_ERROR)
                     .setAutoCancel(true)
-                    .setContentIntent(contentIntent(context));
+                    .setContentIntent(exactAlarmSettingsIntent(context));
             notify(context, 4242, b);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * الضغط على إشعار «الأذان مش هيشتغل» بيفتح شاشة صلاحية المنبهات الدقيقة نفسها
+     * (مش الشاشة الرئيسية) — عشان المستخدم يفعّلها في خطوة واحدة.
+     */
+    private static PendingIntent exactAlarmSettingsIntent(Context context) {
+        Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                android.net.Uri.parse("package:" + context.getPackageName()));
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(context, 4243, i, pendingFlags());
+    }
+
+    /**
+     * يلغي إشعار «الأذان مش هيشتغل» — بيتنادى كل مرة نتأكد إن الصلاحية **مفتوحة**،
+     * عشان الإشعار ما يفضلش معلّق بعد ما المستخدم يفعّلها (كان بيفضل للأبد).
+     */
+    public static void clearAlarmBlocked(Context context) {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager)
+                    context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(4242);
         } catch (Throwable ignored) {
         }
     }

@@ -12,6 +12,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertNotNull;
 
 /**
  * كتالوج خطب ودروس: بناء القاعدة من الملف المضغوط، عدد الصفوف في كل جدول،
@@ -20,6 +21,53 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)
 public class LecturesDbTest {
+
+    /** الكتالوج المضغوط زي ما هو — المصدر الوحيد للأرقام في الاختبار. */
+    private static org.json.JSONObject catalogRoot() throws Exception {
+        Context c = RuntimeEnvironment.getApplication();
+        java.io.InputStream in = c.getAssets().open("lectures/catalog.json.gzip");
+        java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(in);
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = gz.read(buf)) > 0) bo.write(buf, 0, n);
+        gz.close();
+        return new org.json.JSONObject(bo.toString("UTF-8"));
+    }
+
+    /** رقم الشيخ في الكتالوج من الـslug. */
+    private static int catalogSheikhId(String channelId) throws Exception {
+        org.json.JSONArray sheikhs = catalogRoot().getJSONArray("sheikhs");
+        for (int i = 0; i < sheikhs.length(); i++) {
+            org.json.JSONObject sh = sheikhs.getJSONObject(i);
+            if (channelId.equals(sh.optString("slug"))) return sh.optInt("id", -1);
+        }
+        return -1;
+    }
+
+    /** عدد فيديوهات قناة معينة من ملف الكتالوج المضغوط. */
+    private static int catalogChannelCount(String channelId) throws Exception {
+        int id = catalogSheikhId(channelId);
+        if (id < 0) return 0;
+        org.json.JSONArray vids = catalogRoot().getJSONArray("videos");
+        int count = 0;
+        for (int i = 0; i < vids.length(); i++) {
+            if (vids.getJSONObject(i).optInt("sheikh_id", -1) == id) count++;
+        }
+        return count;
+    }
+
+    /** مدد حلقات القناة من الكتالوج: vid -> duration. */
+    private static java.util.Map<String, Integer> catalogDurations(String channelId) throws Exception {
+        int id = catalogSheikhId(channelId);
+        java.util.Map<String, Integer> out = new java.util.HashMap<>();
+        org.json.JSONArray vids = catalogRoot().getJSONArray("videos");
+        for (int i = 0; i < vids.length(); i++) {
+            org.json.JSONObject v = vids.getJSONObject(i);
+            if (v.optInt("sheikh_id", -1) == id) out.put(v.optString("vid"), v.optInt("duration", 0));
+        }
+        return out;
+    }
 
     private static LecturesDb built() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
@@ -78,19 +126,34 @@ public class LecturesDbTest {
         assertTrue("قناة دولة التلاوة موجودة في الكتالوج", ch != null);
         System.out.println("CHANNEL " + ch.name + " kind=" + ch.kind + " videos=" + ch.count);
         assertEquals("channel", ch.kind);
-        assertEquals("حلقات القناة", 874, ch.count);
+        // قرار ٢٩ ديسمبر: العدد بيتقري من الكتالوج نفسه مش رقم مثبّت في الكود،
+        // عشان مايفشلش كل ما الكتالوج يتجدد.
+        int expected = catalogChannelCount("ch-dawleteltlawa");
+        System.out.println("CHANNEL_EXPECTED " + expected + " actual " + ch.count);
+        assertTrue("الكتالوج فيه حلقات للقناة", expected > 0);
+        assertEquals("حلقات القناة (من الكتالوج)", expected, ch.count);
         List<LecturesDb.SeriesRow> series = db.seriesBySheikh(ch.id);
         System.out.println("CHANNEL_SERIES " + series.size());
         assertEquals("البلاي ليستات كسلاسل", 3, series.size());
         int total = 0;
         for (LecturesDb.SeriesRow r : series) total += r.count;
-        assertEquals("مجموع الحلقات في السلاسل", 874, total);
+        assertEquals("مجموع الحلقات في السلاسل", expected, total);
+        // المدة بتتقارن بالكتالوج نفسه: فيه حلقات في المصدر من غير مدة (duration = 0)،
+        // والمطلوب إن الداتابيز تنقل الرقم زي ما هو مش تخترع مدة.
+        java.util.Map<String, Integer> durations = catalogDurations("ch-dawleteltlawa");
+        int noDuration = 0;
         for (LecturesDb.SeriesRow r : series) {
             for (LecturesDb.Video v : db.videosBySeries(r.id, 2000)) {
                 assertTrue("حلقة من غير عنوان", v.title != null && !v.title.isEmpty());
-                assertTrue("حلقة من غير مدة: " + v.title, v.duration > 0);
+                Integer cat = durations.get(v.vid);
+                assertNotNull("حلقة مش موجودة في الكتالوج: " + v.vid, cat);
+                assertEquals("مدة مختلفة عن الكتالوج: " + v.title, cat.intValue(), v.duration);
+                assertTrue("مدة سالبة: " + v.title + " = " + v.duration, v.duration >= 0);
+                if (v.duration == 0) noDuration++;
             }
         }
+        // معلومة مش فشل: حلقات المصدر نفسه من غير مدة (١٣٪ من المكتبة كلها كده).
+        System.out.println("CHANNEL_NO_DURATION " + noDuration + " من " + expected);
     }
 
     @Test

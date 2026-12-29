@@ -24,6 +24,12 @@
 
     <!-- أندرويد ١١+: من غير الإعلان ده resolveActivity بترجّع null فشاشة حماية Honor/Huawei ما تتفتحش -->
     <queries>
+        <!-- اكتشاف تطبيق الخرائط على أندرويد ١١+ (بدونه resolveActivity على geo: بترجع null). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <package android:name="com.google.android.apps.maps" />
         <package android:name="com.hihonor.systemmanager" />
         <package android:name="com.huawei.systemmanager" />
         <package android:name="com.hihonor.devicemanager" />
@@ -179,6 +185,16 @@
             android:name=".ZakatActivity"
             android:exported="false"
             android:label="حاسبة الزكاة" />
+
+        <activity
+            android:name=".ZakatMoneyActivity"
+            android:exported="false"
+            android:label="زكاة المال" />
+
+        <activity
+            android:name=".ZakatGoldActivity"
+            android:exported="false"
+            android:label="الذهب والفضة" />
 
         <activity
             android:name=".IslamicEventsActivity"
