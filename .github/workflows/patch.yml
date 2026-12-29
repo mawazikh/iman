@@ -61,7 +61,8 @@ jobs:
           JAR=tools/libs/archive-patcher-tools-1.0.jar
           test -f "$JAR"
           java -Xmx2g -cp "$JAR" com.google.archivepatcher.tools.FileByFileTool \
-            --generate --old in/old.apk --new in/new.apk --patch in/patch.bin
+            --generate --old in/old.apk --new in/new.apk --patch in/patch.bin \
+            --trl 134217728 --dfobsl 268435456
           ls -l in/patch.bin
 
       - name: apply patch and verify byte-identical result
