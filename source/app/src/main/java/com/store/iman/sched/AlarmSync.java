@@ -181,6 +181,19 @@ public final class AlarmSync {
 
             // ١) اللي كان متسجل ومش في الخطة الجديدة
             for (AlarmEntry entry : ledger.entries()) {
+                // STARTED معناها «اتقرر يضرب» مش «ضرب». لو عدّت نافذة النوع من غير
+                // تأكيد إن الصوت بدأ (FIRED)، يبقى التنبيه فات — لازم يتحسم هنا،
+                // وإلا المدخل يفضل STARTED للأبد: الفرع التاني بيغطيه ١٠ دقايق بس،
+                // وبعدها ماكانش فيه أي حاجة بتحسمه ولا إشعار بيطلع.
+                if (entry.state() == AlarmState.STARTED
+                        && settlesToMissed(entry.key().kind(), entry.scheduledAt(), now)) {
+                    gateway.cancel(entry.key());
+                    ledger.put(entry.withState(AlarmState.MISSED, entry.scheduledAt(), generation, now,
+                            "بدأ ومفيش تأكيد إن الصوت اشتغل"));
+                    justMissed.add(new AlarmRequest(entry.key(), entry.scheduledAt(), 0L));
+                    missed++;
+                    continue;
+                }
                 if (entry.state() != AlarmState.SCHEDULED) continue;
                 if (wanted.containsKey(entry.key().id())) continue;
                 // منبه النظام يتلغي في الحالتين: مش هنضربه تاني.
@@ -411,6 +424,18 @@ public final class AlarmSync {
             ledger.flush();
             return true;
         }
+    }
+
+    /** أنواع ليها صوت: STARTED ليها معناها إن التنبيه كان المفروض يتسمع. */
+    private static boolean playsSound(AlarmKind k) {
+        return k == AlarmKind.ADHAN || k == AlarmKind.IQAMA
+                || k == AlarmKind.SUNRISE || k == AlarmKind.SUHOOR;
+    }
+
+    /** عدّت نافذة النوع ولسه مفيش تأكيد تشغيل؟ (بس للأنواع المسموعة) */
+    private static boolean settlesToMissed(AlarmKind k, long scheduledAt, long now) {
+        if (!playsSound(k) || scheduledAt <= 0L) return false;
+        return now - scheduledAt > AlarmPolicy.latePlayWindowMs(k);
     }
 
     public AlarmLedger ledger() {

@@ -128,7 +128,15 @@ public class AlarmLogActivity extends BaseActivity {
         if (Notifications.KIND_SUNRISE.equals(e.kind)) return "الشروق";
         if (Notifications.KIND_SUHOOR.equals(e.kind)) return "السحور";
         if ("fasting".equals(e.kind)) return "تذكير الصيام";
-        return "أذان " + PrayerTimes.NAMES[p];
+        if ("pre_adhan".equals(e.kind) || "pre_adhan_2".equals(e.kind))
+            return "اقتربت صلاة " + PrayerTimes.NAMES[p];
+        if ("occasion".equals(e.kind)) return "مناسبة إسلامية";
+        if ("daily".equals(e.kind)) return "آية اليوم";
+        if (Notifications.KIND_ADHKAR.equals(e.kind))
+            return e.prayer == PrayerTimes.ASR ? "أذكار المساء" : "أذكار الصباح";
+        if (Notifications.KIND_PRAYER_ADHKAR.equals(e.kind)) return "أذكار بعد " + PrayerTimes.NAMES[p];
+        if (Notifications.KIND_ADHAN.equals(e.kind)) return "أذان " + PrayerTimes.NAMES[p];
+        return "تنبيه " + PrayerTimes.NAMES[p];
     }
 
     private String dayTime(long at) {
@@ -139,6 +147,7 @@ public class AlarmLogActivity extends BaseActivity {
     private String firedLabel(int state) {
         if (state == 2) return "اشتغل";
         if (state == 1) return "المنبه وصل بس الصوت ماشتغلش";
+        if (state == 3) return "فات — التنبيه عدّى من غير تنفيذ";
         return "اتظبط ومجاش";
     }
 

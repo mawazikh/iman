@@ -116,6 +116,7 @@ public class AlarmLog {
      */
     public static int delivery(Context context, String kind, int prayer, long at) {
         int best = 0;
+        boolean missedLine = false;
         try {
             String id = alertId(kind, prayer, at);
             SharedPreferences sp = context.getSharedPreferences(STORE, Context.MODE_PRIVATE);
@@ -130,11 +131,15 @@ public class AlarmLog {
                 } else if (ST_RECEIVED.equals(stage) || ST_REQUEST_SERVICE.equals(stage)
                         || ST_FIRED_ON_TIME.equals(stage) || ST_FIRED_LATE.equals(stage)) {
                     best = Math.max(best, 1);
+                } else if (ST_MISSED.equals(stage)) {
+                    missedLine = true;
                 }
             }
         } catch (Throwable ignored) {
         }
-        return best;
+        // سطر «فات» مالوش تشغيل، فبيتعرض «فات» مش «اتظبط ومجاش» — بس لو مفيش
+        // أي أثر لتشغيل فعلًا (لو فيه، التشغيل هو الحقيقة).
+        return best > 0 ? best : (missedLine ? 3 : 0);
     }
 
     public static void record(Context context, String kind, int prayer, long at, boolean notifAllowed) {
@@ -225,7 +230,13 @@ public class AlarmLog {
     public static final String ST_MISSED = "فات";
 
     private static final String KEY_EVENTS = "events";
-    private static final int MAX_EVENTS = 400;
+    /**
+     * الاحتفاظ مش بعدد أسطر: اليوم الحالي كامل (٢٤ ساعة متحركة). السقف الرقمي
+     * احتياطي بس عشان الذاكرة. السقف القديم (٤٠٠ سطر) كان بيقصّ أحداث الصبح
+     * قبل الضهر، فالشاشة كانت تقول «اتظبط ومجاش» على منبه ضرب فعلًا.
+     */
+    private static final long KEEP_MS = 24L * 60L * 60L * 1000L;
+    private static final int MAX_EVENTS_HARD = 5000;
 
     /**
      * معرّف واحد لكل تنبيه: النوع + الصلاة + وقت التنبيه.
@@ -263,6 +274,16 @@ public class AlarmLog {
         return "شاشة " + screen + " · صوت المنبه " + vol + " · " + tz;
     }
 
+    /** وقت أول خانة في سطر (مللي) — للاحتفاظ بالوقت مش بالعدد. */
+    private static long lineAt(String s) {
+        try {
+            int bar = s.indexOf('|');
+            return Long.parseLong(bar > 0 ? s.substring(0, bar) : s);
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
     /** سطر حدث: الوقت | المعرّف | المرحلة | التفصيل | السياق. */
     public static void event(Context context, String alertId, String stage, String detail) {
         try {
@@ -273,8 +294,10 @@ public class AlarmLog {
                     + stateOf(context);
             StringBuilder sb = new StringBuilder(line);
             int added = 1;
+            long cutoff = System.currentTimeMillis() - KEEP_MS;
             for (String s : sp.getString(KEY_EVENTS, "").split("\n")) {
-                if (s == null || s.trim().isEmpty() || added >= MAX_EVENTS) continue;
+                if (s == null || s.trim().isEmpty() || added >= MAX_EVENTS_HARD) continue;
+                if (lineAt(s) < cutoff) continue;   // أقدم من ٢٤ ساعة
                 sb.append('\n').append(s);
                 added++;
             }
@@ -445,7 +468,7 @@ public class AlarmLog {
     }
 
     private static final String KEY_NOTES = "notes";
-    private static final int MAX_NOTES = 200;
+    private static final int MAX_NOTES_HARD = 2000;
     private static final String FILE_NAME = "alarm_log.txt";
 
     /**
@@ -459,8 +482,10 @@ public class AlarmLog {
             String line = System.currentTimeMillis() + "|" + text;
             StringBuilder sb = new StringBuilder(line);
             int added = 1;
+            long cutoff = System.currentTimeMillis() - KEEP_MS;
             for (String s : sp.getString(KEY_NOTES, "").split("\n")) {
-                if (s == null || s.trim().isEmpty() || added >= MAX_NOTES) continue;
+                if (s == null || s.trim().isEmpty() || added >= MAX_NOTES_HARD) continue;
+                if (lineAt(s) < cutoff) continue;
                 sb.append('\n').append(s);
                 added++;
             }
