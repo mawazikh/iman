@@ -55,8 +55,10 @@ public class HighlightProbeTest {
         Intent i = new Intent(RuntimeEnvironment.getApplication(), MushafActivity.class);
         i.putExtra(MushafActivity.EXTRA_PAGE, 4);
         i.putExtra(MushafActivity.EXTRA_AYAH_S, 2);
-        i.putExtra(MushafActivity.EXTRA_AYAH_A, 22);
-        i.putExtra(MushafActivity.EXTRA_SEARCH_TERM, "الله");
+        i.putExtra(MushafActivity.EXTRA_AYAH_A, 21);
+        i.putExtra(MushafActivity.EXTRA_SEARCH_TERM, "من");
+        i.putExtra(MushafActivity.EXTRA_SEARCH_TEXT,
+                "يَٰٓأَيُّهَا ٱلنَّاسُ ٱعْبُدُوا۟ رَبَّكُمُ ٱلَّذِى خَلَقَكُمْ وَٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ");
         MushafActivity a = Robolectric.buildActivity(MushafActivity.class, i).setup().get();
         idle();
 
@@ -84,6 +86,8 @@ public class HighlightProbeTest {
         hr.setAccessible(true);
         float[][] rects = (float[][]) hr.get(a);
         System.out.println("HL_RECTS=" + (rects == null ? -1 : rects.length));
+        if (rects != null) for (float[] r : rects)
+            System.out.println("HL_RECT=" + r[0] + "," + r[1] + "," + r[2] + "," + r[3]);
 
         Field hu = MushafActivity.class.getDeclaredField("hlUnder");
         hu.setAccessible(true);
@@ -136,6 +140,18 @@ public class HighlightProbeTest {
                         + " " + ch.getLeft() + "," + ch.getTop() + "," + ch.getRight() + "," + ch.getBottom()
                         + " vis=" + ch.getVisibility());
             }
+        }
+
+        // رندر ثابت: بنرسم صورة الصفحة وبعدها التظليل على نفس الكانفس بنفس ترتيب الطبقات
+        if (under instanceof AyahHighlight && img != null) {
+            AyahHighlight hl2 = (AyahHighlight) under;
+            int vw2 = hl2.getWidth(), vh2 = hl2.getHeight();
+            Bitmap stack = Bitmap.createBitmap(vw2, vh2, Bitmap.Config.ARGB_8888);
+            Canvas sc = new Canvas(stack);
+            sc.drawColor(0xFF10302A);
+            img.draw(sc);
+            hl2.draw(sc);
+            save(stack, "stack-word.png");
         }
         Bitmap full = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(full));

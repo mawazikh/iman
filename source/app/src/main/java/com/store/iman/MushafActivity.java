@@ -2060,11 +2060,15 @@ public class MushafActivity extends Activity {
         }
         float[][] nextRects = new float[0][];
         if (surah > 0) {
-            // قرار المالك (٢٩ ديسمبر): الآية كلها بلوك واحد متواصل — من نتيجة البحث
-            // زي وقت التلاوة. تظليل «الكلمة اللي اتبحث عنها» كان بيرسم مستطيل واحد
-            // (سطر واحد في نص السطر) ويبان كأن الآية ناقصة، وكان بيلزق على كلمة غلط
-            // لما المطابقة تكون ببادئة.
-            nextRects = mergeLines(rectsFor(page, surah, ayah));
+            // من نتيجة بحث: التظليل على الكلمة اللي اتبحث عنها بس (قرار ١٥ ديسمبر).
+            // وقت التلاوة بس هو اللي بلوك آية كامل (mergeLines تحت).
+            if (!playing && searchTerm != null && surah == markS && ayah == markA) {
+                float[] wordBox = wordBoxFor(surah, ayah);
+                if (wordBox != null) nextRects = new float[][]{wordBox};
+                else nextRects = rectsFor(page, surah, ayah);
+            } else {
+                nextRects = mergeLines(rectsFor(page, surah, ayah));
+            }
         }
         // مستطيلات الآية من ملف مربعات الكلمات (مدمجة سطر بسطر).
         boolean changedRects = nextRects.length != hlRects.length;
@@ -2180,10 +2184,16 @@ public class MushafActivity extends Activity {
         for (int i = 0; i < words.length; i++) {
             if (ArabicNormalize.normalize(words[i]).equals(t0)) return i;
         }
+        // مفيش مطابقة كاملة: نقبل الكلمة اللي قبلها حرف بادئة واحد (و/ب/ل/ك) بس.
+        // كان هنا `w.contains(t)` — احتواء نصي — وده اللي كان بيظلل كلمة غلط:
+        // «من» كانت بتلاقي «مِن» جوّه «يَجْعَلُونَ» و«مُؤْمِنُون» وأي كلمة فيها الحروف دي،
+        // والبلوك بيترسم على كلمة مالهاش علاقة بالبحث.
         for (int i = 0; i < words.length; i++) {
             String w = ArabicNormalize.normalize(words[i]);
             for (String t : terms) {
-                if (t.length() >= 2 && w.contains(t)) return i;
+                if (t.length() < 2) continue;
+                if (w.length() == t.length() + 1 && w.endsWith(t)
+                        && "و ب ل ك".indexOf(w.charAt(0)) >= 0) return i;
             }
         }
         return -1;
