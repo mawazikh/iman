@@ -13,7 +13,7 @@ import android.widget.TextView;
 
 /**
  * «المساجد القريبة»: قايمة (مش خريطة) مرتبة بالمسافة من موقع المستخدم. البيانات من
- * باكندل مصر جوه التطبيق، أو باك البلد المنزّل، أو استعلام Overpass حيّ لما الموقع
+ * باكندل مصر جوه التطبيق، أو باك البلد المنزّل — مفيش استعلام حيّ على الشبكة
  * يكون بره المغطّى — وكل الحالات بتعرض نفس الشاشة.
  */
 public class NearbyMosquesActivity extends BaseActivity {
@@ -104,7 +104,9 @@ public class NearbyMosquesActivity extends BaseActivity {
         body.removeAllViews();
         if (!havePoint) {
             LinearLayout card = Ui.card(this);
-            card.addView(Ui.text(this, "محتاجين موقعك عشان نعرض المساجد القريبة", 15f, Ui.TEXT, true));
+            // حالة «مفيش موقع» صريحة: مفيش زرار خرائط أصلاً (مفيش رابط بإحداثيات وهمية).
+            card.addView(Ui.text(this, "مفيش موقع محدد — محتاجين موقعك عشان نعرض المساجد القريبة "
+                    + "ونفتح الخريطة على مساجد حواليك.", 15f, Ui.TEXT, true));
             body.addView(card);
             return;
         }
@@ -123,6 +125,7 @@ public class NearbyMosquesActivity extends BaseActivity {
                 + km(radius), 12f, Ui.MUTED, false);
         sub.setPadding(0, dp(4), 0, 0);
         head.addView(sub);
+        head.addView(mapsButton());
         body.addView(head);
 
         if (result.list.isEmpty()) {
@@ -138,6 +141,40 @@ public class NearbyMosquesActivity extends BaseActivity {
         f.setGravity(Gravity.CENTER);
         f.setPadding(0, dp(6), 0, 0);
         body.addView(f);
+    }
+
+    /**
+     * زر البحث عن مساجد على Google Maps — بيفتح بحث حوالين إحداثيات المستخدم
+     * (geo:lat,lon?q=mosques)، ولو مفيش تطبيق يفتحه بيروح لرابط الويب.
+     * شغال دايمًا، حتى من غير إنترنت: تطبيق الخرائط مش محتاج نت عشان يفتح.
+     */
+    private View mapsButton() {
+        // نفس الإحداثيات اللي الشاشة بتحسب بيها المسافات — مش قيمة تانية.
+        boolean have = lat != 0.0 || lon != 0.0;
+        final double la = have ? lat : prefs.getLat();
+        final double lo = have ? lon : prefs.getLon();
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        if (!MosqueMaps.hasLocation(la, lo)) {
+            // مفيش موقع محدد (٠/٠ أو غير صالح): مفيش زرار بيفتح رابط بإحداثيات وهمية.
+            TextView none = Ui.note(this, "مفيش موقع محدد — محتاجين موقعك عشان نفتح الخريطة على مساجد حواليك.");
+            none.setContentDescription("مفيش موقع محدد");
+            none.setLayoutParams(lp);
+            return none;
+        }
+        android.widget.Button b = Ui.button(this, "البحث عن مساجد على Google Maps");
+        b.setLayoutParams(lp);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!MosqueMaps.open(NearbyMosquesActivity.this, la, lo)) {
+                    AlarmLog.note(NearbyMosquesActivity.this,
+                            "زر خرائط المساجد: مفيش تطبيق يفتح الخريطة");
+                }
+            }
+        });
+        return b;
     }
 
     /** حالة التغطية القليلة: سطر واضح + توسيع النطاق، مفيش شاشة فاضية ولا طريق مسدود. */

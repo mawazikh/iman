@@ -20,17 +20,13 @@ import java.util.List;
 
 /**
  * بيانات المساجد: باكندل مصر جوه التطبيق كأساس بيشتغل من غير نت، وباك لكل بلد بيتنزّل
- * مرة واحدة ويتخزّن على الجهاز، واستعلام Overpass حيّ لما يكون الموقع بره المغطّى.
+ * مرة واحدة ويتخزّن على الجهاز — مفيش أي استعلام حيّ على الشبكة.
  * الملفات: mosques/index.json (فهرس البلدان ونسخها) و mosques/&lt;cc&gt;.json (الباك).
  */
 public class MosqueRepo {
 
     private static final String BASE = "https://raw.githubusercontent.com/mawazikh/iman/main/";
     private static final String INDEX_URL = BASE + "mosques/index.json";
-    /** استعلام حيّ واحد كل ١٠ دقايق بالكتير — سياسة Overpass. */
-    private static final long LIVE_GAP_MS = 10 * 60 * 1000L;
-    /** نتيجة الاستعلام الحيّ تفضل صالحة أسبوع. */
-    private static final long LIVE_TTL_MS = 7L * 86400000L;
     private static final String UA = "ImanApp/4.05 (mosque data; +https://github.com/mawazikh/iman)";
 
     public static class M {
@@ -124,7 +120,7 @@ public class MosqueRepo {
         return out;
     }
 
-    /** أقرب المساجد لموقع: من الباكندل/الباك المنزّل، ولو مفيش حاجة نروح لـOverpass. */
+    /** أقرب المساجد لموقع: من الباكندل/الباك المنزّل بس (مفيش شبكة). */
     public static Result near(Context c, double lat, double lon, int radius, int limit) {
         Result res = new Result();
         res.cc = countryAt(c, lat, lon);
@@ -132,17 +128,10 @@ public class MosqueRepo {
         for (M m : all) m.dist = distance(lat, lon, m.lat, m.lon);
         List<M> near = new ArrayList<M>();
         for (M m : all) if (m.dist <= radius) near.add(m);
-        if (near.isEmpty()) {
-            // بره المغطّى أو مفيش نتايج: استعلام حيّ (بحد أقصى مرة كل ١٠ دقايق).
-            List<M> live = live(c, lat, lon, radius);
-            if (live == null) {
-                res.liveFailed = true;
-            } else {
-                res.live = true;
-                for (M m : live) m.dist = distance(lat, lon, m.lat, m.lon);
-                near = live;
-            }
-        }
+        // مفيش استعلام حيّ خلاص (قرار ٢٩ ديسمبر): المساجد بتيجي من الباك المضمّن
+        // أو باك البلد المنزّل بس. لو مفيش نتايج، الشاشة بتقول كده وتوسّع النطاق.
+        res.live = false;
+        res.liveFailed = false;
         Collections.sort(near, new Comparator<M>() {
             @Override
             public int compare(M a, M b) {
@@ -151,71 +140,6 @@ public class MosqueRepo {
         });
         for (int i = 0; i < near.size() && i < limit; i++) res.list.add(near.get(i));
         return res;
-    }
-
-    /**
-     * استعلام Overpass حيّ لمحيط الموقع، بنتيجة متخزّنة أسبوع على الجهاز عشان تفتح
-     * بعد كده من غير نت. بيرجع null لو الشبكة فشلت ومفيش كاش.
-     */
-    private static List<M> live(Context c, double lat, double lon, int radius) {
-        String key = String.format(java.util.Locale.US, "%.2f_%.2f_%d", lat, lon, radius);
-        File cache = new File(dir(c), "live_" + key + ".json");
-        if (cache.exists() && System.currentTimeMillis() - cache.lastModified() < LIVE_TTL_MS) {
-            List<M> cached = parseLive(readQuiet(cache));
-            if (cached != null) return cached;
-        }
-        if (!hasNetwork(c)) {
-            return cache.exists() ? parseLive(readQuiet(cache)) : null;
-        }
-        SharedPreferences sp = c.getSharedPreferences("mosque_live", Context.MODE_PRIVATE);
-        long last = sp.getLong("at", 0);
-        if (System.currentTimeMillis() - last < LIVE_GAP_MS) {
-            return cache.exists() ? parseLive(readQuiet(cache)) : null;
-        }
-        String q = "[out:json][timeout:25];("
-                + "node(around:" + radius + "," + lat + "," + lon + ")[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"];"
-                + "way(around:" + radius + "," + lat + "," + lon + ")[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"];"
-                + ");out center tags;";
-        String body = post("https://overpass-api.de/api/interpreter", q);
-        if (body == null) return cache.exists() ? parseLive(readQuiet(cache)) : null;
-        sp.edit().putLong("at", System.currentTimeMillis()).apply();
-        try {
-            OutputStream os = new FileOutputStream(cache);
-            os.write(body.getBytes("UTF-8"));
-            os.close();
-        } catch (Throwable ignored) {
-        }
-        return parseLive(body);
-    }
-
-    private static List<M> parseLive(String body) {
-        if (body == null) return null;
-        try {
-            JSONObject o = new JSONObject(body);
-            JSONArray els = o.optJSONArray("elements");
-            if (els == null) return null;
-            List<M> out = new ArrayList<M>();
-            for (int i = 0; i < els.length(); i++) {
-                JSONObject e = els.optJSONObject(i);
-                if (e == null) continue;
-                JSONObject t = e.optJSONObject("tags");
-                JSONObject ctr = e.optJSONObject("center");
-                double la = e.has("lat") ? e.optDouble("lat") : (ctr == null ? Double.NaN : ctr.optDouble("lat"));
-                double lo = e.has("lon") ? e.optDouble("lon") : (ctr == null ? Double.NaN : ctr.optDouble("lon"));
-                if (Double.isNaN(la) || Double.isNaN(lo)) continue;
-                M m = new M();
-                String n = t == null ? "" : t.optString("name:ar", t.optString("name", ""));
-                String s = t == null ? "" : t.optString("addr:street:ar", t.optString("addr:street", ""));
-                m.n = n == null ? "" : n.trim();
-                m.s = s == null ? "" : s.trim();
-                m.lat = la;
-                m.lon = lo;
-                out.add(m);
-            }
-            return out;
-        } catch (Throwable ignored) {
-            return null;
-        }
     }
 
     /** فحص النسخة: بينزّل الفهرس، ولو رقمه اتغيّر بينزّل باك البلد الحالي. */
@@ -252,18 +176,6 @@ public class MosqueRepo {
         }
     }
 
-    /** نت ولا مفيش؟ من غير نت مفيش فايدة من استعلام حيّ ولا من الانتظار. */
-    private static boolean hasNetwork(Context c) {
-        try {
-            android.net.ConnectivityManager cm =
-                    (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
-            android.net.NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo();
-            return ni != null && ni.isConnected();
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
     // ===== شبكة بسيطة =====
 
     private static String get(String url) {
@@ -276,34 +188,6 @@ public class MosqueRepo {
             String s = read(in);
             in.close();
             return s;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    private static String post(String url, String body) {
-        try {
-            HttpURLConnection cn = (HttpURLConnection) new URL(url).openConnection();
-            cn.setRequestMethod("POST");
-            cn.setDoOutput(true);
-            cn.setConnectTimeout(15000);
-            cn.setReadTimeout(30000);
-            cn.setRequestProperty("User-Agent", UA);
-            OutputStream os = cn.getOutputStream();
-            os.write(body.getBytes("UTF-8"));
-            os.close();
-            InputStream in = cn.getInputStream();
-            String s = read(in);
-            in.close();
-            return s;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    private static String readQuiet(File f) {
-        try {
-            return read(new java.io.FileInputStream(f));
         } catch (Throwable t) {
             return null;
         }

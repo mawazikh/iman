@@ -129,19 +129,69 @@ public class LecturePlayerTest {
         assertFalse("طبقة الشاشة الكاملة اتشالت", stillThere);
     }
 
+    /** قراءة/كتابة فلاج داخلي في الشاشة — بنستخدمه لمحاكاة فشل الاستخراج من غير شبكة. */
+    private static boolean flag(Object a, String name) {
+        try {
+            java.lang.reflect.Field f = LecturesPlayerActivity.class.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.getBoolean(a);
+        } catch (Exception e) {
+            throw new AssertionError("الفلاج " + name + " مش موجود: " + e);
+        }
+    }
+
+    private static void setFlag(Object a, String name, boolean v) {
+        try {
+            java.lang.reflect.Field f = LecturesPlayerActivity.class.getDeclaredField(name);
+            f.setAccessible(true);
+            f.setBoolean(a, v);
+        } catch (Exception e) {
+            throw new AssertionError("الفلاج " + name + " مش موجود: " + e);
+        }
+    }
+
+    /**
+     * الخطوة ١ في السلسلة: showEmbedCard بتشغّل الاستخراج (مسار البث) وبترجع،
+     * والمشغل بيفضل ظاهر لحد ما الاستخراج يرجع بنتيجة.
+     */
+    @Test
+    public void chainStep1StartsExtraction() {
+        LecturesPlayerActivity a = (LecturesPlayerActivity) open("NwjNNRU0cIo");
+        WebView web = webOf(a.getWindow().getDecorView());
+        assertNotNull(web);
+        assertFalse("الاستخراج لسه ما اشتغلش", flag(a, "triedExtract"));
+        a.showEmbedCard();
+        assertTrue("الخطوة ١: الاستخراج اشتغل", flag(a, "triedExtract"));
+        assertEquals("الخطوة ١ مش بتخفي المشغل", View.VISIBLE, web.getVisibility());
+    }
+
+    /**
+     * الحالة اللي تهم المستخدم: الاستخراج فشل (فيديو قافل التضمين) →
+     * الخطوة ٢ صفحة المشاهدة جوه المشغل → الخطوة ٣ الكارت.
+     * بنحاكي فشل الاستخراج بالفلاج بدل ما نستنى الشبكة.
+     */
     @Test
     public void embedDisabledShowsCard() {
         LecturesPlayerActivity a = (LecturesPlayerActivity) open("NwjNNRU0cIo");
         View root = a.getWindow().getDecorView();
         WebView web = webOf(root);
         assertNotNull(web);
-        // سلسلة الحل بقت: مشغلنا (استخراج المسار) ← صفحة المشاهدة ← الكارت.
-        // أول نداء بيجرّب الاستخراج (بيرجع فاشل في بيئة التست، مفيش شبكة)،
-        // والنداء اللي بعده بيعرض الكارت — وده اللي التست بيتأكد منه.
+
+        setFlag(a, "triedExtract", true); // محاكاة: الاستخراج جرّب و فشل
+
+        // الخطوة ٢: صفحة المشاهدة على يوتيوب للموبايل جوه نفس المشغل.
         a.showEmbedCard();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("الخطوة ٢: فلاج صفحة المشاهدة", flag(a, "triedWatchPage"));
+        assertEquals("الخطوة ٢: المشغل ظاهر بصفحة المشاهدة", View.VISIBLE, web.getVisibility());
+        String url = web.getUrl();
+        assertTrue("الخطوة ٢: رابط صفحة المشاهدة " + url,
+                url != null && url.startsWith("https://m.youtube.com/watch?v=NwjNNRU0cIo"));
+
+        // الخطوة ٣: الكارت — المشغل بيتشال نهائيًا.
         a.showEmbedCard();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("الخطوة ٣: الكارت ظهر", flag(a, "cardShown"));
         assertEquals("المشغل اتشال", View.GONE, web.getVisibility());
         List<View> all = new ArrayList<>();
         collect(root, all);
@@ -156,6 +206,11 @@ public class LecturePlayerTest {
         }
         assertTrue("كارت السبب ظاهر", card);
         assertTrue("طريق يوتيوب مذكور", reason);
+
+        // وبعد الكارت، أي نداء تاني مايرجّعش المشغل.
+        a.showEmbedCard();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("المشغل ما رجعش بعد الكارت", View.GONE, web.getVisibility());
     }
 
     @Test

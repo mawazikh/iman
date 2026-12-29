@@ -96,6 +96,32 @@ public class V150ShotsTest {
     }
 
     /** القناة رقم ٣٤ = «دولة التلاوة»، وفيها ٣ بلاي ليستات. */
+
+    /** عدد فيديوهات قناة من الكتالوج المضغوط — المصدر الوحيد للرقم. */
+    private static int catalogChannelCount(android.content.Context c, String slug) throws Exception {
+        java.io.InputStream in = c.getAssets().open("lectures/catalog.json.gzip");
+        java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(in);
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = gz.read(buf)) > 0) bo.write(buf, 0, n);
+        gz.close();
+        org.json.JSONObject root = new org.json.JSONObject(bo.toString("UTF-8"));
+        int id = -1;
+        org.json.JSONArray sheikhs = root.getJSONArray("sheikhs");
+        for (int i = 0; i < sheikhs.length(); i++) {
+            org.json.JSONObject sh = sheikhs.getJSONObject(i);
+            if (slug.equals(sh.optString("slug"))) id = sh.optInt("id", -1);
+        }
+        if (id < 0) return 0;
+        org.json.JSONArray vids = root.getJSONArray("videos");
+        int count = 0;
+        for (int i = 0; i < vids.length(); i++) {
+            if (vids.getJSONObject(i).optInt("sheikh_id", -1) == id) count++;
+        }
+        return count;
+    }
+
     @Test
     public void playlistsOpenTheirOwnEpisodes() throws Exception {
         buildDb();
@@ -108,7 +134,12 @@ public class V150ShotsTest {
             total += r.count;
             System.out.println("SERIES id=" + r.id + " name=" + r.name + " count=" + r.count);
         }
-        assertEquals("مجموع الحلقات في التلاتة", 874, total);
+        // الرقم بيتقري من الكتالوج نفسه (زي LecturesDbTest) — مش مثبّت في الكود،
+        // عشان مايفشلش كل ما الكتالوج يتجدد.
+        int fromCatalog = catalogChannelCount(c, "ch-dawleteltlawa");
+        System.out.println("CATALOG_CHANNEL_COUNT=" + fromCatalog + " series_total=" + total);
+        assertTrue("الكتالوج فيه حلقات للقناة", fromCatalog > 0);
+        assertEquals("مجموع الحلقات في التلاتة = عدد حلقات القناة في الكتالوج", fromCatalog, total);
 
         Activity host = Robolectric.buildActivity(LecturesActivity.class).setup().get();
         for (LecturesDb.SeriesRow r : series) {

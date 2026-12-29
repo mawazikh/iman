@@ -203,6 +203,37 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
     }
 
     /** المنبهات الدقيقة مسموحة؟ على أندرويد ١٢+ السحب بيمسح كل منبهات setAlarmClock. */
+    /** حارس: إعادة جدولة واحدة بس في نفس اللحظة (بتتنادى من مسار التسجيل نفسه). */
+    private static final java.util.concurrent.atomic.AtomicBoolean RESYNCING =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /**
+     * الصلاحية كانت مقفولة وبقت مفتوحة → إعادة جدولة فورية على ثريد منفصل.
+     * على ثريد منفصل **عن قصد**: الدالة دي بتتنادى من جوه مسار التسجيل، ونداء rebuild
+     * في نفس المسار يعمل تسلسل لا نهائي.
+     */
+    private static void resyncIfPermissionJustOpened(final Context context) {
+        final android.content.SharedPreferences sp =
+                context.getSharedPreferences("islami_prefs", Context.MODE_PRIVATE);
+        if (!sp.getBoolean("exact_was_missing", false)) return;
+        if (!RESYNCING.compareAndSet(false, true)) return;
+        sp.edit().putBoolean("exact_was_missing", false).apply();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    AlarmLog.note(context, "صلاحية المنبهات الدقيقة اتفتحت — إعادة جدولة فورية");
+                    Alarms.rebuild(context, com.store.iman.sched.AlarmSync.Reason.PERMISSION_CHANGED);
+                } catch (RuntimeException e) {
+                    AlarmLog.note(context, "إعادة الجدولة بعد فتح الصلاحية فشلت: "
+                            + e.getClass().getSimpleName());
+                } finally {
+                    RESYNCING.set(false);
+                }
+            }
+        }, "alarm-permission-resync").start();
+    }
+
     public static boolean exactAlarmsAllowed(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;
         try {
@@ -210,7 +241,12 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
                     .getSystemService(Context.ALARM_SERVICE);
             // ما نقدرش نتأكد؟ يبقى مش مسموح — الفحص اللي بيفشل مفتوح بيدّي طمأنينة كدابة.
             if (am == null) return false;
-            return am.canScheduleExactAlarms();
+            boolean ok = am.canScheduleExactAlarms();
+            if (ok) {
+                Notifications.clearAlarmBlocked(context);
+                resyncIfPermissionJustOpened(context);
+            }
+            return ok;
         } catch (Throwable t) {
             return false;
         }
@@ -363,38 +399,34 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
      */
     private boolean setExact(AlarmManager am, long at, PendingIntent pi, String tag) {
         String when = Text.time(at, TimeZone.getDefault());
-        try {
-            PendingIntent show = PendingIntent.getActivity(context, 905,
-                    new Intent(context, MainActivity.class),
-                    PendingIntent.FLAG_UPDATE_CURRENT
-                            | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
-                            ? PendingIntent.FLAG_IMMUTABLE : 0));
-            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
-            AlarmLog.note(context, tag + " " + when + " — alarmClock ✓");
-            return true;
-        } catch (Throwable t) {
-            AlarmLog.note(context, tag + " " + when + " — alarmClock فشل: " + name(t));
-            if (t instanceof SecurityException) {
-                // نفس الصلاحية المطلوبة لـsetExactAndAllowWhileIdle: الرجوع لها ما بيفيدش،
-                // بنقول حالة الصلاحية بدل ما نحاول تاني وندّي إحساس كداب بالنجاح.
-                AlarmLog.note(context, tag + " — الصلاحية: exact=" + exactAlarmsAllowed(context));
-                notifyBlocked(t);
-                return false;
+        PendingIntent show = PendingIntent.getActivity(context, 905,
+                new Intent(context, MainActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT
+                        | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        ? PendingIntent.FLAG_IMMUTABLE : 0));
+        // setAlarmClock بس — مفيش رجوع لـsetExactAndAllowWhileIdle.
+        // السبب: دي دقيقة بس **مش alarm-clock**، فDoze وتحسين البطارية بيأخّروها أو يقتلوها،
+        // والسجل كان بيكتب «اتظبط» والمنبه مايجيش. لو مش alarm-clock مضمون، يبقى SCHEDULE_FAILED.
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
+                AlarmLog.note(context, tag + " " + when + " — alarmClock ✓"
+                        + (attempt > 0 ? " (محاولة تانية)" : ""));
+                return true;
+            } catch (Throwable t) {
+                AlarmLog.note(context, tag + " " + when + " — alarmClock فشل"
+                        + (attempt > 0 ? " تاني" : "") + ": " + name(t));
+                if (t instanceof SecurityException) {
+                    // نفس الصلاحية المطلوبة: مفيش فايدة من محاولة تانية، بنقول الحقيقة.
+                    AlarmLog.note(context, tag + " — الصلاحية: exact=" + exactAlarmsAllowed(context));
+                    notifyBlocked(t);
+                    return false;
+                }
             }
         }
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            } else {
-                am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
-            }
-            AlarmLog.note(context, tag + " " + when + " — exactAndAllow ✓");
-            return true;
-        } catch (Throwable t) {
-            AlarmLog.note(context, tag + " " + when + " — فشل كامل: " + name(t));
-            if (t instanceof SecurityException) notifyBlocked(t);
-            return false;
-        }
+        // فشل مرتين: مفيش منبه مضمون على الجهاز — السجل لازم يقول SCHEDULE_FAILED.
+        AlarmLog.note(context, tag + " " + when + " — مفيش تسجيل مضمون (alarmClock فشل مرتين)");
+        return false;
     }
 
     private void notifyBlocked(Throwable t) {

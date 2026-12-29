@@ -17,13 +17,15 @@ import android.provider.Settings;
 public class PermsFlow {
 
     public static final String STEP_NOTIF = "notif";
+    /** صلاحية الموقع: أساس مواقيت الصلاة والقبلة. */
+    public static final String STEP_LOCATION = "location";
     public static final String STEP_EXACT = "exact";
     public static final String STEP_BATTERY = "battery";
     /** خطوة حماية التطبيق من القتل على هواتف Honor/Huawei وغيرها. */
     public static final String STEP_OEM = "oem";
 
     /** الترتيب المعتمد. */
-    public static final String[] ORDER = {STEP_NOTIF, STEP_EXACT, STEP_BATTERY, STEP_OEM};
+    public static final String[] ORDER = {STEP_NOTIF, STEP_LOCATION, STEP_EXACT, STEP_BATTERY, STEP_OEM};
 
     /** مفتاح «عرضنا الخطوة دي خلاص» — عشان ما تتسألش مرتين. */
     static final String KEY_OEM_DONE = "oem_done";
@@ -41,12 +43,24 @@ public class PermsFlow {
 
     // ===== حالة كل صلاحية =====
 
+    /** الموقع مسموح (دقيق أو تقريبي — أي واحد بيكفي لمواقيت الصلاة). */
+    static boolean hasLocation(Context c) {
+        try {
+            return c.checkSelfPermission("android.permission.ACCESS_FINE_LOCATION")
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    || c.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION")
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     static boolean hasNotif(Context c) {
         try {
             if (Build.VERSION.SDK_INT < 33) return true;
             return c.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
                     == android.content.pm.PackageManager.PERMISSION_GRANTED;
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             return true;
         }
     }
@@ -57,7 +71,7 @@ public class PermsFlow {
             android.app.AlarmManager am =
                     (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             return am == null || am.canScheduleExactAlarms();
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             return true;
         }
     }
@@ -68,7 +82,7 @@ public class PermsFlow {
             android.os.PowerManager pm =
                     (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
             return pm == null || pm.isIgnoringBatteryOptimizations(c.getPackageName());
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             return true;
         }
     }
@@ -87,7 +101,7 @@ public class PermsFlow {
                     || m.contains("vivo") || m.contains("realme") || m.contains("oneplus")
                     || m.contains("samsung") || m.contains("meizu") || m.contains("asus")
                     || m.contains("letv") || m.contains("nokia");
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             return false;
         }
     }
@@ -97,16 +111,18 @@ public class PermsFlow {
         try {
             if (!oemNeedsStep(c)) return true;
             return prefs(c).getBoolean(KEY_OEM_DONE, false);
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             return true;
         }
     }
 
     static boolean has(Context c, String step) {
         if (STEP_NOTIF.equals(step)) return hasNotif(c);
+        if (STEP_LOCATION.equals(step)) return hasLocation(c);
         if (STEP_EXACT.equals(step)) return hasExact(c);
         if (STEP_BATTERY.equals(step)) return hasBattery(c);
-        if (STEP_OEM.equals(step)) return hasOem(c);
+        // حماية الإغلاق: «تم» بمعنى إن المستخدم ضغط الزرار مرة واحدة — مش استنتاج.
+        if (STEP_OEM.equals(step)) return prefs(c).getBoolean(KEY_OEM_DONE, false);
         return true;
     }
 
@@ -115,6 +131,7 @@ public class PermsFlow {
      * مكوّن صريح، أو أكشن على باكدج معيّن. اللي بيرمي SecurityException بيتخطى.
      */
     private static final String[][] OEM_COMPONENTS = {
+            {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmanager.StartupNormalAppListActivity"},
             {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
             {"com.hihonor.systemmanager", "com.hihonor.systemmanager.appcontrol.activity.StartupAppControlActivity"},
             {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
@@ -137,7 +154,7 @@ public class PermsFlow {
                 if (c.getPackageManager().resolveActivity(new Intent().setComponent(cn), 0) != null) {
                     return cn;
                 }
-            } catch (Throwable ignored) {
+            } catch (RuntimeException ignored) {
             }
         }
         return null;
@@ -151,7 +168,7 @@ public class PermsFlow {
             try {
                 Intent i = new Intent(t[1]).setPackage(t[0]);
                 if (c.getPackageManager().resolveActivity(i, 0) != null) return i;
-            } catch (Throwable ignored) {
+            } catch (RuntimeException ignored) {
             }
         }
         return null;
@@ -162,6 +179,7 @@ public class PermsFlow {
     /** عنوان الشاشة التوضيحية. */
     static String title(String step) {
         if (STEP_NOTIF.equals(step)) return "الإشعارات";
+        if (STEP_LOCATION.equals(step)) return "الموقع";
         if (STEP_EXACT.equals(step)) return "المنبهات الدقيقة";
         if (STEP_BATTERY.equals(step)) return "البطارية";
         if (STEP_OEM.equals(step)) return "حماية من الإغلاق";
@@ -172,6 +190,9 @@ public class PermsFlow {
     static String reason(String step) {
         if (STEP_NOTIF.equals(step)) {
             return "الأذان وأذكار الصباح والمساء وآية اليوم تصلك كإشعار. بدون هذا الإذن لن تصلك.";
+        }
+        if (STEP_LOCATION.equals(step)) {
+            return "محتاجين موقعك عشان نحسب مواقيت الصلاة واتجاه القبلة بدقة. من غير الإذن ده بنستخدم مدينة افتراضية.";
         }
         if (STEP_EXACT.equals(step)) {
             return "الأذان يجب أن يضرب في وقته بالثانية. بدون هذا الإذن قد يؤجله النظام.";
@@ -192,6 +213,7 @@ public class PermsFlow {
 
     static String confirmLabel(String step) {
         if (STEP_NOTIF.equals(step)) return "السماح بالإشعارات";
+        if (STEP_LOCATION.equals(step)) return "السماح بالموقع";
         if (STEP_EXACT.equals(step)) return "فتح الإعدادات";
         if (STEP_BATTERY.equals(step)) return "فتح الإعدادات";
         if (STEP_OEM.equals(step)) return "فتح القائمة";
@@ -232,7 +254,7 @@ public class PermsFlow {
             a.startActivity(new Intent(a, PermsIntroActivity.class)
                     .putExtra(PermsIntroActivity.EXTRA_STEP, step));
             return true;
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             current = null;
             return false;
         }
@@ -289,7 +311,7 @@ public class PermsFlow {
         }
         try {
             PrayerScheduler.rescheduleAll(a, com.store.iman.sched.AlarmSync.Reason.PERMISSION_CHANGED);
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
         }
     }
 
@@ -302,6 +324,12 @@ public class PermsFlow {
                 if (Build.VERSION.SDK_INT >= 33) {
                     a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 8);
                 }
+                return;
+            }
+            if (STEP_LOCATION.equals(step)) {
+                a.requestPermissions(new String[]{
+                        "android.permission.ACCESS_FINE_LOCATION",
+                        "android.permission.ACCESS_COARSE_LOCATION"}, 9);
                 return;
             }
             if (STEP_EXACT.equals(step)) {
@@ -325,7 +353,8 @@ public class PermsFlow {
                         a.startActivity(oem.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                         opened = true;
                         AlarmLog.note(a, "الصلاحيات: فتحنا قايمة التطبيقات المحمية");
-                    } catch (Throwable t2) {
+                    } catch (android.content.ActivityNotFoundException | SecurityException
+                            | IllegalArgumentException t2) {
                         // شاشات الشركات دي كتير بترفض الفتح بحماية: بنكمّل للي بعدها.
                         AlarmLog.note(a, "الصلاحيات: شاشة الحماية رفضت الفتح ("
                                 + t2.getClass().getSimpleName() + ")");
@@ -336,11 +365,13 @@ public class PermsFlow {
                         a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                 Uri.parse("package:" + a.getPackageName())));
                         AlarmLog.note(a, "الصلاحيات: مفيش شاشة حماية — فتحنا إعدادات التطبيق");
-                    } catch (Throwable ignored) {
+                    } catch (android.content.ActivityNotFoundException | SecurityException
+                            | IllegalArgumentException ignored) {
                     }
                 }
             }
-        } catch (Throwable t) {
+        } catch (android.content.ActivityNotFoundException | SecurityException
+                | IllegalArgumentException t) {
             AlarmLog.note(a, "الصلاحيات: فتح شاشة " + title(step) + " فشل ("
                     + t.getClass().getSimpleName() + ")");
         }
@@ -355,7 +386,7 @@ public class PermsFlow {
     private static int versionCode(Context c) {
         try {
             return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
-        } catch (Throwable t) {
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException t) {
             return 0;
         }
     }
@@ -365,7 +396,7 @@ public class PermsFlow {
         try {
             int vc = versionCode(c);
             return vc != 0 && prefs(c).getInt(KEY_ASKED_VC + step, 0) == vc;
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             return false;
         }
     }
@@ -374,7 +405,7 @@ public class PermsFlow {
         try {
             int vc = versionCode(c);
             if (vc != 0) prefs(c).edit().putInt(KEY_ASKED_VC + step, vc).apply();
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
         }
     }
 

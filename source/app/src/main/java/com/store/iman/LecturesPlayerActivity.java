@@ -300,8 +300,16 @@ public class LecturesPlayerActivity extends BaseActivity {
      * صفحة المشاهدة على يوتيوب للموبايل جوه نفس المشغل — دي بتشتغل في الغالب حتى
      * مع الفيديوهات اللي قافلة التضمين. لو دي كمان فشلت، بيظهر الكارت.
      */
+    /** اتصلح ٢٩ ديسمبر: بعد ما الكارت يظهر، النداءات اللي بعده ما ترجّعش المشغل تاني. */
+    private boolean cardShown;
+
     void showEmbedCard() {
         if (bodyBox == null) return;
+        if (cardShown) {
+            if (web != null) web.setVisibility(View.GONE);
+            if (playerFrame != null) playerFrame.setVisibility(View.GONE);
+            return;
+        }
         // ١) مشغلنا الأول: نستخرج مسار البث من صفحة المشاهدة ونشغّله جوه التطبيق.
         if (!triedExtract && videoId != null && videoId.length() > 0) {
             triedExtract = true;
@@ -321,6 +329,7 @@ public class LecturesPlayerActivity extends BaseActivity {
                 // لو حتى إعادة التحميل فشلت، بنكمّل للكارت تحت.
             }
         }
+        cardShown = true;
         if (web != null) {
             try { web.stopLoading(); } catch (Throwable ignored) { }
             web.setVisibility(View.GONE);

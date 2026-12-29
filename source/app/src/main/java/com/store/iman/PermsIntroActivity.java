@@ -47,6 +47,13 @@ public class PermsIntroActivity extends BaseActivity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         body.addView(foot);
 
+        // خطوة مكتوبة بس: قفل التطبيق في قائمة التطبيقات الأخيرة مستحيل يتفتح بالكود.
+        LinearLayout lock = Ui.card(this);
+        lock.addView(Ui.text(this, "خطوة أخيرة بإيدك: قفل التطبيق في «التطبيقات الأخيرة»", 15f, Ui.TEXT, true));
+        lock.addView(Ui.note(this, "افتح قائمة التطبيقات الأخيرة (زرار المربع) → اسحب كارت «إيمان» لتحت أو اضغط القفل "
+                + "→ «قفل». ده مش ممكن نعمله من جوه التطبيق، وبيحمي الأذان من الإغلاق."));
+        body.addView(lock);
+
         TextView later = Ui.text(this, "لاحقاً", 14f, Ui.MUTED, false);
         later.setGravity(android.view.Gravity.CENTER);
         later.setPadding(0, dp(14), 0, dp(8));
@@ -69,17 +76,27 @@ public class PermsIntroActivity extends BaseActivity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(title);
         boolean on = forceAll || PermsFlow.has(this, step);
-        TextView state = Ui.text(this, on ? "✓ مفعّل" : "غير مفعّل", 14f,
+        TextView state = Ui.text(this, on ? "✓ تم" : "لسه", 14f,
                 on ? 0xFF7BD88F : Ui.MUTED, on);
         head.addView(state);
         card.addView(head);
 
-        TextView why = Ui.text(this, PermsFlow.reason(step), 13f, Ui.MUTED, false);
+        // بند حماية الإغلاق: لو التطبيق مش لاقي شاشة الشركة، النص بيطلب التأكد بنفسه —
+        // ومفيش «تم» من عندنا في أي حال.
+        String whyText = PermsFlow.reason(step);
+        if (PermsFlow.STEP_OEM.equals(step) && PermsFlow.oemIntent(this) == null) {
+            whyText = "اتأكد إن التطبيق مسموح له يشتغل في الخلفية.";
+        }
+        TextView why = Ui.text(this, whyText, 13f, Ui.MUTED, false);
         why.setPadding(0, dp(6), 0, dp(4));
         card.addView(why);
 
         if (!on) {
-            Button b = Ui.button(this, PermsFlow.confirmLabel(step));
+            String label = PermsFlow.confirmLabel(step);
+            if (PermsFlow.STEP_OEM.equals(step) && PermsFlow.oemIntent(this) == null) {
+                label = "فتح إعدادات التطبيق";
+            }
+            Button b = Ui.button(this, label);
             b.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
