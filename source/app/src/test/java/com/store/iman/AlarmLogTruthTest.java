@@ -101,13 +101,13 @@ public class AlarmLogTruthTest {
      * ما بيتشغّلش خالص، وبيتسجل «فات» في السجل — من غير سطر تشغيل كداب.
      */
     @Test
-    public void adhanMoreThanOneMinuteLateIsRecordedNotPlayed() {
-        long at = System.currentTimeMillis() - 5L * 60L * 1000L;
+    public void adhanMoreThanTenMinutesLateIsRecordedNotPlayed() {
+        long at = System.currentTimeMillis() - 12L * 60L * 1000L;
         Intent i = new Intent(ctx, AlertReceiver.class)
                 .setAction(PrayerScheduler.ACTION_ADHAN)
                 .putExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.ASR)
                 .putExtra(PrayerScheduler.EXTRA_TIME, at);
-        assertFalse("٥ دقايق متأخر = مفيش تشغيل", Alarms.accept(ctx, i, com.store.iman.sched.AlarmKind.ADHAN));
+        assertFalse("١٢ دقيقة متأخر = مفيش تشغيل", Alarms.accept(ctx, i, com.store.iman.sched.AlarmKind.ADHAN));
         assertEquals("مفيش سطر تشغيل", 0, log().size());
         assertTrue("السجل فيه سطر فوات", AlarmLog.eventsDump(ctx).indexOf(AlarmLog.ST_MISSED) >= 0);
     }

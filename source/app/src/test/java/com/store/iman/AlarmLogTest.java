@@ -110,10 +110,12 @@ public class AlarmLogTest {
     }
 
     @Test
-    public void eventsAreCapped() {
+    public void eventsKeepTheWholeDayNotFourHundredLines() {
+        // الاحتفاظ بقى بالوقت (٢٤ ساعة) مش بعدد أسطر: ٤٥٠ سطر في نفس اليوم
+        // لازم يفضلوا كلهم، وإلا أحداث الصبح كانت تختفي قبل الضهر.
         for (int i = 0; i < 450; i++) {
             AlarmLog.event(ctx, "A0-0101-000" + (i % 10), AlarmLog.ST_SCHEDULED, "t" + i);
         }
-        assertTrue("السجل محدود الحجم", AlarmLog.eventCount(ctx) <= 400);
+        assertEquals("كل أسطر اليوم محفوظة", 450, AlarmLog.eventCount(ctx));
     }
 }

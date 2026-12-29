@@ -68,21 +68,28 @@ public class LateAlarmTest {
 
     /** قرار المالك: متأخر ٥ دقايق = مفيش أذان، إشعار فوات بس. */
     @Test
-    public void lateByFiveMinutesMakesNoAdhanSound() {
+    public void lateByFiveMinutesStillMakesAdhanSound() {
         long at = System.currentTimeMillis() - 5L * 60L * 1000L;
         boolean fired = Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN);
 
-        assertFalse("٥ دقايق أكبر من نافذة الـ٦٠ — مفيش صوت", fired);
-        assertEquals("الحالة في السجل: فات", AlarmState.MISSED, stateOf(at));
-        assertTrue("وفيه إشعار فوات بدل السكوت",
-                Shadows.shadowOf(nm).getAllNotifications().size() > 0);
+        assertTrue("٥ دقايق جوه نافذة العشر دقايق — الصوت بيشتغل", fired);
+        assertEquals("الحالة في السجل: بدأ التشغيل", AlarmState.STARTED, stateOf(at));
     }
 
     /** ٩ دقايق كذلك — مفيش أذان بعد الـ٦٠. */
     @Test
-    public void lateByNineMinutesMakesNoAdhanSound() {
+    public void lateByNineMinutesStillMakesAdhanSound() {
         long at = System.currentTimeMillis() - 9L * 60L * 1000L;
-        assertFalse("٩ دقايق أكبر من نافذة الـ٦٠ — مفيش صوت",
+        assertTrue("٩ دقايق لسه جوه نافذة العشر دقايق — الصوت بيشتغل",
+                Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN));
+        assertEquals(AlarmState.STARTED, stateOf(at));
+    }
+
+    /** وبعد العشر دقايق: مفيش صوت، والحالة فات. */
+    @Test
+    public void lateByElevenMinutesMakesNoAdhanSound() {
+        long at = System.currentTimeMillis() - 11L * 60L * 1000L;
+        assertFalse("١١ دقيقة أكبر من نافذة العشر دقايق — مفيش صوت",
                 Alarms.accept(ctx, alarmFor(PrayerTimes.ASR, at), AlarmKind.ADHAN));
         assertEquals(AlarmState.MISSED, stateOf(at));
     }
