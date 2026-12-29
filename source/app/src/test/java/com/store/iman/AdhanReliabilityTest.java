@@ -24,8 +24,11 @@ public class AdhanReliabilityTest {
      * (كان الأذان ١٠ دقايق كمان قبل القرار ده.)
      */
     @Test
-    public void adhanWindowIsSixtySeconds() {
-        assertEquals("نافذة الأذان ٦٠ ثانية", 60_000L, AlarmPolicy.latePlayWindowMs(AlarmKind.ADHAN));
+    public void adhanWindowIsTenMinutesNow() {
+        // قرار المالك ٢٩ ديسمبر: الأذان بقى مسموع ١٠ دقايق زي الإقامة، لأن أول منبه
+        // بعد سكون طويل بيتأخر من النظام، والسكوت أسوأ من التأخير المسجّل.
+        assertEquals("نافذة الأذان ١٠ دقايق", 10L * 60_000L,
+                AlarmPolicy.latePlayWindowMs(AlarmKind.ADHAN));
         assertEquals("الإقامة ١٠ دقايق", AlarmPolicy.ADHAN_LATE_MS,
                 AlarmPolicy.latePlayWindowMs(AlarmKind.IQAMA));
         for (AlarmKind k : new AlarmKind[]{AlarmKind.IQAMA, AlarmKind.SUNRISE, AlarmKind.SUHOOR}) {
@@ -38,7 +41,8 @@ public class AdhanReliabilityTest {
         assertEquals("٤٥ ثانية لسه بتضرب — إقامة", AlarmPolicy.Decision.FIRE,
                 AlarmPolicy.decide(AlarmKind.IQAMA, 1_000_000L, 1_045_000L));
         // أذان بعد ٦٠ ثانية = فات
-        assertEquals("٦١ ثانية فات", AlarmPolicy.Decision.MISS,
+        // النافذة بقت ١٠ دقايق: ٦١ ثانية جوه النافذة، فبيشتغل متأخر مش فايت.
+        assertEquals("٦١ ثانية لسه بتضرب", AlarmPolicy.Decision.FIRE,
                 AlarmPolicy.decide(AlarmKind.ADHAN, 1_000_000L, 1_061_000L));
         // وإقامة بعد ٦٠ لسه بتضرب
         assertEquals("٦١ ثانية إقامة لسه بتضرب", AlarmPolicy.Decision.FIRE,

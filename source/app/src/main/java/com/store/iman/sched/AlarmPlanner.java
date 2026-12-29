@@ -18,6 +18,10 @@ public final class AlarmPlanner implements AlarmSync.Planner {
 
     /** الفحص اللي قبل التنبيه بكام دقيقة: بيتأكد إن التنبيه الجاي متسجل فعلًا. */
     public static final int PREFLIGHT_MIN = 5;
+    /** التنبيه اللي قبل الأذان بكام دقيقة (الأول). */
+    public static final int PRE_ADHAN_MIN = 5;
+    /** التنبيه التاني الأقرب للأذان. */
+    public static final int PRE_ADHAN_NEAR_MIN = 2;
     /** فحص صوت الأذان قبل الوقت: عشرين دقيقة كفاية ينزّل ملف ١–٢ ميجا. */
     public static final int SOUND_CHECK_MIN = 20;
 
@@ -77,6 +81,9 @@ public final class AlarmPlanner implements AlarmSync.Planner {
             if (at <= 0L) continue;
             if (prefs.adhanEnabled(p)) {
                 add(out, AlarmKind.ADHAN, p, day, at, 0L, until);
+                // تنبيه تحضيري قبل الأذان: أول إيقاظ بعد سكون طويل يبقى هو ده.
+                add(out, AlarmKind.PRE_ADHAN, p, day, at - PRE_ADHAN_MIN * 60_000L, 0L, until);
+                add(out, AlarmKind.PRE_ADHAN_2, p, day, at - PRE_ADHAN_NEAR_MIN * 60_000L, 0L, until);
             }
             if (prefs.iqamaEnabled(p)) {
                 long iqama = at + prefs.iqamaMinutes(p) * 60_000L;
@@ -173,7 +180,8 @@ public final class AlarmPlanner implements AlarmSync.Planner {
             AlarmRequest r = out.get(i);
             AlarmKind k = r.key().kind();
             if (k == AlarmKind.PREFLIGHT || k == AlarmKind.SOUND_CHECK
-                    || k == AlarmKind.WINDOW || k == AlarmKind.WINDOW_END) continue;
+                    || k == AlarmKind.WINDOW || k == AlarmKind.WINDOW_END
+                    || k == AlarmKind.PRE_ADHAN || k == AlarmKind.PRE_ADHAN_2) continue;
             times.add(r.atMillis());
         }
         if (times.isEmpty()) return;

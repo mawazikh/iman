@@ -1,14 +1,14 @@
 {
- "versionCode": 161,
- "versionName": "4.27",
- "changelog": "الجديد في ٤٫٢٧:\n• الراديو رجع لمشغّل كان مجرَّب: الصوت ما يقفش بعد ثانية، وبيكمل لما الشاشة تقفل، وبيرجع لوحده لما الشبكة ترجع.\n• الأذكار: التكبير بقى جوه شاشة الأذكار، مش بيفتح قارئ المصحف.\n",
- "sha256": "c497574754cfccafb9a2390f4b5f91c4fcbbd3bc2def11547550fcbaa6bfd60e",
+ "versionCode": 162,
+ "versionName": "4.28",
+ "changelog": "الجديد في ٤٫٢٨:\n• مشغل يوتيوب بتاعنا: الفيديو اللي صاحبه قافل التضمين بيتشغّل جوه التطبيق. لو فشل، صفحة المشاهدة جوه التطبيق، وبعدها زرار «افتح في يوتيوب».\n• دولة التلاوة: ١٠ حلقات جديدة من القنوات الرسمية.\n• الراديو على مشغّل كان مجرَّب، وبيكمل لما الشاشة تقفل.\n• الأذكار: التكبير جوه الشاشة.\n",
+ "sha256": "c6386a3ecfa4cc54d96669f915b21f2062abbfab6201b75335879cf6f6f93007",
  "parts": [
   {
-   "file": "iman-v161.apk",
-   "url": "https://github.com/mawazikh/iman/releases/download/v161/iman-v161.apk",
-   "bytes": 203437953,
-   "sha256": "c497574754cfccafb9a2390f4b5f91c4fcbbd3bc2def11547550fcbaa6bfd60e"
+   "file": "iman-v162.apk",
+   "url": "https://github.com/mawazikh/iman/releases/download/v162/iman-v162.apk",
+   "bytes": 205504580,
+   "sha256": "c6386a3ecfa4cc54d96669f915b21f2062abbfab6201b75335879cf6f6f93007"
   }
  ],
  "patches": []

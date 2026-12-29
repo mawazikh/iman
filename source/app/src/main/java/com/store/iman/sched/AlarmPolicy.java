@@ -41,8 +41,9 @@ public final class AlarmPolicy {
         if (kind == null) return LATE_PLAY_MS;
         switch (kind) {
             case ADHAN:
-                // قرار المالك: مفيش أذان بعد ٦٠ ثانية من الموعد الأصلي.
-                return ADHAN_WINDOW_MS;
+                // قرار المالك (٢٩ ديسمبر): الأذان مسموع لحد ١٠ دقايق زي الإقامة —
+                // أول منبه بعد سكون طويل بيتأخر من النظام مش من التطبيق، والسكوت أسوأ.
+                return ADHAN_LATE_MS;
             case IQAMA:
             case SUNRISE:
             case SUHOOR:

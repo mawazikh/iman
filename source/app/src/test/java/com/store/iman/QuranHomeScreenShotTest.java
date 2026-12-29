@@ -81,7 +81,11 @@ public class QuranHomeScreenShotTest {
         assertTrue("عنوان الشاشة", all.contains("القرآن الكريم"));
         assertTrue("مربع قراءة", all.contains("قراءة"));
         assertTrue("مربع استماع", all.contains("استماع"));
-        assertTrue("كارت البحث", all.contains("ابحث في القرآن"));
+        // مربع البحث بيظهر كنص إرشادي (hint) مش كنص عادي، فالمقارنة الحرفية
+        // كانت بتفشل من غير أي عطل في الشاشة. المهم إن النص موجود.
+        boolean hasSearch = false;
+        for (String s : all) if (s.contains("ابحث في القرآن")) hasSearch = true;
+        assertTrue("كارت البحث", hasSearch);
         for (String s : all) {
             assertFalse("مفيش نسبة مئوية على الشاشة: " + s, s.contains("٪") || s.contains("%"));
         }

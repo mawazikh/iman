@@ -111,8 +111,13 @@ public class AlertReceiver extends BroadcastReceiver {
         if (kind == AlarmKind.WINDOW) {
             int p = intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
             if (p < 0 || p >= PrayerTimes.NAMES.length) p = PrayerTimes.FAJR;
+            long winAt = intent.getLongExtra(PrayerScheduler.EXTRA_TIME, 0L);
+            long winDelay = winAt > 0L ? (System.currentTimeMillis() - winAt) / 1000L : 0L;
             PrayerWindowService.start(context, "تنبيهات قريبة", intent.getLongExtra("windowEnd", 0L));
-            AlarmLog.event(context, "window-" + p, AlarmLog.ST_SCHEDULED, "نافذة الصلاة بدأت");
+            // تسجيل تأخير النافذة نفسها: لو الإيقاظ المسبق وصل متأخر، ده الدليل في السجل.
+            AlarmLog.event(context, "window-" + p, AlarmLog.ST_SCHEDULED,
+                    winDelay > 0L ? "نافذة الصلاة بدأت متأخرة " + winDelay + "ث"
+                            : "نافذة الصلاة بدأت");
             return;
         }
         if (kind == AlarmKind.WINDOW_END) {
@@ -126,6 +131,10 @@ public class AlertReceiver extends BroadcastReceiver {
         }
         if (kind == AlarmKind.OCCASION) {
             handleOccasion(context, intent);
+            return;
+        }
+        if (kind == AlarmKind.PRE_ADHAN || kind == AlarmKind.PRE_ADHAN_2) {
+            handlePreAdhan(context, intent, kind == AlarmKind.PRE_ADHAN_2 ? 2 : 5);
             return;
         }
         if (!Alarms.accept(context, intent, kind)) return;
@@ -167,6 +176,31 @@ public class AlertReceiver extends BroadcastReceiver {
         }
     }
 
+    /** تنبيه قبل الأذان: إشعار «اقتربت صلاة …» بس، من غير صوت. */
+    private static void handlePreAdhan(Context context, Intent intent, int leadMinutes) {
+        try {
+            if (!Alarms.accept(context, intent, leadMinutes == 2
+                    ? AlarmKind.PRE_ADHAN_2 : AlarmKind.PRE_ADHAN)) return;
+            int prayer = intent.getIntExtra(PrayerScheduler.EXTRA_PRAYER, PrayerTimes.FAJR);
+            if (prayer < 0 || prayer >= PrayerTimes.NAMES.length) prayer = PrayerTimes.FAJR;
+            long at = intent.getLongExtra(PrayerScheduler.EXTRA_TIME, 0L);
+            long late = at > 0L ? (System.currentTimeMillis() - at) / 1000L : 0L;
+            Notifications.showPreAdhan(context, prayer, at);
+            AlarmLog.record(context, "pre_adhan", prayer, System.currentTimeMillis());
+            // التنبيه المسبق بيمدّ نافذة الصلاة لحد الأذان + ٥ دقايق، فالجهاز يفضل صاحي
+            // والمنبه الحقيقي يلاقيه مش نايم.
+            long windowEnd = at > 0L ? at + 5L * 60_000L : System.currentTimeMillis() + 10L * 60_000L;
+            try {
+                PrayerWindowService.start(context, "اقتربت الصلاة", windowEnd);
+            } catch (Throwable ignored) {
+            }
+            AlarmLog.note(context, "التنبيه المسبق " + leadMinutes + "د وصل — تأخير "
+                    + late + "ث (صلاة " + PrayerTimes.NAMES[prayer] + ")");
+        } finally {
+            afterAlertSafely(context);
+        }
+    }
+
     /** تنبيه المناسبة: إشعار بس، في الليلة اللي قبل يوم المناسبة. */
     private static void handleOccasion(Context context, Intent intent) {
         try {
@@ -199,6 +233,8 @@ public class AlertReceiver extends BroadcastReceiver {
 
     static AlarmKind kindOf(String action) {
         if (PrayerScheduler.ACTION_ADHAN.equals(action)) return AlarmKind.ADHAN;
+        if (PrayerScheduler.ACTION_PRE_ADHAN.equals(action)) return AlarmKind.PRE_ADHAN;
+        if (PrayerScheduler.ACTION_PRE_ADHAN_2.equals(action)) return AlarmKind.PRE_ADHAN_2;
         if (PrayerScheduler.ACTION_IQAMA.equals(action)) return AlarmKind.IQAMA;
         if (PrayerScheduler.ACTION_SUNRISE.equals(action)) return AlarmKind.SUNRISE;
         if (PrayerScheduler.ACTION_SUHOOR.equals(action)) return AlarmKind.SUHOOR;

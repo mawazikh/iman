@@ -303,6 +303,8 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
 
     public static String actionFor(AlarmKind kind) {
         if (kind == AlarmKind.ADHAN) return PrayerScheduler.ACTION_ADHAN;
+        if (kind == AlarmKind.PRE_ADHAN) return PrayerScheduler.ACTION_PRE_ADHAN;
+        if (kind == AlarmKind.PRE_ADHAN_2) return PrayerScheduler.ACTION_PRE_ADHAN_2;
         if (kind == AlarmKind.SUNRISE) return PrayerScheduler.ACTION_SUNRISE;
         if (kind == AlarmKind.FASTING) return PrayerScheduler.ACTION_FASTING;
         if (kind == AlarmKind.DAILY) return DailyAlarm.ACTION_DAILY;
@@ -446,6 +448,10 @@ public final class AndroidAlarmGateway implements AlarmSync.Gateway {
         switch (key.kind()) {
             case ADHAN:
                 return "أذان " + PrayerTimes.NAMES[prayer];
+            case PRE_ADHAN:
+                return "اقتربت صلاة " + PrayerTimes.NAMES[prayer] + " (٥ د)";
+            case PRE_ADHAN_2:
+                return "اقتربت صلاة " + PrayerTimes.NAMES[prayer] + " (٢ د)";
             case IQAMA:
                 return "إقامة " + PrayerTimes.NAMES[prayer];
             case SUNRISE:

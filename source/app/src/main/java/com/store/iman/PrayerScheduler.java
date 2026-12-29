@@ -33,6 +33,8 @@ public class PrayerScheduler {
     public static final String ACTION_PREFLIGHT = "com.store.iman.PREFLIGHT";
     /** فحص صوت الأذان قبل الوقت بعشرين دقيقة. */
     public static final String ACTION_SOUND_CHECK = "com.store.iman.SOUND_CHECK";
+    public static final String ACTION_PRE_ADHAN = "com.store.iman.PRE_ADHAN";
+    public static final String ACTION_PRE_ADHAN_2 = "com.store.iman.PRE_ADHAN_2";
     public static final String ACTION_WINDOW = "com.store.iman.WINDOW";
     public static final String ACTION_WINDOW_END = "com.store.iman.WINDOW_END";
     /** بعد الأذان بكام دقيقة يطلع تذكير الأذكار. */

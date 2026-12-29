@@ -32,7 +32,9 @@ public class LecturesDbTest {
     public void buildsAndCounts() throws Exception {
         LecturesDb db = built();
         System.out.println("COUNTS " + db.counts());
-        assertEquals("أقسام", 15, db.count("sections"));
+        // ١٦ مش ١٥: القسم ١٦ (دولة التلاوة) بقى قسم مستقل في الكتالوج، ومستمد من
+        // نفس مصدر البيانات — التست كان مثبت على العدد القديم.
+        assertEquals("أقسام", 16, db.count("sections"));
         assertEquals("شيوخ + قناة", 34, db.count("sheikhs"));
         int vids = db.count("videos");
         assertTrue("الكتالوج فيه فيديوهات", vids > 4000);

@@ -90,7 +90,10 @@ public class AlarmLogDayShotTest {
 
         PrayerTimes t = PrayerTimes.compute(Calendar.getInstance(), p.getLat(), p.getLon(),
                 PrayerTimes.method(p.getPrayerMethod()), false);
-        long now = System.currentTimeMillis();
+        // «دلوقتي» بتتثبت على آخر اليوم مش على الساعة الحقيقية: التست ده كان
+        // بيفشل لو اتشغّل قبل الفجر (مفيش صلاة حصلت بعد، فالسجل فاضي) — مش عطل
+        // في التطبيق. تثبيت الوقت بيخلي التست مستقل عن ساعة الجهاز.
+        long now = t.timeMillis[PrayerTimes.ASR] + 3L * 60L * 60L * 1000L;
 
         // أذان + إقامة لكل صلاة، بأوقات التطبيق نفسها، لحد دلوقتي بس (زي جهاز حقيقي).
         recordPair(c, t.timeMillis[PrayerTimes.FAJR], iqamaMin, PrayerTimes.FAJR, true, true, now);

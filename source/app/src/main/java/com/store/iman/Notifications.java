@@ -307,6 +307,51 @@ public class Notifications {
         }
     }
 
+    /** قناة تنبيه «اقتربت الصلاة»: ظاهرة ومن غير صوت (قرار الصوت لسه عند المالك). */
+    public static final String CHANNEL_PRE_ADHAN = "pre_adhan_v1";
+    private static final int ID_PRE_ADHAN = 6101;
+
+    /**
+     * «اقتربت صلاة الفجر» — تنبيه تحضيري قبل الأذان بخمس دقايق.
+     * إشعار بس: مفيش صوت، عشان ما يتلخبطش مع الأذان نفسه.
+     */
+    public static boolean showPreAdhan(Context context, int prayer, long atMillis) {
+        try {
+            NotificationManager nm = (NotificationManager)
+                    context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && nm.getNotificationChannel(CHANNEL_PRE_ADHAN) == null) {
+                // IMPORTANCE_LOW = ساكت بالكامل: مفيش صوت ولا اهتزاز ولا بانر ولا توليع شاشة.
+                // المنبه نفسه (setAlarmClock) هو اللي بيصحّي الجهاز، مش الإشعار.
+                NotificationChannel ch = new NotificationChannel(CHANNEL_PRE_ADHAN,
+                        "اقتربت الصلاة", NotificationManager.IMPORTANCE_LOW);
+                ch.setDescription("تنبيه ساكت قبل الأذان بخمس دقايق");
+                ch.setSound(null, null);
+                ch.enableVibration(false);
+                ch.setShowBadge(false);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+            }
+            int idx = Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, prayer));
+            String name = PrayerTimes.NAMES[idx];
+            String when = atMillis > 0L
+                    ? "الأذان " + Text.time(atMillis, TimeZone.getDefault()) : "";
+            Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(context, CHANNEL_PRE_ADHAN)
+                    : new Notification.Builder(context);
+            b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle("اقتربت صلاة " + name)
+                    .setContentText(when.isEmpty()
+                            ? "باقي ٥ دقايق على الأذان" : when + " — باقي ٥ دقايق")
+                    .setAutoCancel(true)
+                    .setContentIntent(contentIntent(context));
+            return deliver(context, ID_PRE_ADHAN, b.build());
+        } catch (Throwable t) {
+            AlarmLog.note(context, "تنبيه ما قبل الأذان فشل: " + t.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     /** إشعار الشروق: العنوان «الشروق» ونصه آية الزمر ٦٩، وصوته تلاوة العفاسي. */
     public static void showSunrise(Context context, long timeMillis) {
         post(context, KIND_SUNRISE, PrayerTimes.FAJR, timeMillis, AdhanCatalog.DEFAULT_ID, false);

@@ -50,10 +50,13 @@ public class AdhanWindowTest {
     }
 
     @Test
-    public void adhanFiresAt59SecondsAndMissesAt61() {
+    public void adhanStaysAudibleUntilTenMinutes() {
+        // قرار المالك ٢٩ ديسمبر: الأذان بقى مسموع لحد ١٠ دقايق زي الإقامة.
+        // السبب إن أول منبه بعد سكون طويل بيتأخر من النظام، والسكوت أسوأ من التأخير.
         assertEquals(AlarmPolicy.Decision.FIRE, AlarmPolicy.decide(AlarmKind.ADHAN, T, T + 59_000L));
-        assertEquals(AlarmPolicy.Decision.MISS, AlarmPolicy.decide(AlarmKind.ADHAN, T, T + 61_000L));
-        assertEquals(AlarmPolicy.Decision.MISS, AlarmPolicy.decide(AlarmKind.ADHAN, T, T + 600_000L));
+        assertEquals(AlarmPolicy.Decision.FIRE, AlarmPolicy.decide(AlarmKind.ADHAN, T, T + 61_000L));
+        assertEquals(AlarmPolicy.Decision.FIRE, AlarmPolicy.decide(AlarmKind.ADHAN, T, T + 600_000L));
+        assertEquals(AlarmPolicy.Decision.MISS, AlarmPolicy.decide(AlarmKind.ADHAN, T, T + 601_000L));
     }
 
     @Test
@@ -92,12 +95,18 @@ public class AdhanWindowTest {
         assertEquals("الاحتياطي بيحمل وقت الصلاة الأصلي", T, backupTimeExtra);
         assertTrue("الفحص لازم يكون متسجل على النظام", checkAt > 0);
         assertEquals("الفحص بيحمل وقت الصلاة الأصلي", T, checkTimeExtra);
-        assertTrue("الفحص بعد نافذة الأذان", checkAt - T > AlarmPolicy.ADHAN_WINDOW_MS);
+        // الفحص بعد ٩٠ ثانية: بعد «في وقته» (٦٠ث) وجوه النافذة المسموعة (١٠ دقايق)،
+        // فلو الأذان اتأخر بيشتغل متأخر بدل ما يتسجل فايت.
+        assertTrue("الفحص بعد الدقيقة الأولى", checkAt - T > 60_000L);
+        assertTrue("الفحص جوه النافذة المسموعة", checkAt - T < AlarmPolicy.ADHAN_LATE_MS);
     }
 
-    /** الفحص عند T+90 بيتحسم MISSED (إشعار فوات) — مش IGNORED_STALE. */
+    /**
+     * الفحص عند T+90 بيتحسم FIRED — مش IGNORED_STALE.
+     * بعد ما النافذة بقت ١٠ دقايق، T+90 جوه النافذة فالأذان بيتشغّل متأخر بدل ما يتسجل فايت.
+     */
     @Test
-    public void checkAlarmResolvesToMissedNotStale() {
+    public void checkAlarmResolvesToFiredNotStale() {
         com.store.iman.sched.MemoryLedger ledger = new com.store.iman.sched.MemoryLedger();
         com.store.iman.sched.AlarmKey key = com.store.iman.sched.AlarmKey
                 .of(AlarmKind.ADHAN, PrayerTimes.FAJR,
@@ -114,7 +123,9 @@ public class AdhanWindowTest {
                 });
 
         // الفحص بيوصل عند T+90 وبينادي dispatch بوقت الصلاة الأصلي T
-        assertEquals(com.store.iman.sched.AlarmSync.Outcome.MISSED,
+        // النافذة ١٠ دقايق: الفحص عند T+90 جوه النافذة، فالحسم FIRED (تشغيل متأخر)
+        // مش MISSED. المهم إنه مش IGNORED_STALE — الحدث ما اختفاش في صمت.
+        assertEquals(com.store.iman.sched.AlarmSync.Outcome.FIRED,
                 sync.dispatch(key, T, 1, T + AndroidAlarmGateway.ADHAN_CHECK_DELAY_MS));
     }
 
