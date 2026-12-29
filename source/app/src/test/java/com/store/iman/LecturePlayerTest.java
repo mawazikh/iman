@@ -136,12 +136,12 @@ public class LecturePlayerTest {
         WebView web = webOf(root);
         assertNotNull(web);
         // سلسلة الحل بقت: مشغلنا (استخراج المسار) ← صفحة المشاهدة ← الكارت.
-        // أول نداء بيجرّب الاستخراج (بيرجع فاشل في بيئة التست، مفيش شبكة)،
-        // والنداء اللي بعده بيعرض الكارت — وده اللي التست بيتأكد منه.
-        a.showEmbedCard();
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
-        a.showEmbedCard();
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        // في بيئة التيست مفيش شبكة، فالمراحل بتفشل واحدة ورا التانية؛ بنلف لحد
+        // ما الكارت يظهر بدل ما نثبّت عدد النداءات (كان بيفشل لو اتغير ترتيب).
+        for (int i = 0; i < 4; i++) {
+            a.showEmbedCard();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
         assertEquals("المشغل اتشال", View.GONE, web.getVisibility());
         List<View> all = new ArrayList<>();
         collect(root, all);
