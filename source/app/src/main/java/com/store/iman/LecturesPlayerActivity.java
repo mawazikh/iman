@@ -238,9 +238,19 @@ public class LecturesPlayerActivity extends BaseActivity {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (p == null) {
+                            // قياس من جهاز المستخدم: كل فشل استخراج بيتسجل بالمعرّف،
+                            // عشان نحسب نسبة الفيديوهات اللي مش بتشتغل جوه التطبيق.
+                            try {
+                                AlarmLog.note(LecturesPlayerActivity.this,
+                                        "يوتيوب: استخراج فشل — " + videoId);
+                            } catch (Throwable ignored) { }
                             showEmbedCard();
                             return;
                         }
+                        try {
+                            AlarmLog.note(LecturesPlayerActivity.this,
+                                    "يوتيوب: مسارنا " + p.height + "p — " + videoId);
+                        } catch (Throwable ignored) { }
                         playExtracted(p);
                     }
                 });
