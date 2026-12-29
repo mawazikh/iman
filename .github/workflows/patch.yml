@@ -1,0 +1,89 @@
+name: patch
+
+# باتش فرقي بين نسختين APK بأداة archive-patcher (نفس اللي التطبيق بيفكّ بيها).
+# بيتشغّل يدويًا: من تحديد النسختين، والتحقق إن تطبيق الباتش على القديمة بيطلّع
+# نفس بصمة الجديدة بالبايت. لو مش مطابق، الـjob بيفشل ومفيش رفع.
+on:
+  workflow_dispatch:
+    inputs:
+      from_tag:
+        description: 'tag of the old release, e.g. v163'
+        required: true
+      from_asset:
+        description: 'old APK asset name, e.g. iman-v163.apk'
+        required: true
+      to_tag:
+        description: 'tag of the new release (may be a draft), e.g. v164'
+        required: true
+      to_asset:
+        description: 'new APK asset name, e.g. iman-v164.apk'
+        required: true
+      expected_sha256:
+        description: 'sha256 of the new APK — the patched result must match exactly'
+        required: true
+      patch_name:
+        description: 'patch asset name, e.g. patch-163-to-164.patch'
+        required: true
+permissions:
+  contents: write
+jobs:
+  make-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download both APKs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FROM_TAG: ${{ inputs.from_tag }}
+          FROM_ASSET: ${{ inputs.from_asset }}
+          TO_TAG: ${{ inputs.to_tag }}
+          TO_ASSET: ${{ inputs.to_asset }}
+        run: |
+          set -euo pipefail
+          mkdir -p in
+          gh release download "$FROM_TAG" --repo "$GITHUB_REPOSITORY" -p "$FROM_ASSET" -D in
+          gh release download "$TO_TAG" --repo "$GITHUB_REPOSITORY" -p "$TO_ASSET" -D in
+          mv "in/$FROM_ASSET" in/old.apk
+          mv "in/$TO_ASSET" in/new.apk
+          ls -l in
+
+      - name: check the new APK is the expected build
+        env:
+          EXPECTED: ${{ inputs.expected_sha256 }}
+        run: |
+          set -euo pipefail
+          echo "$EXPECTED  in/new.apk" | sha256sum -c -
+
+      - name: generate patch
+        run: |
+          set -euo pipefail
+          JAR=tools/libs/archive-patcher-tools-1.0.jar
+          test -f "$JAR"
+          java -Xmx2g -cp "$JAR" com.google.archivepatcher.tools.FileByFileTool \
+            --generate --old in/old.apk --new in/new.apk --patch in/patch.bin
+          ls -l in/patch.bin
+
+      - name: apply patch and verify byte-identical result
+        env:
+          EXPECTED: ${{ inputs.expected_sha256 }}
+        run: |
+          set -euo pipefail
+          JAR=tools/libs/archive-patcher-tools-1.0.jar
+          java -Xmx2g -cp "$JAR" com.google.archivepatcher.tools.FileByFileTool \
+            --apply --old in/old.apk --patch in/patch.bin --output in/out.apk
+          ls -l in/out.apk
+          echo "$EXPECTED  in/out.apk" | sha256sum -c -
+          echo "PATCH_OK sha256=$EXPECTED bytes=$(stat -c%s in/patch.bin)"
+
+      - name: upload patch as release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TO_TAG: ${{ inputs.to_tag }}
+          PATCH_NAME: ${{ inputs.patch_name }}
+        run: |
+          set -euo pipefail
+          cp in/patch.bin "in/$PATCH_NAME"
+          gh release upload "$TO_TAG" "in/$PATCH_NAME" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view "$TO_TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | select(.name=="'"$PATCH_NAME"'") | {name,size}'
