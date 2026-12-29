@@ -1,6 +1,7 @@
 package com.store.iman;
 
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -47,6 +48,11 @@ public class LecturesPlayerActivity extends BaseActivity {
     private FrameLayout playerFrame;
     private String titleText = "";
     private FrameLayout fullHolder;
+    /** وضع الشاشة الكاملة بتاعنا (مش بتاع يوتيوب): بالعرض + الفيديو على الشاشة كلها. */
+    private boolean ourFullscreen;
+    private ViewGroup frameParent;
+    private ViewGroup.LayoutParams frameParams;
+    private int frameIndex = -1;
     private View customView;
     private WebChromeClient.CustomViewCallback customCallback;
 
@@ -165,13 +171,18 @@ public class LecturesPlayerActivity extends BaseActivity {
             body.addView(fav, flp2);
         }
 
-        TextView full = Ui.button(this, "شاشة كاملة");
+        final TextView full = Ui.button(this, "شاشة كاملة");
         full.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (web == null) return;
-                web.evaluateJavascript(
-                        "(function(){var b=document.querySelector('.ytp-fullscreen-button');"
-                                + "if(b){b.click();return 'ok';}return 'no';})()", null);
+                // مش بنضغط زرار يوتيوب: الوضع بتاعنا (عرض + الشاشة كلها) بيشتغل
+                // على أي فيديو، حتى لو مشغل يوتيوب نفسه واقع.
+                if (ourFullscreen) {
+                    exitOurFullscreen();
+                    full.setText("شاشة كاملة");
+                } else {
+                    enterOurFullscreen();
+                    full.setText("إنهاء الشاشة الكاملة");
+                }
             }
         });
         LinearLayout.LayoutParams fulp = new LinearLayout.LayoutParams(
@@ -365,6 +376,10 @@ public class LecturesPlayerActivity extends BaseActivity {
         decor.addView(fullHolder, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (web != null) web.setVisibility(View.INVISIBLE);
+        try {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        } catch (Throwable ignored) {
+        }
         Fullscreen.setChrome(true, topBarView);
         setSystemBarsHidden(true);
     }
@@ -387,6 +402,73 @@ public class LecturesPlayerActivity extends BaseActivity {
             customCallback.onCustomViewHidden();
             customCallback = null;
         }
+        try {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * وضع الشاشة الكاملة بتاعنا: الشاشة تتقلب عرض تلقائيًا (مش المستخدم يقلب الجهاز)،
+     * والفيديو ياخد الشاشة كلها (شريط الحالة والنافي جيشن مخفيين)، والخروج بيرجّع
+     * portrait زي ما كان. الشغل هنا مش معتمد على مشغل يوتيوب — أي حاجة جوه الـframe
+     * بتكبر، فبيشتغل حتى لو المشغل بتاع يوتيوب نفسه مش شغال.
+     */
+    private void enterOurFullscreen() {
+        if (ourFullscreen || playerFrame == null) return;
+        ourFullscreen = true;
+        try {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        } catch (Throwable ignored) {
+        }
+        frameParent = (ViewGroup) playerFrame.getParent();
+        frameParams = playerFrame.getLayoutParams();
+        frameIndex = frameParent == null ? -1 : frameParent.indexOfChild(playerFrame);
+        if (frameParent != null) frameParent.removeView(playerFrame);
+        fullHolder = new FrameLayout(this);
+        fullHolder.setBackgroundColor(Color.BLACK);
+        fullHolder.addView(playerFrame, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        ((ViewGroup) getWindow().getDecorView()).addView(fullHolder, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Fullscreen.setChrome(true, topBarView);
+        setSystemBarsHidden(true);
+    }
+
+    private void exitOurFullscreen() {
+        if (!ourFullscreen) return;
+        ourFullscreen = false;
+        if (fullHolder != null) {
+            ((ViewGroup) getWindow().getDecorView()).removeView(fullHolder);
+            fullHolder = null;
+        }
+        if (playerFrame != null && frameParent != null) {
+            if (playerFrame.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerFrame.getParent()).removeView(playerFrame);
+            }
+            if (frameIndex >= 0) frameParent.addView(playerFrame, frameIndex, frameParams);
+            else frameParent.addView(playerFrame, frameParams);
+        }
+        Fullscreen.setChrome(false, topBarView);
+        setSystemBarsHidden(false);
+        try {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** الرجوع: يخرج من الشاشة الكاملة الأول بدل ما يقفل الشاشة. */
+    @Override
+    public void onBackPressed() {
+        if (ourFullscreen) {
+            exitOurFullscreen();
+            return;
+        }
+        if (fullHolder != null) {
+            exitFullscreen();
+            return;
+        }
+        super.onBackPressed();
     }
 
     private void setSystemBarsHidden(boolean hidden) {

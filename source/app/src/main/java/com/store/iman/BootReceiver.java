@@ -75,7 +75,14 @@ public class BootReceiver extends BroadcastReceiver {
             AlarmLog.note(context, "BootReceiver اتنادى: " + action);
             AlarmLog.event(context, null, AlarmLog.ST_SYSTEM, "إعادة جدولة بسبب: " + action);
             SuhoorCatalog.syncSeason(new Prefs(context));
-            PrayerScheduler.rescheduleAll(context, reason(action));
+            // بعد تحديث التطبيق: إعادة بناء كاملة فورًا، وسطر في السجل بالعدد —
+            // «اتسلح كام» مش «اتنادت إعادة البناء». من غير الرقم السطر مش دليل.
+            com.store.iman.sched.AlarmSync.Report report =
+                    Alarms.rebuild(context, reason(action));
+            if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+                AlarmLog.note(context, "إعادة جدولة بعد التحديث — "
+                        + (report == null ? "فشلت" : report.scheduled + " منبه اتسلح"));
+            }
             // الحارس الدوري بيتسجل هنا كمان: لو النظام شاله (بعض الشركات بتشيل المهام
             // بعد الريستارت) بنرجّعه، والنداء آمن لو كان موجود أصلًا.
             AlarmKeeperService.ensure(context);
