@@ -175,8 +175,21 @@ public class PrayerScheduler {
                 for (AlarmEntry e : pending) {
                     if (nearest == null || e.scheduledAt() < nearest.scheduledAt()) nearest = e;
                 }
-                if (nearest != null && !probe.armedAt(nearest.scheduledAt())) {
-                    missing.add("المنبه الأقرب مش مسلّح عند النظام: " + label(nearest.key()));
+                if (nearest != null) {
+                    // منبه منتصف الليل (النبضة) بيتسجل alarm-clock بس **مش في السجل** — بيتخزن في
+                    // الـprefs. فلو هو أقرب منبه عند النظام، مقارنة وقت أقرب حدث في السجل بيه
+                    // بتطلع «مش مسلّح» وهو مسلّح (إنذار كداب كل يوم بعد العصر).
+                    // في الحالة دي بس بنتحقق من وجود الـPendingIntent نفسه.
+                    long heartbeat = probe.heartbeatArmedAt();
+                    boolean heartbeatIsNext = heartbeat > 0 && probe.armedAt(heartbeat);
+                    boolean armed = heartbeatIsNext
+                            ? probe.exists(AndroidAlarmGateway.codeFor(nearest.key()),
+                                    AndroidAlarmGateway.receiverFor(nearest.key().kind()),
+                                    AndroidAlarmGateway.actionFor(nearest.key().kind()), nearest.key())
+                            : probe.armedAt(nearest.scheduledAt());
+                    if (!armed) {
+                        missing.add("المنبه الأقرب مش مسلّح عند النظام: " + label(nearest.key()));
+                    }
                 }
             }
             // سحب صلاحية المنبهات الدقيقة بيمسح منبهات setAlarmClock من غير ما يتبعت
