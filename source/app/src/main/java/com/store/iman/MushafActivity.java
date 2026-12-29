@@ -501,6 +501,10 @@ public class MushafActivity extends Activity {
         img = new PageView(this);
         pageLayer.addView(img, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // التظليل لازم يترسم فوق صورة الصفحة، مش تحتها. كان مضاف قبل img، فورقة
+        // الصفحة المعتمة كانت بتغطيه ويفضل منه بس اللي بيبان من الفراغات —
+        // وده اللي كان بيخلي التظليل «بلوك صغير» على سطر واحد بدل الآية كلها.
+        if (hlUnder != null) pageLayer.bringChildToFront(hlUnder);
 
         overlay = new View(this) {
             private final Paint paint = new Paint();
@@ -2056,14 +2060,11 @@ public class MushafActivity extends Activity {
         }
         float[][] nextRects = new float[0][];
         if (surah > 0) {
-            // من نتيجة بحث: التظليل على الكلمة اللي اتبحث عنها بس (وقت التلاوة التظليل بيرجع للآية).
-            if (!playing && searchTerm != null && surah == markS && ayah == markA) {
-                float[] wordBox = wordBoxFor(surah, ayah);
-                if (wordBox != null) nextRects = new float[][]{wordBox};
-                else nextRects = rectsFor(page, surah, ayah);
-            } else {
-                nextRects = mergeLines(rectsFor(page, surah, ayah));
-            }
+            // قرار المالك (٢٩ ديسمبر): الآية كلها بلوك واحد متواصل — من نتيجة البحث
+            // زي وقت التلاوة. تظليل «الكلمة اللي اتبحث عنها» كان بيرسم مستطيل واحد
+            // (سطر واحد في نص السطر) ويبان كأن الآية ناقصة، وكان بيلزق على كلمة غلط
+            // لما المطابقة تكون ببادئة.
+            nextRects = mergeLines(rectsFor(page, surah, ayah));
         }
         // مستطيلات الآية من ملف مربعات الكلمات (مدمجة سطر بسطر).
         boolean changedRects = nextRects.length != hlRects.length;

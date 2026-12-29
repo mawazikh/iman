@@ -736,6 +736,7 @@ public class QuranData {
         if ("الله".equals(needle) && word.length() <= 5 && word.endsWith("لله")) return true;
         // البادئة بتتطبق على كلمة حقيقية من ٣ حروف علاقل، وبحرف بادئة واحد بس:
         // تشيل حرفين كان بيطلّع مطابقات غلط (كانوا←انوا، فيها←يها).
+        // مأجّل لحد ما عيب مكان التظليل يتأكد (طلب المراجع): القاعدة زي ما كانت.
         if (needle.length() < 3) return false;
         if (!isRealWord(needle)) return false;
         if (word.length() < 2) return false;
